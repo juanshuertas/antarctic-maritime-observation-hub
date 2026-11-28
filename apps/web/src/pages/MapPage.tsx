@@ -1,3 +1,4 @@
+import OneOceanCanvas from '../components/OneOceanCanvas';
 import SpatialMetricPanel from '../components/SpatialMetricPanel';
 
 
@@ -427,6 +428,8 @@ export default function MapPage() {
   // ---- OLEA · practicas tomadas del SIPSEM de DIMAR ----------------------
   // 1) Un clic en el mapa abre la tarjeta del punto ("PUNTO DEL MAPA").
   // 2) La URL conserva el encuadre del mapa.
+  const [spilhaus, setSpilhaus] = useState(true);
+  const englishCanvas = document.documentElement.lang.toLowerCase().startsWith('en');
   const [oceanPoint, setOceanPoint] = useState<{ lat: number; lon: number } | null>(null);
 
   useEffect(() => {
@@ -463,6 +466,7 @@ export default function MapPage() {
 
   useEffect(() => {
     let cancelled = false;
+    if (spilhaus) return;
     let detach: (() => void) | null = null;
     const attach = () => {
       if (cancelled) return;
@@ -475,7 +479,7 @@ export default function MapPage() {
     };
     attach();
     return () => { cancelled = true; if (detach) detach(); };
-  }, []);
+  }, [spilhaus]);
 
 
 
@@ -483,6 +487,10 @@ export default function MapPage() {
 
 
 
+
+  useEffect(() => {
+    if (Object.values(workspace.activeLayers || {}).some(Boolean)) setSpilhaus(false);
+  }, [workspace.activeLayers]);
 
   const activeThematicCount = Object.entries(workspace.activeLayers || {}).filter(
 
@@ -3014,6 +3022,7 @@ const activeSdgCount = useMemo(() => {
 
 
   const handleToggleLayer = (layerId: string) => {
+    if (spilhaus) handleSelectMapMode('MAP');
 
 
 
@@ -3047,6 +3056,7 @@ const activeSdgCount = useMemo(() => {
 
   const hasOpenedTrafficGlobe = useRef(false);
   const handleSelectMapMode = (mode: MapMode) => {
+    setSpilhaus(false);
     if ((mode === 'GLOBE' || mode === 'SAT') && !hasOpenedTrafficGlobe.current) {
       hasOpenedTrafficGlobe.current = true;
       const { activeLayers } = WorkspaceStore.getState();
@@ -4464,6 +4474,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
+        <div className="absolute inset-0" style={{visibility: spilhaus ? 'hidden' : 'visible'}} aria-hidden={spilhaus}>
         <WodMapPanel
 
 
@@ -4505,6 +4516,18 @@ const activeSdgCount = useMemo(() => {
 
 
         />
+        </div>
+        {spilhaus && <OneOceanCanvas english={englishCanvas}/>}
+        <label className="absolute top-2 right-3 z-[230] rounded-full border border-cyan-800 bg-[#071923f5] px-3 py-1.5 text-xs text-white">
+          <select aria-label={englishCanvas ? 'Projection' : 'Proyección'} className="bg-[#071923] text-white" value={spilhaus ? 'one-ocean' : activeMapMode==='GLOBE' ? 'globe' : 'classic'} onChange={e=>{
+            if(e.target.value==='one-ocean'){setSpilhaus(true);setOceanPoint(null);}
+            else handleSelectMapMode(e.target.value==='globe'?'GLOBE':'MAP');
+          }}>
+            <option value="one-ocean">Spilhaus One-Ocean</option>
+            <option value="globe">{englishCanvas?'3D Globe':'Globo 3D'}</option>
+            <option value="classic">{englishCanvas?'Classic Mercator':'Mercator clásico'}</option>
+          </select>
+        </label>
 
 
 
@@ -4520,7 +4543,8 @@ const activeSdgCount = useMemo(() => {
 
 
 
-        {activeMapMode !== 'BATHYMETRY' && (
+
+        {!spilhaus && activeMapMode !== 'BATHYMETRY' && (
           <div className="absolute top-20 left-1/2 -translate-x-1/2 z-[220] flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#051119ee] border border-[#35c3c8]/40 shadow-xl backdrop-blur-md text-[10px] font-mono text-[#caf9f7]">
             {activeMapMode === 'MAP' && (
               <>
@@ -5220,7 +5244,7 @@ const activeSdgCount = useMemo(() => {
           </button>
         )}
 
-        {activeMapMode === 'BATHYMETRY' && (
+        {!spilhaus && activeMapMode === 'BATHYMETRY' && (
           <aside aria-label="Leyenda de batimetría antártica" className="absolute right-3 bottom-[132px] md:bottom-[82px] z-[220] max-w-[calc(100vw-1.5rem)] rounded-lg border border-[#1e4258] bg-[#061522f2] px-3 py-2 text-xs text-[#edf5f5]">
             <div className="flex items-center gap-2 font-semibold">
               <Waves aria-hidden="true" className="h-4 w-4 text-cyan-300" />

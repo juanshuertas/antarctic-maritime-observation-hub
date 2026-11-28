@@ -31,6 +31,14 @@ def build_catalog(manifest_path: Path, public_dir: Path) -> dict:
     for entry in manifest["layers"]:
         name = entry["layer_key"]
         candidate = public_dir / "web/geojson" / f"{name}.geojson"
+        if name == "bathymetry_contours":
+            metadata = public_dir / "science/one_ocean_isobaths_metadata.json"
+            if metadata.is_file():
+                layer = json.loads(metadata.read_text(encoding="utf-8"))
+                derivative = public_dir / "science/ibcso_isobaths_wgs84.geojson"
+                if derivative.is_file() and sha256(derivative) == layer["sha256"]:
+                    layers.append(layer)
+                    continue
         expected_hash = entry.get("sha256_hash")
         verified = (
             entry.get("status") == "CONVERTED_READY"
