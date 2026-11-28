@@ -35,7 +35,7 @@ type RuntimeRecord = {
 const CONFIGS: HeatConfig[] = [
   {
     id: 'grey_zones_defense_heatmap',
-    label: 'FricciÃ³n & Zonas Grises',
+    label: 'Fricción & Zonas Grises',
     urls: [
       '/data/web/geojson/grey_zones_defense.geojson'
     ],
@@ -56,7 +56,7 @@ const CONFIGS: HeatConfig[] = [
   },
   {
     id: 'polar_friction_sectors',
-    label: 'Sectores FricciÃ³n Polar (PFI)',
+    label: 'Sectores Fricción Polar (PFI)',
     urls: [
       '/data/web/geojson/polar_friction_sectors.geojson'
     ],
@@ -129,7 +129,7 @@ const CONFIGS: HeatConfig[] = [
   },
   {
     id: 'penguin_heatmap',
-    label: 'Colonias de PingÃ¼inos',
+    label: 'Colonias de Pingüinos',
     urls: [`${import.meta.env.BASE_URL}data/heatmaps/penguin_colonies_heatmap.json`],
     weightKeys: [
       'population',
@@ -147,7 +147,7 @@ const CONFIGS: HeatConfig[] = [
   },
   {
     id: 'whales_heatmap',
-    label: 'CetÃ¡ceos / Ballenas',
+    label: 'Cetáceos / Ballenas',
     urls: [`${import.meta.env.BASE_URL}data/heatmaps/cetaceans_heatmap.json`],
     weightKeys: [
       'individuals',
@@ -165,7 +165,7 @@ const CONFIGS: HeatConfig[] = [
   },
   {
     id: 'species_migration_heatmap',
-    label: 'MigraciÃ³n estacional',
+    label: 'Migración estacional',
     urls: [`${import.meta.env.BASE_URL}data/heatmaps/species_migration_heatmap.json`],
     weightKeys: [
       'individuals',
@@ -225,7 +225,7 @@ const CONFIGS: HeatConfig[] = [
   },
   {
     id: 'seismic_heatmap',
-    label: 'ConcentraciÃ³n SÃ­smica',
+    label: 'Concentración Sísmica',
     urls: [`${import.meta.env.BASE_URL}data/heatmaps/seismic_concentration_heatmap.json`],
     weightKeys: [
       'magnitude',

@@ -20,7 +20,7 @@ try {
     { waitUntil: 'domcontentloaded' });
   assert.equal(response.status(), 200);
   await page.waitForFunction(() => !!window.__amohHeatRuntimeMap);
-  const card = page.locator('section[aria-label="PronÃ³stico oceÃ¡nico del punto seleccionado"]');
+  const card = page.locator('section[aria-label="Pronóstico oceánico del punto seleccionado"]');
   await page.waitForFunction(() => window.__amohHeatRuntimeMap.isStyleLoaded());
   await page.evaluate(() => {
     const map = window.__amohHeatRuntimeMap;
@@ -29,7 +29,7 @@ try {
   });
   await card.getByText(/IBCSO v2.*100 km/).waitFor();
   const info = await card.innerText();
-  assert.match(info, /69.558Â°S 35.947Â°W/);
+  assert.match(info, /69.558°S 35.947°W/);
   assert.match(info, /-4[., ]?336 m/);
   assert.doesNotMatch(info, /doctype|<html/i);
   const layers = {
