@@ -64,6 +64,166 @@
     "license": "Consult source terms; raw content stored locally"
   },
   {
+    "file": "microplastics/noaa_water.json",
+    "url": "https://services2.arcgis.com/C8EMgrsFcRFL6LrL/arcgis/rest/services/Hub_Microplastics_Replace/FeatureServer/0/query?f=json&where=Latitude__degree_+%3C%3D+-50+AND+Unit+%3D+%27pieces%2Fm3%27+AND+Medium+%3D+%27Ocean+water%27&outFields=UniqueID%2CLatitude__degree_%2CLongitude_degree_%2CMicroplastics_measurement%2CUnit%2CShort_Reference%2CDOI%2CSampling_Method%2CDate__MM_DD_YYYY_&orderByFields=ObjectId&returnGeometry=false",
+    "sha256": "ddc6f2b46cfa25072c6259ec162e9d2b1d4fcb1252968e5bd1281365dee669d2",
+    "bytes": 35850,
+    "retrieved_utc": "2026-11-27T14:16:10.256493+00:00",
+    "license": "Consult source terms; raw content stored locally"
+  },
+  {
+    "file": "species/Megaptera_novaeangliae.json",
+    "url": "https://api.gbif.org/v1/occurrence/search?scientificName=Megaptera+novaeangliae&decimalLatitude=-90%2C-50&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&license=CC0_1_0&limit=300",
+    "sha256": "02c6a328201408b5459575536726b14c8d95df95a8d605a8f005737b2c3467e5",
+    "bytes": 2030760,
+    "retrieved_utc": "2026-11-27T14:16:12.009218+00:00",
+    "license": "Consult source terms; raw content stored locally"
+  },
+  {
+    "file": "species/Balaenoptera_musculus_intermedia.json",
+    "url": "https://api.gbif.org/v1/occurrence/search?scientificName=Balaenoptera+musculus+intermedia&decimalLatitude=-90%2C-50&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&license=CC0_1_0&limit=300",
+    "sha256": "f3d8f49f647a0d6a68620b60800c3b5f122fe7227b861be16115ef88a74f601d",
+    "bytes": 68384,
+    "retrieved_utc": "2026-11-27T14:16:10.969313+00:00",
+    "license": "Consult source terms; raw content stored locally"
+  },
+  {
+    "file": "species/Balaenoptera_bonaerensis.json",
+    "url": "https://api.gbif.org/v1/occurrence/search?scientificName=Balaenoptera+bonaerensis&decimalLatitude=-90%2C-50&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&license=CC0_1_0&limit=300",
+    "sha256": "a201bc29af0c954f01118933387695bcaed2aa21ee7a2269ce27188348f71722",
+    "bytes": 1788507,
+    "retrieved_utc": "2026-11-27T14:16:12.372783+00:00",
+    "license": "Consult source terms; raw content stored locally"
+  },
+  {
+    "file": "species/Balaenoptera_physalus.json",
+    "url": "https://api.gbif.org/v1/occurrence/search?scientificName=Balaenoptera+physalus&decimalLatitude=-90%2C-50&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&license=CC0_1_0&limit=300",
+    "sha256": "66a0e5d4665d98ba06ebb20912aeca1e8c9311eccc04d79a02210e6fd01dbd58",
+    "bytes": 2020699,
+    "retrieved_utc": "2026-11-27T14:16:12.009274+00:00",
+    "license": "Consult source terms; raw content stored locally"
+  },
+  {
+    "file": "species/Orcinus_orca.json",
+    "url": "https://api.gbif.org/v1/occurrence/search?scientificName=Orcinus+orca&decimalLatitude=-90%2C-50&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&license=CC0_1_0&limit=300",
+    "sha256": "bb43b5ebdedf69b9e83aaa95072c95333440ecb4cdbdcf9c6b1ebcb6a63f07f0",
+    "bytes": 1939856,
+    "retrieved_utc": "2026-11-27T14:16:12.880906+00:00",
+    "license": "Consult source terms; raw content stored locally"
+  },
+  {
+    "file": "species/Leptonychotes_weddellii.json",
+    "url": "https://api.gbif.org/v1/occurrence/search?scientificName=Leptonychotes+weddellii&decimalLatitude=-90%2C-50&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&license=CC0_1_0&limit=300",
+    "sha256": "df9daacab8845cb858c18a4f8963476c8ed8ef37a754e34225ad5b5ba70d994d",
+    "bytes": 1858715,
+    "retrieved_utc": "2026-11-27T14:16:13.218692+00:00",
+    "license": "Consult source terms; raw content stored locally"
+  },
+  {
+    "file": "species/Lobodon_carcinophaga.json",
+    "url": "https://api.gbif.org/v1/occurrence/search?scientificName=Lobodon+carcinophaga&decimalLatitude=-90%2C-50&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&license=CC0_1_0&limit=300",
+    "sha256": "03e49d3417a503b8867d6ead3403688a35475994f15a64284f40cf35cc3a3ce2",
+    "bytes": 1855834,
+    "retrieved_utc": "2026-11-27T14:16:14.518164+00:00",
+    "license": "Consult source terms; raw content stored locally"
+  },
+  {
+    "file": "species/Hydrurga_leptonyx.json",
+    "url": "https://api.gbif.org/v1/occurrence/search?scientificName=Hydrurga+leptonyx&decimalLatitude=-90%2C-50&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&license=CC0_1_0&limit=300",
+    "sha256": "df077eaf10980b120dbf47b05c7d4daf160fcdfb8b395b5ce7dca7256d92720b",
+    "bytes": 1937350,
+    "retrieved_utc": "2026-11-27T14:16:14.547436+00:00",
+    "license": "Consult source terms; raw content stored locally"
+  },
+  {
+    "file": "species/Mirounga_leonina.json",
+    "url": "https://api.gbif.org/v1/occurrence/search?scientificName=Mirounga+leonina&decimalLatitude=-90%2C-50&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&license=CC0_1_0&limit=300",
+    "sha256": "7f4f64c6fc4cd79eb182e03ab7b51967e499924d28265788301776f881662125",
+    "bytes": 1624678,
+    "retrieved_utc": "2026-11-27T14:16:14.905304+00:00",
+    "license": "Consult source terms; raw content stored locally"
+  },
+  {
+    "file": "species/Arctocephalus_gazella.json",
+    "url": "https://api.gbif.org/v1/occurrence/search?scientificName=Arctocephalus+gazella&decimalLatitude=-90%2C-50&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&license=CC0_1_0&limit=300",
+    "sha256": "6b64556fc4584b876b636e8f28a80852c68f564329f803e831c16ab485de4e7a",
+    "bytes": 1373767,
+    "retrieved_utc": "2026-11-27T14:16:15.097497+00:00",
+    "license": "Consult source terms; raw content stored locally"
+  },
+  {
+    "file": "species/Aptenodytes_forsteri.json",
+    "url": "https://api.gbif.org/v1/occurrence/search?scientificName=Aptenodytes+forsteri&decimalLatitude=-90%2C-50&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&license=CC0_1_0&limit=300",
+    "sha256": "3d146ef9c6d3edba662f314806e44f1eb12442c45f1d92bfd35483548474bd3c",
+    "bytes": 633924,
+    "retrieved_utc": "2026-11-27T14:16:14.873572+00:00",
+    "license": "Consult source terms; raw content stored locally"
+  },
+  {
+    "file": "species/Pygoscelis_adeliae.json",
+    "url": "https://api.gbif.org/v1/occurrence/search?scientificName=Pygoscelis+adeliae&decimalLatitude=-90%2C-50&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&license=CC0_1_0&limit=300",
+    "sha256": "51449633440e09d2f59f5cc56ea3e73ff2943c87cecf0ac543b982b410a5c2fa",
+    "bytes": 2104286,
+    "retrieved_utc": "2026-11-27T14:16:17.600364+00:00",
+    "license": "Consult source terms; raw content stored locally"
+  },
+  {
+    "file": "species/Pygoscelis_antarcticus.json",
+    "url": "https://api.gbif.org/v1/occurrence/search?scientificName=Pygoscelis+antarcticus&decimalLatitude=-90%2C-50&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&license=CC0_1_0&limit=300",
+    "sha256": "145d28310fc2d6333aeb1fb924cb10189b2bec3e93c1a7aad9d555bb5e7ddef6",
+    "bytes": 1117937,
+    "retrieved_utc": "2026-11-27T14:16:17.599615+00:00",
+    "license": "Consult source terms; raw content stored locally"
+  },
+  {
+    "file": "species/Pygoscelis_papua.json",
+    "url": "https://api.gbif.org/v1/occurrence/search?scientificName=Pygoscelis+papua&decimalLatitude=-90%2C-50&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&license=CC0_1_0&limit=300",
+    "sha256": "a7dc453381b5a7bdebce9330e551cfa1810b0bec0035f00fd05f2acc3f7d7502",
+    "bytes": 1985676,
+    "retrieved_utc": "2026-11-27T14:16:17.599804+00:00",
+    "license": "Consult source terms; raw content stored locally"
+  },
+  {
+    "file": "species/Aptenodytes_patagonicus.json",
+    "url": "https://api.gbif.org/v1/occurrence/search?scientificName=Aptenodytes+patagonicus&decimalLatitude=-90%2C-50&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&license=CC0_1_0&limit=300",
+    "sha256": "2166295a45cab76c53352ecbbaf828dd0e251ba568c0e1e4b5b01f3a1a8c6fae",
+    "bytes": 1956397,
+    "retrieved_utc": "2026-11-27T14:16:17.504563+00:00",
+    "license": "Consult source terms; raw content stored locally"
+  },
+  {
+    "file": "species/Diomedea_exulans.json",
+    "url": "https://api.gbif.org/v1/occurrence/search?scientificName=Diomedea+exulans&decimalLatitude=-90%2C-50&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&license=CC0_1_0&limit=300",
+    "sha256": "657df5f150607378b287678c4e985c596f9194fe06553eb64dac8148abf4d3d0",
+    "bytes": 788872,
+    "retrieved_utc": "2026-11-27T14:16:17.569732+00:00",
+    "license": "Consult source terms; raw content stored locally"
+  },
+  {
+    "file": "species/Macronectes_giganteus.json",
+    "url": "https://api.gbif.org/v1/occurrence/search?scientificName=Macronectes+giganteus&decimalLatitude=-90%2C-50&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&license=CC0_1_0&limit=300",
+    "sha256": "efd6ad5a336407c9b4ee2af2019c963a99f77e44e672eac24f453a96d92c3fa4",
+    "bytes": 1970862,
+    "retrieved_utc": "2026-11-27T14:16:19.612622+00:00",
+    "license": "Consult source terms; raw content stored locally"
+  },
+  {
+    "file": "species/Dissostichus_eleginoides.json",
+    "url": "https://api.gbif.org/v1/occurrence/search?scientificName=Dissostichus+eleginoides&decimalLatitude=-90%2C-50&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&license=CC0_1_0&limit=300",
+    "sha256": "9e9c145e6687cf46e0b0a91e495653336801efae9538245880fc8187fa494031",
+    "bytes": 477741,
+    "retrieved_utc": "2026-11-27T14:16:19.077281+00:00",
+    "license": "Consult source terms; raw content stored locally"
+  },
+  {
+    "file": "species/Euphausia_superba.json",
+    "url": "https://api.gbif.org/v1/occurrence/search?scientificName=Euphausia+superba&decimalLatitude=-90%2C-50&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&license=CC0_1_0&limit=300",
+    "sha256": "e36d8c5d3eb75b80757c35d054cc72dccd259dcdd91f30d907235d2ccf5b49f0",
+    "bytes": 595036,
+    "retrieved_utc": "2026-11-27T14:16:19.223343+00:00",
+    "license": "Consult source terms; raw content stored locally"
+  },
+  {
     "file": "mspglobal_2030/ch1.html",
     "url": "https://toolbox.mspglobal2030.org/spatial-data-infrastructure/ch1.html",
     "sha256": "e1cd87a9a318dde4a251700d2f96a417b81092c19e5fe52067e434af11609c59",
