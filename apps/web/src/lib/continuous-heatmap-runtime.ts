@@ -35,7 +35,7 @@ type RuntimeRecord = {
 const CONFIGS: HeatConfig[] = [
   {
     id: 'grey_zones_defense_heatmap',
-    label: 'FricciÃ³n & Zonas Grises',
+    label: 'Fricción & Zonas Grises',
     urls: [
       '/data/web/geojson/grey_zones_defense.geojson'
     ],
@@ -56,7 +56,7 @@ const CONFIGS: HeatConfig[] = [
   },
   {
     id: 'polar_friction_sectors',
-    label: 'Sectores FricciÃ³n Polar (PFI)',
+    label: 'Sectores Fricción Polar (PFI)',
     urls: [
       '/data/web/geojson/polar_friction_sectors.geojson'
     ],
@@ -95,6 +95,20 @@ const CONFIGS: HeatConfig[] = [
     polygonOverlay: 'buffer'
   },
   {
+    id: 'all_antarctic_species_heatmap', label: 'Registros de fauna',
+    urls: [`${import.meta.env.BASE_URL}data/heatmaps/all_antarctic_species_heatmap.json`],
+    weightKeys: ['weight'], baseColor: '#72e9ab', edgeColor: '#fff',
+    ramp: ['#182450','#344687','#555eb3','#72e9ab','#ffe7a4','#fffce8'],
+    radius: [7, 18, 35], intensity: 0.9, opacity: 0.7
+  },
+  {
+    id: 'microplastics_southern_ocean_heatmap', label: 'Microplásticos del océano Austral',
+    urls: [`${import.meta.env.BASE_URL}data/heatmaps/microplastics_southern_ocean_heatmap.json`],
+    weightKeys: ['concentration'], baseColor: '#efa2e9', edgeColor: '#fff',
+    ramp: ['#182450','#344687','#555eb3','#efa2e9','#ffe7a4','#fffce8'],
+    radius: [7, 18, 35], intensity: 0.9, opacity: 0.7
+  },
+  {
     id: 'fauna_density_heatmap',
     label: 'Fauna Marina (Krill)',
     urls: [`${import.meta.env.BASE_URL}data/heatmaps/krill_density_heatmap.json`],
@@ -115,7 +129,7 @@ const CONFIGS: HeatConfig[] = [
   },
   {
     id: 'penguin_heatmap',
-    label: 'Colonias de PingÃ¼inos',
+    label: 'Colonias de Pingüinos',
     urls: [`${import.meta.env.BASE_URL}data/heatmaps/penguin_colonies_heatmap.json`],
     weightKeys: [
       'population',
@@ -133,7 +147,7 @@ const CONFIGS: HeatConfig[] = [
   },
   {
     id: 'whales_heatmap',
-    label: 'CetÃ¡ceos / Ballenas',
+    label: 'Cetáceos / Ballenas',
     urls: [`${import.meta.env.BASE_URL}data/heatmaps/cetaceans_heatmap.json`],
     weightKeys: [
       'individuals',
@@ -151,7 +165,7 @@ const CONFIGS: HeatConfig[] = [
   },
   {
     id: 'species_migration_heatmap',
-    label: 'MigraciÃ³n estacional',
+    label: 'Migración estacional',
     urls: [`${import.meta.env.BASE_URL}data/heatmaps/species_migration_heatmap.json`],
     weightKeys: [
       'individuals',
@@ -211,7 +225,7 @@ const CONFIGS: HeatConfig[] = [
   },
   {
     id: 'seismic_heatmap',
-    label: 'ConcentraciÃ³n SÃ­smica',
+    label: 'Concentración Sísmica',
     urls: [`${import.meta.env.BASE_URL}data/heatmaps/seismic_concentration_heatmap.json`],
     weightKeys: [
       'magnitude',
@@ -713,6 +727,18 @@ function firstSymbol(map: MlMap) {
     ?.id;
 }
 
+const selectedTaxa = new WeakMap<MlMap, string>();
+function taxonFilter(value: string): import('maplibre-gl').FilterSpecification {
+  return ['==', ['get', value.startsWith('group:') ? 'group' : 'species'], value.slice(value.indexOf(':') + 1)];
+}
+export function selectTaxon(map: MlMap, value: string) {
+  selectedTaxa.set(map, value);
+  const id = 'amoh-runtime-heat-all_antarctic_species_heatmap';
+  for (const layer of [id, 'amoh-hover-hit-all_antarctic_species_heatmap']) {
+    if (map.getLayer(layer)) map.setFilter(layer, value ? taxonFilter(value) : null);
+  }
+}
+
 const migrationMonths = new WeakMap<MlMap, number>();
 export function selectMigrationMonth(map: MlMap, month: number) {
   migrationMonths.set(map, month);
@@ -874,6 +900,8 @@ function addRuntimeLayers(
         id: x.heat,
         type: 'heatmap',
         source: x.pointSource,
+        ...(config.id === 'all_antarctic_species_heatmap' && selectedTaxa.get(map)
+          ? { filter: taxonFilter(selectedTaxa.get(map)!) } : {}),
         ...(config.id === 'species_migration_heatmap' && migrationMonths.get(map)
           ? { filter: ['==', ['get', 'month'], migrationMonths.get(map)] } : {}),
         layout: {

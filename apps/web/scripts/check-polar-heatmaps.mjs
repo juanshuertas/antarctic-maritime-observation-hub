@@ -33,6 +33,8 @@ try {
   assert.match(info, /-4[., ]?336 m/);
   assert.doesNotMatch(info, /doctype|<html/i);
   const layers = {
+    all_antarctic_species_heatmap: 'all_antarctic_species_heatmap',
+    microplastics_southern_ocean_heatmap: 'microplastics_southern_ocean_heatmap',
     fauna_density_heatmap: 'krill_density_heatmap',
     penguin_heatmap: 'penguin_colonies_heatmap',
     whales_heatmap: 'cetaceans_heatmap',
@@ -45,7 +47,14 @@ try {
     assert.equal(status.layerExists, true, id);
     assert.equal(status.rawFeatures, manifest[file].cells, id);
   }
-  console.log(info, '\nVerified five map layers and public SHA-256 hashes.');
+  await page.goto(new URL('one-ocean/', base).href);
+  await page.waitForFunction(() => document.querySelector('#topic')?.options.length === 15);
+  await page.locator('#migrations li:nth-child(5)').waitFor();
+  await page.locator('#metric').selectOption('9');
+  await page.locator('#az').waitFor({ state: 'visible' });
+  assert.match(await page.locator('#legend').innerText(), /[0-9]/);
+  assert.match(await page.locator('#records a').first().getAttribute('href'), /^https:\/\/doi.org\/10\.1594\/PANGAEA\./i);
+  console.log(info, '\nVerified seven map layers and public SHA-256 hashes.');
 } finally {
   await browser.close();
 }

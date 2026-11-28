@@ -28,5 +28,38 @@
     "source": "Quantarctica · pingüino emperador",
     "bytes": 16774,
     "sha256": "1bc3dcbe08d1b5d7698f6c100dd0d16571ec5bf5674c87674b74231eb7bda50a"
+  },
+  "microplastics_southern_ocean_heatmap": {
+    "cells": 109,
+    "source": "NOAA NCEI · agua marina al sur de 50° S · log(1 + piezas/m³)",
+    "bytes": 34666,
+    "sha256": "794b6b1ad8324698f1fe80ebc2b4e153b9c2f947c40183daafb5f67b081de628"
+  },
+  "all_antarctic_species_heatmap": {
+    "cells": 4399,
+    "source": "GBIF · hasta 300 registros CC0 por taxón al sur de 50° S",
+    "bytes": 1147985,
+    "sha256": "e56a43a9dfd79f94367218e315c6dd500ce98947568605bb59d9c7d2e0f198c8",
+    "taxa": {
+      "Aptenodytes forsteri": "Aves",
+      "Aptenodytes patagonicus": "Aves",
+      "Arctocephalus gazella": "Mamíferos",
+      "Balaenoptera bonaerensis": "Mamíferos",
+      "Balaenoptera musculus intermedia": "Mamíferos",
+      "Balaenoptera physalus": "Mamíferos",
+      "Diomedea exulans": "Aves",
+      "Dissostichus eleginoides": "Peces",
+      "Euphausia superba": "Crustáceos",
+      "Hydrurga leptonyx": "Mamíferos",
+      "Leptonychotes weddellii": "Mamíferos",
+      "Lobodon carcinophaga": "Mamíferos",
+      "Macronectes giganteus": "Aves",
+      "Megaptera novaeangliae": "Mamíferos",
+      "Mirounga leonina": "Mamíferos",
+      "Orcinus orca": "Mamíferos",
+      "Pygoscelis adeliae": "Aves",
+      "Pygoscelis antarcticus": "Aves",
+      "Pygoscelis papua": "Aves"
+    }
   }
 }

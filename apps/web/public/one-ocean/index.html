@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Un solo océano · OLEA</title><style>
+*{box-sizing:border-box}body{margin:0;background:#071722;color:#e6f1f3;font:16px system-ui}main{max-width:1200px;margin:auto;padding:1rem}
+a{color:#73eee8}header,section{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}header{justify-content:space-between}
+select,input,button{background:#143445;color:white;border:1px solid #54818a;border-radius:.4rem;padding:.4rem}
+canvas{display:block;margin:1rem auto;width:min(100%,75vh);aspect-ratio:1;border:1px solid #315463;background:#092332}
+output{display:block;min-height:2em}small{color:#a7c1c8}h1{font-size:1.5rem}</style>
+<main><header><h1>OLEA · Un solo océano</h1><a href="../observatory/">Volver al observatorio</a></header>
+<section><label>Fondo marino <select id="metric"><option value="2">Profundidad</option><option value="3">Pendiente</option><option value="4">Aspecto</option><option value="5">Curvatura (laplaciano)</option><option value="6">Rugosidad</option><option value="9">Relieve sombreado</option></select></label>
+<label id="solar" hidden>Azimut de luz <input type="range" id="az" min="0" max="359" value="315"></label><span id="legend"></span></section>
+<canvas aria-label="Mapa oceánico Spilhaus con costas, barreras de hielo, retícula y muestras batimétricas"></canvas>
+<output id="sample" aria-live="polite">Selecciona una celda antártica para consultar el valor.</output>
+<small>ESRI:54099 · Natural Earth · IBCSO v2. Muestreo regional cada 100 km. Aspecto respecto al norte de la grilla polar. El sombreado usa una altura solar de 45°.</small>
+<h2>Corredores de ballena jorobada</h2><p>Rutas documentadas por fotoidentificación en Mapped Earth.</p><ul id="migrations"></ul>
+<h2>Catálogo PANGAEA</h2><label>Tema <select id="topic"></select></label> <span id="count"></span><ul id="records"></ul>
+<button id="previous">Anterior</button> <button id="next">Siguiente</button></main>
+<script type="module" src="atlas.js"></script></html>

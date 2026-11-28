@@ -200,6 +200,19 @@ const CONFIGS: TooltipConfig[] = [
   },
 
   {
+    id: 'all_antarctic_species_heatmap', label: 'Registros de fauna', color: '#72e9ab',
+    subtitle: 'Distribución de observaciones disponibles en GBIF',
+    identityKeys: ['species'], fields: [{ label: 'Grupo', keys: ['group'] }, { label: 'Fecha', keys: ['date'] },
+      { label: 'Registro GBIF', keys: ['occurrence'] }], note: 'La densidad depende del esfuerzo de muestreo y no mide abundancia absoluta.'
+  },
+  {
+    id: 'microplastics_southern_ocean_heatmap', label: 'Microplásticos', color: '#efa2e9',
+    subtitle: 'Muestra de agua · NOAA NCEI', identityKeys: ['sample'],
+    fields: [{ label: 'Concentración (piezas/m³)', keys: ['concentration'] },
+      { label: 'Método', keys: ['method'] }, { label: 'Estudio', keys: ['source'] }, { label: 'DOI', keys: ['doi'] }],
+    note: 'La intensidad usa una escala logarítmica. La ficha muestra la concentración medida.'
+  },
+  {
     id: 'fauna_density_heatmap',
     label: 'Fauna Marina (Krill)',
     color: '#22c55e',
@@ -1282,6 +1295,7 @@ const before =
         map.addLayer(
           {
             id: hit,
+            filter: map.getFilter(heat),
             type: 'circle',
             source,
             layout: {
