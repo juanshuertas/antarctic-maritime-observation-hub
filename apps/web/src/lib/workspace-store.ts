@@ -248,6 +248,8 @@ class WorkspaceStoreManager {
         'grey_zones_buffers',
         'mirofish_heatmap',
         'fauna_density_heatmap',
+        'all_antarctic_species_heatmap',
+        'microplastics_southern_ocean_heatmap',
         'species_migration_heatmap',
         'penguin_heatmap',
         'whales_heatmap',

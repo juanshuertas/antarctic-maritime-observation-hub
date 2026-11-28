@@ -317,7 +317,7 @@ import { PanelLeft, Sparkles, Flame, X, ChevronDown, Layers, Film, Map as MapIco
 // OLEA · modelo SIPSEM: tarjeta de punto y estado del mapa en la URL.
 import type { MapMouseEvent } from 'maplibre-gl';
 import heatmapIndex from '../../public/data/heatmaps/index.json';
-import { selectMigrationMonth } from '../lib/continuous-heatmap-runtime';
+import { selectMigrationMonth, selectTaxon } from '../lib/continuous-heatmap-runtime';
 import OceanPointCard from '../components/OceanPointCard';
 import {
   applyUrlStateToMap,
@@ -390,6 +390,7 @@ const POLAR_ZONES = [
 
 
 export default function MapPage() {
+  const [taxon, setTaxon] = useState('');
   const [migrationMonth, setMigrationMonth] = useState(0);
   const traffic = useSyncExternalStore(subscribeTraffic, getTrafficSnapshot);
 
@@ -3525,6 +3526,8 @@ const activeSdgCount = useMemo(() => {
 
 
     'fauna_density_heatmap',
+    'all_antarctic_species_heatmap',
+    'microplastics_southern_ocean_heatmap',
 
 
 
@@ -6825,6 +6828,7 @@ const activeSdgCount = useMemo(() => {
 
 
                 <span>Mapas de calor</span>
+                <a className="ml-2 text-cyan-300 underline" href={import.meta.env.BASE_URL + 'one-ocean/'}>Atlas Spilhaus</a>
 
 
 
@@ -6936,6 +6940,8 @@ const activeSdgCount = useMemo(() => {
 
 
 
+                { id: 'all_antarctic_species_heatmap', product: 'all_antarctic_species_heatmap', label: 'Registros de fauna', icon: '◉' },
+                { id: 'microplastics_southern_ocean_heatmap', product: 'microplastics_southern_ocean_heatmap', label: 'Microplásticos del océano Austral', icon: '≈' },
                 { id: 'fauna_density_heatmap', product: 'krill_density_heatmap', label: 'Fauna Marina (Krill)', icon: '🦐' },
 
 
@@ -7187,6 +7193,19 @@ const activeSdgCount = useMemo(() => {
 
 
               })}
+              {!!(workspace.activeLayers as any).all_antarctic_species_heatmap && <label className="block px-2 text-xs">Grupo o especie
+                <select className="ml-2 max-w-full bg-slate-900" value={taxon} onChange={event => {
+                  setTaxon(event.target.value);
+                  const map = mapHandleRef.current?.getMap();
+                  if (map) selectTaxon(map, event.target.value);
+                }}>
+                  <option value="">Todos los registros</option>
+                  <optgroup label="Grupo">{Array.from(new Set(Object.values(heatmapIndex.all_antarctic_species_heatmap.taxa))).sort().map(group =>
+                    <option key={group} value={'group:' + group}>{group}</option>)}</optgroup>
+                  <optgroup label="Especie">{Object.keys(heatmapIndex.all_antarctic_species_heatmap.taxa).sort().map(species =>
+                    <option key={species} value={'species:' + species}>{species}</option>)}</optgroup>
+                </select>
+              </label>}
               {!!(workspace.activeLayers as any).species_migration_heatmap && <label className="block px-2 text-xs">Mes de observación
                 <select className="ml-2 bg-slate-900" value={migrationMonth} onChange={event => {
                   const month = Number(event.target.value);

@@ -27,6 +27,24 @@ SOURCES = {
     "biodiversity/obis.json": "https://api.obis.org/v3/occurrence?geometry=POLYGON%28%28-65%20-66,-60%20-66,-60%20-64,-65%20-64,-65%20-66%29%29&size=100",
     "biodiversity/gbif.json": "https://api.gbif.org/v1/occurrence/search?decimalLatitude=-90,-60&hasCoordinate=true&limit=300",
 }
+NOAA_PLASTICS = "https://services2.arcgis.com/C8EMgrsFcRFL6LrL/arcgis/rest/services/Hub_Microplastics_Replace/FeatureServer/0/query"
+SOURCES["microplastics/noaa_water.json"] = NOAA_PLASTICS + "?" + urlencode({
+    "f": "json", "where": "Latitude__degree_ <= -50 AND Unit = 'pieces/m3' AND Medium = 'Ocean water'",
+    "outFields": "UniqueID,Latitude__degree_,Longitude_degree_,Microplastics_measurement,Unit,Short_Reference,DOI,Sampling_Method,Date__MM_DD_YYYY_",
+    "orderByFields": "ObjectId", "returnGeometry": "false",
+})
+# Bounded, CC0 occurrence samples. Preserve the query and source checksum per taxon.
+for taxon in (
+    "Megaptera novaeangliae", "Balaenoptera musculus intermedia", "Balaenoptera bonaerensis",
+    "Balaenoptera physalus", "Orcinus orca", "Leptonychotes weddellii", "Lobodon carcinophaga",
+    "Hydrurga leptonyx", "Mirounga leonina", "Arctocephalus gazella", "Aptenodytes forsteri",
+    "Pygoscelis adeliae", "Pygoscelis antarcticus", "Pygoscelis papua", "Aptenodytes patagonicus",
+    "Diomedea exulans", "Macronectes giganteus", "Dissostichus eleginoides", "Euphausia superba",
+):
+    SOURCES["species/" + taxon.replace(" ", "_") + ".json"] = "https://api.gbif.org/v1/occurrence/search?" + urlencode({
+        "scientificName": taxon, "decimalLatitude": "-90,-50", "hasCoordinate": "true",
+        "hasGeospatialIssue": "false", "occurrenceStatus": "PRESENT", "license": "CC0_1_0", "limit": 300,
+    })
 for chapter in [*(f"ch{i}" for i in range(1, 8)), "references", "annexes"]:
     SOURCES[f"mspglobal_2030/{chapter}.html"] = MSP + chapter + ".html"
 for region in ("east-pacific", "south-atlantic", "west-indian", "west-australia", "southwest-pacific"):
@@ -181,11 +199,15 @@ def main():
         write_json(ROOT / "apps/web/public/data/science/gibs_sensors.json", sensors)
     for row in rows:
         print(row["file"], row.get("error", row.get("bytes")))
+    index_products()
+
+
+def index_products():
     products = ROOT / "apps/web/public/data/science"
     index = {}
     for filename in ("gibs_sensors.json", "external_source_index.json", "natgeo_atlas_layers.json",
                      "ku_geophysics_3d.json", "gfs_wind_currents.json", "mspglobal_2030.json",
-                     "mapped_earth_migrations.json"):
+                     "mapped_earth_migrations.json", "spilhaus_atlas.json", "warehouse_topics.json"):
         product = products / filename
         if product.is_file():
             data = product.read_bytes()
