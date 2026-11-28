@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_utc": "2026-11-27T00:35:13.505592+00:00",
+  "generated_utc": "2026-11-28T23:42:16.822706+00:00",
   "catalog_source": "data/quantarctica/converted/manifest.json",
   "layers": [
     {
@@ -39,20 +39,20 @@
     },
     {
       "name": "bathymetry_contours",
-      "title": "Batimetría IBCSO v2 (Isobates SCAR/GEBCO)",
+      "title": "Isóbatas IBCSO v2",
       "theme": "Bathymetry",
-      "available": false,
-      "url": null,
-      "source_path": null,
-      "source": "Quantarctica local converted manifest; original provider must be checked per layer",
-      "source_crs": "UNKNOWN",
+      "available": true,
+      "url": "data/science/ibcso_isobaths_wgs84.geojson",
+      "source": "Dorschel et al. (2022), IBCSO v2, via Quantarctica 4 · CC BY 4.0",
+      "source_url": "https://doi.org/10.1594/PANGAEA.937574",
+      "source_crs": "EPSG:3031",
       "target_crs": "EPSG:4326",
-      "feature_count": 0,
-      "bytes": 0,
-      "sha256": null,
-      "license": "Unverified for this derivative; consult original dataset metadata before reuse",
-      "kind": "unavailable",
-      "reason": "No hash-verified web derivative in the conversion manifest"
+      "feature_count": 3751,
+      "bytes": 2079005,
+      "sha256": "a6c7a180116393be0beec61e963e5ef4f17637f3183c702b7a97b65d5843a164",
+      "license": "CC BY 4.0",
+      "kind": "derived_vector",
+      "reason": null
     },
     {
       "name": "aspa",
