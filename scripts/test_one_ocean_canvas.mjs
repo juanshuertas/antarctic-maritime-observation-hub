@@ -15,6 +15,15 @@ try {
   await page.getByRole('button',{name:/ESRI:54099/}).waitFor({timeout:8000});
   const sample=await page.getByRole('button',{name:/ESRI:54099/}).innerText();
   console.log('Map inspector',sample);assert.match(sample,/-74\.99°/);
+  assert.match(sample,/BedMachine/);
+  assert.match(sample,/AntGG2021/);
+  assert.match(sample,/COMNAP/);
+  const heat=page.locator('[title="Mapas de Calor"]');
+  await heat.click();
+  await page.getByRole('button',{name:/Concentración Sísmica|Seismic Concentration/i}).click();
+  await page.waitForFunction(()=>document.querySelector('canvas[data-heatmaps*="seismic_heatmap"]'));
+  if(await page.getByRole('button',{name:/Concentración Sísmica|Seismic Concentration/i}).isVisible()) await heat.click();
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
   await page.mouse.wheel(0,-120);
   await page.waitForFunction(()=>new URL(location.href).searchParams.get('z')==='1.88');
   await page.locator('section[aria-label="Spilhaus One-Ocean"] summary').click();

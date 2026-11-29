@@ -21,6 +21,7 @@
     "@deck.gl/maplibre": "9.4.0",
     "@mapbox/vector-tile": "3.0.0",
     "@turf/turf": "^7.4.0",
+    "@worldcoin/idkit": "4.6.0",
     "canvas-confetti": "^1.9.4",
     "cesium": "1.146.0",
     "framer-motion": "^13.4.0",

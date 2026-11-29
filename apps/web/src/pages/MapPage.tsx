@@ -429,6 +429,13 @@ export default function MapPage() {
   // 1) Un clic en el mapa abre la tarjeta del punto ("PUNTO DEL MAPA").
   // 2) La URL conserva el encuadre del mapa.
   const [spilhaus, setSpilhaus] = useState(true);
+  const previousLayers=useRef(workspace.activeLayers);
+  useEffect(()=>{
+    const current=workspace.activeLayers;
+    if(Object.keys(current).some(id=>current[id] && !previousLayers.current[id] && !id.includes('heatmap'))) setSpilhaus(false);
+    previousLayers.current=current;
+  },[workspace.activeLayers]);
+
   const englishCanvas = document.documentElement.lang.toLowerCase().startsWith('en');
   const [oceanPoint, setOceanPoint] = useState<{ lat: number; lon: number } | null>(null);
 
@@ -488,9 +495,7 @@ export default function MapPage() {
 
 
 
-  useEffect(() => {
-    if (Object.values(workspace.activeLayers || {}).some(Boolean)) setSpilhaus(false);
-  }, [workspace.activeLayers]);
+
 
   const activeThematicCount = Object.entries(workspace.activeLayers || {}).filter(
 
@@ -4517,7 +4522,7 @@ const activeSdgCount = useMemo(() => {
 
         />
         </div>
-        {spilhaus && <OneOceanCanvas english={englishCanvas}/>}
+        {spilhaus && <OneOceanCanvas english={englishCanvas} active={Object.keys(workspace.activeLayers).filter(k=>workspace.activeLayers[k])} month={migrationMonth} taxon={taxon}/>}
         <label className="absolute top-2 right-3 z-[230] rounded-full border border-cyan-800 bg-[#071923f5] px-3 py-1.5 text-xs text-white">
           <select aria-label={englishCanvas ? 'Projection' : 'Proyección'} className="bg-[#071923] text-white" value={spilhaus ? 'one-ocean' : activeMapMode==='GLOBE' ? 'globe' : 'classic'} onChange={e=>{
             if(e.target.value==='one-ocean'){setSpilhaus(true);setOceanPoint(null);}

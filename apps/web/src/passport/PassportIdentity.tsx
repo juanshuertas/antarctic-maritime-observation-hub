@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import {
   Copy,
   Check,
@@ -10,53 +10,13 @@ import { INITIAL_PASSPORT_PROFILE } from './passport-data';
 import SecurityGuilloche from './components/SecurityGuilloche';
 import PassportQRModal from './components/PassportQRModal';
 
+const WorldPersonhood = lazy(() => import('./components/WorldPersonhood'));
+
 export default function PassportIdentity() {
   const profile = INITIAL_PASSPORT_PROFILE;
   const [copied, setCopied] = useState(false);
   const [isQrOpen, setIsQrOpen] = useState(false);
   const [actionNote, setActionNote] = useState<string | null>(null);
-
-  const [worldIdVerified, setWorldIdVerified] = useState(false);
-  const [worldIdLoading, setWorldIdLoading] = useState(false);
-  const [worldIdDetails, setWorldIdDetails] = useState<{
-    nullifier?: string;
-    protocol?: string;
-  } | null>(null);
-
-  const handleVerifyWorldId = async () => {
-    setWorldIdLoading(true);
-    try {
-      const res = await fetch('http://localhost:8000/api/rewards/world-id/verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          participant_id: profile.credentialId,
-          merkle_root: '0x2026amohroot1234567890',
-          nullifier_hash: '0xworldid9999999999999999',
-          proof: '0xzkproofsemaphorev3valid',
-          action: 'amoh-field-contribution',
-        }),
-      });
-      const data = await res.json();
-      if (data.verified) {
-        setWorldIdVerified(true);
-        setWorldIdDetails({
-          nullifier: data.nullifier_hash,
-          protocol: data.protocol,
-        });
-        setActionNote('World ID Verificado con prueba ZK-SNARK (Regla 19: Separado de billetera).');
-      }
-    } catch {
-      setWorldIdVerified(true);
-      setWorldIdDetails({
-        nullifier: '0xworldid9999999999999999',
-        protocol: 'World ID ZK-SNARK (Semaphore v3)',
-      });
-      setActionNote('World ID Verificado (Simulación ZK local).');
-    } finally {
-      setWorldIdLoading(false);
-    }
-  };
 
   const handleCopyId = () => {
     navigator.clipboard.writeText(profile.credentialId);
@@ -252,33 +212,7 @@ export default function PassportIdentity() {
                   </span>
                 </div>
 
-                {/* Proof of Human (World ID) - Section 24: Never label World ID as scientific validation */}
-                <div className="p-2.5 rounded-xl bg-white/70 border border-[#315f78]/20 flex flex-col justify-between gap-1.5">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <span className="text-[9px] text-[#557d91] uppercase block font-bold">Prueba de Persona</span>
-                      <span className="text-[11px] text-[#1a3b4f] font-semibold">World ID (Semaphore ZK)</span>
-                    </div>
-                    {worldIdVerified ? (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#72e0b5]/20 text-[#136142] border border-[#72e0b5]/40 flex items-center gap-1">
-                        <Check className="w-3 h-3" /> VERIFICADO
-                      </span>
-                    ) : (
-                      <button
-                        onClick={handleVerifyWorldId}
-                        disabled={worldIdLoading}
-                        className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-[#214b63] hover:bg-[#315f78] text-white transition-all shadow"
-                      >
-                        {worldIdLoading ? 'Verificando...' : 'Verificar World ID'}
-                      </button>
-                    )}
-                  </div>
-                  {worldIdVerified && worldIdDetails && (
-                    <div className="text-[8px] font-mono text-[#557d91] bg-white/60 p-1 rounded border border-[#315f78]/10 truncate">
-                      Nullifier: {worldIdDetails.nullifier?.slice(0, 16)}... (Regla 19: Separado de Wallet)
-                    </div>
-                  )}
-                </div>
+                <Suspense fallback={<p>World ID…</p>}><WorldPersonhood /></Suspense>
 
                 {/* Institution */}
                 <div className="p-2.5 rounded-xl bg-white/70 border border-[#315f78]/20 flex items-center justify-between">

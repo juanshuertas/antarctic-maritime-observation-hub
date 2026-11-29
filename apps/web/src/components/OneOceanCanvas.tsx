@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import './one-ocean.css';
+import { drawHeat, inspectFields, type PolarScience } from './spilhaus-science';
 
 type XY = [number, number];
 type Track = [string, number, number][];
@@ -57,13 +58,13 @@ function project(nav: Int16Array,n:number,half:number,lon:number,lat:number):XY 
   return [x,y];
 }
 
-export default function OneOceanCanvas({english}:{english:boolean}) {
+export default function OneOceanCanvas({english, active, month, taxon}:{english:boolean;active:string[];month:number;taxon:string}) {
   const canvas=useRef<HTMLCanvasElement>(null);
   const [track,setTrack]=useState(''),[flow,setFlow]=useState(false),[z,setZ]=useState(0),[contours,setContours]=useState(false);
   const [names,setNames]=useState<string[]>([]),[detail,setDetail]=useState(''),[failed,setFailed]=useState(false);
   const [day,setDay]=useState(0),[playing,setPlaying]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches),[speed,setSpeed]=useState(1);
   const [routes,setRoutes]=useState(true);
-  const candidates=useRef<Record<string,string|null>>({});
+  const candidates=useRef<PolarScience["hypotheses"]>({});
   const observedDays=useRef<Record<string,Set<number>>>({});
   const today=new Intl.DateTimeFormat(english?'en-GB':'es-CO',{month:'short',day:'numeric',timeZone:'UTC'}).format(yearStart+day*dayMs);
   useEffect(()=>{
@@ -79,8 +80,8 @@ export default function OneOceanCanvas({english}:{english:boolean}) {
       if(dates.has(next)){setDay(next);return;}
     }
   };
-  const opts=useRef({track,flow,z,contours,day,routes});
-  useEffect(()=>{opts.current={track,flow,z,contours,day,routes};},[track,flow,z,contours,day,routes]);
+  const opts=useRef({track,flow,z,contours,day,routes,active,month,taxon});
+  useEffect(()=>{opts.current={track,flow,z,contours,day,routes,active,month,taxon};},[track,flow,z,contours,day,routes,active,month,taxon]);
   useEffect(()=>{
     const el=canvas.current!, ctx=el.getContext('2d');
     if(!ctx) return;
@@ -88,15 +89,20 @@ export default function OneOceanCanvas({english}:{english:boolean}) {
     const get=async(name:string)=>{const r=await fetch(base+name,{signal:abort.signal});if(!r.ok)throw Error(name);return r;};
     let cleanup=()=>{};
     async function start(){
-      const [data,atlas,bytes,img,relief,isobaths]=await Promise.all([
+      const [data,atlas,bytes,img,relief,isobaths,science,fieldBytes]=await Promise.all([
         get('one_ocean_canvas.json?v=annual-1').then(r=>r.json() as Promise<Data>),
         get('spilhaus_atlas.json').then(r=>r.json() as Promise<Atlas>),
         get('one_ocean_nav.bin').then(r=>r.arrayBuffer()),
         get('one_ocean_land.png').then(r=>r.blob()).then(b=>createImageBitmap(b)),
         get('one_ocean_relief.png').then(r=>r.blob()).then(b=>createImageBitmap(b)),
         get('one_ocean_isobaths.json').then(r=>r.json() as Promise<XY[][]>),
+        get("spilhaus_fields.json").then(r=>r.json() as Promise<PolarScience>),
+        get("spilhaus_fields.bin").then(r=>r.arrayBuffer()),
       ]);
       if(abort.signal.aborted){img.close();relief.close();return;}
+      const fields=new Int16Array(fieldBytes);
+      const overlay=document.createElement("canvas");
+      let overlayKey="";
       const depthLines=new Path2D();
       for(const part of isobaths) part.forEach(([x,y],i)=>i?depthLines.lineTo(x,y):depthLines.moveTo(x,y));
       const nav=new Int16Array(bytes),{half,nodes}=data;
@@ -120,15 +126,15 @@ export default function OneOceanCanvas({english}:{english:boolean}) {
         dates[id]=new Set(points.map(([d])=>annualDay(d)));
         for(const d of dates[id])dates['*'].add(d);
       }
-      observedDays.current=dates;candidates.current=data.corridorCandidates;
+      observedDays.current=dates;candidates.current=science.hypotheses;
       read();setNames(Object.keys(data.tracks).sort());
       const lines=Object.entries(atlas.layers).map(([name,parts])=>{
         const path=new Path2D(); for(const part of parts)part.forEach(([x,y],i)=>i?path.lineTo(x,y):path.moveTo(x,y));return {name,path};
       });
       const xy=(x:number,y:number):XY=>[w/2+(x-center[0])*scale,h/2-(y-center[1])*scale];
       function draw(time:number){
-        const {track,flow,z,contours,day,routes}=opts.current;
-        const key=track+'|'+flow+'|'+z+'|'+contours+'|'+day+'|'+routes;
+        const {track,flow,z,contours,day,routes,active,month,taxon}=opts.current;
+        const key=track+'|'+flow+'|'+z+'|'+contours+'|'+day+'|'+routes+'|'+active.join(',')+'|'+month+'|'+taxon;
         if(dirty||key!==previous||flow){
           const c=ctx!; previous=key;dirty=false;w=el.clientWidth;h=el.clientHeight;
           const dpr=Math.min(window.devicePixelRatio||1,3);
@@ -158,6 +164,14 @@ export default function OneOceanCanvas({english}:{english:boolean}) {
               c.closePath();c.fill();
             }
           }
+          const heatKey=JSON.stringify([center,zoom,w,h,active,month,taxon]);
+          if(heatKey!==overlayKey){
+            overlayKey=heatKey;
+            overlay.width=w;overlay.height=h;
+            drawHeat(overlay.getContext('2d')!,science,active,month,taxon,xy,w,h);
+            el.dataset.heatmaps=active.filter(k=>k in science.layers).join(',');
+          }
+          if(w && h)c.drawImage(overlay,0,0);
           function segment(ax:number,ay:number,bx:number,by:number,color:string,phase:number){
             const a=xy(ax,ay),b=xy(bx,by);c.strokeStyle=color;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();
             c.fillStyle=color;c.beginPath();c.arc(a[0]+(b[0]-a[0])*phase,a[1]+(b[1]-a[1])*phase,1.7,0,2*Math.PI);c.fill();
@@ -196,7 +210,7 @@ export default function OneOceanCanvas({english}:{english:boolean}) {
               const [iso,x,y]=points[i], [prev,a,b]=points[i-1];
               const age=(day-annualDay(iso)+365)%365;
               if(age>20 || Date.parse(iso)-Date.parse(prev)!==dayMs || Math.hypot(x-a,y-b)>=1000000)continue;
-              c.globalAlpha=1-age/22;segment(a,b,x,y,colors[data.corridorCandidates[id] ?? ''] ?? '#eff6ff',1);c.globalAlpha=1;
+              c.globalAlpha=1-age/22;segment(a,b,x,y,colors[science.hypotheses[id]?.[0] ?? ''] ?? '#eff6ff',1);c.globalAlpha=1;
             }
           }
         }
@@ -208,9 +222,8 @@ export default function OneOceanCanvas({english}:{english:boolean}) {
       const up=(e:PointerEvent)=>{if(!drag || drag.id!==e.pointerId)return;
         if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4){
           const rect=el.getBoundingClientRect(),x=center[0]+(e.clientX-rect.left-w/2)/scale,y=center[1]-(e.clientY-rect.top-h/2)/scale;
-          const geo=geography(nav,nodes,half,x,y);let nearest:number[]|undefined,dist=75000;
-          for(const p of atlas.terrain.samples){const d=Math.hypot(p[0]-x,p[1]-y);if(d<dist){dist=d;nearest=p;}}
-          setDetail(geo ? geo[1].toFixed(2)+'°, '+geo[0].toFixed(2)+'° · ESRI:54099 '+Math.round(x)+', '+Math.round(y)+' m · '+(nearest?'IBCSO v2 '+nearest[2]+' m ('+(dist/1000).toFixed(1)+' km) · '+(english?'Slope ':'Pendiente ')+nearest[3]+'°':english?'No nearby depth sample':'Sin muestra batimétrica próxima'):'');
+          const geo=geography(nav,nodes,half,x,y);const result=inspectFields(science,fields,x,y,english,geo);
+          setDetail(geo ? geo[1].toFixed(2)+'°, '+geo[0].toFixed(2)+'° · ESRI:54099 '+Math.round(x)+', '+Math.round(y)+' m · '+(result || (english?'Outside sampled coverage':'Fuera de la cobertura muestreada')):'');
         } else save(); drag=null;
       };
       const cancel=()=>{drag=null;};
@@ -229,7 +242,8 @@ export default function OneOceanCanvas({english}:{english:boolean}) {
     <div className="one-ocean-hud"><details className="ocean-glass ocean-settings">
       <summary>{english?'Ocean layers':'Capas oceánicas'}</summary>
       <label className="block py-2">RAATD · {english?'Whales':'Ballenas'} <select value={track} onChange={e=>setTrack(e.target.value)}><option value="">—</option><option value="*">{english?'All tracks':'Todos los recorridos'}</option>{names.map(n=><option key={n}>{n}</option>)}</select></label>
-      {track && track!=='*' && <small className="block">{english?'Spatial corridor match':'Coincidencia espacial con el corredor'} · {candidates.current[track] ?? (english?'Undetermined':'Indeterminada')}</small>}
+      {track && track!=='*' && <small className="block">{english?'Feeding sector hypothesis':'Hipótesis por sector de alimentación'} · {candidates.current[track]?.[0] ?? (english?'Undetermined':'Indeterminada')}</small>}
+      {candidates.current[track] && <small className="block">{candidates.current[track][1]}/{candidates.current[track][2]} · {english?'Net track bearing':'Rumbo neto observado'} {candidates.current[track][3] ?? '—'}°</small>}
       <label className="block"><input type="checkbox" checked={flow} onChange={e=>setFlow(e.target.checked)}/> Open-Meteo · {english?'Currents':'Corrientes'} · 2026-11-28 UTC</label>
       <label className="block"><input type="checkbox" checked={contours} onChange={e=>setContours(e.target.checked)}/> IBCSO v2 · {english?"Depth contours":"Isóbatas"} (500–4.000 m)</label>
       <label className="block py-2">IBCSO v2 · Z ×{z} <input type="range" min="0" max="100" value={z} onChange={e=>setZ(Number(e.target.value))}/></label>
