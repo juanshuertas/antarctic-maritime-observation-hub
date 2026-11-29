@@ -69,7 +69,7 @@ export function inspectFields(data:PolarScience, bytes:Int16Array,x:number,y:num
       const km=12742*Math.asin(Math.sqrt(Math.min(1,chord)));
       if(km<nearest){nearest=km;name=label;}
     }
-    if(name)result.push(network+' · '+name+' · '+Math.round(nearest)+' km');
+    if(name)result.push((network==='ASPA' ? (en?'ASPA reference centre':'Centro de referencia ASPA') : network)+' · '+name+' · '+Math.round(nearest)+' km');
   }
   return result.join(' · ');
 }

@@ -7,6 +7,7 @@ on:
       - 'apps/web/**'
       - 'research/olea_catalog/field_ground_truth/**'
       - 'scripts/ingest_field_observations.py'
+      - 'scripts/build_spilhaus_context.py'
       - 'packages/contracts/**'
       - 'services/backend/app/**'
       - 'services/backend/scripts/export_api_static.py'
@@ -47,6 +48,8 @@ jobs:
         run: pnpm assets:web
       - name: Build reviewed field observations
         run: python scripts/ingest_field_observations.py
+      - name: Build protected-area and feeding-sector context
+        run: python scripts/build_spilhaus_context.py
       - name: Verify Quantarctica web catalog
         run: python scripts/sync_quantarctica_online.py --check
       - name: Verify environmental heatmaps
