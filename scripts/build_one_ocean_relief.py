@@ -62,9 +62,16 @@ def build(source, public):
         ok=np.isfinite(z)&(z<0)
         t=np.clip(1+z[ok]/5500,0,1)
         shade=np.clip(np.nan_to_num((gy[row,col]-gx[row,col])[ok])*5,-0.4,0.4)+1
-        rgb=np.column_stack((12+36*t,56+104*t,104+82*t))*shade[:,None]
+        stops=np.array([[7,24,43],[18,72,114],[40,120,168]])
+        rgb=np.column_stack([np.interp(t,[0,.5,1],channel) for channel in stops.T])*shade[:,None]
         surface[i,np.flatnonzero(valid)[ok],:3]=rgb.clip(0,255).astype(np.uint8)
         surface[i,np.flatnonzero(valid)[ok],3]=255
+    # Blend the survey boundary into the global ocean, preserving the land mask.
+    from scipy.ndimage import distance_transform_edt
+    covered = surface[:, :, 3] > 0
+    feather = np.minimum(distance_transform_edt(covered) / 14, 1)
+    ocean = np.array(Image.open(science / "one_ocean_land.png")) == 1
+    surface[:, :, 3] = np.round(255 * feather * ocean).astype(np.uint8)
     Image.fromarray(surface).save(science/"one_ocean_relief.png",optimize=True)
 
 

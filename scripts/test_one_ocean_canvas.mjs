@@ -18,6 +18,17 @@ try {
   await page.mouse.wheel(0,-120);
   await page.waitForFunction(()=>new URL(location.href).searchParams.get('z')==='1.88');
   await page.locator('section[aria-label="Spilhaus One-Ocean"] summary').click();
+  const hud=page.locator('.one-ocean-hud');
+  const day=hud.locator('.ocean-clock input');
+  await day.fill('364');
+  assert.match(await hud.locator('.ocean-clock strong').innerText(),/31/);
+  await hud.getByRole('button',{name:/^(Fast|Rápido)$/}).click();
+  await hud.getByRole('button',{name:/^(Play|Reproducir)$/}).click();
+  await page.waitForFunction(()=>Number(document.querySelector('.ocean-clock input').value)<40);
+  await hud.getByRole('button',{name:/^(Pause|Pausar)$/}).click();
+  assert.equal(await hud.locator('.ocean-key span').count(),5);
+  assert.equal(await hud.locator('.ocean-months span').count(),12);
+  await hud.getByRole('button',{name:/Skip to next|Saltar a la/}).click();
   const whale=page.locator('section[aria-label="Spilhaus One-Ocean"] select');
   assert.ok(await whale.locator('option').count()>3);await whale.selectOption('*');
   await page.locator('section[aria-label="Spilhaus One-Ocean"] input[type="checkbox"]').first().check();

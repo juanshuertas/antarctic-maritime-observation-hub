@@ -1,14 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 
+import './one-ocean.css';
+
 type XY = [number, number];
 type Track = [string, number, number][];
 interface Data {
-  half: number; nodes: number; tracks: Record<string, Track>;
+  terrainFaces: number[][]; corridorCandidates: Record<string,string|null>; schematicRoutes: Record<string, XY[]>; half: number; nodes: number; tracks: Record<string, Track>;
   currents: [number, number, number, number, string, number][];
 }
 interface Atlas { layers: Record<string, XY[][]>; terrain: { samples: number[][] } }
 const base = import.meta.env.BASE_URL + 'data/science/';
 const pole: XY = [-166880,-3341388];
+const colors: Record<string,string> = { A:'#38BDF8', G:'#2DD4BF', C:'#F59E0B', D:'#FB7185', 'E/F':'#A78BFA' };
+const regions: [string,number,number][] = [
+  ['SOUTH AMERICA',-59,-16], ['NORTH AMERICA',-103,42], ['AFRICA',22,4], ['EUROPE',22,53],
+  ['INDIA',79,22], ['ASIA',94,50], ['ALASKA',-151,64], ['ANTARCTICA',44,-82],
+];
+const dayMs=86400000;
+const yearStart=Date.UTC(2001,0,1);
+function annualDay(iso:string) {
+  const month=Number(iso.slice(5,7)), day=Number(iso.slice(8,10));
+  return (Date.UTC(2001,month-1,month===2?Math.min(28,day):day)-yearStart)/dayMs;
+}
 const radians = Math.PI / 180;
 
 function geography(nav: Int16Array, n: number, half: number, x: number, y: number): XY | null {
@@ -48,8 +61,26 @@ export default function OneOceanCanvas({english}:{english:boolean}) {
   const canvas=useRef<HTMLCanvasElement>(null);
   const [track,setTrack]=useState(''),[flow,setFlow]=useState(false),[z,setZ]=useState(0),[contours,setContours]=useState(false);
   const [names,setNames]=useState<string[]>([]),[detail,setDetail]=useState(''),[failed,setFailed]=useState(false);
-  const opts=useRef({track,flow,z,contours});
-  useEffect(()=>{opts.current={track,flow,z,contours};},[track,flow,z,contours]);
+  const [day,setDay]=useState(0),[playing,setPlaying]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches),[speed,setSpeed]=useState(1);
+  const [routes,setRoutes]=useState(true);
+  const candidates=useRef<Record<string,string|null>>({});
+  const observedDays=useRef<Record<string,Set<number>>>({});
+  const today=new Intl.DateTimeFormat(english?'en-GB':'es-CO',{month:'short',day:'numeric',timeZone:'UTC'}).format(yearStart+day*dayMs);
+  useEffect(()=>{
+    if(!playing)return;
+    const timer=window.setInterval(()=>setDay(d=>(d+1)%365),500/speed);
+    return ()=>clearInterval(timer);
+  },[playing,speed]);
+  const skip=()=>{
+    const dates=observedDays.current[track || '*'];
+    if(!dates?.size)return;
+    for(let offset=7;offset<372;offset++){
+      const next=(day+offset)%365;
+      if(dates.has(next)){setDay(next);return;}
+    }
+  };
+  const opts=useRef({track,flow,z,contours,day,routes});
+  useEffect(()=>{opts.current={track,flow,z,contours,day,routes};},[track,flow,z,contours,day,routes]);
   useEffect(()=>{
     const el=canvas.current!, ctx=el.getContext('2d');
     if(!ctx) return;
@@ -83,41 +114,88 @@ export default function OneOceanCanvas({english}:{english:boolean}) {
         url.searchParams.set('c',geo[1].toFixed(4)+','+geo[0].toFixed(4));
         url.searchParams.set('z',zoom.toFixed(2));history.replaceState(history.state,'',url);
       }
+      const labels=regions.map(([name,lon,lat])=>({name,point:project(nav,nodes,half,lon,lat)}));
+      const dates:Record<string,Set<number>>={'*':new Set()};
+      for(const [id,points] of Object.entries(data.tracks)){
+        dates[id]=new Set(points.map(([d])=>annualDay(d)));
+        for(const d of dates[id])dates['*'].add(d);
+      }
+      observedDays.current=dates;candidates.current=data.corridorCandidates;
       read();setNames(Object.keys(data.tracks).sort());
       const lines=Object.entries(atlas.layers).map(([name,parts])=>{
         const path=new Path2D(); for(const part of parts)part.forEach(([x,y],i)=>i?path.lineTo(x,y):path.moveTo(x,y));return {name,path};
       });
       const xy=(x:number,y:number):XY=>[w/2+(x-center[0])*scale,h/2-(y-center[1])*scale];
       function draw(time:number){
-        const {track,flow,z,contours}=opts.current;
-        const key=track+'|'+flow+'|'+z+'|'+contours;
-        if(dirty||key!==previous||flow||track){
+        const {track,flow,z,contours,day,routes}=opts.current;
+        const key=track+'|'+flow+'|'+z+'|'+contours+'|'+day+'|'+routes;
+        if(dirty||key!==previous||flow){
           const c=ctx!; previous=key;dirty=false;w=el.clientWidth;h=el.clientHeight;
           const dpr=Math.min(window.devicePixelRatio||1,3);
           if(el.width!==Math.round(w*dpr)||el.height!==Math.round(h*dpr)){el.width=Math.round(w*dpr);el.height=Math.round(h*dpr);}
-          scale=Math.min(w,h)/(2*half)*2**(zoom-1.63);
-          c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#05111b';c.fillRect(0,0,w,h);
+          scale=Math.max(w,h)/(2*half)*2**(zoom-1.63);
+          c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#07182b';c.fillRect(0,0,w,h);
           const [left,top]=xy(-half,half);
           c.drawImage(img,left,top,2*half*scale,2*half*scale);
           c.drawImage(relief,left,top,2*half*scale,2*half*scale);
           c.save();c.translate(w/2-center[0]*scale,h/2+center[1]*scale);c.scale(scale,-scale);
-          for(const {name,path} of lines){c.strokeStyle=name.includes('graticules')?'#71c4d64a':name.includes('ice')?'#defaff':'#b4ceca';c.lineWidth=(name.includes('graticules')?.6:1)/scale;c.stroke(path);}
+          for(const {name,path} of lines){c.strokeStyle=name.includes('graticules')?'rgba(148,197,233,.08)':name.includes('ice')?'#86b6cc55':'rgba(56,189,248,.22)';c.lineWidth=(name.includes('graticules')?.6:1)/scale;c.stroke(path);}
           if(contours){c.strokeStyle='#b4efff99';c.lineWidth=.65/scale;c.stroke(depthLines);}
           c.restore();
-          if(z) for(const p of atlas.terrain.samples){
-            const [x,y]=xy(p[0],p[1]); const height=p[2]*scale*z;
-            c.strokeStyle=p[2]<0?'#68cbdb99':'#edfaff';c.beginPath();c.moveTo(x,y);c.lineTo(x,y-height);c.stroke();
+          if(z){
+            // Connect measured grid neighbors, leaving unsampled areas open.
+            const samples=atlas.terrain.samples;
+            for(const face of data.terrainFaces){
+              const sample=samples[face[0]];
+              const depth=Math.max(0,Math.min(1,1+sample[2]/5500));
+              const light=Math.min(1.25,Math.max(.75,1+12*(sample[7]-sample[8])));
+              c.fillStyle=`rgb(${Math.round((9+29*depth)*light)},${Math.round((40+75*depth)*light)},${Math.round((67+94*depth)*light)})`;
+              c.beginPath();
+              face.forEach((index,i)=>{
+                const [px,py,bed]=samples[index], [x,y]=xy(px,py+bed*z);
+                if(i)c.lineTo(x,y);else c.moveTo(x,y);
+              });
+              c.closePath();c.fill();
+            }
           }
           function segment(ax:number,ay:number,bx:number,by:number,color:string,phase:number){
             const a=xy(ax,ay),b=xy(bx,by);c.strokeStyle=color;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();
             c.fillStyle=color;c.beginPath();c.arc(a[0]+(b[0]-a[0])*phase,a[1]+(b[1]-a[1])*phase,1.7,0,2*Math.PI);c.fill();
           }
+          c.save();
+          c.font='600 10px system-ui';c.textAlign='center';
+          const placed:XY[]=[];
+          for(const {name,point} of labels){
+            const [x,y]=xy(...point);
+            if(x<35||x>w-35||y<14||y>h-14||placed.some(([a,b])=>Math.abs(a-x)<75&&Math.abs(b-y)<15))continue;
+            placed.push([x,y]);c.fillStyle='#96b8c9';c.fillText(name,x,y);
+          }
+          c.restore();
+          if(routes){
+            // A seasonal illustration, independent of the observation timestamps.
+            const progress=day<119?0:day<196?(day-119)/77:day<244?1:day<305?1-(day-244)/61:0;
+            for(const [stock,path] of Object.entries(data.schematicRoutes)){
+              const index=Math.round(progress*(path.length-1)), direction=day>=244?-1:1;
+              const head=xy(...path[index]);
+              c.save();c.lineWidth=1.4;c.strokeStyle=colors[stock];
+              for(let age=1;age<=18;age++){
+                const i=index-(age-1)*direction,j=i-direction;
+                if(!path[i]||!path[j]||Math.hypot(path[i][0]-path[j][0],path[i][1]-path[j][1])>1000000)break;
+                c.globalAlpha=(1-age/19)*.9;c.beginPath();c.moveTo(...xy(...path[i]));c.lineTo(...xy(...path[j]));c.stroke();
+              }
+              c.globalAlpha=1;c.fillStyle=colors[stock];c.beginPath();c.arc(...head,3,0,Math.PI*2);c.fill();
+              if(stock==='G'){const end=xy(...path[path.length-1]);c.strokeRect(end[0]-3,end[1]-3,6,6);c.font='11px system-ui';c.fillText('Colombia',end[0]+7,end[1]);}
+              c.restore();
+            }
+          }
           if(flow) for(const [x,y,u,v,,speed] of data.currents)segment(x,y,u,v,'#62e6db',(time*speed/6000)%1);
           for(const [id,points] of Object.entries(data.tracks)){
             if(track!=='*' && id!==track)continue;
             for(let i=1;i<points.length;i++){
-              const [day,x,y]=points[i], [prev,a,b]=points[i-1];
-              if(Date.parse(day)-Date.parse(prev)===86400000 && Math.hypot(x-a,y-b)<1000000)segment(a,b,x,y,'#ffc56d',(time/4000)%1);
+              const [iso,x,y]=points[i], [prev,a,b]=points[i-1];
+              const age=(day-annualDay(iso)+365)%365;
+              if(age>20 || Date.parse(iso)-Date.parse(prev)!==dayMs || Math.hypot(x-a,y-b)>=1000000)continue;
+              c.globalAlpha=1-age/22;segment(a,b,x,y,colors[data.corridorCandidates[id] ?? ''] ?? '#eff6ff',1);c.globalAlpha=1;
             }
           }
         }
@@ -147,14 +225,25 @@ export default function OneOceanCanvas({english}:{english:boolean}) {
   },[english]);
   return <section className="absolute inset-0 bg-[#05111b]" aria-label="Spilhaus One-Ocean">
     <canvas ref={canvas} tabIndex={0} aria-label="Spilhaus One-Ocean ESRI:54099" className="block w-full h-full touch-none cursor-grab"/>
-    <div className="absolute left-3 bottom-24 flex max-w-[80vw] flex-col gap-2"><details className="order-2 rounded-xl bg-[#071923ef] px-3 py-2 text-xs text-white">
+    <div className="one-ocean-hud"><details className="ocean-glass ocean-settings">
       <summary>{english?'Ocean layers':'Capas oceánicas'}</summary>
       <label className="block py-2">RAATD · {english?'Whales':'Ballenas'} <select value={track} onChange={e=>setTrack(e.target.value)}><option value="">—</option><option value="*">{english?'All tracks':'Todos los recorridos'}</option>{names.map(n=><option key={n}>{n}</option>)}</select></label>
+      {track && track!=='*' && <small className="block">{english?'Spatial corridor match':'Coincidencia espacial con el corredor'} · {candidates.current[track] ?? (english?'Undetermined':'Indeterminada')}</small>}
       <label className="block"><input type="checkbox" checked={flow} onChange={e=>setFlow(e.target.checked)}/> Open-Meteo · {english?'Currents':'Corrientes'} · 2026-11-28 UTC</label>
       <label className="block"><input type="checkbox" checked={contours} onChange={e=>setContours(e.target.checked)}/> IBCSO v2 · {english?"Depth contours":"Isóbatas"} (500–4.000 m)</label>
       <label className="block py-2">IBCSO v2 · Z ×{z} <input type="range" min="0" max="100" value={z} onChange={e=>setZ(Number(e.target.value))}/></label>
-      <small>Natural Earth · RAATD / Quantarctica · IBCSO v2</small>
+      <label className="block"><input type="checkbox" checked={routes} onChange={e=>setRoutes(e.target.checked)}/> {english?'Illustrative seasonal corridors':'Corredores estacionales ilustrativos'}</label>
+      <div className="ocean-key">{Object.entries(colors).map(([stock,color])=><span key={stock} style={{color}}>● {stock}</span>)}</div>
+      <button type="button" onClick={skip}>{english?'Skip to next week with observations':'Saltar a la próxima semana con observaciones'}</button>
+      <small className="block">Natural Earth · RAATD / Quantarctica · IBCSO v2</small>
     </details>
+    <div className="ocean-glass ocean-clock">
+      <div className="ocean-row"><button aria-label={playing?(english?'Pause':'Pausar'):(english?'Play':'Reproducir')} onClick={()=>setPlaying(!playing)}>{playing?'Ⅱ':'▶'}</button>
+      <strong>{today}</strong><span>{english?'Seasonal cycle':'Ciclo estacional'}</span>
+      {[.5,1,4].map((v,i)=><button key={v} aria-pressed={speed===v} onClick={()=>setSpeed(v)}>{(english?['Slow','Steady','Fast']:['Lento','Continuo','Rápido'])[i]}</button>)}</div>
+      <input aria-label={english?'Day of year':'Día del año'} type="range" min="0" max="364" value={day} onChange={e=>{setPlaying(false);setDay(Number(e.target.value));}}/>
+      <div className="ocean-months" aria-hidden="true">{(english?'JFMAMJJASOND':'EFMAMJJASOND').split('').map((m,i)=><span key={i}>{m}</span>)}</div>
+    </div>
     {(failed||detail)&&<button onClick={()=>setDetail('')} className="order-1 max-w-sm rounded-lg bg-[#06171e] p-3 text-xs text-white" aria-live="polite">{failed?(english?'Atlas unavailable':'Atlas no disponible'):detail+' ×'}</button>}
     </div>
   </section>;

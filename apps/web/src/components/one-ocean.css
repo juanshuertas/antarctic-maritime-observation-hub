@@ -1,0 +1,19 @@
+.one-ocean-hud {
+  position:absolute; left:max(12px,env(safe-area-inset-left)); bottom:5rem;
+  width:min(23rem,calc(100% - 24px)); max-height:calc(100% - 10rem);
+  display:flex; flex-flow:column; gap:6px; overflow:auto; color:#e8f3fa; font:12px/1.45 system-ui,sans-serif;
+}
+.ocean-glass {background:rgba(8,15,26,.82);backdrop-filter:blur(14px);border:1px solid rgba(56,189,248,.24);border-radius:14px;padding:8px 12px}
+.ocean-settings summary,.ocean-clock button,.ocean-settings button {cursor:pointer}
+.ocean-settings summary {color:#a6daeb}
+.ocean-settings select {background:#0c2435;max-width:58%}
+.ocean-row,.ocean-months,.ocean-key {display:flex;align-items:center;justify-content:space-between;gap:4px}
+.ocean-row strong {color:#2dd4bf;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ocean-row button {padding:3px 5px;border-radius:8px}
+.ocean-row button[aria-pressed=true],.ocean-row button:first-child {color:#38bdf8;background:#163248}
+.ocean-clock input {width:100%;accent-color:#2dd4bf;display:block;margin:6px 0 0}
+.ocean-months,.ocean-key {font-size:10px;color:#b1cad8}
+.ocean-key {justify-content:flex-start;gap:12px}
+.ocean-settings small {color:#a9c1ce;margin-top:4px}
+@media(max-height:550px){.one-ocean-hud{bottom:3.8rem;max-height:calc(100% - 7rem)}}
+
