@@ -13,6 +13,7 @@ const Explore = lazy(() => import('./pages/Explore'));
 const Observations = lazy(() => import('./pages/Observations'));
 const ReviewMatch = lazy(() => import('./pages/ReviewMatch'));
 const Governance = lazy(() => import('./pages/Governance'));
+const FieldFly = lazy(() => import('./pages/FieldFly'));
 const MobileContribute = lazy(() => import('./pages/MobileContribute'));
 const DesignSystem = lazy(() => import('./pages/DesignSystem'));
 const Credits = lazy(() => import('./pages/Credits'));
@@ -153,6 +154,7 @@ export default function App() {
           <Route path="/governance" element={<Governance />} />
           <Route path="/overview" element={<Overview />} />
           {/* Standalone — no AppShell chrome, this is what the QR code opens on a phone. */}
+          <Route path="/fieldfly" element={<FieldFly />} />
           <Route path="/contribute" element={<MobileContribute />} />
           <Route path="/field/device-test" element={<DeviceTestPage />} />
           <Route path="/device-test" element={<Navigate to="/field/device-test" replace />} />

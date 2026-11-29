@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'apps/web/**'
+      - 'research/olea_catalog/field_ground_truth/**'
+      - 'scripts/ingest_field_observations.py'
       - 'packages/contracts/**'
       - 'services/backend/app/**'
       - 'services/backend/scripts/export_api_static.py'
@@ -43,6 +45,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Import static public assets
         run: pnpm assets:web
+      - name: Build reviewed field observations
+        run: python scripts/ingest_field_observations.py
       - name: Verify Quantarctica web catalog
         run: python scripts/sync_quantarctica_online.py --check
       - name: Verify environmental heatmaps
@@ -107,6 +111,8 @@ jobs:
             mkdir -p "pages/olea/$(dirname "$route")"
             cp dist-pages-olea/index.html "pages/olea/$route"
           done < "$RUNNER_TEMP/olea-routes.txt"
+          mkdir -p pages/olea/fieldfly
+          cp dist-pages-olea/index.html pages/olea/fieldfly/index.html
           cp dist-pages-olea/index.html pages/olea/404.html
           test -s pages/olea/index.html
           test -s pages/olea/observatory/index.html

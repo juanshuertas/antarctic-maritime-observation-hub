@@ -1,0 +1,19 @@
+name: Validate field observations
+on:
+  pull_request:
+    paths:
+      - 'research/olea_catalog/field_ground_truth/**'
+      - 'scripts/ingest_field_observations.py'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python scripts/ingest_field_observations.py
