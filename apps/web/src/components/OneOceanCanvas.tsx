@@ -63,6 +63,7 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
   const [track,setTrack]=useState(''),[flow,setFlow]=useState(false),[z,setZ]=useState(0),[contours,setContours]=useState(false);
   const [names,setNames]=useState<string[]>([]),[detail,setDetail]=useState(''),[failed,setFailed]=useState(false);
   const [day,setDay]=useState(0),[playing,setPlaying]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches),[speed,setSpeed]=useState(1);
+  const [field,setField]=useState(false);
   const [routes,setRoutes]=useState(true);
   const candidates=useRef<PolarScience["hypotheses"]>({});
   const observedDays=useRef<Record<string,Set<number>>>({});
@@ -80,8 +81,8 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       if(dates.has(next)){setDay(next);return;}
     }
   };
-  const opts=useRef({track,flow,z,contours,day,routes,active,month,taxon});
-  useEffect(()=>{opts.current={track,flow,z,contours,day,routes,active,month,taxon};},[track,flow,z,contours,day,routes,active,month,taxon]);
+  const opts=useRef({track,flow,z,contours,day,routes,field,active,month,taxon});
+  useEffect(()=>{opts.current={track,flow,z,contours,day,routes,field,active,month,taxon};},[track,flow,z,contours,day,routes,field,active,month,taxon]);
   useEffect(()=>{
     const el=canvas.current!, ctx=el.getContext('2d');
     if(!ctx) return;
@@ -120,6 +121,12 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
         url.searchParams.set('c',geo[1].toFixed(4)+','+geo[0].toFixed(4));
         url.searchParams.set('z',zoom.toFixed(2));history.replaceState(history.state,'',url);
       }
+      type FieldPoint={id:string;geometry:{coordinates:XY};properties:{source:string}};
+      let stations:{id:string;source:string;point:XY}[]=[];
+      get('../field_observations_spilhaus.geojson').then(r=>r.json()).then(data=>{
+        if(abort.signal.aborted)return;
+        stations=data.features.map((f:FieldPoint)=>({id:f.id,source:f.properties.source,point:project(nav,nodes,half,...f.geometry.coordinates)}));dirty=true;
+      }).catch(()=>{});
       const labels=regions.map(([name,lon,lat])=>({name,point:project(nav,nodes,half,lon,lat)}));
       const dates:Record<string,Set<number>>={'*':new Set()};
       for(const [id,points] of Object.entries(data.tracks)){
@@ -133,8 +140,8 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       });
       const xy=(x:number,y:number):XY=>[w/2+(x-center[0])*scale,h/2-(y-center[1])*scale];
       function draw(time:number){
-        const {track,flow,z,contours,day,routes,active,month,taxon}=opts.current;
-        const key=track+'|'+flow+'|'+z+'|'+contours+'|'+day+'|'+routes+'|'+active.join(',')+'|'+month+'|'+taxon;
+        const {track,flow,z,contours,day,routes,field,active,month,taxon}=opts.current;
+        const key=track+'|'+flow+'|'+z+'|'+contours+'|'+day+'|'+routes+'|'+field+'|'+active.join(',')+'|'+month+'|'+taxon;
         if(dirty||key!==previous||flow){
           const c=ctx!; previous=key;dirty=false;w=el.clientWidth;h=el.clientHeight;
           const dpr=Math.min(window.devicePixelRatio||1,3);
@@ -172,6 +179,10 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
             el.dataset.heatmaps=active.filter(k=>k in science.layers).join(',');
           }
           if(w && h)c.drawImage(overlay,0,0);
+          if(field)for(const station of stations){
+            const [sx,sy]=xy(...station.point);c.fillStyle='#ffe276';c.strokeStyle='#182530';
+            c.beginPath();c.arc(sx,sy,5,0,2*Math.PI);c.fill();c.stroke();
+          }
           function segment(ax:number,ay:number,bx:number,by:number,color:string,phase:number){
             const a=xy(ax,ay),b=xy(bx,by);c.strokeStyle=color;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();
             c.fillStyle=color;c.beginPath();c.arc(a[0]+(b[0]-a[0])*phase,a[1]+(b[1]-a[1])*phase,1.7,0,2*Math.PI);c.fill();
@@ -223,7 +234,8 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
         if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<4){
           const rect=el.getBoundingClientRect(),x=center[0]+(e.clientX-rect.left-w/2)/scale,y=center[1]-(e.clientY-rect.top-h/2)/scale;
           const geo=geography(nav,nodes,half,x,y);const result=inspectFields(science,fields,x,y,english,geo);
-          setDetail(geo ? geo[1].toFixed(2)+'°, '+geo[0].toFixed(2)+'° · ESRI:54099 '+Math.round(x)+', '+Math.round(y)+' m · '+(result || (english?'Outside sampled coverage':'Fuera de la cobertura muestreada')):'');
+          const station=opts.current.field && stations.find(s=>Math.hypot(s.point[0]-x,s.point[1]-y)*scale<10);
+          setDetail(geo ? (station ? station.id+' · '+station.source+' · ' : '')+geo[1].toFixed(2)+'°, '+geo[0].toFixed(2)+'° · ESRI:54099 '+Math.round(x)+', '+Math.round(y)+' m · '+(result || (english?'Outside sampled coverage':'Fuera de la cobertura muestreada')):'');
         } else save(); drag=null;
       };
       const cancel=()=>{drag=null;};
@@ -247,6 +259,7 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       <label className="block"><input type="checkbox" checked={flow} onChange={e=>setFlow(e.target.checked)}/> Open-Meteo · {english?'Currents':'Corrientes'} · 2026-11-28 UTC</label>
       <label className="block"><input type="checkbox" checked={contours} onChange={e=>setContours(e.target.checked)}/> IBCSO v2 · {english?"Depth contours":"Isóbatas"} (500–4.000 m)</label>
       <label className="block py-2">IBCSO v2 · Z ×{z} <input type="range" min="0" max="100" value={z} onChange={e=>setZ(Number(e.target.value))}/></label>
+      <label className="block"><input type="checkbox" checked={field} onChange={e=>setField(e.target.checked)}/> {english?'Field observations':'Observaciones de campo'}</label>
       <label className="block"><input type="checkbox" checked={routes} onChange={e=>setRoutes(e.target.checked)}/> {english?'Illustrative seasonal corridors':'Corredores estacionales ilustrativos'}</label>
       <div className="ocean-key">{Object.entries(colors).map(([stock,color])=><span key={stock} style={{color}}>● {stock}</span>)}</div>
       <button type="button" onClick={skip}>{english?'Skip to next week with observations':'Saltar a la próxima semana con observaciones'}</button>

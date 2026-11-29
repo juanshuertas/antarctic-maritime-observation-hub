@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Image as ImageIcon, MapPin, Camera } from 'lucide-react';
 
 const PHOTOS = [
@@ -34,6 +35,7 @@ const PHOTOS = [
 export default function PassportGallery() {
   return (
     <div className="space-y-8 font-mono">
+      <Link className="inline-block rounded-lg border border-cyan-600 px-3 py-2" to="/fieldfly">OLEA FieldFly · Registro fotográfico</Link>
       <div className="border-b border-[#1b3543] pb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">

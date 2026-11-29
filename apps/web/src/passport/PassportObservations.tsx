@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { Layers, Search, MapPin, Calendar, Activity, CheckCircle2 } from 'lucide-react';
 import { INITIAL_OBSERVATIONS } from './passport-data';
@@ -15,6 +16,7 @@ export default function PassportObservations() {
 
   return (
     <div className="space-y-8 font-mono">
+      <Link className="inline-block rounded-lg border border-cyan-600 px-3 py-2" to="/fieldfly">OLEA FieldFly · Registro fotográfico</Link>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#1b3543] pb-6">
         <div>
           <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">

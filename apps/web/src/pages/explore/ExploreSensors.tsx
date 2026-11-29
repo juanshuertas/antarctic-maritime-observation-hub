@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
 
 export interface SensorPlatform {
@@ -137,6 +138,7 @@ export default function ExploreSensors() {
       </div>
 
       {/* 2. Category Filter */}
+      <Link className="inline-block rounded-lg border border-cyan-600 px-3 py-2" to="/fieldfly">OLEA FieldFly · Registro fotográfico</Link>
       <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#080e19] border border-[#1c2940] rounded-xl font-mono text-xs w-fit">
         {[
           { id: 'ALL', label: 'TODAS LAS PLATAFORMAS' },
