@@ -17,3 +17,6 @@
 .ocean-settings small {color:#a9c1ce;margin-top:4px}
 @media(max-height:550px){.one-ocean-hud{bottom:3.8rem;max-height:calc(100% - 7rem)}}
 
+@media (max-width:767px) {
+  .one-ocean-hud {bottom:calc(180px + env(safe-area-inset-bottom));max-height:calc(100% - 258px)}
+}

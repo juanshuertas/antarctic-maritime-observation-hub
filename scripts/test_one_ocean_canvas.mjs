@@ -36,5 +36,12 @@ try {
   const projection=page.locator('select').filter({has:page.locator('option[value="one-ocean"]')});
   await projection.selectOption('classic');await map.waitFor({state:'detached'});
   await projection.selectOption('one-ocean');await map.waitFor();
+  await page.setViewportSize({width:390,height:844});
+  const settings=hud.locator('details');
+  if(!await settings.evaluate(el=>el.open)) await settings.locator('summary').click();
+  await settings.locator('input[max="100"]').fill('65');
+  const bounds=await hud.boundingBox();
+  assert.ok(bounds && bounds.x>=0 && bounds.x+bounds.width<=391 && bounds.y>=0 && bounds.y+bounds.height<=844);
+  console.log('Mobile controls and relief exaggeration passed.');
   console.log('Default canvas, coordinates, URL, track controls and projection switch passed.');
 } finally {await browser.close();}
