@@ -54,6 +54,7 @@ jobs:
       - name: Build GitHub Pages bundle
         run: pnpm build:pages
         env:
+          VITE_WORLD_ID_GATEWAY: ${{ vars.OLEA_WORLD_ID_GATEWAY }}
           VITE_PUBLIC_BASE: /antarctic-maritime-observation-hub/olea/
       - name: Verify Pages bundle and MapLibre workers
         run: |
