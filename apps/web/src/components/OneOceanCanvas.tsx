@@ -89,7 +89,7 @@ export default function OneOceanCanvas({english}:{english:boolean}) {
     let cleanup=()=>{};
     async function start(){
       const [data,atlas,bytes,img,relief,isobaths]=await Promise.all([
-        get('one_ocean_canvas.json').then(r=>r.json() as Promise<Data>),
+        get('one_ocean_canvas.json?v=annual-1').then(r=>r.json() as Promise<Data>),
         get('spilhaus_atlas.json').then(r=>r.json() as Promise<Atlas>),
         get('one_ocean_nav.bin').then(r=>r.arrayBuffer()),
         get('one_ocean_land.png').then(r=>r.blob()).then(b=>createImageBitmap(b)),
@@ -183,6 +183,7 @@ export default function OneOceanCanvas({english}:{english:boolean}) {
                 if(!path[i]||!path[j]||Math.hypot(path[i][0]-path[j][0],path[i][1]-path[j][1])>1000000)break;
                 c.globalAlpha=(1-age/19)*.9;c.beginPath();c.moveTo(...xy(...path[i]));c.lineTo(...xy(...path[j]));c.stroke();
               }
+              if(progress===0){c.globalAlpha=.45;c.beginPath();c.arc(...head,3+(day%14)/2,0,Math.PI*2);c.stroke();}
               c.globalAlpha=1;c.fillStyle=colors[stock];c.beginPath();c.arc(...head,3,0,Math.PI*2);c.fill();
               if(stock==='G'){const end=xy(...path[path.length-1]);c.strokeRect(end[0]-3,end[1]-3,6,6);c.font='11px system-ui';c.fillText('Colombia',end[0]+7,end[1]);}
               c.restore();
@@ -209,7 +210,7 @@ export default function OneOceanCanvas({english}:{english:boolean}) {
           const rect=el.getBoundingClientRect(),x=center[0]+(e.clientX-rect.left-w/2)/scale,y=center[1]-(e.clientY-rect.top-h/2)/scale;
           const geo=geography(nav,nodes,half,x,y);let nearest:number[]|undefined,dist=75000;
           for(const p of atlas.terrain.samples){const d=Math.hypot(p[0]-x,p[1]-y);if(d<dist){dist=d;nearest=p;}}
-          setDetail(geo ? geo[1].toFixed(2)+'°, '+geo[0].toFixed(2)+'° · ESRI:54099 '+Math.round(x)+', '+Math.round(y)+' m · '+(nearest?'IBCSO v2 '+nearest[2]+' m ('+(dist/1000).toFixed(1)+' km) · '+nearest[3]+'°':english?'No nearby depth sample':'Sin muestra batimétrica próxima'):'');
+          setDetail(geo ? geo[1].toFixed(2)+'°, '+geo[0].toFixed(2)+'° · ESRI:54099 '+Math.round(x)+', '+Math.round(y)+' m · '+(nearest?'IBCSO v2 '+nearest[2]+' m ('+(dist/1000).toFixed(1)+' km) · '+(english?'Slope ':'Pendiente ')+nearest[3]+'°':english?'No nearby depth sample':'Sin muestra batimétrica próxima'):'');
         } else save(); drag=null;
       };
       const cancel=()=>{drag=null;};
@@ -239,7 +240,7 @@ export default function OneOceanCanvas({english}:{english:boolean}) {
     </details>
     <div className="ocean-glass ocean-clock">
       <div className="ocean-row"><button aria-label={playing?(english?'Pause':'Pausar'):(english?'Play':'Reproducir')} onClick={()=>setPlaying(!playing)}>{playing?'Ⅱ':'▶'}</button>
-      <strong>{today}</strong><span>{english?'Seasonal cycle':'Ciclo estacional'}</span>
+      <strong>{today}</strong><span>{english?'Illustrative cycle':'Ciclo ilustrativo'}</span>
       {[.5,1,4].map((v,i)=><button key={v} aria-pressed={speed===v} onClick={()=>setSpeed(v)}>{(english?['Slow','Steady','Fast']:['Lento','Continuo','Rápido'])[i]}</button>)}</div>
       <input aria-label={english?'Day of year':'Día del año'} type="range" min="0" max="364" value={day} onChange={e=>{setPlaying(false);setDay(Number(e.target.value));}}/>
       <div className="ocean-months" aria-hidden="true">{(english?'JFMAMJJASOND':'EFMAMJJASOND').split('').map((m,i)=><span key={i}>{m}</span>)}</div>
