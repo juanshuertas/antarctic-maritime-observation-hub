@@ -1,4 +1,5 @@
 """Attach ASPA reference centres and explain RAATD feeding-sector assignments."""
+import hashlib
 import json
 from pathlib import Path
 
@@ -50,6 +51,13 @@ def main():
         "reason": "No fixes at or south of 50 S",
         "tracks": sorted(set(tracks) - set(assignments)),
     })
+
+    index_path = SCIENCE / "scientific_products.json"
+    index = read(index_path)
+    for name in ("spilhaus_fields.json", "raatd_unassigned.json", "mapped_earth_migrations.json"):
+        content = (SCIENCE / name).read_bytes()
+        index[name] = {"bytes": len(content), "sha256": hashlib.sha256(content).hexdigest()}
+    save(index_path, index)
 
 
 if __name__ == "__main__":
