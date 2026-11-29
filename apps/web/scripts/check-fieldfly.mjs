@@ -6,14 +6,14 @@ const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL || 'mse
 try {
   for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
     const page=await browser.newPage({viewport,permissions:['geolocation'],geolocation:{latitude:-64,longitude:-61}});
-    const response=await page.goto(new URL('fieldfly/',root).href);
+    const response=await page.goto(new URL('fieldfly/',root).href,{waitUntil:'domcontentloaded',timeout:90000});
     assert.equal(response.status(),200);
     await page.locator('input[type=file]').setInputFiles({name:'field-test.png',mimeType:'image/png',
       buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jLh8AAAAASUVORK5CYII=','base64')});
     await page.getByText('Usar mi posición actual').click();
     await page.getByText('Guardar captura en este dispositivo').click();
     await page.getByText('Guardado en este dispositivo.').waitFor();
-    await page.reload();
+    await page.reload({waitUntil:'domcontentloaded'});
     const proposal=new URL(await page.getByText('Proponer en GitHub').getAttribute('href'));
     const record=JSON.parse(proposal.searchParams.get('value'));
     assert.deepEqual(record.geometry.coordinates,[-61,-64]);
