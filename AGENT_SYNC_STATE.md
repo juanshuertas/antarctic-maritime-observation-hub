@@ -48,16 +48,21 @@ Veredicto: ningún modelo supera la interpolación espacial. Los testigos PANGAE
 | 16 unidades CIOH/DIMAR | no hay polígonos locales (solo ZEE Marine Regions) | geometrías del Bol. Cient. CIOH 42(1) 2023 |
 | PFI / buffers SIGINT / fricción oceanopolítica | índices y afirmaciones sin fuente | — (motor eliminado) |
 | Relieve IBCSO/BedMachine en Cesium 3D | no hay proveedor de terreno (quantized-mesh) generado | teselar IBCSO v2 + BedMachine v4 |
-| ORCID del perfil `0009-0004-8842-1820` | dígito de control inválido y 404 en pub.orcid.org | ORCID real del titular en `passport-data.ts` |
+| Reconciliación con sesión de ChatGPT Codex (2 dic 2026) | volcado de Codex cotejado contra esta rama | capa de geofísica marina (GlobSed/AntGG/ADMAP/IBCSO/Lindeque) ya estaba en `main`@`d0f23d6c`; publicación directa de FieldFly por Codex nunca se comiteó (corte por límite de uso), reemplazada por la propia de esta rama; `colombia_eez_dimar_cioh.geojson` confirmado como ZEE Marine Regions, no unidades CIOH/DIMAR; AISStream/gods-eye-view es un proyecto externo sin relación con AMOH — nada que fusionar |
 
-## Estado de pruebas (1 dic 2026, contenedor Linux)
+## ORCID del pasaporte (corregido)
+
+El ORCID fijo `0009-0004-8842-1820` (dígito de control inválido, 404 en pub.orcid.org) se reemplazó por un campo editable: `passport-data.ts` inicia `orcid: ''` y `IdentityBinding.tsx` mantiene el valor en estado local (`orcidInput`), mostrando **"Pendiente de vinculación real"** en vez de "Falló" mientras está vacío. Al escribir un ORCID se valida en vivo (dígito de control ISO 7064 MOD 11-2 + consulta a `pub.orcid.org`) exactamente como antes. Verificado con Playwright: panel vacío → sin "Falló"; ORCID inválido escrito → "Falló · dígito de control inválido".
+
+## Estado de pruebas (2 dic 2026, contenedor Linux)
 
 - `pytest services/backend/tests`: 25 ok, 6 skip
 - `pnpm build` (typecheck + vite) y `build:pages`: ok
 - `validate_public_data.py`, `sync_quantarctica_online.py --check` (18 capas): ok
 - `check-polar-heatmaps.mjs`: 9 capas + hashes públicos ok (servidor local)
 - `check-fieldfly.mjs`: 1280×800 y 390×844 ok
-- Smoke Playwright: Spilhaus 57 corredores / 4 de baja confianza, FLIR y NVG en Globo 3D, roster ≤250 km, pasaporte; sin scroll horizontal en ambos tamaños
+- Smoke Playwright: Spilhaus 57 corredores / 4 de baja confianza, FLIR y NVG en Globo 3D, roster ≤250 km, pasaporte (ORCID editable, sin "Falló" por defecto); sin scroll horizontal en ambos tamaños
+- Error de consola "Pn" (hallado en una pasada anterior sobre el bundle minificado): no se reprodujo en esta sesión ni en local ni contra producción (solo aparecieron 404 ya conocidos y el CORS de CelesTrak, ambos preexistentes y no bloqueantes). Queda como intermitente, sin cambio de código específico — no se afirma que esté resuelto.
 - Pendiente: verificación en producción tras merge
 
 ## Estado automático
@@ -72,3 +77,4 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 
 - [Claude (Cowork) | 2026-12-01 22:10 | codex/one-ocean-verified-closure | heatmaps 10–11, claims Art. IV, KU 150 km, RAATD, live-spatial-feeds, FieldFly | subir rama (sin credenciales en la sesión)]
 - [Claude (Cowork) | 2026-12-02 01:30 | codex/one-ocean-verified-closure | KU 2°×2°, corredores RAATD en Spilhaus, alertas AIS, Sentinel-2 STAC, FLIR/NVG + roster 250 km, World ID↔ORCID↔NFC, AGENTS.md/CLAUDE.md/AGENT_SYNC_STATE.md, scripts/sync_agents.ps1 | push de la rama, PR a main, merge, vigilar deploy-pages.yml y verificar producción]
+- [Claude (Cowork) | 2026-12-02 03:40 | codex/one-ocean-verified-closure | reconciliación con sesión de Codex (sin cambios de código: ya cubierto por `main` o nunca comiteado), ORCID editable en passport-data.ts/IdentityBinding.tsx, limpieza de basura sin trackear en la raíz del repo del usuario | rama ya subida a origin; abrir PR a main, fusionar y vigilar deploy-pages.yml]

@@ -9,6 +9,7 @@ const LABELS: Record<FactorState, string> = {
 
 export default function IdentityBinding({ orcid, nullifier }: { orcid: string; nullifier: string | null }) {
   const [online, setOnline] = useState(() => navigator.onLine);
+  const [orcidInput, setOrcidInput] = useState(orcid);
   const [orcidState, setOrcidState] = useState<FactorState>('pending');
   const [orcidName, setOrcidName] = useState<string | null>(null);
   const [nfcState, setNfcState] = useState<FactorState>(() => (nfcSupported() ? 'pending' : 'unavailable'));
@@ -23,20 +24,24 @@ export default function IdentityBinding({ orcid, nullifier }: { orcid: string; n
   }, []);
 
   useEffect(() => {
-    if (!orcidChecksumValid(orcid)) { setOrcidState('failed'); return; }
+    const value = orcidInput.trim();
+    setOrcidName(null);
+    if (!value) { setOrcidState('pending'); return; }
+    if (!orcidChecksumValid(value)) { setOrcidState('failed'); return; }
     if (!online) { setOrcidState('pending'); return; }
     let cancelled = false;
-    orcidPublicRecord(orcid).then(name => {
+    orcidPublicRecord(value).then(name => {
       if (cancelled) return;
       setOrcidName(name); setOrcidState(name ? 'verified' : 'failed');
     }).catch(() => { if (!cancelled) setOrcidState('pending'); });
     return () => { cancelled = true; };
-  }, [orcid, online]);
+  }, [orcidInput, online]);
 
   useEffect(() => {
     setHash(null);
-    if (nullifier && orcidState === 'verified' && serial) void bindingHash(nullifier, orcid, serial).then(setHash);
-  }, [nullifier, orcid, orcidState, serial]);
+    const value = orcidInput.trim();
+    if (nullifier && orcidState === 'verified' && value && serial) void bindingHash(nullifier, value, serial).then(setHash);
+  }, [nullifier, orcidInput, orcidState, serial]);
 
   async function readCard() {
     scan.current?.abort();
@@ -52,7 +57,21 @@ export default function IdentityBinding({ orcid, nullifier }: { orcid: string; n
       <strong>Vinculación World ID ↔ ORCID ↔ NFC</strong>
       {!online && <p>Sin conexión: World ID y la consulta ORCID requieren red; el enlace no se calcula hasta recuperarla.</p>}
       <p>World ID: {LABELS[worldState]}{nullifier ? ` · nullifier ${nullifier.slice(0, 10)}…` : ''}</p>
-      <p>ORCID {orcid}: {LABELS[orcidState]}{orcidName ? ` · ${orcidName}` : ''}{orcidState === 'failed' && !orcidChecksumValid(orcid) ? ' · dígito de control inválido' : ''}</p>
+      <p>
+        ORCID:{' '}
+        <input
+          type="text"
+          inputMode="text"
+          placeholder="0000-0000-0000-0000"
+          aria-label="ORCID"
+          value={orcidInput}
+          onChange={e => setOrcidInput(e.target.value)}
+          style={{ width: '11em' }}
+        />{' '}
+        {orcidInput.trim() ? LABELS[orcidState] : 'Pendiente de vinculación real'}
+        {orcidName ? ` · ${orcidName}` : ''}
+        {orcidState === 'failed' && orcidInput.trim() && !orcidChecksumValid(orcidInput.trim()) ? ' · dígito de control inválido' : ''}
+      </p>
       <p>Tarjeta NFC: {LABELS[nfcState]}{serial ? ` · serie ${serial}` : ''}{nfcState === 'unavailable' ? ' · Web NFC solo en Chrome para Android' : ''}</p>
       {nfcState !== 'unavailable' && <button type="button" onClick={readCard}>Acercar tarjeta OLEA</button>}
       <p>{hash ? <>Enlace SHA-256: <code className="break-all">{hash}</code></> : 'Enlace: se calcula solo con los tres factores verificados en esta sesión.'}</p>
