@@ -97,3 +97,34 @@ export function riskCollection(risks: WhaleVesselRisk[]): FeatureCollection<Poin
 export function passesOver(lat: number, lon: number, hours = 12): Promise<SatellitePass[]> {
   return nextSatellitePasses(lat, lon, { hours });
 }
+
+// ---------------------------------------------------------------------------
+// Sentinel-2 L2A sin llave: catálogo STAC público de Earth Search (Element 84, AWS Open Data).
+const EARTH_SEARCH = 'https://earth-search.aws.element84.com/v1/search';
+
+export interface SentinelScene {
+  id: string;
+  datetime: string;
+  cloudCover: number | null;
+  preview: string | null;
+  stac: string;
+}
+
+export async function recentSentinel2Scenes(lat: number, lon: number, limit = 3, maxCloud = 100): Promise<SentinelScene[]> {
+  const response = await fetch(EARTH_SEARCH, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(15000),
+    body: JSON.stringify({
+      collections: ['sentinel-2-l2a'], intersects: { type: 'Point', coordinates: [lon, lat] }, limit,
+      sortby: [{ field: 'properties.datetime', direction: 'desc' }],
+      query: { 'eo:cloud_cover': { lte: maxCloud } },
+    }),
+  });
+  if (!response.ok) throw new Error(`Earth Search HTTP ${response.status}`);
+  const body = await response.json();
+  return (Array.isArray(body.features) ? body.features : []).map((f: any): SentinelScene => ({
+    id: String(f.id), datetime: String(f.properties?.datetime ?? ''),
+    cloudCover: Number.isFinite(f.properties?.['eo:cloud_cover']) ? f.properties['eo:cloud_cover'] : null,
+    preview: f.assets?.thumbnail?.href ?? null,
+    stac: (f.links ?? []).find((l: any) => l.rel === 'self')?.href ?? `${EARTH_SEARCH.replace('/search', '')}/collections/sentinel-2-l2a/items/${f.id}`,
+  }));
+}

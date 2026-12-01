@@ -14,8 +14,13 @@ PUBLIC = Path(__file__).resolve().parents[1] / "apps/web/public/data/science"
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run", type=Path, default=Path("C:/AMOH/data/derived/geophysics/khalifa-ml-cpu"))
-    run = parser.parse_args().run
+    parser.add_argument("--run", type=Path, default=Path("C:/AMOH/data/derived/geophysics/khalifa-ml-cpu-2deg"))
+    parser.add_argument("--block-deg", type=float, default=2.0,
+                        help="Geographic block size used by scripts/run_ku_block_cv_2deg.py (0 = projected km blocks)")
+    parser.add_argument("--compare", type=Path, default=Path("C:/AMOH/data/derived/geophysics/khalifa-ml-cpu"),
+                        help="Earlier 150 km projected-block run, kept as a sensitivity check")
+    args = parser.parse_args()
+    run = args.run
     summary = json.loads((run / "khalifa_summary.json").read_bytes())
     if summary.get("synthetic_fixtures") is not False:
         raise SystemExit("Refusing a synthetic-fixture run")
@@ -34,7 +39,10 @@ def main():
         "status": "validated_against_compiled_reference",
         "label": {"name": result["label"]["name"], "units": "m",
                   "sources": [{"doi": s["doi"], "title": s["title"]} for s in labels]},
-        "scheme": {"name": result["validation"]["scheme"], "block_km": result["validation"]["block_km"],
+        "scheme": {"name": result["validation"]["scheme"],
+                   "blocks": f"{args.block_deg:g}° × {args.block_deg:g}° (lon/lat)" if args.block_deg else f"{result['validation']['block_km']:g} km",
+                   "block_km": None if args.block_deg else result["validation"]["block_km"],
+                   "excluded_doi": "10.1594/PANGAEA.869912",
                    "buffer_km": result["validation"]["buffer_km"], "folds": result["validation"]["n_folds_used"],
                    "samples": result["validation"]["n_samples"], "spatial_blocks": result["validation"]["n_spatial_blocks"]},
         "features": result["features"],
@@ -50,13 +58,16 @@ def main():
         "caveats": result["caveats"],
         "prediction_interval": result["prediction_interval"],
         "control": "Cada punto es una celda de 5 km con espesor del grid compilado (interpolación de interpretación sísmica), no un pick sísmico directo.",
-        "pending": [
-            "Validación por bloques de 2°×2° con exclusión explícita de 10.1594/PANGAEA.869912 (requiere re-ejecutar el pipeline).",
-            "Los testigos PANGAEA miden metros de penetración, no el espesor total (km) del sedimento: no sirven como etiqueta independiente.",
-        ],
+        "independent_controls_note": ("Los testigos PANGAEA miden metros de penetración superficial, no kilómetros de espesor "
+                                      "sedimentario hasta el basamento: no sirven como etiqueta independiente."),
         "columns": ["lon", "lat", "observed_m", "predicted_m", "lo_m", "hi_m"],
         "points": points,
     }
+    if args.compare.is_dir():
+        earlier = json.loads((args.compare / "khalifa_summary.json").read_bytes())["result"]
+        doc["sensitivity"] = {"blocks": f"{earlier['validation']['block_km']:g} km (EPSG:3031)",
+            "metrics_out_of_fold": {k: {m: (round(v, 2) if isinstance(v, float) else v) for m, v in vals.items()}
+                                    for k, vals in earlier["metrics_out_of_fold"].items() if vals.get("n")}}
     payload = json.dumps(doc, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
     target = PUBLIC / "ku_validation.json"
     target.write_bytes(payload)

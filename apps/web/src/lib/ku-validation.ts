@@ -7,7 +7,8 @@ interface KuValidation {
   best_model: string;
   best_baseline: string;
   verdict_es: string;
-  scheme: { block_km: number; buffer_km: number; folds: number; samples: number };
+  scheme: { blocks: string; buffer_km: number; folds: number; samples: number; excluded_doi?: string };
+  independent_controls_note?: string;
   label: { sources: { doi: string; title: string }[] };
   metrics_out_of_fold: Record<string, Metric>;
   points: [number, number, number, number, number, number][];
@@ -25,7 +26,9 @@ export interface KuPointValidation {
   baseline: Metric;
   verdict: string;
   doi: string;
-  blockKm: number;
+  blocks: string;
+  excludedDoi: string | null;
+  controlsNote: string | null;
 }
 
 let pending: Promise<KuValidation> | undefined;
@@ -56,7 +59,8 @@ export async function kuValidationAt(lat: number, lon: number): Promise<KuPointV
   const base = {
     model: doc.best_model, metric: doc.metrics_out_of_fold[doc.best_model],
     baseline: doc.metrics_out_of_fold[doc.best_baseline], verdict: doc.verdict_es,
-    doi: doc.label.sources[0]?.doi ?? '', blockKm: doc.scheme.block_km,
+    doi: doc.label.sources[0]?.doi ?? '', blocks: doc.scheme.blocks,
+    excludedDoi: doc.scheme.excluded_doi ?? null, controlsNote: doc.independent_controls_note ?? null,
   };
   if (best && bestKm <= CELL_RADIUS_KM) {
     return { ...base, control: 'cell', distanceKm: Math.round(bestKm), observed: best[2], predicted: best[3], lo: best[4], hi: best[5] };
