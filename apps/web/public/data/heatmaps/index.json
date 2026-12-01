@@ -61,5 +61,17 @@
       "Pygoscelis antarcticus": "Aves",
       "Pygoscelis papua": "Aves"
     }
+  },
+  "geopolitical_friction_heatmap": {
+    "cells": 3161,
+    "source": "Superposición jurisdiccional Art. IV × presencia multinacional COMNAP (≤250 km, celdas 1°)",
+    "bytes": 1110145,
+    "sha256": "fb7d2a71598ab05cf32ee3bee45dafb2d36265cec825d765169afb81ee95b9a0"
+  },
+  "polar_presence_pressure_heatmap": {
+    "cells": 3161,
+    "source": "Presión de presencia humana · población pico COMNAP a ≤250 km (celdas 1°)",
+    "bytes": 1031049,
+    "sha256": "bba6a07b847b86fcc825e826a2683f8877565796a0ded87cf14021af8258cce0"
   }
-}
+}

@@ -17,6 +17,7 @@ import CrossAnalysisPanel from '../components/CrossAnalysisPanel';
 
 import { useState, useEffect, useRef, useMemo, useSyncExternalStore } from 'react';
 import { fetchOpenVessels } from '../lib/open-vessel-feed';
+import { detectWhaleVesselRisk, loadRaatdCorridors, WHALE_VESSEL_RISK_KM } from '../lib/live-spatial-feeds';
 import { getTrafficSnapshot, subscribeTraffic } from '../lib/observatory-traffic';
 
 
@@ -2843,6 +2844,10 @@ const activeSdgCount = useMemo(() => {
       try {
         const { data: feed } = await fetchOpenVessels();
         if (!isMounted || !feed?.features) return;
+        const corridorFixes = await loadRaatdCorridors().then(doc => doc.fixes).catch(() => []);
+        const risks = detectWhaleVesselRisk(feed.features, corridorFixes);
+        const riskByMmsi = new Map(risks.map(risk => [risk.mmsi, risk]));
+        (window as any).__oleaWhaleVesselRisk = { thresholdKm: WHALE_VESSEL_RISK_KM, vessels: feed.features.length, fixes: corridorFixes.length, risks };
         setMonitoredVessels(
           feed.features
             .filter((feature) => feature.geometry?.type === 'Point')
@@ -2861,6 +2866,7 @@ const activeSdgCount = useMemo(() => {
                   Rumbo: `${p.cog ?? p.course_deg ?? '—'}°`,
                   Fuente: p.source || 'AIS',
                   Frescura: p.freshness || '—',
+                  'Corredor RAATD (<50 km)': (() => { const r = riskByMmsi.get(String(p.mmsi ?? '—')); return r ? `${r.distanceKm} km · sector ${r.sector ?? '—'} · fijo ${r.fixDate}` : 'Sin solapamiento'; })(),
                 },
               } satisfies EntityDetail;
             })
@@ -6945,7 +6951,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                { id: 'grey_zones_defense_heatmap', label: 'Fricción & Zonas Grises', icon: '🛡️' },
+                { id: 'grey_zones_defense_heatmap', product: 'geopolitical_friction_heatmap', label: 'Fricción jurisdiccional (Art. IV × COMNAP)', icon: '🛡️' },
 
 
 
@@ -6953,7 +6959,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                { id: 'polar_friction_sectors', label: 'Sectores Fricción Polar (PFI)', icon: '🌐' },
+                { id: 'polar_friction_sectors', product: 'polar_presence_pressure_heatmap', label: 'Presión de presencia humana (COMNAP)', icon: '🌐' },
 
 
 
@@ -6961,7 +6967,6 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                { id: 'grey_zones_buffers', label: 'Radios & Buffers SIGINT', icon: '📡' },
 
 
 
@@ -6996,7 +7001,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                { id: 'gfw_fishing_effort_heatmap', label: 'Esfuerzo Pesquero GFW', icon: '🐟' },
+                { id: 'gfw_fishing_effort_heatmap', label: 'Esfuerzo Pesquero GFW · pendiente (requiere exportación GFW verificable)', icon: '🐟' },
 
 
 
@@ -7004,7 +7009,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                { id: 'nuclear_contamination_heatmap', label: 'Residuos Nucleares', icon: '☢️' },
+                { id: 'nuclear_contamination_heatmap', label: 'Radiológico · pendiente (MARIS sin muestras ≤50° S)', icon: '☢️' },
 
 
 

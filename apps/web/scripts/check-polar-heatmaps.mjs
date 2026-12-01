@@ -40,6 +40,8 @@ try {
     whales_heatmap: 'cetaceans_heatmap',
     seismic_heatmap: 'seismic_concentration_heatmap',
     species_migration_heatmap: 'species_migration_heatmap',
+    grey_zones_defense_heatmap: 'geopolitical_friction_heatmap',
+    polar_friction_sectors: 'polar_presence_pressure_heatmap',
   };
   for (const [id, file] of Object.entries(layers)) {
     const status = await page.evaluate(id => window.__amohHeatRuntimeForce(id, true), id);
@@ -54,7 +56,7 @@ try {
   await page.locator('#az').waitFor({ state: 'visible' });
   assert.match(await page.locator('#legend').innerText(), /[0-9]/);
   assert.match(await page.locator('#records a').first().getAttribute('href'), /^https:\/\/doi.org\/10\.1594\/PANGAEA\./i);
-  console.log(info, '\nVerified seven map layers and public SHA-256 hashes.');
+  console.log(info, `\nVerified ${Object.keys(layers).length} map layers and public SHA-256 hashes.`);
 } finally {
   await browser.close();
 }

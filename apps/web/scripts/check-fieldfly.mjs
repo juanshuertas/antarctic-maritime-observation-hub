@@ -14,7 +14,7 @@ try {
     await page.getByText('Guardar captura en este dispositivo').click();
     await page.getByText('Guardado en este dispositivo.').waitFor();
     await page.reload({waitUntil:'domcontentloaded'});
-    const proposal=new URL(await page.getByText('Proponer en GitHub').getAttribute('href'));
+    const proposal=new URL(await page.getByRole('link',{name:'Proponer en GitHub'}).getAttribute('href'));
     const record=JSON.parse(proposal.searchParams.get('value'));
     assert.deepEqual(record.geometry.coordinates,[-61,-64]);
     assert.match(record.properties.sha256,/^[a-f0-9]{64}$/);

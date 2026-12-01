@@ -21,182 +21,22 @@ type TooltipConfig = {
 
 const CONFIGS: TooltipConfig[] = [
   {
-    id: 'grey_zones_defense_heatmap',
-    label: 'Fricción & Zonas Grises',
-    color: '#f43f5e',
-    subtitle: 'Índice de Fricción Oceanopolítica AMOH',
-    identityKeys: [
-      'name',
-      'sector',
-      'label',
-      'zone',
-      'id'
-    ],
-    fields: [
-      {
-        label: 'IFO',
-        keys: [
-          'oceanopolitical_friction_index',
-          'polar_friction_index',
-          'friction_index',
-          'tension_weight'
-        ],
-        format: 'number',
-        decimals: 1,
-        suffix: ' / 100'
-      },
-      {
-        label: 'Clasificación',
-        keys: [
-          'friction_class_label',
-          'class',
-          'category'
-        ]
-      },
-      {
-        label: 'Entorno estratégico',
-        keys: ['strategic_interaction'],
-        format: 'percent'
-      },
-      {
-        label: 'Presión marítima',
-        keys: ['maritime_pressure'],
-        format: 'percent'
-      },
-      {
-        label: 'Gobernanza',
-        keys: ['governance_sensitivity'],
-        format: 'percent'
-      },
-      {
-        label: 'Ecosistema',
-        keys: ['ecosystem_sensitivity'],
-        format: 'percent'
-      },
-      {
-        label: 'Incertidumbre',
-        keys: ['information_uncertainty'],
-        format: 'percent'
-      },
-      {
-        label: 'Confianza',
-        keys: [
-          'model_confidence',
-          'confidence',
-          'data_confidence'
-        ],
-        format: 'percent'
-      }
-    ],
-    note:
-      'Interacción/sensibilidad espacial. No implica atribución de intención, hostilidad o incumplimiento.'
+    id: 'grey_zones_defense_heatmap', label: 'Fricción jurisdiccional', color: '#f43f5e',
+    subtitle: 'Reclamaciones Art. IV superpuestas + naciones COMNAP a ≤250 km', identityKeys: ['claimants'],
+    fields: [{ label: 'Índice (suma)', keys: ['weight'], format: 'number', decimals: 0 },
+      { label: 'Reclamaciones superpuestas', keys: ['overlapping_claims'], format: 'number', decimals: 0 },
+      { label: 'Naciones con instalaciones', keys: ['nations_250km'], format: 'number', decimals: 0 },
+      { label: 'Instalaciones COMNAP', keys: ['facilities_250km'], format: 'number', decimals: 0 },
+      { label: 'ASPA a ≤250 km', keys: ['aspa_250km'], format: 'number', decimals: 0 }],
+    note: 'Métrica descriptiva de superposición jurisdiccional y presencia; no mide hostilidad ni actividad militar.'
   },
-
   {
-    id: 'polar_friction_sectors',
-    label: 'Sectores Fricción Polar (PFI)',
-    color: '#f59e0b',
-    subtitle: 'Sector de análisis estratégico polar',
-    identityKeys: [
-      'name',
-      'sector',
-      'sector_name',
-      'label',
-      'id'
-    ],
-    fields: [
-      {
-        label: 'PFI',
-        keys: [
-          'polar_friction_index',
-          'friction_index',
-          'tension_weight',
-          'weight'
-        ],
-        format: 'number',
-        decimals: 1
-      },
-      {
-        label: 'Categoría',
-        keys: [
-          'category',
-          'class',
-          'level',
-          'status'
-        ]
-      },
-      {
-        label: 'Confianza',
-        keys: [
-          'confidence',
-          'data_confidence',
-          'quality'
-        ],
-        format: 'percent'
-      },
-      {
-        label: 'Fecha',
-        keys: [
-          'date',
-          'datetime',
-          'timestamp',
-          'year'
-        ],
-        format: 'date'
-      }
-    ],
-    note:
-      'Indicador exploratorio de interacción estratégica; no es una determinación jurídica ni una predicción de conflicto.'
-  },
-
-  {
-    id: 'grey_zones_buffers',
-    label: 'Radios & Buffers SIGINT',
-    color: '#8b5cf6',
-    subtitle: 'Zona analítica / buffer',
-    identityKeys: [
-      'name',
-      'zone',
-      'label',
-      'id'
-    ],
-    fields: [
-      {
-        label: 'Radio',
-        keys: [
-          'radius_km',
-          'buffer_km'
-        ],
-        format: 'km'
-      },
-      {
-        label: 'Categoría',
-        keys: [
-          'category',
-          'type',
-          'class'
-        ]
-      },
-      {
-        label: 'Confianza',
-        keys: [
-          'confidence',
-          'data_confidence'
-        ],
-        format: 'percent'
-      },
-      {
-        label: 'Fecha',
-        keys: [
-          'date',
-          'datetime',
-          'timestamp'
-        ],
-        format: 'date'
-      }
-    ],
-    note:
-      'Visualización de zona analítica. No expone parámetros operacionales de interceptación.'
+    id: 'polar_friction_sectors', label: 'Presión de presencia humana', color: '#f59e0b',
+    subtitle: 'Población pico declarada a COMNAP a ≤250 km', identityKeys: ['nearest'],
+    fields: [{ label: 'Población pico', keys: ['peak_population_250km'], format: 'number', decimals: 0 },
+      { label: 'Instalaciones', keys: ['facilities_250km'], format: 'number', decimals: 0 },
+      { label: 'Permanentes', keys: ['year_round_250km'], format: 'number', decimals: 0 }],
+    note: 'Intensidad = log(1 + población pico). Fuente: COMNAP Antarctic Facilities.'
   },
 
   {

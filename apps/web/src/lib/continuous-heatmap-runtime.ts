@@ -1,6 +1,4 @@
-import { buildEvidenceRecord } from './friction-evidence';
 import { installHeatmapHoverTooltips } from './heatmap-hover-tooltips';
-import { buildOceanopoliticalFrictionLayer } from './oceanopolitical-friction-engine';
 import type { Map as MlMap } from 'maplibre-gl';
 
 type FeatureCollection = {
@@ -34,65 +32,20 @@ type RuntimeRecord = {
 
 const CONFIGS: HeatConfig[] = [
   {
-    id: 'grey_zones_defense_heatmap',
-    label: 'Fricción & Zonas Grises',
-    urls: [
-      '/data/web/geojson/grey_zones_defense.geojson'
-    ],
-    weightKeys: [
-      'oceanopolitical_friction_index',
-      'tension_weight',
-      'polar_friction_index',
-      'weight',
-      'density',
-      'magnitude'
-    ],
+    // 10/11 · scripts/build_governance_heatmaps.py (COMNAP + límites legales Art. IV)
+    id: 'grey_zones_defense_heatmap', label: 'Fricción jurisdiccional (Art. IV × presencia COMNAP)',
+    urls: [`${import.meta.env.BASE_URL}data/heatmaps/geopolitical_friction_heatmap.json`],
+    weightKeys: ['weight'],
     ramp: ['#2e1065', '#6b21a8', '#be185d', '#f43f5e', '#f59e0b', '#fef3c7'],
-    baseColor: '#f43f5e',
-    edgeColor: '#fde68a',
-    radius: [9, 26, 54],
-    intensity: 0.95,
-    opacity: 0.72
+    baseColor: '#f43f5e', edgeColor: '#fde68a', radius: [9, 26, 54], intensity: 0.95, opacity: 0.72
   },
   {
-    id: 'polar_friction_sectors',
-    label: 'Sectores Fricción Polar (PFI)',
-    urls: [
-      '/data/web/geojson/polar_friction_sectors.geojson'
-    ],
-    weightKeys: [
-      'polar_friction_index',
-      'tension_weight',
-      'weight'
-    ],
+    // 11/11 · scripts/build_governance_heatmaps.py (población pico COMNAP a ≤250 km)
+    id: 'polar_friction_sectors', label: 'Presión de presencia humana (COMNAP ≤250 km)',
+    urls: [`${import.meta.env.BASE_URL}data/heatmaps/polar_presence_pressure_heatmap.json`],
+    weightKeys: ['weight'],
     ramp: ['#422006', '#92400e', '#d97706', '#f59e0b', '#facc15', '#fef3c7'],
-    baseColor: '#f59e0b',
-    edgeColor: '#fde68a',
-    radius: [10, 30, 58],
-    intensity: 0.88,
-    opacity: 0.65,
-    polygonOverlay: 'friction'
-  },
-  {
-    id: 'grey_zones_buffers',
-    label: 'Radios & Buffers SIGINT',
-    urls: [
-      '/data/web/geojson/grey_zones_buffers.geojson'
-    ],
-    weightKeys: [
-      'tension_weight',
-      'weight',
-      'density',
-      'radius_km',
-      'buffer_km'
-    ],
-    ramp: ['#2e1065', '#5b21b6', '#7c3aed', '#8b5cf6', '#c4b5fd', '#ede9fe'],
-    baseColor: '#8b5cf6',
-    edgeColor: '#ddd6fe',
-    radius: [8, 24, 48],
-    intensity: 0.82,
-    opacity: 0.60,
-    polygonOverlay: 'buffer'
+    baseColor: '#f59e0b', edgeColor: '#fde68a', radius: [10, 30, 58], intensity: 0.88, opacity: 0.65
   },
   {
     id: 'all_antarctic_species_heatmap', label: 'Registros de fauna',
@@ -321,100 +274,6 @@ function featureCollection(payload: any): FeatureCollection | null {
 
 async function fetchFirst(config: HeatConfig) {
   
-  // AMOH_FRICTION_V5_DERIVED
-  if (config.id === 'grey_zones_defense_heatmap') {
-    const derivedBase =
-      await buildOceanopoliticalFrictionLayer();
-
-    // AMOH_FRICTION_EVIDENCE_V52
-    const derived = {
-      ...derivedBase,
-      features: derivedBase.features.map((feature: any) => {
-        const evidence =
-          buildEvidenceRecord(
-            feature.properties || {}
-          );
-
-        return {
-          ...feature,
-          properties: {
-            ...(feature.properties || {}),
-
-            evidence_status:
-              evidence.status,
-
-            evidence_source:
-              evidence.source,
-
-            evidence_source_url:
-              evidence.sourceUrl,
-
-            evidence_date:
-              evidence.date,
-
-            evidence_confidence:
-              evidence.confidence,
-
-            evidence_source_type:
-              evidence.sourceType,
-
-            evidence_verification_raw:
-              evidence.verificationRaw,
-
-            evidence_reason:
-              evidence.reason,
-
-            source_claim_visibility:
-              evidence.claimVisibility,
-
-            provenance_version:
-              'AMOH-PROVENANCE-V5.2',
-
-            analytical_framework:
-              'AMOH-CODENAL-CIDENAL-OCEANOPOLITICS-V5.2'
-          }
-        };
-      })
-    };
-
-    const statusCounts =
-      derived.features.reduce(
-        (
-          acc: Record<string, number>,
-          feature: any
-        ) => {
-          const status =
-            feature.properties?.evidence_status ??
-            'SIN_FUENTE';
-
-          acc[status] =
-            (acc[status] || 0) + 1;
-
-          return acc;
-        },
-        {}
-      );
-
-    (window as any).__amohFrictionEvidenceSummary = {
-      version: '5.2',
-      records: derived.features.length,
-      statuses: statusCounts,
-      recordsWithSource:
-        derived.features.filter(
-          (feature: any) =>
-            Boolean(
-              feature.properties?.evidence_source ||
-              feature.properties?.evidence_source_url
-            )
-        ).length,
-      sensitiveClaimsPolicy:
-        'WITHHOLD_FROM_TOOLTIP_UNLESS_SEPARATELY_CORROBORATED'
-    };
-    return {
-      raw: derived,
-      url: 'derived://AMOH-CODENAL-CIDENAL-OCEANOPOLITICS-V5.2'
-    };
-  }
 let lastError = '';
 
   for (const url of config.urls) {
