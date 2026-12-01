@@ -131,7 +131,9 @@ export const INITIAL_PASSPORT_PROFILE: PassportProfile = {
   hasPhoto: false,
   institution: 'AMOH Living Core / CCAMLR Scientific Observer Network',
   institutionVerified: false,
-  orcid: '0009-0004-8842-1820',
+  // Pendiente de vinculación real: el titular ingresa su propio ORCID en el panel
+  // de vinculación (World ID ↔ ORCID ↔ NFC). Vacío en vez de un valor inválido fijo.
+  orcid: '',
   discipline: 'Oceanografía Física Austral & Sensores Polares',
   worldIdStatus: 'NOT_CONNECTED',
   worldIdVerified: false,

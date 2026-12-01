@@ -10,6 +10,8 @@ import { INITIAL_PASSPORT_PROFILE } from './passport-data';
 import SecurityGuilloche from './components/SecurityGuilloche';
 import PassportQRModal from './components/PassportQRModal';
 
+import IdentityBinding from './components/IdentityBinding';
+
 const WorldPersonhood = lazy(() => import('./components/WorldPersonhood'));
 
 export default function PassportIdentity() {
@@ -17,6 +19,7 @@ export default function PassportIdentity() {
   const [copied, setCopied] = useState(false);
   const [isQrOpen, setIsQrOpen] = useState(false);
   const [actionNote, setActionNote] = useState<string | null>(null);
+  const [nullifier, setNullifier] = useState<string | null>(null);
 
   const handleCopyId = () => {
     navigator.clipboard.writeText(profile.credentialId);
@@ -212,7 +215,8 @@ export default function PassportIdentity() {
                   </span>
                 </div>
 
-                <Suspense fallback={<p>World ID…</p>}><WorldPersonhood /></Suspense>
+                <Suspense fallback={<p>World ID…</p>}><WorldPersonhood onVerified={setNullifier} /></Suspense>
+                <IdentityBinding orcid={profile.orcid} nullifier={nullifier} />
 
                 {/* Institution */}
                 <div className="p-2.5 rounded-xl bg-white/70 border border-[#315f78]/20 flex items-center justify-between">

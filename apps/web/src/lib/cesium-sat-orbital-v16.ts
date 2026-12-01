@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Cesium renders the Antarctic globe and elevated traffic from the Observatory.
 // The 2D and bathymetry views remain in MapLibre.
+import { installTacticalVision } from './tactical-vision';
 
 import type { GeoJSONSource, Map as MlMap } from 'maplibre-gl';
 import { SpatialCameraStore, type MapMode } from './spatial-camera-store';
@@ -643,6 +644,7 @@ export function installCesiumSatOrbitalV16(
   let Cesium: any = null;
   let satellite: any = null;
   let widget: any = null;
+  let tacticalCleanup: (() => void) | null = null;
 
   let activeCollection: any = null;
   let debrisCollection: any = null;
@@ -2919,6 +2921,8 @@ export function installCesiumSatOrbitalV16(
 
       cesiumReady = true;
 
+      tacticalCleanup = installTacticalVision(widget, Cesium, overlay);
+
       updateAircraft();
       updateHeat();
 
@@ -3095,6 +3099,10 @@ export function installCesiumSatOrbitalV16(
 
       try {
         pickHandler?.destroy();
+      } catch {}
+
+      try {
+        tacticalCleanup?.();
       } catch {}
 
       try {

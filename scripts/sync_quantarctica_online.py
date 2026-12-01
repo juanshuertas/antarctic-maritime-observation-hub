@@ -39,6 +39,31 @@ def build_catalog(manifest_path: Path, public_dir: Path) -> dict:
                 if derivative.is_file() and sha256(derivative) == layer["sha256"]:
                     layers.append(layer)
                     continue
+        if name == "treaty_claims":
+            authored = public_dir / "quantarctica/treaty_claims_art_iv.geojson"
+            if authored.is_file():
+                collection = json.loads(authored.read_bytes())
+                layers.append({
+                    "name": name, "title": entry.get("title", name), "theme": entry.get("theme", "Governance"),
+                    "available": True, "url": "data/quantarctica/treaty_claims_art_iv.geojson",
+                    "source_path": None,
+                    "source": "Meridianos de los instrumentos legales de cada reclamante (scripts/antarctic_claims.py)",
+                    "source_crs": "EPSG:4326", "target_crs": "EPSG:4326",
+                    "feature_count": len(collection["features"]), "bytes": authored.stat().st_size,
+                    "sha256": sha256(authored), "license": "Hechos jurídicos públicos; derivado OLEA CC-BY-4.0",
+                    "kind": "authored_vector", "reason": None,
+                })
+                continue
+        if name == "sar_regions":
+            layers.append({
+                "name": name, "title": entry.get("title", name), "theme": entry.get("theme", "Operations"),
+                "available": False, "url": None, "source_path": None,
+                "source": "Pendiente: límites SRR del Plan Mundial SAR de la OMI (GISIS)",
+                "source_crs": None, "target_crs": "EPSG:4326", "feature_count": 0, "bytes": 0, "sha256": None,
+                "license": None, "kind": "unavailable",
+                "reason": "La copia local sar_regions.geojson usa contactos de relleno; no se publica hasta obtener los límites SRR oficiales.",
+            })
+            continue
         expected_hash = entry.get("sha256_hash")
         verified = (
             entry.get("status") == "CONVERTED_READY"

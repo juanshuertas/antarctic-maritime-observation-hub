@@ -1,5 +1,5 @@
 import type { FeatureCollection, LineString, Point } from 'geojson';
-import { degreesLat, degreesLong, eciToGeodetic, gstime, json2satrec, propagate, twoline2satrec } from 'satellite.js';
+import { degreesLat, degreesLong, degreesToRadians, ecfToLookAngles, eciToEcf, eciToGeodetic, gstime, json2satrec, propagate, twoline2satrec } from 'satellite.js';
 
 type Omm = Parameters<typeof json2satrec>[0];
 type Orbit = ReturnType<typeof twoline2satrec>;
@@ -12,7 +12,8 @@ const EO_NAMES = new Set([
   'RADARSAT 2', 'TERRA', 'AQUA', 'METOP-C', 'NOAA 20', 'NOAA 21',
   'RESOURCESAT 2A', 'CARTOSAT 3', 'PLEIADES 1B', 'KOMPSAT 5',
 ]);
-let catalog: { expires: number; entries: Entry[]; snapshot: boolean; newestEpoch: string | null } | undefined;
+type Catalog = { expires: number; entries: Entry[]; snapshot: boolean; newestEpoch: string | null };
+let catalog: Catalog | undefined;
 
 function recentEpoch(value: string): boolean {
   const age = Date.now() - Date.parse(value);
@@ -76,6 +77,11 @@ function groundPosition(orbit: Orbit, at: Date): [number, number, number, number
 export async function getActiveSatellitePositions(): Promise<{
   data: FeatureCollection<Point>; tracks: FeatureCollection<LineString>; catalogDate: string | null; bundled: boolean;
 }> {
+  const loaded = await loadCatalog();
+  return positionsFrom(loaded);
+}
+
+async function loadCatalog() {
   if (!catalog || Date.now() >= catalog.expires) {
     let snapshot = true;
     const entries = await readSnapshot().catch(async () => {
@@ -89,6 +95,10 @@ export async function getActiveSatellitePositions(): Promise<{
         !latest || entry.epoch > latest ? entry.epoch : latest, null),
     };
   }
+  return catalog;
+}
+
+function positionsFrom(catalog: Catalog) {
   const now = new Date();
   const points: FeatureCollection<Point> = { type: 'FeatureCollection', features: [] };
   const tracks: FeatureCollection<LineString> = { type: 'FeatureCollection', features: [] };
@@ -118,4 +128,45 @@ export async function getActiveSatellitePositions(): Promise<{
       properties: { norad_id: entry.norad, name: entry.name, source: `${entry.source} · SGP4`, orbit_epoch: entry.epoch } });
   }
   return { data: points, tracks, catalogDate: catalog.newestEpoch?.slice(0, 10) ?? null, bundled: catalog.snapshot };
+}
+
+export interface SatellitePass {
+  name: string; norad: number; source: string; aos: string; los: string;
+  maxElevationDeg: number; maxElevationAt: string;
+}
+
+/**
+ * Next passes above `minElevationDeg` over an observer (any inspected point or FieldFly GNSS fix),
+ * propagated with SGP4 from the same TLE catalogue drawn on the map. Step: 30 s.
+ */
+export async function nextSatellitePasses(lat: number, lon: number, options: {
+  hours?: number; minElevationDeg?: number; heightKm?: number; limit?: number; from?: Date;
+} = {}): Promise<SatellitePass[]> {
+  const { hours = 12, minElevationDeg = 10, heightKm = 0, limit = 8, from = new Date() } = options;
+  const loaded = await loadCatalog();
+  const observer = { latitude: degreesToRadians(lat), longitude: degreesToRadians(lon), height: heightKm };
+  const stepMs = 30_000;
+  const passes: SatellitePass[] = [];
+  for (const entry of loaded.entries) {
+    let open: SatellitePass | null = null;
+    for (let t = from.getTime(); t <= from.getTime() + hours * 3_600_000; t += stepMs) {
+      const at = new Date(t);
+      const state = propagate(entry.orbit, at);
+      if (!state?.position) continue;
+      const look = ecfToLookAngles(observer, eciToEcf(state.position, gstime(at)));
+      const elevation = look.elevation * 180 / Math.PI;
+      if (elevation >= minElevationDeg) {
+        if (!open) open = { name: entry.name, norad: entry.norad, source: `${entry.source} · SGP4`,
+          aos: at.toISOString(), los: at.toISOString(), maxElevationDeg: elevation, maxElevationAt: at.toISOString() };
+        open.los = at.toISOString();
+        if (elevation > open.maxElevationDeg) { open.maxElevationDeg = elevation; open.maxElevationAt = at.toISOString(); }
+      } else if (open) {
+        passes.push({ ...open, maxElevationDeg: Math.round(open.maxElevationDeg * 10) / 10 });
+        open = null;
+        break;
+      }
+    }
+    if (open) passes.push({ ...open, maxElevationDeg: Math.round(open.maxElevationDeg * 10) / 10 });
+  }
+  return passes.sort((a, b) => a.aos.localeCompare(b.aos)).slice(0, limit);
 }

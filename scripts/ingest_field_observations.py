@@ -28,6 +28,13 @@ def capture(path):
     if props["source"] not in ("EXIF", "GNSS") or not re.fullmatch("[0-9a-f]{64}", props["sha256"]):
         raise ValueError(f"Invalid provenance in {path}")
     public = {key: props[key] for key in ("source", "sha256")}
+    media = props.get("media")
+    if media is not None:
+        if not re.fullmatch(r"media/fieldfly-" + identifier + r"\.(jpg|jpeg|png|webp|heic)", media):
+            raise ValueError(f"Invalid media path in {path}")
+        if not (SOURCE / media).is_file():
+            raise ValueError(f"Missing media file for {path}")
+        public["media"] = "research/olea_catalog/field_ground_truth/" + media
     for key, bounds in (("altitude", (-12000, 100000)), ("heading", (0, 360))):
         if props.get(key) is not None:
             public[key] = number(props[key], *bounds)
@@ -49,7 +56,8 @@ if __name__ == "__main__":
         features = [point(row["station_id"], float(row["longitude"]), float(row["latitude"]),
                           {"source": row["source_article_doi"], "period": row["sampling_period"],
                            "role": row["science_role"]}) for row in csv.DictReader(stream)]
-    features.extend(capture(path) for path in sorted(SOURCE.glob("fieldfly-*.json")))
+    records = sorted(SOURCE.glob("fieldfly-*.json")) + sorted((SOURCE / "records").glob("fieldfly-*.json"))
+    features.extend(capture(path) for path in records)
     OUTPUT.write_text(json.dumps({"type": "FeatureCollection", "features": features},
                                  separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8")
     print(f"{len(features)} field observations")

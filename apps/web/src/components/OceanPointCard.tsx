@@ -19,6 +19,9 @@
  */
 
 import { polarBed } from '../lib/polar-grid-point';
+import { kuValidationAt, type KuPointValidation } from '../lib/ku-validation';
+import { passesOver, recentSentinel2Scenes, type SentinelScene } from '../lib/live-spatial-feeds';
+import type { SatellitePass } from '../lib/observatory-orbits';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   NAVIGABILITY_LABELS,
@@ -82,6 +85,9 @@ export default function OceanPointCard({ lat, lon, onClose, onFlyTo }: OceanPoin
   const [point, setPoint] = useState<OceanPoint | null>(null);
   const [meteogram, setMeteogram] = useState<OceanMeteogram | null>(null);
   const [bed, setBed] = useState<Awaited<ReturnType<typeof polarBed>>>(null);
+  const [ku, setKu] = useState<KuPointValidation | null>(null);
+  const [passes, setPasses] = useState<SatellitePass[] | null>(null);
+  const [scenes, setScenes] = useState<SentinelScene[] | null>(null);
   const requestId = useRef(0);
 
   const load = useCallback(async () => {
@@ -91,6 +97,18 @@ export default function OceanPointCard({ lat, lon, onClose, onFlyTo }: OceanPoin
     setBed(null);
     void polarBed(lat, lon).then(value => {
       if (current === requestId.current) setBed(value);
+    }).catch(() => {});
+    setKu(null);
+    setPasses(null);
+    setScenes(null);
+    void recentSentinel2Scenes(lat, lon).then(value => {
+      if (current === requestId.current) setScenes(value);
+    }).catch(() => { if (current === requestId.current) setScenes([]); });
+    void passesOver(lat, lon, 12).then(value => {
+      if (current === requestId.current) setPasses(value);
+    }).catch(() => { if (current === requestId.current) setPasses([]); });
+    void kuValidationAt(lat, lon).then(value => {
+      if (current === requestId.current) setKu(value);
     }).catch(() => {});
     if (!isWithinOceanModel(lat)) {
       setState('out_of_coverage');
@@ -190,6 +208,46 @@ export default function OceanPointCard({ lat, lon, onClose, onFlyTo }: OceanPoin
           <div className="mb-2 text-[12px]">
             <strong>Elevación del lecho · {bed.bed.toLocaleString('es-CO')} m</strong>
             <p className="opacity-70">IBCSO v2 · muestra de la celda de {bed.km} km respecto al nivel del mar.</p>
+          </div>
+        )}
+        {scenes && (
+          <div className="mb-2 text-[12px]" data-testid="sentinel2-scenes">
+            <strong>Sentinel-2 L2A reciente (Earth Search STAC)</strong>
+            {scenes.length ? (
+              <ul className="opacity-80">
+                {scenes.map(scene => (
+                  <li key={scene.id}>
+                    <a href={scene.preview ?? scene.stac} target="_blank" rel="noreferrer" className="underline">{scene.id}</a>
+                    {' '}· {formatClock(scene.datetime)} UTC · nubes {scene.cloudCover == null ? '—' : `${Math.round(scene.cloudCover)} %`}
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="opacity-70">Sin escenas Sentinel-2 para este punto (fuera de cobertura, p. ej. océano abierto o noche polar) o catálogo no disponible.</p>}
+          </div>
+        )}
+        {passes && (
+          <div className="mb-2 text-[12px]" data-testid="satellite-passes">
+            <strong>Próximos pasos satelitales (≥10°, 12 h)</strong>
+            {passes.length ? (
+              <ul className="opacity-80">
+                {passes.slice(0, 3).map(pass => (
+                  <li key={pass.norad + pass.aos}>{pass.name} · {formatClock(pass.aos)} UTC · elev. máx. {pass.maxElevationDeg}°</li>
+                ))}
+              </ul>
+            ) : <p className="opacity-70">Sin pasos de observación terrestre o catálogo TLE no disponible.</p>}
+          </div>
+        )}
+        {ku && (
+          <div className="mb-2 text-[12px]" data-testid="ku-validation">
+            <strong>Espesor de sedimento KU · {ku.control === 'cell' ? 'celda con control del grid compilado' : 'interpolación regional (sin control a ≤25 km)'}</strong>
+            {ku.control === 'cell' && (
+              <p>Observado {ku.observed?.toLocaleString('es-CO')} m · predicho {ku.predicted?.toLocaleString('es-CO')} m
+                {' '}(IC 90 %: {ku.lo?.toLocaleString('es-CO')} a {ku.hi?.toLocaleString('es-CO')} m)</p>
+            )}
+            <p className="opacity-80">CV por bloques {ku.blocks} · {ku.model}: MAE {Math.round(ku.metric.mae)} m · RMSE {Math.round(ku.metric.rmse)} m · sesgo {ku.metric.bias.toFixed(1)} m
+              {' '}· k-NN espacial: MAE {Math.round(ku.baseline.mae)} m</p>
+            <p className="opacity-60">Etiqueta: doi:{ku.doi}{ku.excludedDoi ? ` · excluido ${ku.excludedDoi}` : ''}{ku.distanceKm != null ? ` · celda validada más cercana a ${ku.distanceKm} km` : ''}</p>
+            {ku.controlsNote && <p className="opacity-60">{ku.controlsNote}</p>}
           </div>
         )}
         {state === 'out_of_coverage' && (

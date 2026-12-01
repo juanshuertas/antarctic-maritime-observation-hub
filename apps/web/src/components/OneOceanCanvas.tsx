@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import './one-ocean.css';
 import { drawHeat, inspectFields, type PolarScience } from './spilhaus-science';
+import { assessLiveWhaleVesselRisk, WHALE_VESSEL_RISK_KM } from '../lib/live-spatial-feeds';
 
 type XY = [number, number];
 type Track = [string, number, number][];
@@ -58,6 +59,22 @@ function project(nav: Int16Array,n:number,half:number,lon:number,lat:number):XY 
   return [x,y];
 }
 
+// Great-circle points between two lon/lat positions (spherical slerp), every ~stepKm.
+function greatCircle(a: XY, b: XY, stepKm = 100): XY[] {
+  const toVec=([lon,lat]:XY)=>[Math.cos(lat*radians)*Math.cos(lon*radians),Math.cos(lat*radians)*Math.sin(lon*radians),Math.sin(lat*radians)];
+  const p=toVec(a), q=toVec(b);
+  const omega=Math.acos(Math.max(-1,Math.min(1,p[0]*q[0]+p[1]*q[1]+p[2]*q[2])));
+  const n=Math.max(1,Math.ceil(omega*6371/stepKm));
+  if(omega<1e-9)return [b];
+  const out:XY[]=[];
+  for(let i=1;i<n;i++){
+    const t=i/n, s1=Math.sin((1-t)*omega)/Math.sin(omega), s2=Math.sin(t*omega)/Math.sin(omega);
+    const v=[s1*p[0]+s2*q[0],s1*p[1]+s2*q[1],s1*p[2]+s2*q[2]];
+    out.push([Math.atan2(v[1],v[0])/radians,Math.atan2(v[2],Math.hypot(v[0],v[1]))/radians]);
+  }
+  return out;
+}
+
 export default function OneOceanCanvas({english, active, month, taxon}:{english:boolean;active:string[];month:number;taxon:string}) {
   const canvas=useRef<HTMLCanvasElement>(null);
   const [track,setTrack]=useState(''),[flow,setFlow]=useState(false),[z,setZ]=useState(0),[contours,setContours]=useState(false);
@@ -65,6 +82,8 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
   const [day,setDay]=useState(0),[playing,setPlaying]=useState(()=>!window.matchMedia('(prefers-reduced-motion: reduce)').matches),[speed,setSpeed]=useState(1);
   const [field,setField]=useState(false);
   const [routes,setRoutes]=useState(true);
+  const [corridors,setCorridors]=useState(false);
+  const [riskCount,setRiskCount]=useState<number|null>(null);
   const candidates=useRef<PolarScience["hypotheses"]>({});
   const observedDays=useRef<Record<string,Set<number>>>({});
   const today=new Intl.DateTimeFormat(english?'en-GB':'es-CO',{month:'short',day:'numeric',timeZone:'UTC'}).format(yearStart+day*dayMs);
@@ -81,8 +100,8 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       if(dates.has(next)){setDay(next);return;}
     }
   };
-  const opts=useRef({track,flow,z,contours,day,routes,field,active,month,taxon});
-  useEffect(()=>{opts.current={track,flow,z,contours,day,routes,field,active,month,taxon};},[track,flow,z,contours,day,routes,field,active,month,taxon]);
+  const opts=useRef({track,flow,z,contours,day,routes,field,active,month,taxon,corridors});
+  useEffect(()=>{opts.current={track,flow,z,contours,day,routes,field,active,month,taxon,corridors};},[track,flow,z,contours,day,routes,field,active,month,taxon,corridors]);
   useEffect(()=>{
     const el=canvas.current!, ctx=el.getContext('2d');
     if(!ctx) return;
@@ -128,6 +147,37 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
         stations=data.features.map((f:FieldPoint)=>({id:f.id,source:f.properties.source,point:project(nav,nodes,half,...f.geometry.coordinates)}));dirty=true;
       }).catch(()=>{});
       const labels=regions.map(([name,lon,lat])=>({name,point:project(nav,nodes,half,lon,lat)}));
+      // Continuous RAATD corridors: every daily fix, with long gaps (150–1000 km) densified along
+      // the great circle and projected to ESRI:54099. Tracks without fixes south of 50 S are dashed.
+      let corridorPaths:{id:string;sector:string;inferred:boolean;path:Path2D;end:XY}[]=[];
+      get('raatd_unassigned.json').then(r=>r.json()).then((unassigned:{resolved_low_confidence?:{id:string;sector:string}[]})=>{
+        if(abort.signal.aborted)return;
+        const inferred=new Map((unassigned.resolved_low_confidence??[]).map(t=>[t.id,t.sector]));
+        corridorPaths=Object.entries(data.tracks).map(([id,points])=>{
+          const path=new Path2D();const sorted=[...points].sort((a,b)=>a[0].localeCompare(b[0]));
+          sorted.forEach(([,x,y],i)=>{
+            if(!i){path.moveTo(x,y);return;}
+            const [,a,b]=sorted[i-1];const gap=Math.hypot(x-a,y-b);
+            if(gap>=1000000){path.moveTo(x,y);return;}
+            if(gap>150000){
+              const ga=geography(nav,nodes,half,a,b),gb=geography(nav,nodes,half,x,y);
+              if(ga&&gb)for(const [lon,lat] of greatCircle(ga,gb))path.lineTo(...project(nav,nodes,half,lon,lat));
+            }
+            path.lineTo(x,y);
+          });
+          const last=sorted[sorted.length-1];
+          return {id,sector:science.hypotheses[id]?.[0] ?? inferred.get(id) ?? '',inferred:inferred.has(id),path,end:[last[1],last[2]] as XY};
+        });
+        el.dataset.corridors=String(corridorPaths.length);el.dataset.inferredCorridors=String(inferred.size);dirty=true;
+      }).catch(()=>{});
+      let riskPoints:{point:XY;label:string}[]=[];
+      const refreshRisk=()=>assessLiveWhaleVesselRisk().then(result=>{
+        if(abort.signal.aborted)return;
+        riskPoints=result.risks.map(r=>({point:project(nav,nodes,half,r.coordinates[0],r.coordinates[1]),label:`${r.vessel} · ${r.distanceKm} km`}));
+        el.dataset.whaleVesselRisks=String(riskPoints.length);setRiskCount(riskPoints.length);dirty=true;
+      }).catch(()=>{setRiskCount(null);});
+      void refreshRisk();
+      const riskTimer=window.setInterval(()=>{void refreshRisk();},60000);
       const dates:Record<string,Set<number>>={'*':new Set()};
       for(const [id,points] of Object.entries(data.tracks)){
         dates[id]=new Set(points.map(([d])=>annualDay(d)));
@@ -140,8 +190,8 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       });
       const xy=(x:number,y:number):XY=>[w/2+(x-center[0])*scale,h/2-(y-center[1])*scale];
       function draw(time:number){
-        const {track,flow,z,contours,day,routes,field,active,month,taxon}=opts.current;
-        const key=track+'|'+flow+'|'+z+'|'+contours+'|'+day+'|'+routes+'|'+field+'|'+active.join(',')+'|'+month+'|'+taxon;
+        const {track,flow,z,contours,day,routes,field,active,month,taxon,corridors}=opts.current;
+        const key=track+'|'+flow+'|'+z+'|'+contours+'|'+day+'|'+routes+'|'+field+'|'+active.join(',')+'|'+month+'|'+taxon+'|'+corridors;
         if(dirty||key!==previous||flow){
           const c=ctx!; previous=key;dirty=false;w=el.clientWidth;h=el.clientHeight;
           const dpr=Math.min(window.devicePixelRatio||1,3);
@@ -179,6 +229,21 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
             el.dataset.heatmaps=active.filter(k=>k in science.layers).join(',');
           }
           if(w && h)c.drawImage(overlay,0,0);
+          if(corridors){
+            c.save();c.translate(w/2-center[0]*scale,h/2+center[1]*scale);c.scale(scale,-scale);
+            for(const corridor of corridorPaths){
+              c.strokeStyle=colors[corridor.sector] ?? '#eff6ff';c.globalAlpha=corridor.inferred?.95:.6;
+              c.lineWidth=(corridor.inferred?1.6:1.1)/scale;c.setLineDash(corridor.inferred?[7/scale,5/scale]:[]);c.stroke(corridor.path);
+            }
+            c.restore();c.save();c.font='10px system-ui';c.fillStyle='#e9d5ff';
+            for(const corridor of corridorPaths)if(corridor.inferred){const [ex,ey]=xy(...corridor.end);c.fillText((english?'low confidence · ':'baja confianza · ')+corridor.sector,ex+6,ey);}
+            c.restore();
+          }
+          if(riskPoints.length){
+            c.save();c.strokeStyle='#ff4d4f';c.fillStyle='#ff4d4f';c.lineWidth=2;c.font='10px system-ui';
+            for(const risk of riskPoints){const [rx,ry]=xy(...risk.point);c.beginPath();c.arc(rx,ry,7+(time/200)%5,0,2*Math.PI);c.stroke();c.fillText(risk.label,rx+10,ry-6);}
+            c.restore();dirty=true;
+          }
           if(field)for(const station of stations){
             const [sx,sy]=xy(...station.point);c.fillStyle='#ffe276';c.strokeStyle='#182530';
             c.beginPath();c.arc(sx,sy,5,0,2*Math.PI);c.fill();c.stroke();
@@ -244,7 +309,7 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       const observer=new ResizeObserver(()=>{dirty=true;});observer.observe(el);
       el.addEventListener('wheel',wheel,{passive:false});el.addEventListener('keydown',keydown);el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',cancel);window.addEventListener('popstate',read);
       frame=requestAnimationFrame(draw);el.dataset.ready='true';
-      cleanup=()=>{observer.disconnect();img.close();relief.close();cancelAnimationFrame(frame);el.removeEventListener('wheel',wheel);el.removeEventListener('keydown',keydown);el.removeEventListener('pointerdown',down);el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',cancel);window.removeEventListener('popstate',read);};
+      cleanup=()=>{clearInterval(riskTimer);observer.disconnect();img.close();relief.close();cancelAnimationFrame(frame);el.removeEventListener('wheel',wheel);el.removeEventListener('keydown',keydown);el.removeEventListener('pointerdown',down);el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',cancel);window.removeEventListener('popstate',read);};
     }
     start().catch(()=>{if(!abort.signal.aborted)setFailed(true);});
     return ()=>{abort.abort();cleanup();};
@@ -261,6 +326,8 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       <label className="block py-2">IBCSO v2 · Z ×{z} <input type="range" min="0" max="100" value={z} onChange={e=>setZ(Number(e.target.value))}/></label>
       <label className="block"><input type="checkbox" checked={field} onChange={e=>setField(e.target.checked)}/> {english?'Field observations':'Observaciones de campo'}</label>
       <label className="block"><input type="checkbox" checked={routes} onChange={e=>setRoutes(e.target.checked)}/> {english?'Illustrative seasonal corridors':'Corredores estacionales ilustrativos'}</label>
+      <label className="block"><input type="checkbox" checked={corridors} onChange={e=>setCorridors(e.target.checked)}/> RAATD · {english?'57 observed corridors (dashed = low confidence)':'57 corredores observados (discontinuo = baja confianza)'}</label>
+      <small className="block" data-testid="whale-vessel-risk">{english?'AIS vessels':'Buques AIS'} &lt; {WHALE_VESSEL_RISK_KM} km {english?'of a RAATD fix':'de un fijo RAATD'}: {riskCount ?? (english?'feed unavailable':'feed no disponible')}</small>
       <div className="ocean-key">{Object.entries(colors).map(([stock,color])=><span key={stock} style={{color}}>● {stock}</span>)}</div>
       <button type="button" onClick={skip}>{english?'Skip to next week with observations':'Saltar a la próxima semana con observaciones'}</button>
       <small className="block">Natural Earth · RAATD / Quantarctica · IBCSO v2</small>

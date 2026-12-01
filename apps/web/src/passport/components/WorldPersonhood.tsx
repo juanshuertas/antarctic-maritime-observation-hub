@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { IDKitRequestWidget, orbLegacy, type RpContext } from '@worldcoin/idkit';
+import { extractNullifier } from '../../lib/identity-binding';
 
 type Challenge = { app_id: `app_${string}`; action: string; signal: string; rp_context: RpContext };
 const gateway = import.meta.env.VITE_WORLD_ID_GATEWAY?.replace(/\/+$/, '');
-export default function WorldPersonhood() {
+export default function WorldPersonhood({ onVerified }: { onVerified?: (nullifier: string | null) => void } = {}) {
   const [challenge, setChallenge] = useState<Challenge>();
   const [busy, setBusy] = useState(false);
   const [verified, setVerified] = useState(false);
@@ -32,6 +33,8 @@ export default function WorldPersonhood() {
         const response = await fetch(gateway + '/verify', {method:'POST', credentials:'include',
           headers:{'Content-Type':'application/json'}, body:JSON.stringify(result)});
         if (!response.ok || (await response.json()).verified !== true) throw new Error('Verificación fallida');
+        // Only a gateway-accepted proof yields a nullifier for the binding.
+        onVerified?.(extractNullifier(result));
       }}
       onError={() => setError('La prueba no pudo verificarse.')}
       onSuccess={() => { setVerified(true); setChallenge(undefined); }} />}
