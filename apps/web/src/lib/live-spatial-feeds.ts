@@ -86,6 +86,89 @@ export async function assessLiveWhaleVesselRisk(): Promise<{ risks: WhaleVesselR
   return { risks, vessels: data.features.length, fixes: doc.fixes.length, partial };
 }
 
+// --- Extensión multiespecie: las mismas 5 especies reales RAATD (vía Quantarctica v4) de
+// multispecies_migrations.json, no solo ballenas. Mismo algoritmo de cubetas por grado de
+// latitud que detectWhaleVesselRisk; aquí el fijo más cercano puede ser cualquier especie.
+
+interface MultispeciesPathPoint { lon: number; lat: number; date: string }
+interface MultispeciesIndividualDoc {
+  individual: string; species_code: string; species_common_es: string; species_common_en: string;
+  guild: string; guild_label_es: string; path: MultispeciesPathPoint[];
+}
+interface MultispeciesDoc { individuals: MultispeciesIndividualDoc[] }
+
+export type ExposureLevel = 'alta' | 'media' | 'baja';
+
+export interface FaunaVesselRisk {
+  mmsi: string; vessel: string; coordinates: [number, number]; distanceKm: number;
+  individual: string; speciesCode: string; speciesCommonEs: string; speciesCommonEn: string;
+  guild: string; guildLabelEs: string; fixDate: string; sog: number | null; exposureLevel: ExposureLevel;
+}
+
+let multispecies: Promise<MultispeciesDoc> | undefined;
+
+export function loadMultispeciesMigrations(): Promise<MultispeciesDoc> {
+  multispecies ??= fetch(`${import.meta.env.BASE_URL}data/science/multispecies_migrations.json`).then(async response => {
+    if (!response.ok) throw new Error(`multispecies_migrations HTTP ${response.status}`);
+    const doc: MultispeciesDoc = await response.json();
+    if (!Array.isArray(doc.individuals) || !doc.individuals.length) throw new Error('multispecies_migrations vacío');
+    return doc;
+  }).catch(error => { multispecies = undefined; throw error; });
+  return multispecies;
+}
+
+function exposureLevel(distanceKm: number): ExposureLevel {
+  return distanceKm < 10 ? 'alta' : distanceKm < 25 ? 'media' : 'baja';
+}
+
+type FaunaFix = [number, number, string, string, string, string, string, string, string]; // lon,lat,individual,speciesCode,commonEs,commonEn,guild,guildLabelEs,date
+
+/** Pure detector (testable), igual criterio que detectWhaleVesselRisk pero sobre las 5
+ *  especies reales de multispecies_migrations.json en lugar de solo ballenas. */
+export function detectFaunaVesselRisk(vessels: Feature[], individuals: MultispeciesIndividualDoc[], radiusKm = WHALE_VESSEL_RISK_KM): FaunaVesselRisk[] {
+  const fixes: FaunaFix[] = [];
+  for (const ind of individuals) for (const p of ind.path) {
+    fixes.push([p.lon, p.lat, ind.individual, ind.species_code, ind.species_common_es, ind.species_common_en, ind.guild, ind.guild_label_es, p.date]);
+  }
+  const buckets = new Map<number, FaunaFix[]>();
+  for (const fix of fixes) {
+    const key = Math.floor(fix[1]);
+    (buckets.get(key) ?? buckets.set(key, []).get(key)!).push(fix);
+  }
+  const span = Math.ceil(radiusKm / 111) + 1;
+  const risks: FaunaVesselRisk[] = [];
+  for (const vessel of vessels) {
+    if (vessel.geometry?.type !== 'Point') continue;
+    const [lon, lat] = (vessel.geometry as Point).coordinates;
+    let best: FaunaFix | null = null;
+    let bestKm = Infinity;
+    for (let key = Math.floor(lat) - span; key <= Math.floor(lat) + span; key++) {
+      for (const fix of buckets.get(key) ?? []) {
+        const km = haversineKm(lon, lat, fix[0], fix[1]);
+        if (km < bestKm) { bestKm = km; best = fix; }
+      }
+    }
+    if (!best || bestKm > radiusKm) continue;
+    const p = vessel.properties ?? {};
+    const sog = Number(p.sog ?? p.speed_kts);
+    const distanceKm = Math.round(bestKm * 10) / 10;
+    risks.push({
+      mmsi: String(p.mmsi ?? '—'), vessel: String(p.ship_name || p.name || 'Buque AIS'),
+      coordinates: [lon, lat], distanceKm, individual: best[2], speciesCode: best[3],
+      speciesCommonEs: best[4], speciesCommonEn: best[5], guild: best[6], guildLabelEs: best[7],
+      fixDate: best[8], sog: Number.isFinite(sog) ? sog : null, exposureLevel: exposureLevel(distanceKm),
+    });
+  }
+  return risks.sort((a, b) => a.distanceKm - b.distanceKm);
+}
+
+export async function assessLiveFaunaVesselRisk(): Promise<{ risks: FaunaVesselRisk[]; vessels: number; fixes: number; partial: boolean }> {
+  const [{ data, partial }, doc] = await Promise.all([fetchOpenVessels(), loadMultispeciesMigrations()]);
+  const risks = detectFaunaVesselRisk(data.features, doc.individuals);
+  const fixes = doc.individuals.reduce((total, ind) => total + ind.path.length, 0);
+  return { risks, vessels: data.features.length, fixes, partial };
+}
+
 export function riskCollection(risks: WhaleVesselRisk[]): FeatureCollection<Point> {
   return { type: 'FeatureCollection', features: risks.map(risk => ({
     type: 'Feature', geometry: { type: 'Point', coordinates: risk.coordinates },

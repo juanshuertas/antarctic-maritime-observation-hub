@@ -20,7 +20,10 @@
 
 import { polarBed } from '../lib/polar-grid-point';
 import { kuValidationAt, type KuPointValidation } from '../lib/ku-validation';
-import { passesOver, recentSentinel2Scenes, type SentinelScene } from '../lib/live-spatial-feeds';
+import {
+  assessLiveFaunaVesselRisk, haversineKm, passesOver, recentSentinel2Scenes,
+  type FaunaVesselRisk, type SentinelScene,
+} from '../lib/live-spatial-feeds';
 import type { SatellitePass } from '../lib/observatory-orbits';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -71,6 +74,15 @@ function compass(deg: number | undefined): string {
   return points[Math.round(((deg % 360) / 45)) % 8];
 }
 
+// Mismo radio ≤250 km ya usado en el resto del observatorio para el roster de contactos
+// (Cesium 3D, FLIR/NVG): aquí decide qué tan cerca del punto clicado debe estar un fijo
+// real de fauna para mostrar su riesgo AIS, no para inventar uno cuando no lo hay.
+const FAUNA_NEARBY_KM = 250;
+
+const EXPOSURE_TONES: Record<string, string> = {
+  alta: 'var(--wod-status-alert, #ff6b4a)', media: 'var(--wod-status-warn, #ffd600)', baja: 'var(--wod-env-good, #35c3c8)',
+};
+
 function navigabilityTone(key: string | undefined): string {
   switch (key) {
     case 'AGUA_ABIERTA': return 'var(--wod-env-good, #35c3c8)';
@@ -88,6 +100,7 @@ export default function OceanPointCard({ lat, lon, onClose, onFlyTo }: OceanPoin
   const [ku, setKu] = useState<KuPointValidation | null>(null);
   const [passes, setPasses] = useState<SatellitePass[] | null>(null);
   const [scenes, setScenes] = useState<SentinelScene[] | null>(null);
+  const [faunaRisk, setFaunaRisk] = useState<{ nearby: (FaunaVesselRisk & { pointDistanceKm: number })[]; vessels: number; partial: boolean } | null>(null);
   const requestId = useRef(0);
 
   const load = useCallback(async () => {
@@ -101,6 +114,20 @@ export default function OceanPointCard({ lat, lon, onClose, onFlyTo }: OceanPoin
     setKu(null);
     setPasses(null);
     setScenes(null);
+    setFaunaRisk(null);
+    // Extiende el detector <50 km ballena-buque a las 5 especies reales RAATD de
+    // multispecies_migrations.json: aquí se filtra a los riesgos cuyo fijo real queda a
+    // ≤250 km del punto clicado, el mismo radio de contacto que usa el resto del
+    // observatorio, para que la tarjeta no liste algo sin relación con la zona consultada.
+    void assessLiveFaunaVesselRisk().then(result => {
+      if (current !== requestId.current) return;
+      const nearby = result.risks
+        .map(risk => ({ ...risk, pointDistanceKm: Math.round(haversineKm(lon, lat, risk.coordinates[0], risk.coordinates[1]) * 10) / 10 }))
+        .filter(risk => risk.pointDistanceKm <= FAUNA_NEARBY_KM)
+        .sort((a, b) => a.pointDistanceKm - b.pointDistanceKm)
+        .slice(0, 5);
+      setFaunaRisk({ nearby, vessels: result.vessels, partial: result.partial });
+    }).catch(() => { if (current === requestId.current) setFaunaRisk(null); });
     void recentSentinel2Scenes(lat, lon).then(value => {
       if (current === requestId.current) setScenes(value);
     }).catch(() => { if (current === requestId.current) setScenes([]); });
@@ -248,6 +275,23 @@ export default function OceanPointCard({ lat, lon, onClose, onFlyTo }: OceanPoin
               {' '}· k-NN espacial: MAE {Math.round(ku.baseline.mae)} m</p>
             <p className="opacity-60">Etiqueta: doi:{ku.doi}{ku.excludedDoi ? ` · excluido ${ku.excludedDoi}` : ''}{ku.distanceKm != null ? ` · celda validada más cercana a ${ku.distanceKm} km` : ''}</p>
             {ku.controlsNote && <p className="opacity-60">{ku.controlsNote}</p>}
+          </div>
+        )}
+        {faunaRisk && (
+          <div className="mb-2 text-[12px]" data-testid="fauna-vessel-risk">
+            <strong>Fauna RAATD × AIS · ≤250 km del punto</strong>
+            {faunaRisk.nearby.length ? (
+              <ul className="opacity-85">
+                {faunaRisk.nearby.map(risk => (
+                  <li key={risk.individual + risk.mmsi}>
+                    {risk.speciesCommonEs} ({risk.individual}) · {risk.vessel} a {risk.distanceKm} km del fijo
+                    {' '}· exposición <span style={{ color: EXPOSURE_TONES[risk.exposureLevel] }}>{risk.exposureLevel}</span>
+                    {' '}· fijo a {risk.pointDistanceKm} km de este punto ({formatClock(risk.fixDate)})
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="opacity-70">Sin buques AIS a &lt;50 km de un fijo real de ballena jorobada, elefante marino del sur, lobo fino antártico, foca cangrejera o foca de Weddell cerca de este punto.</p>}
+            {faunaRisk.partial && <p className="opacity-50">Feed AIS parcial (algunos receptores no respondieron).</p>}
           </div>
         )}
         {state === 'out_of_coverage' && (
