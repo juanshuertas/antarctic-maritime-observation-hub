@@ -2,7 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 
 import './one-ocean.css';
 import { drawHeat, inspectFields, type PolarScience } from './spilhaus-science';
-import { assessLiveWhaleVesselRisk, WHALE_VESSEL_RISK_KM } from '../lib/live-spatial-feeds';
+import { assessLiveWhaleVesselRisk, assessLiveFaunaVesselRisk, WHALE_VESSEL_RISK_KM } from '../lib/live-spatial-feeds';
+import {
+  buildNavIndex, projectIndexed, buildFluidCorridor, fluidTrainPositions, seasonalVisibility,
+  countByGuild, countBySpecies, type MultispeciesDoc, type FluidCorridor, type GuildCount, type SpeciesCount,
+} from '../lib/fluid-migration-engine';
 
 type XY = [number, number];
 type Track = [string, number, number][];
@@ -84,6 +88,14 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
   const [routes,setRoutes]=useState(true);
   const [corridors,setCorridors]=useState(false);
   const [riskCount,setRiskCount]=useState<number|null>(null);
+  // Fase 3: corredores de fluidos multiespecie (RAATD vía Quantarctica v4) -- filtro por
+  // especie/gremio y alternancia entre ruta completa animada y vista fenológica mensual.
+  const [multispecies,setMultispecies]=useState(false);
+  const [speciesFilter,setSpeciesFilter]=useState('all');
+  const [fluidView,setFluidView]=useState<'completo'|'fenologico'>('completo');
+  const [guildCounts,setGuildCounts]=useState<GuildCount[]>([]);
+  const [speciesCounts,setSpeciesCounts]=useState<SpeciesCount[]>([]);
+  const [faunaRiskCount,setFaunaRiskCount]=useState<number|null>(null);
   const candidates=useRef<PolarScience["hypotheses"]>({});
   const observedDays=useRef<Record<string,Set<number>>>({});
   const today=new Intl.DateTimeFormat(english?'en-GB':'es-CO',{month:'short',day:'numeric',timeZone:'UTC'}).format(yearStart+day*dayMs);
@@ -100,8 +112,8 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       if(dates.has(next)){setDay(next);return;}
     }
   };
-  const opts=useRef({track,flow,z,contours,day,routes,field,active,month,taxon,corridors});
-  useEffect(()=>{opts.current={track,flow,z,contours,day,routes,field,active,month,taxon,corridors};},[track,flow,z,contours,day,routes,field,active,month,taxon,corridors]);
+  const opts=useRef({track,flow,z,contours,day,routes,field,active,month,taxon,corridors,multispecies,speciesFilter,fluidView,speed});
+  useEffect(()=>{opts.current={track,flow,z,contours,day,routes,field,active,month,taxon,corridors,multispecies,speciesFilter,fluidView,speed};},[track,flow,z,contours,day,routes,field,active,month,taxon,corridors,multispecies,speciesFilter,fluidView,speed]);
   useEffect(()=>{
     const el=canvas.current!, ctx=el.getContext('2d');
     if(!ctx) return;
@@ -170,12 +182,41 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
         });
         el.dataset.corridors=String(corridorPaths.length);el.dataset.inferredCorridors=String(inferred.size);dirty=true;
       }).catch(()=>{});
-      let riskPoints:{point:XY;label:string}[]=[];
-      const refreshRisk=()=>assessLiveWhaleVesselRisk().then(result=>{
+      // Fase 2/3: corredores de fluidos multiespecie reales (RAATD vía Quantarctica v4,
+      // scripts/build_multispecies_migrations.py). project() es O(nav.length) por punto --
+      // demasiado lento para 45k+ fijos uno a uno, así que se siembra con un índice espacial
+      // construido una sola vez sobre la misma malla real (ver buildNavIndex): el resultado
+      // es matemáticamente idéntico a project(), solo más rápido de calcular en lote.
+      const navIndex=buildNavIndex(nav);
+      const projectFn=(lon:number,lat:number):XY=>projectIndexed(nav,nodes,half,lon,lat,navIndex,(x,y)=>geography(nav,nodes,half,x,y));
+      let fluidCorridors:{corridor:FluidCorridor;paths:Path2D[]}[]=[];
+      get('multispecies_migrations.json').then(r=>r.json() as Promise<MultispeciesDoc>).then(doc=>{
         if(abort.signal.aborted)return;
-        riskPoints=result.risks.map(r=>({point:project(nav,nodes,half,r.coordinates[0],r.coordinates[1]),label:`${r.vessel} · ${r.distanceKm} km`}));
-        el.dataset.whaleVesselRisks=String(riskPoints.length);setRiskCount(riskPoints.length);dirty=true;
-      }).catch(()=>{setRiskCount(null);});
+        fluidCorridors=doc.individuals.map(individual=>{
+          const corridor=buildFluidCorridor(individual,projectFn);
+          const paths=corridor.segments.map(segment=>{
+            const p=new Path2D();segment.curve.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));return p;
+          });
+          return {corridor,paths};
+        });
+        setGuildCounts(countByGuild(doc));setSpeciesCounts(countBySpecies(doc));
+        el.dataset.fluidCorridors=String(fluidCorridors.length);dirty=true;
+      }).catch(()=>{});
+      let riskPoints:{point:XY;label:string}[]=[];
+      let lastRiskMode=opts.current.multispecies;
+      const refreshRisk=()=>(opts.current.multispecies ? assessLiveFaunaVesselRisk().then(result=>({
+        count:result.risks.length,
+        points:result.risks.map(r=>({point:project(nav,nodes,half,r.coordinates[0],r.coordinates[1]),label:`${r.speciesCommonEs} · ${r.vessel} · ${r.distanceKm} km · ${r.exposureLevel}`})),
+      })) : assessLiveWhaleVesselRisk().then(result=>({
+        count:result.risks.length,
+        points:result.risks.map(r=>({point:project(nav,nodes,half,r.coordinates[0],r.coordinates[1]),label:`${r.vessel} · ${r.distanceKm} km`})),
+      }))).then(result=>{
+        if(abort.signal.aborted)return;
+        riskPoints=result.points;
+        el.dataset.whaleVesselRisks=String(riskPoints.length);setRiskCount(result.count);
+        if(opts.current.multispecies)setFaunaRiskCount(result.count);
+        dirty=true;
+      }).catch(()=>{setRiskCount(null);setFaunaRiskCount(null);});
       void refreshRisk();
       const riskTimer=window.setInterval(()=>{void refreshRisk();},60000);
       const dates:Record<string,Set<number>>={'*':new Set()};
@@ -190,9 +231,11 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       });
       const xy=(x:number,y:number):XY=>[w/2+(x-center[0])*scale,h/2-(y-center[1])*scale];
       function draw(time:number){
-        const {track,flow,z,contours,day,routes,field,active,month,taxon,corridors}=opts.current;
-        const key=track+'|'+flow+'|'+z+'|'+contours+'|'+day+'|'+routes+'|'+field+'|'+active.join(',')+'|'+month+'|'+taxon+'|'+corridors;
-        if(dirty||key!==previous||flow){
+        const {track,flow,z,contours,day,routes,field,active,month,taxon,corridors,multispecies,speciesFilter,fluidView,speed}=opts.current;
+        if(multispecies!==lastRiskMode){lastRiskMode=multispecies;void refreshRisk();}
+        const fluidAnimated=multispecies && fluidView==='completo';
+        const key=track+'|'+flow+'|'+z+'|'+contours+'|'+day+'|'+routes+'|'+field+'|'+active.join(',')+'|'+month+'|'+taxon+'|'+corridors+'|'+multispecies+'|'+speciesFilter+'|'+fluidView;
+        if(dirty||key!==previous||flow||fluidAnimated){
           const c=ctx!; previous=key;dirty=false;w=el.clientWidth;h=el.clientHeight;
           const dpr=Math.min(window.devicePixelRatio||1,3);
           if(el.width!==Math.round(w*dpr)||el.height!==Math.round(h*dpr)){el.width=Math.round(w*dpr);el.height=Math.round(h*dpr);}
@@ -238,6 +281,54 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
             c.restore();c.save();c.font='10px system-ui';c.fillStyle='#e9d5ff';
             for(const corridor of corridorPaths)if(corridor.inferred){const [ex,ey]=xy(...corridor.end);c.fillText((english?'low confidence · ':'baja confianza · ')+corridor.sector,ex+6,ey);}
             c.restore();
+          }
+          if(multispecies){
+            const matches=(c0:FluidCorridor)=>speciesFilter==='all'||c0.speciesCode===speciesFilter||c0.guild===speciesFilter;
+            const visible=fluidCorridors.filter(f=>matches(f.corridor));
+            c.save();c.translate(w/2-center[0]*scale,h/2+center[1]*scale);c.scale(scale,-scale);
+            if(fluidView==='completo'){
+              // Ruta completa real (curva continua Catmull-Rom, sin quiebres rectos) siempre
+              // visible, de principio a fin, más un tren de partículas fluyendo a lo largo de
+              // ella: dinámica de fluidos (velocidad/fase ligada a la corriente real más
+              // cercana), no una animación arbitraria.
+              for(const {corridor,paths} of visible){
+                c.globalAlpha=corridor.confidenceLow?.3:.45;c.strokeStyle=corridor.color;c.lineWidth=1/scale;
+                c.setLineDash(corridor.confidenceLow?[6/scale,4/scale]:[]);
+                for(const p of paths)c.stroke(p);
+              }
+              c.setLineDash([]);
+              for(const {corridor} of visible){
+                let hash=0;for(let i=0;i<corridor.id.length;i++)hash=(hash*31+corridor.id.charCodeAt(i))>>>0;
+                const periodMs=14000/Math.max(.25,speed);
+                for(const segment of corridor.segments){
+                  if(segment.totalKm<1)continue;
+                  const headFraction=((time+hash%periodMs)/periodMs)%1;
+                  const particles=fluidTrainPositions(segment,headFraction,16,time,flow?data.currents:null);
+                  for(const particle of particles){
+                    c.globalAlpha=particle.alpha*.95;c.fillStyle=corridor.color;
+                    c.beginPath();c.arc(particle.xy[0],particle.xy[1],2.2/scale,0,2*Math.PI);c.fill();
+                  }
+                }
+              }
+            } else {
+              // Vista fenológica mensual: cada fijo real se desvanece de entrada/salida con
+              // seasonalVisibility() (smoothstep) en vez de un corte duro, para que el
+              // corredor "crezca" y se encoja orgánicamente con el día del año.
+              for(const {corridor} of visible){
+                c.strokeStyle=corridor.color;c.fillStyle=corridor.color;
+                for(const segment of corridor.segments){
+                  for(let i=1;i<segment.rawFixes.length;i++){
+                    const prev=segment.rawFixes[i-1],cur=segment.rawFixes[i];
+                    const alpha=seasonalVisibility(cur.julianDay,day);
+                    if(alpha<=0)continue;
+                    c.globalAlpha=alpha;c.lineWidth=1.3/scale;
+                    c.beginPath();c.moveTo(...prev.xy);c.lineTo(...cur.xy);c.stroke();
+                    c.beginPath();c.arc(cur.xy[0],cur.xy[1],1.8/scale,0,2*Math.PI);c.fill();
+                  }
+                }
+              }
+            }
+            c.globalAlpha=1;c.restore();
           }
           if(riskPoints.length){
             c.save();c.strokeStyle='#ff4d4f';c.fillStyle='#ff4d4f';c.lineWidth=2;c.font='10px system-ui';
@@ -327,8 +418,23 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       <label className="block"><input type="checkbox" checked={field} onChange={e=>setField(e.target.checked)}/> {english?'Field observations':'Observaciones de campo'}</label>
       <label className="block"><input type="checkbox" checked={routes} onChange={e=>setRoutes(e.target.checked)}/> {english?'Illustrative seasonal corridors':'Corredores estacionales ilustrativos'}</label>
       <label className="block"><input type="checkbox" checked={corridors} onChange={e=>setCorridors(e.target.checked)}/> RAATD · {english?'57 observed corridors (dashed = low confidence)':'57 corredores observados (discontinuo = baja confianza)'}</label>
-      <small className="block" data-testid="whale-vessel-risk">{english?'AIS vessels':'Buques AIS'} &lt; {WHALE_VESSEL_RISK_KM} km {english?'of a RAATD fix':'de un fijo RAATD'}: {riskCount ?? (english?'feed unavailable':'feed no disponible')}</small>
+      <small className="block" data-testid="whale-vessel-risk">{english?'AIS vessels':'Buques AIS'} &lt; {WHALE_VESSEL_RISK_KM} km {english?'of a RAATD fix':'de un fijo RAATD'}: {multispecies ? (faunaRiskCount ?? (english?'feed unavailable':'feed no disponible')) : (riskCount ?? (english?'feed unavailable':'feed no disponible'))}</small>
       <div className="ocean-key">{Object.entries(colors).map(([stock,color])=><span key={stock} style={{color}}>● {stock}</span>)}</div>
+      <hr className="my-2 opacity-20"/>
+      <label className="block"><input type="checkbox" checked={multispecies} onChange={e=>setMultispecies(e.target.checked)}/> RAATD · {english?`Multispecies fluid corridors (${speciesCounts.reduce((n,s)=>n+s.count,0)} individuals, 5 species)`:`Corredores de fluidos multiespecie (${speciesCounts.reduce((n,s)=>n+s.count,0)} individuos, 5 especies)`}</label>
+      {multispecies && <div className="pl-3 space-y-1" data-testid="multispecies-panel">
+        <label className="block py-1">{english?'Species / guild':'Especie / gremio'} <select value={speciesFilter} onChange={e=>setSpeciesFilter(e.target.value)}>
+          <option value="all">{english?`All species (${speciesCounts.reduce((n,s)=>n+s.count,0)})`:`Todas las especies (${speciesCounts.reduce((n,s)=>n+s.count,0)})`}</option>
+          {guildCounts.map(g=><option key={g.guild} value={g.guild}>{english?g.label_en:g.label_es} ({g.count})</option>)}
+          {speciesCounts.map(s=><option key={s.code} value={s.code}>— {english?s.common_en:s.common_es} ({s.count})</option>)}
+        </select></label>
+        <div className="ocean-key" data-testid="multispecies-legend">{speciesCounts.map(s=><span key={s.code} style={{color:s.color}}>● {english?s.common_en:s.common_es}</span>)}</div>
+        <div className="ocean-row" role="group" aria-label={english?'Corridor view':'Vista de corredor'}>
+          <button type="button" aria-pressed={fluidView==='completo'} onClick={()=>setFluidView('completo')}>{english?'Full corridor (route + flow)':'Corredor completo (ruta + flujo)'}</button>
+          <button type="button" aria-pressed={fluidView==='fenologico'} onClick={()=>setFluidView('fenologico')}>{english?'Monthly phenology':'Fenológica mensual'}</button>
+        </div>
+        <small className="block">{english?'Humpback whale, southern elephant seal, Antarctic fur seal, crabeater seal, Weddell seal':'Ballena jorobada, elefante marino del sur, lobo fino antártico, foca cangrejera, foca de Weddell'}</small>
+      </div>}
       <button type="button" onClick={skip}>{english?'Skip to next week with observations':'Saltar a la próxima semana con observaciones'}</button>
       <small className="block">Natural Earth · RAATD / Quantarctica · IBCSO v2</small>
     </details>

@@ -81,9 +81,19 @@ export function installTacticalVision(widget: any, Cesium: any, container: HTMLE
   let stage: any = null;
   let mode: VisionMode = 'NONE';
   const start = performance.now();
+  // El contenedor `overlay` de Cesium (cesium-sat-orbital-v16.ts, makeOverlay()) fija su
+  // propio zIndex:'8' en su stacking context: cualquier descendiente, por alto que sea su
+  // propio z-index, queda tapado por la UI de React de MapPage (bottom nav z-[450],
+  // selector de modo z-[220], botón de cabecera z-[235]) -- confirmado con
+  // document.elementFromPoint() en Playwright a 390×844. Igual que el panel multiespecie en
+  // cesium-sat-orbital-v16.ts, este panel se añade directamente a document.body con
+  // position:fixed y un z-index muy alto para escapar ese stacking context, y se sincroniza
+  // su visibilidad con un MutationObserver sobre el estilo de `overlay` ya que deja de ser
+  // descendiente suyo.
+  const mobileNav = window.matchMedia('(max-width: 767px)').matches;
   const panel = document.createElement('div');
   panel.setAttribute('data-testid', 'tactical-vision');
-  panel.style.cssText = 'position:absolute;right:12px;bottom:12px;z-index:5;max-width:min(320px,calc(100vw - 32px));'
+  panel.style.cssText = `position:fixed;right:12px;bottom:${mobileNav ? 76 : 12}px;z-index:2147483000;max-width:min(320px,calc(100vw - 32px));`
     + 'background:rgba(2,10,20,.82);border:1px solid rgba(88,213,227,.35);border-radius:10px;padding:8px;'
     + 'font:11px system-ui;color:#dff7ff;pointer-events:auto';
   const buttons = document.createElement('div');
@@ -121,7 +131,11 @@ export function installTacticalVision(widget: any, Cesium: any, container: HTMLE
     buttons.appendChild(button);
   }
   panel.append(buttons, roster, note);
-  container.appendChild(panel);
+  document.body.appendChild(panel);
+  const syncPanelVisibility = () => { panel.style.display = container.style.display === 'none' ? 'none' : ''; };
+  syncPanelVisibility();
+  const overlayObserver = new MutationObserver(syncPanelVisibility);
+  overlayObserver.observe(container, { attributes: true, attributeFilter: ['style'] });
   setMode('NONE');
 
   let request = 0;
@@ -155,6 +169,7 @@ export function installTacticalVision(widget: any, Cesium: any, container: HTMLE
   return () => {
     handler.destroy();
     if (stage) widget.scene.postProcessStages.remove(stage);
+    overlayObserver.disconnect();
     panel.remove();
   };
 }

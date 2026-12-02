@@ -2,6 +2,7 @@
 // Cesium renders the Antarctic globe and elevated traffic from the Observatory.
 // The 2D and bathymetry views remain in MapLibre.
 import { installTacticalVision } from './tactical-vision';
+import { installMultispeciesCesiumLayer, type MultispeciesCesiumLayer } from './multispecies-cesium-layer';
 
 import type { GeoJSONSource, Map as MlMap } from 'maplibre-gl';
 import { SpatialCameraStore, type MapMode } from './spatial-camera-store';
@@ -645,6 +646,9 @@ export function installCesiumSatOrbitalV16(
   let satellite: any = null;
   let widget: any = null;
   let tacticalCleanup: (() => void) | null = null;
+  let multispeciesLayer: MultispeciesCesiumLayer | null = null;
+  let multispeciesPanel: HTMLElement | null = null;
+  let multispeciesPanelObserver: MutationObserver | null = null;
 
   let activeCollection: any = null;
   let debrisCollection: any = null;
@@ -2923,6 +2927,51 @@ export function installCesiumSatOrbitalV16(
 
       tacticalCleanup = installTacticalVision(widget, Cesium, overlay);
 
+      multispeciesLayer = installMultispeciesCesiumLayer(widget, Cesium);
+      {
+        // `overlay` (el contenedor de Cesium) tiene z-index:8 dentro del contenedor del mapa,
+        // que a su vez queda por debajo del resto de la interfaz de MapPage (barra inferior
+        // móvil, selector de modo, botones de cabecera: z-[220]/z-[235]/z-[450]) en su propio
+        // contexto de apilamiento -- ningún z-index puesto DENTRO de overlay puede ganarles,
+        // se comprobó con Playwright a 390×844. Por eso este panel se añade directo a
+        // document.body con position:fixed, fuera de ese contexto, y con un z-index muy por
+        // encima de cualquiera usado en la interfaz.
+        const panel = document.createElement('div');
+        panel.setAttribute('data-testid', 'multispecies-globe-panel');
+        panel.style.cssText = 'position:fixed;left:12px;top:12px;z-index:2147483000;max-width:min(280px,calc(100vw - 32px));'
+          + 'background:rgba(2,10,20,.92);border:1px solid rgba(88,213,227,.35);border-radius:10px;padding:8px;'
+          + 'font:11px system-ui;color:#dff7ff;pointer-events:auto';
+        const label = document.createElement('label');
+        label.style.cssText = 'display:flex;align-items:center;gap:6px;cursor:pointer';
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        const text = document.createElement('span');
+        text.textContent = 'RAATD · Corredores multiespecie (cargando…)';
+        const pollLoaded = window.setInterval(() => {
+          const n = multispeciesLayer?.individualsLoaded() ?? 0;
+          if (n > 0) {
+            text.textContent = `RAATD · Corredores multiespecie (${n} individuos, 5 especies)`;
+            window.clearInterval(pollLoaded);
+          }
+        }, 500);
+        checkbox.addEventListener('change', () => multispeciesLayer?.setVisible(checkbox.checked));
+        label.append(checkbox, text);
+        const note = document.createElement('small');
+        note.style.opacity = '.6';
+        note.textContent = 'Arcos geodésicos reales (RDP 12 km); altura solo separa especies visualmente, no es altitud real.';
+        panel.append(label, note);
+        document.body.appendChild(panel);
+        multispeciesPanel = panel;
+        // El panel vive fuera de `overlay` (ver nota arriba), así que su visibilidad no
+        // sigue automáticamente a overlay.style.display cuando se cambia de modo (GLOBE ->
+        // MAP/SAT): se observa ese estilo y se refleja aquí.
+        const syncPanelVisibility = () => { panel.style.display = overlay.style.display === 'none' ? 'none' : ''; };
+        syncPanelVisibility();
+        const overlayObserver = new MutationObserver(syncPanelVisibility);
+        overlayObserver.observe(overlay, { attributes: true, attributeFilter: ['style'] });
+        multispeciesPanelObserver = overlayObserver;
+      }
+
       updateAircraft();
       updateHeat();
 
@@ -3103,6 +3152,12 @@ export function installCesiumSatOrbitalV16(
 
       try {
         tacticalCleanup?.();
+      } catch {}
+
+      try {
+        multispeciesPanelObserver?.disconnect();
+        multispeciesLayer?.destroy();
+        multispeciesPanel?.remove();
       } catch {}
 
       try {
