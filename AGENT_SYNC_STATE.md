@@ -6,9 +6,10 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 
 ## Rama activa
 
-- Rama de trabajo: `codex/one-ocean-verified-closure`
-- Base: `main` @ `d0f23d6c` (Refresh science manifest checksums after enriching Spilhaus products)
+- Rama de trabajo: `feat/fluid-multispecies-migrations`
+- Base: `main` @ `3f95d481` (Merge PR #53: cierre One-Ocean + ORCID editable + reconciliación Codex)
 - Producción: https://juanshuertas.github.io/antarctic-maritime-observation-hub/olea/observatory/?z=1.63&c=-74.992%2C29.709
+- Misión en curso: simulación de fluidos oceánicos y corredores migratorios multiespecie continuos sobre Spilhaus (ver HANDOFF LOG). Fase 1 (datos) completada; Fases 2-5 (motor de fluidos, filtros UI, Cesium 3D, verificación) pendientes.
 
 ## Productos publicados (SHA-256 completo)
 
@@ -21,6 +22,7 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 | `science/raatd_corridor_fixes.json` | 57 recorridos / 3.956 fijos | `d6107ea291344b62d21f12cb299422ca1fbfc11b791a56cd5899ef12e4504f9b` | RAATD Zenodo 3722948 · `scripts/build_spilhaus_context.py` |
 | `science/raatd_unassigned.json` | 4 hipótesis E/F baja confianza | `f8cdffb0f40f39584e88fe7dc3b6009d9024ec9ad4465ca4eaa053d1d8efe98b` | ídem |
 | `science/mapped_earth_migrations.json` | 5 rutas | `7937a73b12d96981413ebddcc834bb117037d2602fedcfd786f870cb22864acc` | ídem |
+| `science/multispecies_migrations.json` | 1.054 individuos (57 ballena jorobada, 437 elefante marino del sur, 313 lobo fino antártico, 90 foca cangrejera, 157 foca de Weddell) / 45.578 fijos simplificados (RDP 12 km, de 145.684 crudos) | `600c42624c05b05aa1494f46b88f88e5ac2ad0bd145cd72b1657843b17282b9a` | RAATD (Ropert-Coudert) vía Quantarctica v4, Biology/MarineMammals · profundidad de IBCSO v2 bed · `scripts/build_multispecies_migrations.py` |
 
 Los 7 mapas de calor previos (krill, cetáceos, migración, sísmica, pingüinos, microplásticos, GBIF) no cambian; sus hashes están en `apps/web/public/data/heatmaps/index.json`.
 
@@ -37,6 +39,21 @@ Bloques **2° × 2°** geográficos, buffer 50 km, 5 folds, n = 2.108, 572 bloqu
 | **k-NN espacial (baseline)** | **329,1** | **658,0** | +10,8 | 0,71 | 326,4 / 637,9 / +4,6 |
 
 Veredicto: ningún modelo supera la interpolación espacial. Los testigos PANGAEA miden metros de penetración, no kilómetros de espesor hasta basamento: no son control independiente.
+
+## Nota técnica: proyección Spilhaus (ESRI:54099) no construible en pyproj del sandbox Linux
+
+Al generar `multispecies_migrations.json` se intentó preproyectar cada punto a ESRI:54099 (Spilhaus)
+en el servidor, igual que hace `scripts/build_one_ocean_canvas.py` para los corredores de ballena ya
+publicados. En el entorno pip (`pyproj` 3.7.1 / PROJ 9.5.1 del sandbox Linux del puente de dispositivo)
+`pyproj.Transformer.from_crs(..., "ESRI:54099", ...)` falla con `ProjError: Input is not a transformation`
+incluso reproduciendo exactamente el par de CRS de ese script (EPSG:3031 → ESRI:54099): la CRS se
+resuelve (`CRS.from_user_input('ESRI:54099')` y el registro en `proj.db` existen, método
+`Adams_Square_II`, operador nativo PROJ `adams_ws2` disponible), pero PROJ no tiene registrado un
+proj4/pipeline de exportación para ese método ESRI concreto en esta build (`to_proj4()` también falla).
+Decisión: `multispecies_migrations.json` solo lleva lon/lat WGS84 (igual que el resto de capas de
+ciencia); la proyección a Spilhaus para el render se hace en cliente, una vez por pista al cargar,
+en `apps/web/src/lib/fluid-migration-engine.ts`, reutilizando el `project()` basado en malla ya
+probado en `OneOceanCanvas.tsx`. No es necesario resolver este problema de pyproj para continuar.
 
 ## Bloqueado por rigor científico (no publicar)
 
@@ -78,3 +95,4 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 - [Claude (Cowork) | 2026-12-01 22:10 | codex/one-ocean-verified-closure | heatmaps 10–11, claims Art. IV, KU 150 km, RAATD, live-spatial-feeds, FieldFly | subir rama (sin credenciales en la sesión)]
 - [Claude (Cowork) | 2026-12-02 01:30 | codex/one-ocean-verified-closure | KU 2°×2°, corredores RAATD en Spilhaus, alertas AIS, Sentinel-2 STAC, FLIR/NVG + roster 250 km, World ID↔ORCID↔NFC, AGENTS.md/CLAUDE.md/AGENT_SYNC_STATE.md, scripts/sync_agents.ps1 | push de la rama, PR a main, merge, vigilar deploy-pages.yml y verificar producción]
 - [Claude (Cowork) | 2026-12-02 03:40 | codex/one-ocean-verified-closure | reconciliación con sesión de Codex (sin cambios de código: ya cubierto por `main` o nunca comiteado), ORCID editable en passport-data.ts/IdentityBinding.tsx, limpieza de basura sin trackear en la raíz del repo del usuario | rama ya subida a origin; abrir PR a main, fusionar y vigilar deploy-pages.yml]
+- [Claude (Cowork) | 2026-12-02 06:50 | feat/fluid-multispecies-migrations | scripts/build_multispecies_migrations.py (nuevo), apps/web/public/data/science/multispecies_migrations.json (nuevo), scientific_products.json | Fase 1 completa: 1.054 individuos reales de 5 especies RAATD (Quantarctica v4) con profundidad IBCSO v2, simplificación RDP 12 km, penguin/albatros excluidos y documentados por falta de trayectorias reales locales. Siguiente: Fase 2, apps/web/src/lib/fluid-migration-engine.ts (motor de partículas/streamlines + proyección Spilhaus en cliente)]
