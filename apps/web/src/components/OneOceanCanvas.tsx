@@ -286,17 +286,16 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
             const matches=(c0:FluidCorridor)=>speciesFilter==='all'||c0.speciesCode===speciesFilter||c0.guild===speciesFilter;
             const visible=fluidCorridors.filter(f=>matches(f.corridor));
             c.save();c.translate(w/2-center[0]*scale,h/2+center[1]*scale);c.scale(scale,-scale);
-            if(fluidView==='completo'){
-              // Ruta completa real (curva continua Catmull-Rom, sin quiebres rectos) siempre
-              // visible, de principio a fin, más un tren de partículas fluyendo a lo largo de
-              // ella: dinámica de fluidos (velocidad/fase ligada a la corriente real más
-              // cercana), no una animación arbitraria.
-              for(const {corridor,paths} of visible){
-                c.globalAlpha=corridor.confidenceLow?.3:.45;c.strokeStyle=corridor.color;c.lineWidth=1/scale;
-                c.setLineDash(corridor.confidenceLow?[6/scale,4/scale]:[]);
-                for(const p of paths)c.stroke(p);
-              }
-              c.setLineDash([]);
+            const fullView=fluidView==='completo';
+            for(const {corridor,paths} of visible){
+              const opacity=corridor.confidenceLow?.3:.45;
+              c.globalAlpha=fullView?opacity:opacity*.28;
+              c.strokeStyle=corridor.color;c.lineWidth=1/scale;
+              c.setLineDash(corridor.confidenceLow?[6/scale,4/scale]:[]);
+              for(const path of paths)c.stroke(path);
+            }
+            c.setLineDash([]);
+            if(fullView){
               for(const {corridor} of visible){
                 let hash=0;for(let i=0;i<corridor.id.length;i++)hash=(hash*31+corridor.id.charCodeAt(i))>>>0;
                 const periodMs=14000/Math.max(.25,speed);

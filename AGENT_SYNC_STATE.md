@@ -25,6 +25,12 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 - Referencias: [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view) usa AISStream para marítimo; OLEA conserva Open Waters según [la API oficial](https://openwaters.io/api/ais/). El repositorio externo también lista ADS-B, CelesTrak, USGS y otras capas; este bloque integra el stream marítimo.
 - Comprobación real: 7 mensajes elegibles en una escucha de diez segundos; prueba del módulo con un MMSI único y conexión WebSocket recibida en Edge. Verificación de 24 productos y nueve heatmaps, 18 activos Quantarctica, 31 pruebas backend y build web completos. Sin cambios en productos de datos.
 
+## Verificación en producción (3 dic 2026)
+
+- PR #55 fusionado en `main` @ `f26444af`, con tres controles de GitHub aprobados. Flujo de publicación 47221048261 y despliegue de Pages 47221285385 exitosos; rama de Pages @ `e01a56b4`.
+- Edge confirmó en el Observatorio público el WebSocket de Open Waters, las teselas australes y un buque visible con última posición a las 22:55 UTC. Pasaron los nueve mapas de calor y la comprobación de sus hashes públicos.
+- ADS-B: captura pública `dbf5fae` de las 22:50 UTC, flujo 47221514204, 3/3 sectores consultados y cero posiciones recientes. La caché de GitHub Raw sirvió temporalmente la captura anterior; Edge verificó la nueva captura una vez propagada.
+
 ## Productos publicados (SHA-256 completo)
 
 | Producto | Registros | SHA-256 | Fuente / generador |
@@ -153,3 +159,6 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 
 - [Codex | 2026-12-03 22:03 | feat/fluid-multispecies-migrations | tráfico AIS/ADS-B, API ADS-B, deploy-pages.yml, validación pública, smoke polar, AGENT_SYNC_STATE.md | cotejar el próximo despliegue de Pages tras integrar la rama en main y verificar el tráfico en producción]
 - [Codex | 2026-12-03 22:44 | feat/fluid-multispecies-migrations | open-vessel-feed.ts, WodMapPanel.tsx, AGENT_SYNC_STATE.md | integrar en main, verificar Pages y comprobar que el indicador AIS directo conecte en producción]
+- [Codex | 2026-12-03 22:55 | feat/fluid-multispecies-migrations | AGENT_SYNC_STATE.md | integración y producción verificadas; en la siguiente sesión comprobar la cadencia de capturas ADS-B programadas]
+
+- [Codex | 2026-12-03 23:09 | feat/fluid-multispecies-migrations | OneOceanCanvas.tsx, AGENT_SYNC_STATE.md | integrar en main y repetir la prueba de huella mensual en Pages] Vista mensual con fondo RAATD completo (opacidad relativa 28%). Sin cambios en los hashes científicos. Verificados 24 productos, 18 activos Quantarctica, 31 pruebas backend, build web, 9 heatmaps y huella mensual con control temporal en 1280×800 y 390×844.
