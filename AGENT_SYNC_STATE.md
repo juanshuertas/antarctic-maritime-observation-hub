@@ -7,9 +7,23 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 ## Rama activa
 
 - Rama de trabajo: `feat/fluid-multispecies-migrations`
-- Base: `main` @ `3f95d481` (Merge PR #53: cierre One-Ocean + ORCID editable + reconciliación Codex)
+- Base: `main` @ `7e262fed` (PR #54 fusionado).
 - Producción: https://juanshuertas.github.io/antarctic-maritime-observation-hub/olea/observatory/?z=1.63&c=-74.992%2C29.709
-- Misión: simulación de fluidos oceánicos y corredores migratorios multiespecie continuos sobre Spilhaus (ver HANDOFF LOG). Fases 1-5 completadas y verificadas en esta rama; pendiente subir, abrir PR a `main`, fusionar y verificar producción (ver sección de pruebas y último HANDOFF LOG).
+- Misión actual: revisar tráfico polar y desbloquear el próximo despliegue de Pages. Última rama de Pages observada: `ae34b6fd`. Los despliegues #53 y #54 fallaron en la importación de `pyproj`.
+
+## Revisión de tráfico y publicación (3 dic 2026)
+
+- ADS-B: captura programada válida hasta 20 min, posiciones aceptadas hasta 5 min y cobertura visible por sector. Una respuesta directa inválida activa el respaldo; el backend consulta los tres sectores en paralelo.
+- AIS: se usa la hora estimada del mensaje a partir de su edad en la tesela; posiciones comunitarias de hasta 15 min, incluso cuando la respuesta se comparte en memoria. La interfaz muestra la hora de la última posición y señala cobertura parcial.
+- Fuente ADS-B: ejecución manual 47212483543, `olea-traffic` @ `c925e18b`, 3/3 sectores respondieron con 0 posiciones. En navegador se comprobó la lectura de esa captura. Open Waters AIS respondió en 8/8 teselas, con 0 posiciones elegibles. El historial de GitHub Actions evidencia demoras de hasta casi un día para la tarea programada. Pages admite una API HTTPS pública mediante la variable `OLEA_TRAFFIC_API_URL`; no hay URL configurada.
+- Pages verifica los hashes de los productos científicos versionados y publica esa revisión. El generador de contexto Spilhaus queda disponible para regeneración deliberada. No se cambiaron archivos de datos públicos en este bloque.
+- Pruebas: 31 backend aprobadas, build web y build:pages aprobados, nueve heatmaps y 24 entradas del manifiesto científico verificados, 18 capas Quantarctica verificadas y smoke Playwright en Edge aprobado. La prueba del atlas abre el HTML estático explícito para admitir Vite local y Pages.
+
+## AIS directo Drake–Península
+
+- Sobre `b017b9dd`, el mapa del Observatorio combina teselas australes y Open Waters WebSocket v1. El área anónima elegida es 64–54° S, 68–58° O (100 grados cuadrados). Valida la procedencia comunitaria y los mensajes de posición no reconstruidos, conserva el reporte más reciente por MMSI y aplica 15 min de vigencia. Muestra por separado el estado de teselas y conexión directa.
+- Referencias: [God's Eye View](https://github.com/bilawalsidhu/gods-eye-view) usa AISStream para marítimo; OLEA conserva Open Waters según [la API oficial](https://openwaters.io/api/ais/). El repositorio externo también lista ADS-B, CelesTrak, USGS y otras capas; este bloque integra el stream marítimo.
+- Comprobación real: 7 mensajes elegibles en una escucha de diez segundos; prueba del módulo con un MMSI único y conexión WebSocket recibida en Edge. Verificación de 24 productos y nueve heatmaps, 18 activos Quantarctica, 31 pruebas backend y build web completos. Sin cambios en productos de datos.
 
 ## Productos publicados (SHA-256 completo)
 
@@ -136,3 +150,6 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 - [Claude (Cowork) | 2026-12-02 03:40 | codex/one-ocean-verified-closure | reconciliación con sesión de Codex (sin cambios de código: ya cubierto por `main` o nunca comiteado), ORCID editable en passport-data.ts/IdentityBinding.tsx, limpieza de basura sin trackear en la raíz del repo del usuario | rama ya subida a origin; abrir PR a main, fusionar y vigilar deploy-pages.yml]
 - [Claude (Cowork) | 2026-12-02 06:50 | feat/fluid-multispecies-migrations | scripts/build_multispecies_migrations.py (nuevo), apps/web/public/data/science/multispecies_migrations.json (nuevo), scientific_products.json | Fase 1 completa: 1.054 individuos reales de 5 especies RAATD (Quantarctica v4) con profundidad IBCSO v2, simplificación RDP 12 km, penguin/albatros excluidos y documentados por falta de trayectorias reales locales. Siguiente: Fase 2, apps/web/src/lib/fluid-migration-engine.ts (motor de partículas/streamlines + proyección Spilhaus en cliente)]
 - [Claude (Cowork) | 2026-12-02 09:20 | feat/fluid-multispecies-migrations | apps/web/src/lib/fluid-migration-engine.ts (nuevo), apps/web/src/lib/multispecies-cesium-layer.ts (nuevo), apps/web/src/lib/live-spatial-feeds.ts, apps/web/src/lib/tactical-vision.ts, apps/web/src/lib/cesium-sat-orbital-v16.ts, apps/web/src/components/OneOceanCanvas.tsx, apps/web/src/components/OceanPointCard.tsx, apps/web/scripts/check-fluid-migrations.local.mjs (nuevo, verificación local), apps/web/scripts/check-globe-multispecies.local.mjs (nuevo, verificación local) | Fases 2-5 completas: motor de corredores de fluidos (curva Catmull-Rom centrípeta + gran círculo + proyección Spilhaus en cliente con índice espacial), filtros de especie/gremio y alternancia de vistas en el panel Spilhaus, detector AIS≤50km extendido a las 5 especies + tarjeta de riesgo fauna-buque ≤250km, arcos geodésicos multiespecie en Globo 3D compatibles con FLIR/NVG, y corrección de un bug de stacking-context en móvil (overlay Cesium) descubierto en el panel multiespecie y también presente en tactical-vision.ts. pytest, build, build:pages, check-polar-heatmaps.mjs y las verificaciones Playwright locales de esta misión pasan en 1280×800 y 390×844. Siguiente: subir esta rama a origin (sin credenciales de push en esta sesión/contenedor), abrir PR a main, fusionar y verificar producción]
+
+- [Codex | 2026-12-03 22:03 | feat/fluid-multispecies-migrations | tráfico AIS/ADS-B, API ADS-B, deploy-pages.yml, validación pública, smoke polar, AGENT_SYNC_STATE.md | cotejar el próximo despliegue de Pages tras integrar la rama en main y verificar el tráfico en producción]
+- [Codex | 2026-12-03 22:44 | feat/fluid-multispecies-migrations | open-vessel-feed.ts, WodMapPanel.tsx, AGENT_SYNC_STATE.md | integrar en main, verificar Pages y comprobar que el indicador AIS directo conecte en producción]

@@ -21,7 +21,7 @@ import { TimePropagationEngine } from '../lib/time-propagation-engine';
 import { api } from '../lib/api';
 
 import { createPoller } from '../lib/polling';
-import { fetchOpenVessels } from '../lib/open-vessel-feed';
+import { fetchOpenVessels, watchDrakeVessels } from '../lib/open-vessel-feed';
 import { fetchOpenAircraft, TRAFFIC_LAYERS, updateTraffic, type TrafficFeed } from '../lib/observatory-traffic';
 
 import { fetchSubmarineCables } from '../lib/osiris-live-feeds';
@@ -2456,6 +2456,7 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
 
     // Background pollers with backoff and visibility pause (AMOH V10 Intelligent Polling)
 
+    const drakeVessels = watchDrakeVessels(() => { void pollTraffic('vessels').catch(() => {}); });
     const pollTraffic = async (feed: TrafficFeed) => {
       if (cancelled) return;
       let data: GeoJSON.FeatureCollection;
@@ -2470,13 +2471,32 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
           satelliteTracks = orbits.tracks;
           detail = `${orbits.bundled ? 'Instantánea pública' : 'CelesTrak directo'} · época TLE ${orbits.catalogDate ?? 'desconocida'} · posición calculada SGP4`;
         } else {
-          const reports = feed === 'vessels' ? await fetchOpenVessels() : await fetchOpenAircraft();
-          data = reports.data;
-          if (reports.partial) detail = 'Respuesta parcial del proveedor';
-          if (feed === 'aircraft') {
-            const aircraftReport = reports as Awaited<ReturnType<typeof fetchOpenAircraft>>;
-            detail = [detail, aircraftReport.detail].filter(Boolean).join(' · ') || undefined;
-            observedAt = aircraftReport.observedAt;
+          if (feed === 'vessels') {
+            const reports = await fetchOpenVessels().catch(() => undefined);
+            const stream = drakeVessels.read();
+            if (!reports && !stream.connected && !stream.features.length) {
+              throw new Error('Open Waters AIS no disponible');
+            }
+            const vessels = new Map(reports?.data.features.map(feature => [Number(feature.properties?.mmsi), feature]));
+            for (const feature of stream.features) {
+              const mmsi = Number(feature.properties?.mmsi);
+              const previous = vessels.get(mmsi);
+              if (!previous || feature.properties?.timestamp > previous.properties?.timestamp) {
+                vessels.set(mmsi, { ...feature, properties: { ...previous?.properties, ...feature.properties } });
+              }
+            }
+            const features = [...vessels.values()];
+            data = { type: 'FeatureCollection', features };
+            observedAt = features.map(feature => String(feature.properties?.timestamp)).sort().at(-1);
+            const tiles = !reports ? 'Teselas australes no disponibles'
+              : reports.partial ? 'Teselas australes parciales' : 'Teselas australes';
+            detail = stream.connected ? `${tiles} · AIS conectado en Drake–Península`
+              : `${tiles} · AIS directo desconectado en Drake–Península`;
+          } else {
+            const reports = await fetchOpenAircraft();
+            data = reports.data;
+            detail = reports.detail;
+            observedAt = reports.observedAt;
           }
         }
         count = data.features.length;
@@ -2539,6 +2559,7 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
       cancelled = true;
 
       trafficPollers.forEach(poller => poller.stop());
+      drakeVessels.stop();
       gfwPoller.stop();
 
       clearInterval(terminatorInterval);
