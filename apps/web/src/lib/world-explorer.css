@@ -1,0 +1,50 @@
+.olea-world-explorer {
+  position: fixed;
+  z-index: 2147482999;
+  bottom: 16px;
+  left: 16px;
+  width: fit-content;
+  max-width: calc(100vw - 32px);
+  color: #eafffb;
+  background: #071c25;
+  border: 1px solid #48777b;
+  border-radius: 10px;
+  font: 13px/1.45 system-ui, sans-serif;
+  box-shadow: 0 6px 24px #0006;
+}
+.olea-world-explorer summary {
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.olea-world-controls {
+  display: grid;
+  gap: 10px;
+  width: min(280px, calc(100vw - 58px));
+  padding: 0 12px 12px;
+}
+.olea-world-controls form,
+.olea-world-movement {
+  display: flex;
+  gap: 6px;
+  align-items: end;
+}
+.olea-world-controls label {
+  flex: 1;
+  min-width: 0;
+}
+.olea-world-controls input,
+.olea-world-controls button {
+  color: inherit;
+  background: #153742;
+  border: 1px solid #48777b;
+  border-radius: 5px;
+  min-height: 34px;
+  padding: 4px 7px;
+}
+.olea-world-controls input { width: 100%; }
+.olea-world-controls button { cursor: pointer; }
+.olea-world-movement button { flex: 1; touch-action: none; }
+.olea-world-controls small { color: #b7d3d4; }
+@media (max-width: 767px) {
+  .olea-world-explorer { bottom: 126px; }
+}

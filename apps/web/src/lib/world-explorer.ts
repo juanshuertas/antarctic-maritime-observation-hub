@@ -1,0 +1,169 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import type { CesiumWidget } from 'cesium';
+import './world-explorer.css';
+
+export function installWorldExplorer(widget: CesiumWidget, Cesium: typeof import('cesium')) {
+  const { camera, scene } = widget;
+  const panel = document.createElement('details');
+  panel.className = 'olea-world-explorer';
+  panel.innerHTML = `
+    <summary>Explorar la Tierra</summary>
+    <div class="olea-world-controls">
+      <output aria-label="Posición de la cámara"></output>
+      <form>
+        <label>Latitud <input name="lat" type="number" min="-90" max="90" step="any" required></label>
+        <label>Longitud <input name="lon" type="number" min="-180" max="180" step="any" required></label>
+        <button type="submit">Ir</button>
+      </form>
+      <div class="olea-world-movement" role="group" aria-label="Movimiento de la cámara">
+        <button type="button" data-move="KeyA" aria-label="Izquierda">←</button>
+        <button type="button" data-move="KeyW" aria-label="Avanzar">↑</button>
+        <button type="button" data-move="KeyS" aria-label="Retroceder">↓</button>
+        <button type="button" data-move="KeyD" aria-label="Derecha">→</button>
+        <button type="button" data-move="KeyQ" aria-label="Descender">−</button>
+        <button type="button" data-move="KeyE" aria-label="Ascender">+</button>
+      </div>
+      <small>W A S D para moverte · Q E para bajar y subir · arrastra para orientar la vista</small>
+    </div>`;
+  document.body.append(panel);
+
+  const form = panel.querySelector('form')!;
+  const lat = form.querySelector<HTMLInputElement>('[name=lat]')!;
+  const lon = form.querySelector<HTMLInputElement>('[name=lon]')!;
+  const output = panel.querySelector('output')!;
+  const movement = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE']);
+  const pressed = new Set<string>();
+  const pointers = new Map<number, string>();
+  const listeners = new AbortController();
+  const { signal } = listeners;
+  const locale = new Intl.NumberFormat('es', { maximumFractionDigits: 0 });
+  const horizontal = new Cesium.Cartesian3();
+  let frame = 0;
+  let previousTime = 0;
+
+  function showPosition() {
+    const position = camera.positionCartographic;
+    const coordinates = [position.latitude, position.longitude]
+      .map(value => Cesium.Math.toDegrees(value).toFixed(3));
+    const text = `${coordinates.join('°, ')}° · ${locale.format(position.height)} m elipsoidales`;
+    if (output.textContent !== text) output.textContent = text;
+  }
+
+  function stop() {
+    pressed.clear();
+    pointers.clear();
+    cancelAnimationFrame(frame);
+    frame = 0;
+    previousTime = 0;
+  }
+
+  function tick(time: number) {
+    frame = 0;
+    const dt = previousTime ? Math.min((time - previousTime) / 1000, 0.05) : 0;
+    previousTime = time;
+    const keys = new Set([...pressed, ...pointers.values()]);
+    const forward = Number(keys.has('KeyW')) - Number(keys.has('KeyS'));
+    const right = Number(keys.has('KeyD')) - Number(keys.has('KeyA'));
+    const up = Number(keys.has('KeyE')) - Number(keys.has('KeyQ'));
+    const current = camera.positionCartographic;
+    const heading = camera.heading;
+    const step = Cesium.Math.clamp(current.height * 0.7, 150, 2_000_000) * dt;
+    if (forward || right || up) {
+      const distance = Math.hypot(forward, right);
+      const localFrame = Cesium.Transforms.eastNorthUpToFixedFrame(camera.positionWC);
+      Cesium.Cartesian3.fromElements(
+        (Math.sin(heading) * forward + Math.cos(heading) * right) * step / Math.max(1, distance),
+        (Math.cos(heading) * forward - Math.sin(heading) * right) * step / Math.max(1, distance),
+        0, horizontal,
+      );
+      const candidate = Cesium.Ellipsoid.WGS84.cartesianToCartographic(
+        Cesium.Matrix4.multiplyByPoint(localFrame, horizontal, horizontal),
+      );
+      const minimum = Math.max(0, scene.globe.getHeight(candidate) ?? 0) + 100;
+      const height = Cesium.Math.clamp(current.height + up * step, minimum, 35_000_000);
+      camera.setView({
+        destination: Cesium.Cartesian3.fromRadians(candidate.longitude, candidate.latitude, height),
+        orientation: { heading, pitch: camera.pitch, roll: camera.roll },
+      });
+      scene.requestRender();
+    }
+    if (keys.size) frame = requestAnimationFrame(tick);
+    else previousTime = 0;
+  }
+
+  function start() {
+    camera.cancelFlight();
+    if (!frame) {
+      previousTime = performance.now() - 16;
+      tick(performance.now());
+    }
+  }
+
+  panel.addEventListener('toggle', () => {
+    if (panel.open) showPosition();
+    else stop();
+  }, { signal });
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    stop();
+    camera.flyTo({
+      destination: Cesium.Cartesian3.fromDegrees(lon.valueAsNumber, lat.valueAsNumber, 30_000),
+      orientation: { heading: 0, pitch: -Cesium.Math.PI_OVER_TWO, roll: 0 },
+      duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 2.5,
+    });
+    scene.requestRender();
+  }, { signal });
+  panel.addEventListener('pointerdown', event => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-move]');
+    if (!button || event.button !== 0) return;
+    button.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId, button.dataset.move!);
+    start();
+  }, { signal });
+  for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
+    panel.addEventListener(name, event => pointers.delete(event.pointerId), { signal });
+  }
+  panel.addEventListener('click', event => {
+    const key = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-move]')?.dataset.move;
+    if (!key || event.detail !== 0) return;
+    const held = pressed.has(key);
+    pressed.add(key);
+    start();
+    if (held) return;
+    pressed.delete(key);
+  }, { signal });
+  window.addEventListener('keydown', event => {
+    if (!panel.open || panel.hidden || event.altKey || event.ctrlKey || event.metaKey ||
+        !movement.has(event.code) || (event.target instanceof HTMLElement &&
+        event.target.closest('input, textarea, select, [contenteditable]'))) return;
+    event.preventDefault();
+    if (pressed.has(event.code)) return;
+    pressed.add(event.code);
+    start();
+  }, { signal });
+  window.addEventListener('keyup', event => pressed.delete(event.code), { signal });
+  window.addEventListener('blur', stop, { signal });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+  }, { signal });
+  const detach = scene.postRender.addEventListener(() => {
+    if (panel.open && !panel.hidden) showPosition();
+  });
+  panel.hidden = true;
+  return {
+    setVisible(visible: boolean) {
+      panel.hidden = !visible;
+      if (!visible) {
+        stop();
+        panel.open = false;
+        camera.cancelFlight();
+      }
+    },
+    destroy() {
+      stop();
+      detach();
+      listeners.abort();
+      panel.remove();
+    },
+  };
+}

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Cesium renders the Antarctic globe and elevated traffic from the Observatory.
 // The 2D and bathymetry views remain in MapLibre.
+import { installWorldExplorer } from './world-explorer';
 import { installTacticalVision } from './tactical-vision';
 import { installMultispeciesCesiumLayer, type MultispeciesCesiumLayer } from './multispecies-cesium-layer';
 
@@ -645,6 +646,7 @@ export function installCesiumSatOrbitalV16(
   let Cesium: any = null;
   let satellite: any = null;
   let widget: any = null;
+  let worldExplorer: ReturnType<typeof installWorldExplorer> | undefined;
   let tacticalCleanup: (() => void) | null = null;
   let multispeciesLayer: MultispeciesCesiumLayer | null = null;
   let multispeciesPanel: HTMLElement | null = null;
@@ -2926,6 +2928,7 @@ export function installCesiumSatOrbitalV16(
       cesiumReady = true;
 
       tacticalCleanup = installTacticalVision(widget, Cesium, overlay);
+      worldExplorer = installWorldExplorer(widget, Cesium);
 
       multispeciesLayer = installMultispeciesCesiumLayer(widget, Cesium);
       {
@@ -3065,6 +3068,7 @@ export function installCesiumSatOrbitalV16(
     geophysicsVisible = nextGeophysics;
     // MapLibre owns the geophysics layers in both flat and globe projections.
     if (!isImmersive(next) || geophysicsVisible) {
+      worldExplorer?.setVisible(false);
       if (widget) widget.useDefaultRenderLoop = false;
       hud.style.display = 'none';
       setOverlayVisible(map, overlay, false);
@@ -3076,6 +3080,7 @@ export function installCesiumSatOrbitalV16(
       await pendingInitialization;
       if (destroyed || request !== modeRequest) return;
       setOverlayVisible(map, overlay, true);
+      worldExplorer?.setVisible(next === 'GLOBE');
       widget.useDefaultRenderLoop = true;
       widget.resize();
       widget.scene.requestRender();
@@ -3085,6 +3090,8 @@ export function installCesiumSatOrbitalV16(
     } catch (error) {
       if (destroyed) return;
       console.warn('OLEA Globe 3D could not initialize', error);
+      worldExplorer?.destroy();
+      worldExplorer = undefined;
       widget?.destroy();
       widget = null;
       pendingInitialization = null;
@@ -3151,6 +3158,7 @@ export function installCesiumSatOrbitalV16(
       } catch {}
 
       try {
+        worldExplorer?.destroy();
         tacticalCleanup?.();
       } catch {}
 
