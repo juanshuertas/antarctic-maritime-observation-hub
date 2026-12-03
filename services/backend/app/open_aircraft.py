@@ -5,6 +5,7 @@ silently converted into an empty sky.
 """
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import json
 import math
@@ -15,12 +16,16 @@ SOURCE_URL = "https://www.adsb.lol/docs/open-data/api"
 
 
 def _observations(payload: dict) -> list[dict]:
+    if not isinstance(payload, dict) or not isinstance(payload.get("ac"), list):
+        raise ValueError("ADS-B response is missing the observation list")
     epoch = payload.get("now")
     if not isinstance(epoch, (int, float)) or not math.isfinite(epoch):
         raise ValueError("ADS-B provider time missing")
     reported_at = datetime.fromtimestamp(epoch / 1000 if epoch > 1e11 else epoch, timezone.utc)
     features: list[dict] = []
-    for row in payload.get("ac", []):
+    for row in payload["ac"]:
+        if not isinstance(row, dict):
+            continue
         lat, lon, age = row.get("lat"), row.get("lon"), row.get("seen_pos")
         if not all(isinstance(value, (int, float)) and math.isfinite(value) for value in (lat, lon, age)):
             continue
@@ -42,17 +47,25 @@ def _observations(payload: dict) -> list[dict]:
     return features
 
 
+def _read_sector(sector: tuple[int, int]) -> list[dict] | None:
+    lat, lon = sector
+    url = f"https://api.adsb.lol/v2/lat/{lat}/lon/{lon}/dist/250"
+    request = urllib.request.Request(url, headers={"User-Agent": "OLEA-observatory/1.0"})
+    try:
+        with urllib.request.urlopen(request, timeout=8) as response:
+            return _observations(json.load(response))
+    except (OSError, ValueError, TypeError, OverflowError):
+        return None
+
+
 def collect_open_aircraft() -> dict:
     """Query three public sectors; report partial coverage in the response."""
     unique: dict[str, dict] = {}
     available = 0
-    for lat, lon in SECTORS:
-        url = f"https://api.adsb.lol/v2/lat/{lat}/lon/{lon}/dist/250"
-        request = urllib.request.Request(url, headers={"User-Agent": "OLEA-observatory/1.0"})
-        try:
-            with urllib.request.urlopen(request, timeout=12) as response:
-                observations = _observations(json.load(response))
-        except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError):
+    with ThreadPoolExecutor(max_workers=len(SECTORS)) as executor:
+        sectors = list(executor.map(_read_sector, SECTORS))
+    for observations in sectors:
+        if observations is None:
             continue
         available += 1
         for feature in observations:

@@ -49,7 +49,7 @@ try {
     assert.equal(status.layerExists, true, id);
     assert.equal(status.rawFeatures, manifest[file].cells, id);
   }
-  await page.goto(new URL('one-ocean/', base).href);
+  await page.goto(new URL('one-ocean/index.html', base).href);
   await page.waitForFunction(() => document.querySelector('#topic')?.options.length === 15);
   await page.locator('#migrations li:nth-child(5)').waitFor();
   await page.locator('#metric').selectOption('9');

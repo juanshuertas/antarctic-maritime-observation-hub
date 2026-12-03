@@ -15,9 +15,9 @@ export default function TrafficControls({ activeLayers, onToggleLayer }: {
   const traffic = useSyncExternalStore(subscribeTraffic, getTrafficSnapshot);
   const status = (id: TrafficFeed) => {
     const { count, updated } = traffic[id];
-    if (count === null) return 'Sin conexión';
+    if (count === null) return traffic[id].detail ? 'Sin datos disponibles' : 'Consultando…';
     if (count === 0) return 'Sin posiciones recientes';
-    return `${count.toLocaleString()} · ${updated?.slice(11, 16)} UTC`;
+    return updated ? `${count.toLocaleString()} · última posición ${updated.slice(11, 16)} UTC` : count.toLocaleString();
   };
   return (
     <section aria-label="Tráfico polar y orbital" className="space-y-2">

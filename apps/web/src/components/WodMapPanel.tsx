@@ -2470,13 +2470,16 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
           satelliteTracks = orbits.tracks;
           detail = `${orbits.bundled ? 'Instantánea pública' : 'CelesTrak directo'} · época TLE ${orbits.catalogDate ?? 'desconocida'} · posición calculada SGP4`;
         } else {
-          const reports = feed === 'vessels' ? await fetchOpenVessels() : await fetchOpenAircraft();
-          data = reports.data;
-          if (reports.partial) detail = 'Respuesta parcial del proveedor';
-          if (feed === 'aircraft') {
-            const aircraftReport = reports as Awaited<ReturnType<typeof fetchOpenAircraft>>;
-            detail = [detail, aircraftReport.detail].filter(Boolean).join(' · ') || undefined;
-            observedAt = aircraftReport.observedAt;
+          if (feed === 'vessels') {
+            const reports = await fetchOpenVessels();
+            data = reports.data;
+            observedAt = reports.observedAt;
+            if (reports.partial) detail = 'Cobertura parcial de Open Waters AIS';
+          } else {
+            const reports = await fetchOpenAircraft();
+            data = reports.data;
+            detail = reports.detail;
+            observedAt = reports.observedAt;
           }
         }
         count = data.features.length;

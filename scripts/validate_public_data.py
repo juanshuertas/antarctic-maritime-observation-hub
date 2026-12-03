@@ -1,4 +1,4 @@
-"""Validate the environmental heatmaps shipped by GitHub Pages."""
+"""Validate the published heatmaps and reviewed scientific products."""
 import hashlib
 import json
 from pathlib import Path
@@ -29,5 +29,21 @@ def validate():
         print(name, entry["cells"], digest)
 
 
+def validate_scientific_products():
+    science = ROOT.parent / "science"
+    catalog = json.loads((science / "scientific_products.json").read_bytes())
+    if not catalog:
+        raise ValueError("Scientific product manifest is empty")
+    for name, entry in catalog.items():
+        path = (science / name).resolve()
+        if not path.is_relative_to(ROOT.parent):
+            raise ValueError(f"{name}: outside public data")
+        payload = path.read_bytes()
+        if len(payload) != entry["bytes"] or hashlib.sha256(payload).hexdigest() != entry["sha256"]:
+            raise ValueError(f"{name}: size or SHA-256 mismatch")
+    print(f"Verified {len(catalog)} scientific product manifest entries")
+
+
 if __name__ == "__main__":
     validate()
+    validate_scientific_products()
