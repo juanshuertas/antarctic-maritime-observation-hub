@@ -191,10 +191,11 @@ export function useMapLayers({ map, activeLayers, layerOpacities = {} }: UseMapL
                 return r.json();
               });
               if (isDisposed || !map.getStyle()?.version) break;
+              if (!res.data) continue;
               if (!map.getSource(sourceId)) {
                 map.addSource(sourceId, {
                   type: 'geojson',
-                  data: res.data || def.source.url,
+                  data: res.data,
                 });
               }
             } else {
