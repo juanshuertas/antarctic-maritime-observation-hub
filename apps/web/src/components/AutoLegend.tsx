@@ -106,8 +106,8 @@ const LEGEND_REGISTRY: Record<string, LegendEntry> = {
   },
   ozone_layer: {
     id: 'ozone_layer',
-    label: 'Capa de Ozono Antártica (Sentinel-5P / CAMS)',
-    description: 'Concentración total en Unidades Dobson (DU) y umbral de 220 DU',
+    label: 'Agujero de Ozono ≤ 220 DU (OMPS NOAA-20, 1 dic 2026)',
+    description: 'Celdas de 1° con ozono total < 220 DU, límite de 220 DU y mínimo diario (NASA Ozone Watch)',
     color: '#00ffff',
     symbolType: 'line',
   },

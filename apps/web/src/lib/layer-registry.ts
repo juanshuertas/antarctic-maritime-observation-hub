@@ -449,7 +449,7 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
   // 0. ATMÓSFERA & CLIMA POLAR (ODS 13: Acción por el Clima)
   ozone_layer: {
     id: 'ozone_layer',
-    name: 'Capa de Ozono Antártica (Sentinel-5P / CAMS)',
+    name: 'Agujero de Ozono ≤ 220 DU (OMPS NOAA-20, 1 dic 2026)',
     category: 'ATMÓSFERA & CLIMATOLOGÍA',
     sdg: 13,
     sdgColor: SDG_COLORS[13],
@@ -457,7 +457,7 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
     source: {
       type: 'geojson',
       url: '/data/web/geojson/antarctic_ozone.geojson',
-      attribution: 'Copernicus Sentinel-5P TROPOMI / NASA Ozone Watch',
+      attribution: 'NASA Ozone Watch · OMPS-N20 NMTO3-L3 diario',
     },
     paint: {
       'fill-color': ['coalesce', ['get', 'color'], '#06b6d4'],
@@ -1074,7 +1074,7 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
   },
   krill_occurrences: {
     id: 'krill_occurrences',
-    name: 'Distribución de Biomasa de Krill (OBIS / CCAMLR)',
+    name: 'Registros OBIS mal etiquetados como krill (bloqueada)',
     category: 'BIODIVERSIDAD & ECOSISTEMAS',
     sdg: 14,
     sdgColor: SDG_COLORS[14],
@@ -1082,7 +1082,7 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
     source: {
       type: 'geojson',
       url: '/data/web/geojson/krill.geojson',
-      attribution: 'OBIS-SEAMAP / CCAMLR',
+      attribution: 'En cuarentena · ver mapa de calor KRILLBASE',
     },
     paint: {
       'circle-radius': 5,
@@ -1138,7 +1138,7 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
     source: {
       type: 'geojson',
       url: '/data/web/geojson/antarctic_fauna.geojson',
-      attribution: 'SCAR / OBIS / AMOH Circumpolar Registry',
+      attribution: 'OBIS + MAPPPD (Che-Castaldo et al. 2023)',
     },
     paint: {
       'circle-radius': 6,
@@ -1149,7 +1149,7 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
   },
   phytoplankton_chlorophyll: {
     id: 'phytoplankton_chlorophyll',
-    name: 'Floraciones de Fitoplancton y Clorofila-a (Sentinel-3 / MODIS)',
+    name: 'Clorofila-a Superficial (VIIRS SNPP, oct 2026)',
     category: 'BIODIVERSIDAD & ECOSISTEMAS',
     sdg: 14,
     sdgColor: '#10b981',
@@ -1157,18 +1157,17 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
     source: {
       type: 'geojson',
       url: '/data/web/geojson/phytoplankton_chlorophyll.geojson',
-      attribution: 'Copernicus Sentinel-3 OLCI / MODIS-Aqua Ocean Color',
+      attribution: 'NOAA CoastWatch ERDDAP · S-NPP VIIRS Science Quality',
     },
     paint: {
-      'circle-radius': 7.5,
-      'circle-color': '#10b981',
-      'circle-stroke-width': 2,
-      'circle-stroke-color': '#a7f3d0',
+      'circle-radius': 3,
+      'circle-color': ['coalesce', ['get', 'color'], '#10b981'],
+      'circle-opacity': 0.85,
     },
   },
   fauna_schools_fish: {
     id: 'fauna_schools_fish',
-    name: 'Cardúmenes de Peces y Manto Acústico (Simrad EK80 38/120 kHz)',
+    name: 'Peces Pelágicos Gregarios ≥ 50 Individuos (OBIS)',
     category: 'BIODIVERSIDAD & ECOSISTEMAS',
     sdg: 14,
     sdgColor: '#38bdf8',
@@ -1176,7 +1175,7 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
     source: {
       type: 'geojson',
       url: '/data/web/geojson/fauna_schools_fish.geojson',
-      attribution: 'Simrad EK80 Acoustic Backscatter / CCAMLR Subarea 48 & 88',
+      attribution: 'OBIS · Pleuragramma, Champsocephalus, Electrona',
     },
     paint: {
       'circle-radius': 6.5,
@@ -1187,7 +1186,7 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
   },
   fauna_krill_swarms: {
     id: 'fauna_krill_swarms',
-    name: 'Súper-enjambres de Krill Antártico (Biomasa Acústica CCAMLR)',
+    name: 'Lances con Alta Densidad de Krill (KRILLBASE, 5 % superior)',
     category: 'BIODIVERSIDAD & ECOSISTEMAS',
     sdg: 14,
     sdgColor: '#fb923c',
@@ -1195,7 +1194,7 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
     source: {
       type: 'geojson',
       url: '/data/web/geojson/fauna_krill_swarms.geojson',
-      attribution: 'CCAMLR Krill Acoustic Biomass Survey / WG-EMM',
+      attribution: 'KRILLBASE (Atkinson et al. 2017) vía Quantarctica',
     },
     paint: {
       'circle-radius': 7,
@@ -1206,7 +1205,7 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
   },
   fauna_whale_pods: {
     id: 'fauna_whale_pods',
-    name: 'Manadas y Corredores de Ballenas (IWC SOWER / Ballenas)',
+    name: 'Grupos de Cetáceos ≥ 3 Individuos (OBIS, 2015–2026)',
     category: 'BIODIVERSIDAD & ECOSISTEMAS',
     sdg: 14,
     sdgColor: '#06b6d4',
@@ -1214,7 +1213,7 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
     source: {
       type: 'geojson',
       url: '/data/web/geojson/fauna_whale_pods.geojson',
-      attribution: 'IWC SOWER / Southern Ocean Whale Sanctuary',
+      attribution: 'OBIS · avistamientos de Cetacea al sur de 50° S',
     },
     paint: {
       'circle-radius': 7.5,
@@ -1738,7 +1737,7 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
   },
   influencer_tourism_footprint: {
     id: 'influencer_tourism_footprint',
-    name: 'Huella de Turismo e Impacto en Sitios Vulnerables (IAATO / CEP)',
+    name: 'Huella de Turismo por Sitio (bloqueada: sin fuente)',
     category: 'ACTIVIDAD MARÍTIMA & PESCA (GFW)',
     sdg: 12,
     sdgColor: SDG_COLORS[12],
@@ -1746,7 +1745,7 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
     source: {
       type: 'geojson',
       url: '/data/web/geojson/influencer_tourism_footprint.geojson',
-      attribution: 'AMOH Polar Tourism Observatory / IAATO Footprint Metrics',
+      attribution: 'Sin fuente verificable · en cuarentena (pendiente IAATO)',
     },
     paint: {
       'circle-radius': 6.5,
@@ -1925,7 +1924,7 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
   },
   ai_datacenters: {
     id: 'ai_datacenters',
-    name: 'Nodo de Cómputo Subpolar Austral (Punta Arenas Gateway)',
+    name: 'Centros de Datos IA (bloqueada: instalación inexistente)',
     category: 'INFRAESTRUCTURA & LOGÍSTICA',
     sdg: 9,
     sdgColor: SDG_COLORS[9],
@@ -1933,7 +1932,7 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
     source: {
       type: 'geojson',
       url: '/data/web/geojson/ai_datacenters.geojson',
-      attribution: 'Epoch AI / Green Supercomputing Registry',
+      attribution: 'Sin fuente verificable · en cuarentena',
     },
     paint: {
       'circle-radius': 6,
@@ -1944,7 +1943,7 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
   },
   conflict_zones: {
     id: 'conflict_zones',
-    name: 'Sectores Antárticos Reclamados & Monitoreo Geopolítico',
+    name: 'Eventos de Violencia Organizada UCDP (sur de 50° S: ninguno)',
     category: 'GOBERNANZA & PROTECCIÓN (TRATADO ANTÁRTICO)',
     sdg: 16,
     sdgColor: SDG_COLORS[16],
@@ -1952,7 +1951,7 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
     source: {
       type: 'geojson',
       url: '/data/web/geojson/conflict_zones.geojson',
-      attribution: 'UCDP Uppsala Conflict Data Program / OSINT Hub',
+      attribution: 'UCDP GED v26.1 + candidatos v26.0.10',
     },
     paint: {
       'circle-radius': 7,
@@ -1963,7 +1962,7 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
   },
   gps_jamming: {
     id: 'gps_jamming',
-    name: 'Interferencia GNSS & GPS Jamming Monitor',
+    name: 'Baja Precisión GNSS en Aeronaves (GPSJam, sur de 50° S)',
     category: 'GEOFÍSICA & ESPACIO',
     sdg: 9,
     sdgColor: SDG_COLORS[9],
@@ -1971,7 +1970,7 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
     source: {
       type: 'geojson',
       url: '/data/web/geojson/gps_jamming.geojson',
-      attribution: 'GPSJam & Ionospheric Disturbance Network',
+      attribution: 'GPSJam · ADS-B Exchange (NACp)',
     },
     paint: {
       'circle-radius': 8,
@@ -2097,7 +2096,7 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
   },
   climate_anomalies: {
     id: 'climate_anomalies',
-    name: 'Anomalías Climáticas & Pérdida Glaciar Crítica',
+    name: 'Anomalía de Temperatura Superficial (NASA GISTEMP, oct 2026)',
     category: 'CRIÓSFERA & GLACIOLOGÍA',
     sdg: 13,
     sdgColor: SDG_COLORS[13],
@@ -2105,13 +2104,12 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
     source: {
       type: 'geojson',
       url: '/data/web/geojson/climate_anomalies.geojson',
-      attribution: 'NSIDC Polar Cryosphere Anomaly Monitor',
+      attribution: 'NASA GISS GISTEMP v4 · base 1951–1980',
     },
     paint: {
-      'circle-radius': 8,
-      'circle-color': '#38bdf8',
-      'circle-stroke-width': 2,
-      'circle-stroke-color': '#ffffff',
+      'circle-radius': 3.5,
+      'circle-color': ['coalesce', ['get', 'color'], '#38bdf8'],
+      'circle-opacity': 0.85,
     },
   },
 

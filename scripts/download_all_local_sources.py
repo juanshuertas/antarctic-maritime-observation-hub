@@ -203,8 +203,14 @@ def main():
 
 
 def index_products():
+    """Update this script's entries in scientific_products.json without dropping the rest.
+
+    The registry is shared with other generators (RAATD, KU, Quantarctica, One Ocean...);
+    scripts/validate_public_data.py fails if any public file is left unregistered.
+    """
     products = ROOT / "apps/web/public/data/science"
-    index = {}
+    registry = products / "scientific_products.json"
+    index = json.loads(registry.read_bytes()) if registry.is_file() else {}
     for filename in ("gibs_sensors.json", "external_source_index.json", "natgeo_atlas_layers.json",
                      "ku_geophysics_3d.json", "gfs_wind_currents.json", "mspglobal_2030.json",
                      "mapped_earth_migrations.json", "spilhaus_atlas.json", "warehouse_topics.json"):

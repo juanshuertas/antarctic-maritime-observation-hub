@@ -9,6 +9,9 @@
     "data/web/geojson/sar_regions.geojson": "SAR/MRCC con contactos Inmarsat-C de relleno (470123456, 460123456). Falta límites SRR oficiales OMI (GISIS).",
     "data/web/geojson/polar_friction_sectors.geojson": "Índice de Fricción Polar (PFI) sin fuente ni método; motor eliminado. La capa verificada es heatmaps/polar_presence_pressure_heatmap.json.",
     "data/web/geojson/grey_zones_buffers.geojson": "Buffers SIGINT/BeiDou con niveles de tensión sin fuente (afirmaciones de actividad militar no verificadas).",
-    "data/web/geojson/grey_zones_defense.geojson": "Infraestructura 'dual-use' con niveles de tensión sin fuente (afirmaciones de actividad militar no verificadas). La capa verificada es heatmaps/geopolitical_friction_heatmap.json."
+    "data/web/geojson/grey_zones_defense.geojson": "Infraestructura 'dual-use' con niveles de tensión sin fuente (afirmaciones de actividad militar no verificadas). La capa verificada es heatmaps/geopolitical_friction_heatmap.json.",
+    "data/web/geojson/krill.geojson": "Mal etiquetada: 300 registros OBIS de ~90 taxones (merluza, rayas, bacterias...) presentados como krill. El krill verificado está en heatmaps/krill_density_heatmap.json (KRILLBASE) y verified_layers/fauna_krill_swarms.geojson.",
+    "data/web/geojson/ai_datacenters.geojson": "Inventada: 'Punta Arenas Subpolar Green Data Facility' del 'Austral HPC Consortium' no existe. No hay fuente real equivalente que publicar.",
+    "data/web/geojson/influencer_tourism_footprint.geojson": "Sin fuente: métricas de hashtags, carbono negro y estrés de fauna por sitio escritas a mano. Sustituto real pendiente: estadísticas de visitantes por sitio de IAATO."
   }
 }

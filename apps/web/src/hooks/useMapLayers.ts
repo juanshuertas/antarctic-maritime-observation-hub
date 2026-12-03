@@ -120,6 +120,8 @@ const DENSE_FIELD_LAYERS = new Set([
   'copernicus_sst_peninsula',
   'copernicus_sss_peninsula',
   'copernicus_currents_peninsula',
+  'phytoplankton_chlorophyll',
+  'climate_anomalies',
 ]);
 
 export function useMapLayers({ map, activeLayers, layerOpacities = {} }: UseMapLayersProps) {

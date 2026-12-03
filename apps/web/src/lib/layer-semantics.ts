@@ -234,22 +234,22 @@ export const LAYER_SEMANTICS: Record<string, LayerSemanticMetadata> = {
   // -------------------------------------------------------------
   ozone_layer: {
     id: 'ozone_layer',
-    name: 'Capa de Ozono Antártica (Sentinel-5P / CAMS)',
+    name: 'Agujero de Ozono ≤ 220 DU (OMPS NOAA-20, 1 dic 2026)',
     category: 'ATMÓSFERA & CLIMATOLOGÍA',
     sdg: 13,
     sdgColor: SDG_COLORS[13],
     sdgTitle: 'ODS 13: Acción por el Clima',
     sdgIconUrl: '/sdg-icons/13.png',
-    agency: AGENCIES.CAMS,
+    agency: AGENCIES.NASA,
     whatIsIt:
-      'Columna total de ozono atmosférico sobre el continente blanco y el Océano Austral medida en Unidades Dobson (DU) mediante el espectrómetro TROPOMI a bordo del satélite Copernicus Sentinel-5P y NASA OMPS. Delimita con precisión el vórtice polar y la extensión del agujero de ozono (< 220 DU).',
+      'Columna total de ozono del 1 dic 2026 medida por OMPS Nadir Mapper (NOAA-20) y publicada por NASA Ozone Watch en rejilla diaria de 1°×1°. Se dibujan las celdas por debajo de 220 DU (umbral del agujero de ozono de NASA), su límite y la celda con el mínimo diario.',
     purpose:
       'Supervisión crítica del cumplimiento del Protocolo de Montreal, dinámica del vórtice polar estratosférico y radiación ultravioleta UV-B incidente sobre la biota marina antártica (fitoplancton y kril).',
     visualLogic:
-      'Gradiente colorimétrico WMO/NASA desde violeta profundo (< 140 DU) y azul (140-180 DU) hasta cian (180-220 DU), delimitando con contorno brillante el límite de 220 DU.',
+      'Clases de 25 DU por debajo de 220 DU, en violetas; celdas de 1° unidas sin interpolar y contorno del límite de 220 DU.',
     techSpecs: {
-      sensorOrMethod: 'Copernicus Sentinel-5P TROPOMI (Tropospheric Monitoring Instrument) y NASA OMPS',
-      temporalResolution: 'Diaria en tiempo cuasi-real (NRT)',
+      sensorOrMethod: 'OMPS Nadir Mapper (NOAA-20), producto NMTO3-L3 diario v2.0 de NASA Ozone Watch',
+      temporalResolution: 'Instantánea diaria (1 dic 2026), regenerable con scripts/build_verified_replacements.py',
       spatialCoverage: 'Circumpolar Antártica (50°S a 90°S)',
       format: 'GeoJSON / MultiPolygon con atributos de DU e isolíneas',
       originalCrs: 'WGS 84 / EPSG:4326',

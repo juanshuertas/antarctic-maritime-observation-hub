@@ -7,7 +7,7 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 ## Rama activa
 
 - Rama de trabajo: `chore/data-upgrade-v1` (auditoría y primer upgrade de datos, ver `docs/DATA_AUDIT_2026-12-03.md`)
-- Base: `main` @ `f26444af` (Merge PR #55: tráfico polar y validación de Pages).
+- Base: `main` @ `3516c63` (Merge PR #56: vista mensual RAATD; incluye #55, tráfico polar y validación de Pages).
 - Producción: https://juanshuertas.github.io/antarctic-maritime-observation-hub/olea/observatory/?z=1.63&c=-74.992%2C29.709
 - Deploy de Pages restaurado por el PR #55 (CI ya no regenera el contexto Spilhaus con pyproj; verifica
   los hashes de lo comiteado). Esta rama conserva ese enfoque y añade: registro SHA-256 completo y
@@ -123,6 +123,7 @@ probado en `OneOceanCanvas.tsx`. No es necesario resolver este problema de pypro
 | SAR/MRCC (19/19) | `sar_regions.geojson` con Inmarsat-C de relleno (470123456, 460123456) | límites SRR oficiales OMI (GISIS) |
 | 16 unidades CIOH/DIMAR | no hay polígonos locales (solo ZEE Marine Regions) | geometrías del Bol. Cient. CIOH 42(1) 2023 |
 | PFI / buffers SIGINT / fricción oceanopolítica | índices y afirmaciones sin fuente | — (motor eliminado) |
+| `ai_datacenters`, `influencer_tourism_footprint`, `krill` (bundle) | inventada / sin fuente / mal etiquetada (en cuarentena) | estadísticas IAATO por sitio para la huella turística |
 | Relieve IBCSO/BedMachine en Cesium 3D | no hay proveedor de terreno (quantized-mesh) generado | teselar IBCSO v2 + BedMachine v4 |
 | Reconciliación con sesión de ChatGPT Codex (2 dic 2026) | volcado de Codex cotejado contra esta rama | capa de geofísica marina (GlobSed/AntGG/ADMAP/IBCSO/Lindeque) ya estaba en `main`@`d0f23d6c`; publicación directa de FieldFly por Codex nunca se comiteó (corte por límite de uso), reemplazada por la propia de esta rama; `colombia_eez_dimar_cioh.geojson` confirmado como ZEE Marine Regions, no unidades CIOH/DIMAR; AISStream/gods-eye-view es un proyecto externo sin relación con AMOH — nada que fusionar |
 
@@ -130,14 +131,13 @@ probado en `OneOceanCanvas.tsx`. No es necesario resolver este problema de pypro
 
 El ORCID fijo `0009-0004-8842-1820` (dígito de control inválido, 404 en pub.orcid.org) se reemplazó por un campo editable: `passport-data.ts` inicia `orcid: ''` y `IdentityBinding.tsx` mantiene el valor en estado local (`orcidInput`), mostrando **"Pendiente de vinculación real"** en vez de "Falló" mientras está vacío. Al escribir un ORCID se valida en vivo (dígito de control ISO 7064 MOD 11-2 + consulta a `pub.orcid.org`) exactamente como antes. Verificado con Playwright: panel vacío → sin "Falló"; ORCID inválido escrito → "Falló · dígito de control inválido".
 
-## Estado de pruebas (3 dic 2026, rama `chore/data-upgrade-v1`, contenedor Linux)
+## Estado de pruebas (3 dic 2026, rama `chore/data-upgrade-v1` sobre `main`@`3516c63`, contenedor Linux)
 
-- `validate_public_data.py` (heatmaps + registro de 35 archivos) y `sync_quantarctica_online.py --check` (18 capas): ok
-- `build_spilhaus_context.py` con Python 3.12 + pyproj 3.8.0: salida idéntica byte a byte a lo comiteado
-- `pytest services/backend/tests` (Python 3.11): 31 ok
-- `pnpm --filter @amoh/web build` y `build:pages`: ok; cuarentena verificada en `dist-pages-olea`
-- `check-polar-heatmaps.mjs` (`OLEA_URL=http://localhost:4173/`): 9 capas + hashes públicos ok
-- Smoke Playwright `observatory/`, `one-ocean/`, `sat-atlas/` en 1280×800 y 390×844: 0 errores de página, sin scroll horizontal, ninguna petición a capas en cuarentena
+- `validate_public_data.py` (9 heatmaps + registro de 52 archivos) y `sync_quantarctica_online.py --check` (18 capas): ok
+- `pytest services/backend/tests`: 25 ok, 6 omitidas (dependen del entorno)
+- `pnpm --filter @amoh/web build` y `build:pages`: ok; en `dist-pages-olea` 11 cuarentenas vacías y 20 reemplazos idénticos byte a byte (mismas verificaciones que `deploy-pages.yml`)
+- `check-polar-heatmaps.mjs` (`OLEA_URL=http://localhost:4173/`, Playwright preinstalado): 9 capas + hashes públicos ok
+- Smoke Playwright `observatory/` (servidor Vite) en 1280×800 y 390×844 activando las capas reemplazadas vía `WorkspaceStore`: 0 errores de página, sin scroll horizontal, todos los GeoJSON 200; ozono real visible sin elipses sintéticas
 
 ## Estado de pruebas (2 dic 2026, contenedor Linux)
 
@@ -154,15 +154,36 @@ El ORCID fijo `0009-0004-8842-1820` (dígito de control inválido, 404 en pub.or
 
 ## Upgrade de datos v1 (3 dic 2026, rama `chore/data-upgrade-v1`)
 
-- Registro SHA-256 completo: 35 archivos públicos en `scientific_products.json` (faltaban 11);
-  `validate_public_data.py` ahora exige registro completo y sin entradas sobrantes.
-- Cuarentena de 8 capas bloqueadas que seguían publicadas desde el commit fijado `cb55bb4f`
-  (GFW ×4, `sar_regions`, `polar_friction_sectors`, `grey_zones_buffers`, `grey_zones_defense`):
-  `apps/web/scripts/quarantined-pages-assets.json` + `import-pages-assets.mjs`.
-- Pendiente de decisión del autor: ~30 capas sin fuente del bundle fijado, `krill.geojson` mal
-  etiquetada, 8 pares de duplicados exactos (detalle en `docs/DATA_AUDIT_2026-12-03.md`).
-- Local: `C:\AMOH\data\bathymetry\quantarctica4` (2,38 GB, copia exacta de `quantarctica\v4`)
-  movida a `C:\AMOH\data\_to_delete\`; `build_spilhaus_science.py` lee `quantarctica/v4`.
+- Registro SHA-256 completo: **52** archivos públicos en `scientific_products.json` (35 previos + 17 de
+  `verified_layers/`); `validate_public_data.py` exige registro completo y sin entradas sobrantes.
+  `download_all_local_sources.py::index_products()` ahora fusiona en vez de reemplazar el registro.
+- Cuarentena (colección vacía + motivo) de 11 capas del commit fijado `cb55bb4f`: GFW ×4, `sar_regions`,
+  `polar_friction_sectors`, `grey_zones_buffers`, `grey_zones_defense`, `krill` (mal etiquetada),
+  `ai_datacenters` (inexistente), `influencer_tourism_footprint` (sin fuente).
+- **Reemplazos verificados** (`scripts/build_verified_replacements.py --data C:\AMOH\data [--download]`,
+  lista en `apps/web/scripts/replaced-pages-assets.json`, 17 archivos → 20 destinos):
+
+| Capa | Fuente | Registros |
+|---|---|---|
+| `fauna_whale_pods` | OBIS Cetacea `individualCount ≥ 3`, 2015–2026, sur de 50° S | 1.205 |
+| `fauna_schools_fish` | OBIS 3 peces pelágicos `individualCount ≥ 50` | 360 |
+| `fauna_krill_swarms` | KRILLBASE, lances ≥ p95 (94,9 ind/m²) | 544 |
+| `phytoplankton_chlorophyll` | NOAA VIIRS SNPP mensual oct 2026 (campo en rejilla) | 4.840 |
+| `climate_anomalies` | NASA GISTEMP v4 oct 2026 vs 1951–1980 (campo en rejilla) | 3.387 |
+| `antarctic_ozone` | NASA Ozone Watch OMPS NOAA-20, 1 dic 2026 (< 220 DU, límite, mínimo 196 DU, 5,28 M km²) | 4 |
+| `gps_jamming` | GPSJam, 30 nov – 2 dic (13 celdas, todas < 10 aeronaves) | 13 |
+| `conflict_zones` | UCDP GED 26.1 + candidatos: 0 eventos al sur de 50° S (vacío verificado) | 0 |
+| `fauna_*` (+`whales`, `penguin_colonies`), `antarctic_fauna` (+`_all`, CSV) | OBIS reconsultado por ID (775/799) + MAPPPD completo | 1.688 |
+
+- `apps/web/src/lib/ozone-data.ts` (generador de elipses sintéticas de ozono) **eliminado**; el mapa
+  (`WodMapPanel.tsx`) lee el archivo real. Clorofila y anomalías se dibujan como campo plano
+  (`DENSE_FIELD_LAYERS`). Nombres y atribuciones actualizados en `layer-registry.ts`,
+  `layer-semantics.ts` y `AutoLegend.tsx`.
+- Insumos crudos en `C:\AMOH\data\verified_replacements\raw\` (`SHA256SUMS.txt`).
+- Pendiente de decisión del autor: ~17 capas descriptivas sin fuente citada y 8 pares de duplicados
+  exactos (detalle en `docs/DATA_AUDIT_2026-12-03.md`).
+- Local: `C:\AMOH\data\bathymetry\quantarctica4` (2,38 GB, copia exacta) y 5 WAL recuperados de DuckDB
+  movidos a `C:\AMOH\data\_to_delete\`; bundle/.bat obsoletos a `C:\AMOH\_to_delete\`.
 
 ## Estado automático
 
@@ -184,3 +205,4 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 - [Codex | 2026-12-03 22:55 | feat/fluid-multispecies-migrations | AGENT_SYNC_STATE.md | integración y producción verificadas; en la siguiente sesión comprobar la cadencia de capturas ADS-B programadas]
 - [Codex | 2026-12-03 23:09 | feat/fluid-multispecies-migrations | OneOceanCanvas.tsx, AGENT_SYNC_STATE.md | integrar en main y repetir la prueba de huella mensual en Pages] Vista mensual con fondo RAATD completo (opacidad relativa 28%). Sin cambios en los hashes científicos. Verificados 24 productos, 18 activos Quantarctica, 31 pruebas backend, build web, 9 heatmaps y huella mensual con control temporal en 1280×800 y 390×844.
 - [Claude (Cowork) | 2026-12-03 22:30 | chore/data-upgrade-v1 | .github/workflows/deploy-pages.yml, scripts/requirements.txt (nuevo), scripts/validate_public_data.py, scripts/build_spilhaus_science.py, apps/web/scripts/import-pages-assets.mjs, apps/web/scripts/quarantined-pages-assets.json (nuevo), apps/web/public/sat-atlas/index.html, apps/web/public/data/science/scientific_products.json, apps/web/public/data/field_observations_spilhaus.geojson, docs/DATA_AUDIT_2026-12-03.md (nuevo) | Auditoría de datos: arreglo del deploy roto desde #53 (pyproj/Python 3.12), registro SHA-256 completo, cuarentena de 8 capas bloqueadas, instantánea GFS etiquetada; local: 2,38 GB duplicados movidos a _to_delete. Siguiente: revisar y fusionar el PR a main, vigilar deploy-pages.yml y verificar multispecies_migrations.json en producción; luego decidir las capas sin fuente de la sección 4 del informe]
+- [Claude (Cowork) | 2026-12-03 23:25 | chore/data-upgrade-v1 | rebase sobre main@f26444af (PR #55; deploy-pages.yml conserva su enfoque + verificación de cuarentena/reemplazos), scripts/build_verified_replacements.py (nuevo), apps/web/public/data/verified_layers/* (17 nuevos), scientific_products.json (52), apps/web/scripts/replaced-pages-assets.json (nuevo), quarantined-pages-assets.json (+3), import-pages-assets.mjs, WodMapPanel.tsx, wod-map-engine.ts, layer-registry.ts, layer-semantics.ts, AutoLegend.tsx, FaunaStrip.tsx, useMapLayers.ts, ozone-data.ts (eliminado), download_all_local_sources.py, docs/DATA_AUDIT_2026-12-03.md | capas inventadas reemplazadas por OBIS/KRILLBASE/MAPPPD/VIIRS/GISTEMP/OMPS/GPSJam/UCDP; checklist completo ok. Siguiente: fusionar el PR a main, vigilar deploy-pages.yml y verificar en producción /olea/data/science/multispecies_migrations.json y /olea/data/web/geojson/fauna_whale_pods.geojson (debe tener "source":"OBIS…"); luego decidir las capas descriptivas sin fuente]

@@ -51,24 +51,39 @@ vacías con `blocked: true` y el motivo (lista en `apps/web/scripts/quarantined-
 Verificado: build, `check-polar-heatmaps.mjs` (9 capas + hashes) y carga de `observatory/`,
 `one-ocean/` y `sat-atlas/` en 1280×800 y 390×844 sin errores de página ni scroll horizontal.
 
-## 4. Pendiente de decisión: capas sin fuente en el bundle fijado
+## 4. Capas sin fuente: reemplazadas por datos verificables o en cuarentena
 
-Escritas a mano, sin DOI/URL/consulta reproducible. Algunas describen cosas reales (campamentos,
-travesías, sitios IAATO), otras son inventadas. **No se tocaron**: requieren decisión del autor.
+Decisión del autor (3 dic): reemplazar cada capa inventada por sus datos verdaderos. Hecho con
+`scripts/build_verified_replacements.py`; las salidas están en `apps/web/public/data/verified_layers/`
+(17 archivos, registrados con SHA-256) y `import-pages-assets.mjs` las copia sobre sus 20 destinos del
+bundle fijado (`apps/web/scripts/replaced-pages-assets.json`), así la interfaz conserva sus URL. Cada
+archivo lleva `source`, `reference`, `method`, el SHA-256 de cada insumo crudo y `records`. Los insumos
+crudos quedan en `C:\AMOH\data\verified_replacements\raw\` (con `SHA256SUMS.txt`).
 
-- Probablemente inventadas: `ai_datacenters` ("Austral HPC Consortium"), `gps_jamming` ("AMOH
-  Space-Weather Auditor"), `conflict_zones`, `climate_anomalies`, `influencer_tourism_footprint`,
-  `fauna_whale_pods`, `fauna_krill_swarms`, `fauna_schools_fish`, `phytoplankton_chlorophyll`
-  (generadas el 23 sep con "fuente" genérica), `antarctic_fauna` / `fauna_*` (fuente "AMOH Verified
-  Reference", fecha "2024-MONITORING"), `antarctic_ozone` (anillos de DU sin fecha).
-- Descriptivas sin fuente: `antarctic_luxury_camps`, `antarctic_heavy_traverses`,
-  `expedition_submersibles`, `polar_autonomous_and_yachts`, `iaato_*`, `deepsea_mining`,
-  `offshore_wells`, `critical_minerals`, `military_bases`, `subsurface_and_nuclear_patrols`,
-  `runways`, `strategic_waterways`, `tourism_vessels`, `vegetation`, `glacier_velocity`/`glaciers`
-  (4 glaciares con cifras sin fuente), `live_webcams`, `treaty_claims` (sustituida por
-  `quantarctica/treaty_claims_art_iv.geojson`, verificada).
-- Mal etiquetada: `krill.geojson` (usada por 47 referencias como "krill") son 300 registros OBIS de
-  ~90 taxones distintos (merluza, rayas, bacterias…), no krill.
+| Capa (destinos) | Antes | Ahora | Registros |
+|---|---|---|---|
+| `fauna_whale_pods` | 25 "manadas" inventadas ("IWC SOWER") | OBIS: avistamientos de Cetacea con `individualCount ≥ 3`, sur de 50° S, 2015–2026 (de 52.426) | 1.205 |
+| `fauna_schools_fish` | 22 "cardúmenes EK80" inventados | OBIS: *Pleuragramma*, *Champsocephalus gunnari*, *Electrona antarctica* con `individualCount ≥ 50` (de 42.482) | 360 |
+| `fauna_krill_swarms` | 22 "súper-enjambres" inventados | KRILLBASE: lances con densidad estandarizada ≥ percentil 95 (94,9 ind/m²) | 544 |
+| `phytoplankton_chlorophyll` | 28 "floraciones" inventadas | NOAA VIIRS SNPP, compuesto mensual oct 2026 (último publicado), ~0,9°, campo en rejilla | 4.840 |
+| `climate_anomalies` | 4 puntos con cifras sin fuente | NASA GISTEMP v4, oct 2026 vs 1951–1980, 2°, campo en rejilla | 3.387 |
+| `antarctic_ozone` | anillos de DU sin fecha + generador sintético `ozone-data.ts` en el mapa | NASA Ozone Watch, OMPS NOAA-20, 1 dic 2026: celdas < 220 DU, límite de 220 DU y mínimo (196 DU); agujero de 5,28 M km² | 4 |
+| `gps_jamming` | 1 punto "AMOH Space-Weather Auditor" | GPSJam (ADS-B Exchange, NACp), celdas H3 sur de 50° S, 30 nov – 2 dic | 13 (todas con < 10 aeronaves: sin nivel asignado) |
+| `conflict_zones` | 2 "sectores de fricción" | UCDP GED 26.1 + candidatos 26.0.10: **0 eventos** al sur de 50° S en 420.386 revisados | 0 (vacío verificado) |
+| `fauna_cetaceans` (+`whales`), `fauna_fish`, `fauna_krill`, `fauna_benthos`, `fauna_pinnipeds`, `fauna_seabirds` | OBIS real + anclas "AMOH Verified Reference" + `depth_m = 25` de relleno | mismos registros OBIS reconsultados por ID (775 de 799 siguen en OBIS), solo campos de OBIS | 39 / 85 / 77 / 5 / 329 / 159 |
+| `fauna_penguins` (+`penguin_colonies`) | 203 de MAPPPD + 9 anclas | MAPPPD completo (Che-Castaldo et al. 2023): último censo por colonia y especie + OBIS | 994 |
+| `antarctic_fauna` (+`antarctic_marine_monitoring_all`, CSV) | 1.136 con 134 inventados | unión de lo anterior | 1.688 (158 retirados) |
+
+En cuarentena (sin equivalente real publicable): `krill.geojson` (mal etiquetada; el krill verificado
+es el mapa de calor KRILLBASE), `ai_datacenters` (instalación inexistente) e
+`influencer_tourism_footprint` (sustituto real pendiente: estadísticas de visitantes por sitio de IAATO).
+
+Siguen sin fuente y **no se tocaron** (describen cosas reales, falta citar la fuente):
+`antarctic_luxury_camps`, `antarctic_heavy_traverses`, `expedition_submersibles`,
+`polar_autonomous_and_yachts`, `iaato_*`, `deepsea_mining`, `offshore_wells`, `critical_minerals`,
+`military_bases`, `subsurface_and_nuclear_patrols`, `runways`, `strategic_waterways`,
+`tourism_vessels`, `vegetation`, `glacier_velocity`/`glaciers`, `live_webcams`, `treaty_claims`
+(sustituida en la interfaz por `quantarctica/treaty_claims_art_iv.geojson`).
 
 ## 5. Duplicados en el bundle fijado
 
@@ -110,11 +125,15 @@ Duplicación de producto (no de bytes): las 57 trayectorias de ballena jorobada 
 - Duplicados menores que se dejan (derivados de publicación o copias pequeñas): OBIS/GBIF en
   `antarctica\` y `biodiversity\` (63 MB), `quantarctica\converted` ↔ `web\geojson` (49 MB),
   medios PB124 en dos carpetas (7 MB), `external_sources\mapped_earth` ↔ `migrations_mapped_earth`.
-- Restos: 5 `antarctic.duckdb.wal.recovered_*`, `_archive_backups\` (4 copias de duckdb).
+- Restos: 5 `antarctic.duckdb.wal.recovered_*` (movidos a `data\_to_delete\duckdb_wal_recuperados\`), `_archive_backups\` (4 copias de duckdb, 28 KB, se dejan).
 - `data\data_manifest.json` está desactualizado (26 nov, 16.808 archivos; hoy hay 29.832):
   regenerar con `scripts/organize_amoh_data.py`.
 - Raíz `C:\AMOH`: movidos a `_to_delete\` tres archivos idénticos de ayuda de `less` creados por
   comandos PowerShell mal pegados, tres archivos de 0 bytes y un `.swp`.
+- `C:\AMOH\_upgrade_datos_v1\`: el `.bundle` y el `.bat` de subida quedaron obsoletos (la rama se subió
+  directamente) y se movieron a `_to_delete\upgrade_v1_bundle_obsoleto\`.
+- Copias locales de las capas inventadas (origen del bundle): `data\industry\AMOH_Fauna_y_Monitoreo_Marino_2026\`
+  y `data\web\geojson\` conservan los archivos antiguos; no se publican desde ahí.
 - Git local: la carpeta raíz está en la rama vieja `pb124-meri-deploy-20261001-181027` con los
   archivos de `main` sin seguimiento, y hay 19 *worktrees* registrados que ya no existen
   (`git worktree prune` los limpia). Recomendado: trabajar desde un clon limpio de `main`.
