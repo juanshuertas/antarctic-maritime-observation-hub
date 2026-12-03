@@ -62,3 +62,105 @@ export async function fetchOpenVessels() {
   }, undefined);
   return { data: { ...data, features }, partial, observedAt };
 }
+
+// Anonymous subscriptions allow at most 100 square degrees.
+const DRAKE_BOX = [-64, -68, -54, -58] as const;
+const VESSEL_REPORTS = new Set([
+  'PositionReport', 'StandardClassBPositionReport',
+  'ExtendedClassBPositionReport', 'LongRangeAisBroadcastMessage',
+]);
+
+export function watchDrakeVessels(onUpdate: () => void) {
+  const positions = new Map<number, Feature>();
+  let socket: WebSocket | undefined;
+  let reconnect: ReturnType<typeof setTimeout>;
+  let refresh: ReturnType<typeof setTimeout> | undefined;
+  let handshake: ReturnType<typeof setTimeout>;
+  let connected = false;
+  let stopped = false;
+  let backoff = 5000;
+
+  const notify = () => {
+    if (refresh !== undefined) return;
+    refresh = setTimeout(() => {
+      refresh = undefined;
+      onUpdate();
+    }, 1000);
+  };
+
+  const connect = () => {
+    const stream = new WebSocket('wss://ais.openwaters.io/v1/stream');
+    socket = stream;
+    handshake = setTimeout(() => stream.close(), 10000);
+    stream.onopen = () => {
+      stream.send(JSON.stringify({ type: 'subscribe', bbox: [DRAKE_BOX], snapshot: true }));
+    };
+    stream.onmessage = ({ data }) => {
+      if (stopped || typeof data !== 'string') return;
+      let event;
+      try {
+        event = JSON.parse(data);
+      } catch {
+        return;
+      }
+      if (event?.type === 'error') {
+        stream.close();
+        return;
+      }
+      if (event?.type === 'welcome') {
+        clearTimeout(handshake);
+        connected = true;
+        notify();
+        return;
+      }
+      if (event?.type !== 'event' || event.synthesized !== false ||
+          typeof event.source !== 'string' || !OPEN_RECEIVER.test(event.source) ||
+          !VESSEL_REPORTS.has(event.msg_type)) return;
+
+      const { lat, lon, mmsi } = event;
+      const [south, west, north, east] = DRAKE_BOX;
+      const time = Date.parse(event.time);
+      const now = Date.now();
+      if (!Number.isFinite(lat) || lat < south || lat > north ||
+          !Number.isFinite(lon) || lon < west || lon > east ||
+          !Number.isInteger(mmsi) || mmsi < 200000000 || mmsi > 799999999 ||
+          !Number.isFinite(time) || time < now - MAX_AGE_SECONDS * 1000 || time > now + 30000) return;
+      const timestamp = new Date(time).toISOString();
+      if (positions.get(mmsi)?.properties?.timestamp >= timestamp) return;
+
+      backoff = 5000;
+      positions.set(mmsi, {
+        type: 'Feature',
+        geometry: { type: 'Point', coordinates: [lon, lat] },
+        properties: { mmsi, timestamp, source: 'Open Waters AIS · ODbL 1.0', freshness: 'LIVE' },
+      });
+      notify();
+    };
+    stream.onclose = () => {
+      clearTimeout(handshake);
+      if (stopped) return;
+      connected = false;
+      notify();
+      reconnect = setTimeout(connect, backoff);
+      backoff = Math.min(backoff * 2, 60000);
+    };
+  };
+
+  connect();
+  return {
+    read() {
+      const cutoff = new Date(Date.now() - MAX_AGE_SECONDS * 1000).toISOString();
+      for (const [mmsi, feature] of positions) {
+        if (feature.properties?.timestamp < cutoff) positions.delete(mmsi);
+      }
+      return { connected, features: [...positions.values()] };
+    },
+    stop() {
+      stopped = true;
+      clearTimeout(handshake);
+      clearTimeout(reconnect);
+      clearTimeout(refresh);
+      socket?.close();
+    },
+  };
+}
