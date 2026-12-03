@@ -38,6 +38,9 @@ export async function fetchOpenAircraft(): Promise<{ data: FeatureCollection; pa
   const base = import.meta.env.VITE_TRAFFIC_API_URL || import.meta.env.VITE_API_URL || window.location.origin;
   // GitHub Pages has no API. Its scheduled, timestamped ADS-B snapshot is the public fallback.
   const snapshotUrl = 'https://raw.githubusercontent.com/juanshuertas/antarctic-maritime-observation-hub/refs/heads/olea-traffic/aircraft.geojson';
+  if (import.meta.env.BASE_URL !== '/' && !import.meta.env.VITE_TRAFFIC_API_URL && !import.meta.env.VITE_API_URL) {
+    return readAircraft(snapshotUrl, true);
+  }
   try {
     return await readAircraft(new URL(path, base), false);
   } catch {

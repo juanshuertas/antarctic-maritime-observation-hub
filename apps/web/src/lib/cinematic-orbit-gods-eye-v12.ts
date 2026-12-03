@@ -532,9 +532,9 @@ async function refreshLiveCraft(map: MlMap, state: LiveState, airHist: Map<strin
   if (!isImmersive(map)) return;
   ensureSources(map);
   const [airJson, satJson, debrisJson] = await Promise.all([
-    fetchJson(['/api/aviation/flights','http://127.0.0.1:8000/api/aviation/flights']),
-    fetchJson(['/api/satellites/current','http://127.0.0.1:8000/api/satellites/current']),
-    fetchJson(['/api/satellites/debris','http://127.0.0.1:8000/api/satellites/debris']),
+    fetchJson(['/api/aviation/flights']),
+    fetchJson(['/api/satellites/current']),
+    fetchJson(['/api/satellites/debris']),
   ]);
   let airData = validFeatureCollection(airJson) ? airJson : null;
   let satData = validFeatureCollection(satJson) ? satJson : null;

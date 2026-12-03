@@ -2,7 +2,14 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
 const base = process.env.OLEA_URL || 'http://localhost:4173/';
-const browser = await chromium.launch();
+const product = await fetch(new URL('data/science/multispecies_migrations.json', base)).then(response => {
+  assert.ok(response.ok, `Dataset HTTP ${response.status}`);
+  return response.json();
+});
+const species = new Set(product.individuals.map(track => track.species_code));
+const guilds = new Set(product.individuals.map(track => track.guild));
+assert.ok(guilds.has('pinguinos') && guilds.has('aves_pelagicas'));
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || undefined });
 try {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     const page = await browser.newPage({ viewport });
@@ -29,10 +36,10 @@ try {
 
     await page.waitForFunction(() => {
       const el = document.querySelector('[data-testid="multispecies-globe-panel"]');
-      return el && /\d+ individuos/.test(el.textContent || '');
+      return el && /[1-9]\d* recorridos/.test(el.textContent || '');
     }, null, { timeout: 30000 });
     const panelText = await panel.innerText();
-    assert.match(panelText, /1054 individuos, 5 especies/, `expected 1054 individuals in globe panel, got: ${panelText}`);
+    assert.ok(panelText.includes(`${product.individuals.length} recorridos, ${species.size} especies`), panelText);
 
     const checkbox = panel.locator('input[type="checkbox"]');
     await checkbox.click({ force: true });

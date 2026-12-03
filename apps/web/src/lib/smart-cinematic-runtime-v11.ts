@@ -755,11 +755,9 @@ async function refreshLiveCraft(
     await Promise.all([
       fetchJson([
         '/api/aviation/flights',
-        'http://127.0.0.1:8000/api/aviation/flights',
       ]),
       fetchJson([
         '/api/satellites/current',
-        'http://127.0.0.1:8000/api/satellites/current',
       ]),
     ]);
 
