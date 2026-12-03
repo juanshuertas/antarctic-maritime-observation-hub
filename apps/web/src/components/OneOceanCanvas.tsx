@@ -135,9 +135,6 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       if(abort.signal.aborted){img.close();relief.close();return;}
       const fields=new Int16Array(fieldBytes);
       const overlay=document.createElement("canvas");
-      const backdrop=document.createElement("canvas");
-      const backdropCtx=backdrop.getContext("2d")!;
-      let backdropKey="";
       const routeOverlay=document.createElement("canvas");
       const routeCtx=routeOverlay.getContext("2d")!;
       let routeKey="";
@@ -247,37 +244,30 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
           const dpr=Math.min(window.devicePixelRatio||1,3);
           if(el.width!==Math.round(w*dpr)||el.height!==Math.round(h*dpr)){el.width=Math.round(w*dpr);el.height=Math.round(h*dpr);}
           scale=Math.max(w,h)/(2*half)*2**(zoom-1.63);
-          c.setTransform(dpr,0,0,dpr,0,0);
-          const nextBackdropKey=JSON.stringify([center,zoom,w,h,dpr,z,contours]);
-          if(nextBackdropKey!==backdropKey && w && h){
-            backdropKey=nextBackdropKey;
-            backdrop.width=el.width;backdrop.height=el.height;
-            backdropCtx.setTransform(dpr,0,0,dpr,0,0);backdropCtx.fillStyle='#07182b';backdropCtx.fillRect(0,0,w,h);
-            const [left,top]=xy(-half,half);
-            backdropCtx.drawImage(img,left,top,2*half*scale,2*half*scale);
-            backdropCtx.drawImage(relief,left,top,2*half*scale,2*half*scale);
-            backdropCtx.save();backdropCtx.translate(w/2-center[0]*scale,h/2+center[1]*scale);backdropCtx.scale(scale,-scale);
-            for(const {name,path} of lines){backdropCtx.strokeStyle=name.includes('graticules')?'rgba(148,197,233,.08)':name.includes('ice')?'#86b6cc55':'rgba(56,189,248,.22)';backdropCtx.lineWidth=(name.includes('graticules')?.6:1)/scale;backdropCtx.stroke(path);}
-            if(contours){backdropCtx.strokeStyle='#b4efff99';backdropCtx.lineWidth=.65/scale;backdropCtx.stroke(depthLines);}
-            backdropCtx.restore();
-            if(z){
-              // Connect measured grid neighbors, leaving unsampled areas open.
-              const samples=atlas.terrain.samples;
-              for(const face of data.terrainFaces){
-                const sample=samples[face[0]];
-                const depth=Math.max(0,Math.min(1,1+sample[2]/5500));
-                const light=Math.min(1.25,Math.max(.75,1+12*(sample[7]-sample[8])));
-                backdropCtx.fillStyle=`rgb(${Math.round((9+29*depth)*light)},${Math.round((40+75*depth)*light)},${Math.round((67+94*depth)*light)})`;
-                backdropCtx.beginPath();
-                face.forEach((index,i)=>{
-                  const [px,py,bed]=samples[index], [x,y]=xy(px,py+bed*z);
-                  if(i)backdropCtx.lineTo(x,y);else backdropCtx.moveTo(x,y);
-                });
-                backdropCtx.closePath();backdropCtx.fill();
-              }
+          c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#07182b';c.fillRect(0,0,w,h);
+          const [left,top]=xy(-half,half);
+          c.drawImage(img,left,top,2*half*scale,2*half*scale);
+          c.drawImage(relief,left,top,2*half*scale,2*half*scale);
+          c.save();c.translate(w/2-center[0]*scale,h/2+center[1]*scale);c.scale(scale,-scale);
+          for(const {name,path} of lines){c.strokeStyle=name.includes('graticules')?'rgba(148,197,233,.08)':name.includes('ice')?'#86b6cc55':'rgba(56,189,248,.22)';c.lineWidth=(name.includes('graticules')?.6:1)/scale;c.stroke(path);}
+          if(contours){c.strokeStyle='#b4efff99';c.lineWidth=.65/scale;c.stroke(depthLines);}
+          c.restore();
+          if(z){
+            // Connect measured grid neighbors, leaving unsampled areas open.
+            const samples=atlas.terrain.samples;
+            for(const face of data.terrainFaces){
+              const sample=samples[face[0]];
+              const depth=Math.max(0,Math.min(1,1+sample[2]/5500));
+              const light=Math.min(1.25,Math.max(.75,1+12*(sample[7]-sample[8])));
+              c.fillStyle=`rgb(${Math.round((9+29*depth)*light)},${Math.round((40+75*depth)*light)},${Math.round((67+94*depth)*light)})`;
+              c.beginPath();
+              face.forEach((index,i)=>{
+                const [px,py,bed]=samples[index], [x,y]=xy(px,py+bed*z);
+                if(i)c.lineTo(x,y);else c.moveTo(x,y);
+              });
+              c.closePath();c.fill();
             }
           }
-          if(w && h)c.drawImage(backdrop,0,0,w,h);
           const heatKey=JSON.stringify([center,zoom,w,h,active,month,taxon]);
           if(heatKey!==overlayKey){
             overlayKey=heatKey;
@@ -323,7 +313,7 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
                 for(const segment of corridor.segments){
                   if(segment.totalKm<1)continue;
                   const headFraction=((time+hash%periodMs)/periodMs)%1;
-                  const particles=fluidTrainPositions(segment,headFraction,8);
+                  const particles=fluidTrainPositions(segment,headFraction,4);
                   for(const particle of particles){
                     const [px,py]=xy(...particle.xy);
                     if(px<-3||px>w+3||py<-3||py>h+3)continue;
@@ -392,7 +382,15 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
               c.restore();
             }
           }
-          if(flow) for(const [x,y,u,v,,speed] of data.currents)segment(x,y,u,v,'#62e6db',(time*speed/6000)%1);
+          if(flow){
+            // The projected endpoints encode a geodesic bearing with a 100 km reference length.
+            // Integrate each frozen sample independently for up to 24 simulated hours.
+            const elapsedHours=(time/500)%24;
+            for(const [x,y,u,v,,speedKmH] of data.currents){
+              const distanceRatio=speedKmH*24/100;
+              segment(x,y,x+(u-x)*distanceRatio,y+(v-y)*distanceRatio,'#62e6db',elapsedHours/24);
+            }
+          }
           for(const [id,points] of Object.entries(data.tracks)){
             if(track!=='*' && id!==track)continue;
             for(let i=1;i<points.length;i++){
@@ -437,6 +435,7 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       {track && track!=='*' && <small className="block">{stockEvidence ? <a href={stockEvidence.source} target="_blank" rel="noreferrer">{english?'Published breeding stock':'Stock reproductivo publicado'} · {stockEvidence.stock}</a> : (english?'Breeding stock unverified':'Stock reproductivo sin verificar')}</small>}
       {candidates.current[track] && <small className="block">{candidates.current[track][1]}/{candidates.current[track][2]} · {english?'Net track bearing':'Rumbo neto observado'} {candidates.current[track][3] ?? '—'}°</small>}
       <label className="block"><input type="checkbox" checked={flow} onChange={e=>setFlow(e.target.checked)}/> Open-Meteo · {english?'Currents':'Corrientes'} · 2026-11-28 UTC</label>
+      {flow && <small className="block">{english?'Passive drift over 24 simulated hours at each sampled velocity. Single snapshot, no forecast.':'Deriva pasiva de 24 horas simuladas a la velocidad de cada punto muestreado. Instantánea sin pronóstico.'}</small>}
       <label className="block"><input type="checkbox" checked={contours} onChange={e=>setContours(e.target.checked)}/> IBCSO v2 · {english?"Depth contours":"Isóbatas"} (500–4.000 m)</label>
       <label className="block py-2">IBCSO v2 · Z ×{z} <input type="range" min="0" max="100" value={z} onChange={e=>setZ(Number(e.target.value))}/></label>
       <label className="block"><input type="checkbox" checked={field} onChange={e=>setField(e.target.checked)}/> {english?'Field observations':'Observaciones de campo'}</label>

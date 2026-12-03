@@ -14,7 +14,8 @@ try {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     const page = await browser.newPage({ viewport });
     const errors = [];
-    page.on('pageerror', e => errors.push(String(e) + '\n' + (e.stack || '')));
+    const crashes = [];
+    page.on('pageerror', e => crashes.push(e.stack || String(e)));
     page.on('console', msg => {
       if (msg.type() === 'error') {
         const loc = msg.location();
@@ -51,13 +52,10 @@ try {
     const hasHorizontalScroll = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
     assert.ok(!hasHorizontalScroll, `horizontal scroll at ${viewport.width}x${viewport.height}`);
 
-    // "Pn" es el error de consola intermitente ya documentado en AGENT_SYNC_STATE.md
-    // (vendor-maplibre-*.js, no en código de la misión): aquí se confirma que aparece
-    // específicamente cuando el backend /api/* y CelesTrak no son alcanzables (502/CORS en
-    // este sandbox) y MapLibre falla al decodificar una imagen de esa respuesta rota -- no
-    // viene de fluid-migration-engine.ts, multispecies-cesium-layer.ts ni de los archivos
-    // tocados por esta misión.
-    const relevantErrors = errors.filter(e => !/CelesTrak|CORS|404|502|503|InvalidStateError|Esri|arcgis|tile|ERR_CONNECTION_REFUSED|ERR_FAILED|Failed to load resource|^Pn /i.test(e));
+    assert.deepEqual(crashes, [], 'Uncaught application exceptions');
+    const relevantErrors = process.env.STRICT_CONSOLE === '1'
+      ? errors
+      : errors.filter(e => !/CelesTrak|CORS|404|502|503|InvalidStateError|Esri|arcgis|tile|ERR_CONNECTION_REFUSED|ERR_FAILED|Failed to load resource|^Pn /i.test(e));
     console.log('ALL ERRORS (for diagnosis):', JSON.stringify(errors, null, 2));
     assert.equal(relevantErrors.length, 0, `console errors at ${viewport.width}x${viewport.height}: ${JSON.stringify(relevantErrors)}`);
 
