@@ -2,7 +2,7 @@
 // apps/web/public/data/science/multispecies_migrations.json) como arcos geodésicos
 // animados y elevados sobre el globo 3D de Cesium (modo GLOBE), con el mismo criterio de
 // honestidad del resto del observatorio 3D (ver tactical-vision.ts): la elevación es solo
-// una separación visual para que las 5 especies no se solapen sobre la superficie, no una
+// una separación visual para que las especies no se solapen sobre la superficie, no una
 // altitud real medida, y se documenta como tal en el panel. Cada arco usa
 // `arcType: Cesium.ArcType.GEODESIC` entre los fijos reales ya simplificados (RDP 12 km) de
 // cada individuo: es Cesium quien interpola el gran círculo entre ellos al renderizar, no
@@ -16,6 +16,7 @@ export interface MultispeciesCesiumLayer {
   setSpeciesFilter(filter: string): void;
   isVisible(): boolean;
   individualsLoaded(): number;
+  speciesLoaded(): number;
   destroy(): void;
 }
 
@@ -102,6 +103,7 @@ export function installMultispeciesCesiumLayer(widget: any, Cesium: any): Multis
     setSpeciesFilter(next: string) { speciesFilter = next; applyVisibility(); },
     isVisible: () => visible,
     individualsLoaded: () => loaded,
+    speciesLoaded: () => new Set(entries.map(entry => entry.speciesCode)).size,
     destroy() {
       destroyed = true;
       widget.scene.preRender.removeEventListener(preRender);

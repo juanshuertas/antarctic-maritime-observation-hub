@@ -2,6 +2,7 @@ type Point = [number, number, number, number, string, string];
 export interface PolarScience {
   sites: Record<string,[number,number,string][]>;
   layers: Record<string, Point[]>;
+  breeding_stocks?: Record<string, {stock:string; source:string; basis:string}>;
   hypotheses: Record<string,[string,number,number,number|null]>;
   grid: { west:number; north:number; step:number; rows:number; cols:number; fields:string[]; filename:string; sha256:string };
 }

@@ -573,7 +573,7 @@ export const OLEA_RESEARCH_LAYER_REGISTRY: Record<string, LayerDefinition> = {
       tileSize: 256,
       minzoom: 0,
       maxzoom: 6,
-      bounds: [-180, -85.0511, 180, -40],
+      bounds: [-180, -50, 180, -40],
       attribution: 'GEBCO Compilation Group (2025) GEBCO 2025 Grid — via Quantarctica 4 (NPI)',
     },
     paint: {

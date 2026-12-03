@@ -1,4 +1,5 @@
 """Attach ASPA reference centres and explain RAATD feeding-sector assignments."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -11,6 +12,26 @@ SECTORS = {
     "humpback-whale-east-pacific": "G", "humpback-whale-south-atlantic": "A",
     "humpback-whale-west-indian": "C", "humpback-whale-west-australia": "D",
     "humpback-whale-southwest-pacific": "E/F",
+}
+
+
+# Deployment IDs matched to tag, study and deployment site in primary sources.
+BREEDING_STOCK_EVIDENCE = {
+    "E1": {
+        "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10729012/#T1",
+        "basis": "Published cohort attribution; Argos PTT and deployment site match table 1.",
+        "tracks": (
+            "88723_Eden2009", "88717_Eden2009", "88732_Eden2009", "88741_Eden2009",
+            "98114_JIP2010", "88725_Eden2009", "88733_Eden2009", "88718_Eden2009",
+            "88728_Eden2009", "88738_Eden2009", "98129_JIP2010", "98139_JIP2010",
+            "64235_JIP2010", "88729_Eden2009",
+        ),
+    },
+    "G": {
+        "source": "https://doi.org/10.1186/s40317-021-00266-8",
+        "basis": "Published Argos PTT match; telemetry reached the documented calving grounds.",
+        "tracks": ("121210_AP2013", "123232_AP2013"),
+    },
 }
 
 
@@ -32,8 +53,23 @@ def save(path, data):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--stocks-only", action="store_true", help="Update independently sourced stock attributions")
+    args = parser.parse_args()
     fields_path = SCIENCE / "spilhaus_fields.json"
     fields = read(fields_path)
+    tracks = read(SCIENCE / "one_ocean_canvas.json")["tracks"]
+    fields["breeding_stocks"] = {
+        animal: {"stock": stock, "source": evidence["source"], "basis": evidence["basis"]}
+        for stock, evidence in BREEDING_STOCK_EVIDENCE.items()
+        for animal in evidence["tracks"]
+        if animal in tracks
+    }
+    save(fields_path, fields)
+    if args.stocks_only:
+        update_manifest(("spilhaus_fields.json",))
+        return
+
     centres = []
     for item in read(PUBLIC / "web/geojson/aspa.geojson")["features"]:
         props = item["properties"]
@@ -46,13 +82,12 @@ def main():
     save(fields_path, fields)
     path = SCIENCE / "mapped_earth_migrations.json"
     routes = read(path)
-    tracks = read(SCIENCE / "one_ocean_canvas.json")["tracks"]
     assignments = fields["hypotheses"]
     for route in routes:
         sector = SECTORS[route["source"].rstrip("/").split("/")[-1]]
         route["raatd"] = {
             "feeding_sector_hypothesis": sector,
-            "method": "Most frequent longitude sector among fixes at or south of 50 S. Breeding stock is unverified.",
+            "method": "Most frequent longitude sector among fixes at or south of 50 S. Independent breeding-stock evidence, where available, is catalogued in spilhaus_fields.json.",
             "tracks": [{"id": animal, "sector_fixes": count, "southern_fixes": total,
                         "endpoint_bearing_deg": bearing} for animal, (key, count, total, bearing)
                        in assignments.items() if key == sector],
@@ -70,7 +105,7 @@ def main():
         inferred.append({"id": animal, "sector": sector_of(lon), "southernmost_fix": [round(lon, 3), round(lat, 3)],
                          "endpoint_bearing_deg": round(azimuth % 360) if distance > 0 else None,
                          "fixes": len(points), "confidence": "baja",
-                         "method": "Sector de la longitud del fijo más austral (sin fijos ≤50° S); rumbo inicio-fin informativo."})
+                         "method": "Sector de la longitud del fijo mÃ¡s austral (sin fijos â‰¤50Â° S); rumbo inicio-fin informativo."})
     sector_by_track = {animal: key for animal, (key, *_rest) in assignments.items()}
     sector_by_track.update({t["id"]: t["sector"] for t in inferred})
     fixes = []
@@ -79,7 +114,7 @@ def main():
             lon, lat = inverse.transform(x, y)
             fixes.append([round(lon, 4), round(lat, 4), animal, sector_by_track.get(animal), day])
     save(SCIENCE / "raatd_corridor_fixes.json", {
-        "source": "RAATD · Ropert-Coudert et al. 2020 · posiciones diarias de ballena jorobada",
+        "source": "RAATD Â· Ropert-Coudert et al. 2020 Â· posiciones diarias de ballena jorobada",
         "reference": "https://zenodo.org/records/3722948",
         "columns": ["lon", "lat", "track", "sector", "date"], "tracks": len(tracks), "fixes": fixes,
     })
@@ -92,9 +127,13 @@ def main():
         "resolved_low_confidence": inferred,
     })
 
+    update_manifest(("spilhaus_fields.json", "raatd_unassigned.json", "mapped_earth_migrations.json", "raatd_corridor_fixes.json", "ku_validation.json"))
+
+
+def update_manifest(names):
     index_path = SCIENCE / "scientific_products.json"
     index = read(index_path)
-    for name in ("spilhaus_fields.json", "raatd_unassigned.json", "mapped_earth_migrations.json", "raatd_corridor_fixes.json", "ku_validation.json"):
+    for name in names:
         content = (SCIENCE / name).read_bytes()
         index[name] = {"bytes": len(content), "sha256": hashlib.sha256(content).hexdigest()}
     save(index_path, index)

@@ -2950,7 +2950,7 @@ export function installCesiumSatOrbitalV16(
         const pollLoaded = window.setInterval(() => {
           const n = multispeciesLayer?.individualsLoaded() ?? 0;
           if (n > 0) {
-            text.textContent = `RAATD · Corredores multiespecie (${n} individuos, 5 especies)`;
+            text.textContent = `RAATD · Corredores multiespecie (${n} recorridos, ${multispeciesLayer?.speciesLoaded() ?? 0} especies)`;
             window.clearInterval(pollLoaded);
           }
         }, 500);

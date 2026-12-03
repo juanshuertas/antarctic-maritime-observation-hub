@@ -96,6 +96,7 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
   const [guildCounts,setGuildCounts]=useState<GuildCount[]>([]);
   const [speciesCounts,setSpeciesCounts]=useState<SpeciesCount[]>([]);
   const [faunaRiskCount,setFaunaRiskCount]=useState<number|null>(null);
+  const breedingStocks=useRef<NonNullable<PolarScience["breeding_stocks"]>>({});
   const candidates=useRef<PolarScience["hypotheses"]>({});
   const observedDays=useRef<Record<string,Set<number>>>({});
   const today=new Intl.DateTimeFormat(english?'en-GB':'es-CO',{month:'short',day:'numeric',timeZone:'UTC'}).format(yearStart+day*dayMs);
@@ -134,6 +135,9 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       if(abort.signal.aborted){img.close();relief.close();return;}
       const fields=new Int16Array(fieldBytes);
       const overlay=document.createElement("canvas");
+      const routeOverlay=document.createElement("canvas");
+      const routeCtx=routeOverlay.getContext("2d")!;
+      let routeKey="";
       let overlayKey="";
       const depthLines=new Path2D();
       for(const part of isobaths) part.forEach(([x,y],i)=>i?depthLines.lineTo(x,y):depthLines.moveTo(x,y));
@@ -224,7 +228,7 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
         dates[id]=new Set(points.map(([d])=>annualDay(d)));
         for(const d of dates[id])dates['*'].add(d);
       }
-      observedDays.current=dates;candidates.current=science.hypotheses;
+      observedDays.current=dates;candidates.current=science.hypotheses;breedingStocks.current=science.breeding_stocks ?? {};
       read();setNames(Object.keys(data.tracks).sort());
       const lines=Object.entries(atlas.layers).map(([name,parts])=>{
         const path=new Path2D(); for(const part of parts)part.forEach(([x,y],i)=>i?path.lineTo(x,y):path.moveTo(x,y));return {name,path};
@@ -285,16 +289,23 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
           if(multispecies){
             const matches=(c0:FluidCorridor)=>speciesFilter==='all'||c0.speciesCode===speciesFilter||c0.guild===speciesFilter;
             const visible=fluidCorridors.filter(f=>matches(f.corridor));
-            c.save();c.translate(w/2-center[0]*scale,h/2+center[1]*scale);c.scale(scale,-scale);
             const fullView=fluidView==='completo';
-            for(const {corridor,paths} of visible){
-              const opacity=corridor.confidenceLow?.3:.45;
-              c.globalAlpha=fullView?opacity:opacity*.28;
-              c.strokeStyle=corridor.color;c.lineWidth=1/scale;
-              c.setLineDash(corridor.confidenceLow?[6/scale,4/scale]:[]);
-              for(const path of paths)c.stroke(path);
+            const nextRouteKey=JSON.stringify([center,zoom,w,h,dpr,speciesFilter,fluidView,fluidCorridors.length]);
+            if(nextRouteKey!==routeKey && w && h){
+              routeKey=nextRouteKey;
+              routeOverlay.width=el.width;routeOverlay.height=el.height;
+              routeCtx.setTransform(dpr,0,0,dpr,0,0);
+              routeCtx.translate(w/2-center[0]*scale,h/2+center[1]*scale);routeCtx.scale(scale,-scale);
+              for(const {corridor,paths} of visible){
+                const opacity=corridor.confidenceLow?.3:.45;
+                routeCtx.globalAlpha=fullView?opacity:opacity*.28;
+                routeCtx.strokeStyle=corridor.color;routeCtx.lineWidth=1/scale;
+                routeCtx.setLineDash(corridor.confidenceLow?[6/scale,4/scale]:[]);
+                for(const path of paths)routeCtx.stroke(path);
+              }
             }
-            c.setLineDash([]);
+            if(w && h)c.drawImage(routeOverlay,0,0,w,h);
+            c.save();c.translate(w/2-center[0]*scale,h/2+center[1]*scale);c.scale(scale,-scale);
             if(fullView){
               for(const {corridor} of visible){
                 let hash=0;for(let i=0;i<corridor.id.length;i++)hash=(hash*31+corridor.id.charCodeAt(i))>>>0;
@@ -302,8 +313,10 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
                 for(const segment of corridor.segments){
                   if(segment.totalKm<1)continue;
                   const headFraction=((time+hash%periodMs)/periodMs)%1;
-                  const particles=fluidTrainPositions(segment,headFraction,16,time,flow?data.currents:null);
+                  const particles=fluidTrainPositions(segment,headFraction,4);
                   for(const particle of particles){
+                    const [px,py]=xy(...particle.xy);
+                    if(px<-3||px>w+3||py<-3||py>h+3)continue;
                     c.globalAlpha=particle.alpha*.95;c.fillStyle=corridor.color;
                     c.beginPath();c.arc(particle.xy[0],particle.xy[1],2.2/scale,0,2*Math.PI);c.fill();
                   }
@@ -369,7 +382,15 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
               c.restore();
             }
           }
-          if(flow) for(const [x,y,u,v,,speed] of data.currents)segment(x,y,u,v,'#62e6db',(time*speed/6000)%1);
+          if(flow){
+            // The projected endpoints encode a geodesic bearing with a 100 km reference length.
+            // Integrate each frozen sample independently for up to 24 simulated hours.
+            const elapsedHours=(time/500)%24;
+            for(const [x,y,u,v,,speedKmH] of data.currents){
+              const distanceRatio=speedKmH*24/100;
+              segment(x,y,x+(u-x)*distanceRatio,y+(v-y)*distanceRatio,'#62e6db',elapsedHours/24);
+            }
+          }
           for(const [id,points] of Object.entries(data.tracks)){
             if(track!=='*' && id!==track)continue;
             for(let i=1;i<points.length;i++){
@@ -404,14 +425,17 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
     start().catch(()=>{if(!abort.signal.aborted)setFailed(true);});
     return ()=>{abort.abort();cleanup();};
   },[english]);
+  const stockEvidence = breedingStocks.current[track];
   return <section className="absolute inset-0 bg-[#05111b]" aria-label="Spilhaus One-Ocean">
     <canvas ref={canvas} tabIndex={0} aria-label="Spilhaus One-Ocean ESRI:54099" className="block w-full h-full touch-none cursor-grab"/>
     <div className="one-ocean-hud"><details className="ocean-glass ocean-settings">
       <summary>{english?'Ocean layers':'Capas oceánicas'}</summary>
       <label className="block py-2">RAATD · {english?'Whales':'Ballenas'} <select value={track} onChange={e=>setTrack(e.target.value)}><option value="">—</option><option value="*">{english?'All tracks':'Todos los recorridos'}</option>{names.map(n=><option key={n}>{n}</option>)}</select></label>
       {track && track!=='*' && <small className="block">{english?'Feeding sector hypothesis':'Hipótesis por sector de alimentación'} · {candidates.current[track]?.[0] ?? (english?'Undetermined':'Indeterminada')}</small>}
+      {track && track!=='*' && <small className="block">{stockEvidence ? <a href={stockEvidence.source} target="_blank" rel="noreferrer">{english?'Published breeding stock':'Stock reproductivo publicado'} · {stockEvidence.stock}</a> : (english?'Breeding stock unverified':'Stock reproductivo sin verificar')}</small>}
       {candidates.current[track] && <small className="block">{candidates.current[track][1]}/{candidates.current[track][2]} · {english?'Net track bearing':'Rumbo neto observado'} {candidates.current[track][3] ?? '—'}°</small>}
       <label className="block"><input type="checkbox" checked={flow} onChange={e=>setFlow(e.target.checked)}/> Open-Meteo · {english?'Currents':'Corrientes'} · 2026-11-28 UTC</label>
+      {flow && <small className="block">{english?'Passive drift over 24 simulated hours at each sampled velocity. Single snapshot, no forecast.':'Deriva pasiva de 24 horas simuladas a la velocidad de cada punto muestreado. Instantánea sin pronóstico.'}</small>}
       <label className="block"><input type="checkbox" checked={contours} onChange={e=>setContours(e.target.checked)}/> IBCSO v2 · {english?"Depth contours":"Isóbatas"} (500–4.000 m)</label>
       <label className="block py-2">IBCSO v2 · Z ×{z} <input type="range" min="0" max="100" value={z} onChange={e=>setZ(Number(e.target.value))}/></label>
       <label className="block"><input type="checkbox" checked={field} onChange={e=>setField(e.target.checked)}/> {english?'Field observations':'Observaciones de campo'}</label>
@@ -420,7 +444,7 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       <small className="block" data-testid="whale-vessel-risk">{english?'AIS vessels':'Buques AIS'} &lt; {WHALE_VESSEL_RISK_KM} km {english?'of a RAATD fix':'de un fijo RAATD'}: {multispecies ? (faunaRiskCount ?? (english?'feed unavailable':'feed no disponible')) : (riskCount ?? (english?'feed unavailable':'feed no disponible'))}</small>
       <div className="ocean-key">{Object.entries(colors).map(([stock,color])=><span key={stock} style={{color}}>● {stock}</span>)}</div>
       <hr className="my-2 opacity-20"/>
-      <label className="block"><input type="checkbox" checked={multispecies} onChange={e=>setMultispecies(e.target.checked)}/> RAATD · {english?`Multispecies fluid corridors (${speciesCounts.reduce((n,s)=>n+s.count,0)} individuals, 5 species)`:`Corredores de fluidos multiespecie (${speciesCounts.reduce((n,s)=>n+s.count,0)} individuos, 5 especies)`}</label>
+      <label className="block"><input type="checkbox" checked={multispecies} onChange={e=>setMultispecies(e.target.checked)}/> RAATD · {english?`Multispecies fluid corridors (${speciesCounts.reduce((n,s)=>n+s.count,0)} tracks, ${speciesCounts.length} species)`:`Corredores de fluidos multiespecie (${speciesCounts.reduce((n,s)=>n+s.count,0)} recorridos, ${speciesCounts.length} especies)`}</label>
       {multispecies && <div className="pl-3 space-y-1" data-testid="multispecies-panel">
         <label className="block py-1">{english?'Species / guild':'Especie / gremio'} <select value={speciesFilter} onChange={e=>setSpeciesFilter(e.target.value)}>
           <option value="all">{english?`All species (${speciesCounts.reduce((n,s)=>n+s.count,0)})`:`Todas las especies (${speciesCounts.reduce((n,s)=>n+s.count,0)})`}</option>
@@ -429,10 +453,10 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
         </select></label>
         <div className="ocean-key" data-testid="multispecies-legend">{speciesCounts.map(s=><span key={s.code} style={{color:s.color}}>● {english?s.common_en:s.common_es}</span>)}</div>
         <div className="ocean-row" role="group" aria-label={english?'Corridor view':'Vista de corredor'}>
-          <button type="button" aria-pressed={fluidView==='completo'} onClick={()=>setFluidView('completo')}>{english?'Full corridor (route + flow)':'Corredor completo (ruta + flujo)'}</button>
+          <button type="button" aria-pressed={fluidView==='completo'} onClick={()=>setFluidView('completo')}>{english?'Animated track':'Recorrido animado'}</button>
           <button type="button" aria-pressed={fluidView==='fenologico'} onClick={()=>setFluidView('fenologico')}>{english?'Monthly phenology':'Fenológica mensual'}</button>
         </div>
-        <small className="block">{english?'Humpback whale, southern elephant seal, Antarctic fur seal, crabeater seal, Weddell seal':'Ballena jorobada, elefante marino del sur, lobo fino antártico, foca cangrejera, foca de Weddell'}</small>
+        <small className="block">{english?'Track animation indicates observation order. It does not estimate travel speed or drift.':'La animación indica el orden de las observaciones. La velocidad de viaje y la deriva requieren mediciones independientes.'}</small>
       </div>}
       <button type="button" onClick={skip}>{english?'Skip to next week with observations':'Saltar a la próxima semana con observaciones'}</button>
       <small className="block">Natural Earth · RAATD / Quantarctica · IBCSO v2</small>

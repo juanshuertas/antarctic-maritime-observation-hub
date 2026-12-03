@@ -244,36 +244,11 @@ export function easeInOutCubic(t: number): number {
 // data.currents viene de one_ocean_canvas.json como [x, y, endX, endY, etiqueta, velocidad]:
 // (x,y)->(endX,endY) es el segmento real dibujado por el flujo de corrientes existente
 // (`flow` en OneOceanCanvas), no un vector (dx,dy) -- de ahí dirX/dirY calculados aquí.
-export interface CurrentVector { x: number; y: number; dirX: number; dirY: number; speedKmH: number }
-
-/** Corriente real más cercana (de data.currents, Open-Meteo/ACC) a un punto proyectado,
- *  para la micro-ondulación laminar. No es una interpolación científica, es un muestreo
- *  de vecino más cercano sobre la misma malla ya usada por el flujo de corrientes
- *  existente. */
-export function nearestCurrent(x: number, y: number, currents: [number, number, number, number, string, number][], maxDistM = 400000): CurrentVector | null {
-  let best: CurrentVector | null = null, bestD = maxDistM;
-  for (const [cx, cy, ex, ey, , speed] of currents) {
-    const d = Math.hypot(cx - x, cy - y);
-    if (d < bestD) {
-      bestD = d;
-      const len = Math.hypot(ex - cx, ey - cy) || 1;
-      best = { x: cx, y: cy, dirX: (ex - cx) / len, dirY: (ey - cy) / len, speedKmH: speed };
-    }
-  }
-  return best;
-}
 
 export interface FluidParticle { xy: XY; alpha: number; depthM: number }
 
-/** Posiciones de un "tren" de partículas a lo largo de un segmento ya curvado, con estela
- *  de decaimiento exponencial y una micro-ondulación perpendicular a la curva cuya
- *  amplitud y fase vienen de la corriente real más cercana (nunca de un valor aleatorio
- *  fijo): cuando no hay corriente muestreada cerca, la ondulación es cero. Las coordenadas
- *  de ciencia (`rawFixes`) no se tocan -- esto solo decide qué tan brillante se dibuja cada
- *  punto de `curve` en el frame actual. */
-export function fluidTrainPositions(
-  segment: FluidSegment, headFraction: number, trainLength: number, timeMs: number, currents: [number, number, number, number, string, number][] | null,
-): FluidParticle[] {
+/** Estela visual sobre el recorrido, independiente del campo de corrientes. */
+export function fluidTrainPositions(segment: FluidSegment, headFraction: number, trainLength: number): FluidParticle[] {
   const n = segment.curve.length;
   if (n < 2) return [];
   const headIndex = Math.round(easeInOutCubic(Math.max(0, Math.min(1, headFraction))) * (n - 1));
@@ -281,22 +256,7 @@ export function fluidTrainPositions(
   for (let step = 0; step < trainLength; step++) {
     const i = headIndex - step;
     if (i < 0) break;
-    const [px, py] = segment.curve[i];
-    let x = px, y = py;
-    const current = currents ? nearestCurrent(px, py, currents) : null;
-    if (current) {
-      // Perpendicular al rumbo local de la curva, amplitud ligada a la velocidad real de la
-      // corriente (tope 6 km visual), fase ligada al tiempo y a la posición para que no se
-      // vea como un parpadeo sincronizado en todas las partículas.
-      const next = segment.curve[Math.min(n - 1, i + 1)];
-      const dx = next[0] - px, dy = next[1] - py, len = Math.hypot(dx, dy) || 1;
-      const nx = -dy / len, ny = dx / len;
-      const amplitude = Math.min(6000, 400 * Math.sqrt(current.speedKmH));
-      const phase = timeMs / 900 + i * 0.35;
-      const wobble = Math.sin(phase) * amplitude;
-      x += nx * wobble; y += ny * wobble;
-    }
-    out.push({ xy: [x, y], alpha: Math.exp(-step / (trainLength * 0.42)), depthM: segment.curveDepthM[i] ?? 0 });
+    out.push({ xy: segment.curve[i], alpha: Math.exp(-step / (trainLength * 0.42)), depthM: segment.curveDepthM[i] ?? 0 });
   }
   return out;
 }

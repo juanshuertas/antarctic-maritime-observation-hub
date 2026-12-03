@@ -2,7 +2,14 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
 const base = process.env.OLEA_URL || 'http://localhost:4173/';
-const browser = await chromium.launch();
+const product = await fetch(new URL('data/science/multispecies_migrations.json', base)).then(response => {
+  assert.ok(response.ok, `Dataset HTTP ${response.status}`);
+  return response.json();
+});
+const species = new Set(product.individuals.map(track => track.species_code));
+const guilds = new Set(product.individuals.map(track => track.guild));
+assert.ok(guilds.has('pinguinos') && guilds.has('aves_pelagicas'));
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || undefined });
 try {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     const page = await browser.newPage({ viewport });
@@ -28,27 +35,44 @@ try {
       return el && Number(el.dataset.fluidCorridors) > 0;
     }, null, { timeout: 20000 });
     const fluidCount = await canvasEl.evaluate(el => el.dataset.fluidCorridors);
-    assert.ok(Number(fluidCount) === 1054, `expected 1054 individuals, got ${fluidCount}`);
+    assert.ok(Number(fluidCount) === product.individuals.length, `unexpected track count: ${fluidCount}`);
 
     const panel = page.locator('[data-testid="multispecies-panel"]');
     await panel.waitFor({ timeout: 5000 });
     const select = panel.locator('select');
     const optionCount = await select.locator('option').count();
-    assert.ok(optionCount >= 1 + 2 + 5, `expected >=8 filter options (all + 2 guilds + 5 species), got ${optionCount}`); // 1 "all" + 2 guilds + 5 species
+    assert.equal(optionCount, 1 + guilds.size + species.size);
 
     const legend = page.locator('[data-testid="multispecies-legend"] span');
-    assert.equal(await legend.count(), 5, 'expected 5 species in the legend');
+    assert.equal(await legend.count(), species.size);
 
     // Toggle view modes.
     await page.getByRole('button', { name: /Fenológica mensual/ }).click();
     await page.waitForTimeout(300);
-    await page.getByRole('button', { name: /Corredor completo/ }).click();
+    await page.getByRole('button', { name: /Recorrido animado/ }).click();
     await page.waitForTimeout(300);
 
     // Filter to a single species and confirm no crash.
     await select.selectOption('HUWH');
     await page.waitForTimeout(300);
     await select.selectOption('all');
+
+    await page.getByText(/Open-Meteo · Corrientes/).click();
+    const performance = await page.evaluate(() => new Promise(resolve => {
+      const intervals = [];
+      let started, previous;
+      function sample(time) {
+        started ??= time;
+        if (time - started > 500 && previous !== undefined) intervals.push(time - previous);
+        previous = time;
+        if (time - started < 3500) return requestAnimationFrame(sample);
+        const mean = intervals.reduce((sum, ms) => sum + ms, 0) / intervals.length;
+        intervals.sort((a, b) => a - b);
+        resolve({ fps: +(1000 / mean).toFixed(1), p95Ms: +intervals[Math.ceil(intervals.length * 0.95) - 1].toFixed(1) });
+      }
+      requestAnimationFrame(sample);
+    }));
+    console.log(`Animation ${viewport.width}x${viewport.height}: ${JSON.stringify(performance)}`);
 
     const hasHorizontalScroll = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
     assert.ok(!hasHorizontalScroll, `horizontal scroll at ${viewport.width}x${viewport.height}`);
@@ -61,7 +85,7 @@ try {
     const relevantErrors = errors.filter(e => !/CelesTrak|CORS|404|502|503|InvalidStateError|ERR_FAILED|ERR_CONNECTION_REFUSED|Failed to load resource|^Pn /i.test(e));
     assert.equal(relevantErrors.length, 0, `console errors at ${viewport.width}x${viewport.height}: ${JSON.stringify(relevantErrors)}`);
 
-    console.log(`OK ${viewport.width}x${viewport.height}: ${fluidCount} individuals, ${optionCount} filter options, view toggles work, no horizontal scroll, no console errors.`);
+    console.log(`OK ${viewport.width}x${viewport.height}: ${fluidCount} tracks, ${optionCount} filter options, view toggles work, no horizontal scroll, no unexpected console errors.`);
     await page.close();
   }
   console.log('ALL CHECKS PASSED');

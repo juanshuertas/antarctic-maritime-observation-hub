@@ -10,7 +10,7 @@ void yesterday; // reservado: se conserva sin uso por ahora (corrección TS6133 
 
 export const SATELLITE_POLAR_STYLE: StyleSpecification = {
   version: 8,
-  glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
+  glyphs: 'https://fonts.openmaptiles.org/{fontstack}/{range}.pbf',
   sources: {
     'satellite-world': {
       type: 'raster',

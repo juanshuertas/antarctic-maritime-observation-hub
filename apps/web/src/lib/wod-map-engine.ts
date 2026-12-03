@@ -21,7 +21,7 @@ const BATHYMETRY_BASE_LAYERS = [
 
 export const OSIRIS_BASEMAP_STYLE: StyleSpecification = {
   version: 8,
-  glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
+  glyphs: 'https://fonts.openmaptiles.org/{fontstack}/{range}.pbf',
   sources: {
     'esri-ocean-base': {
       type: 'raster',
@@ -43,7 +43,7 @@ export const OSIRIS_BASEMAP_STYLE: StyleSpecification = {
       tiles: ['/data/web/tiles/gebco_2025_relief/{z}/{x}/{y}.webp'],
       tileSize: 256,
       maxzoom: 6,
-      bounds: [-180, -85.0511, 180, -40],
+      bounds: [-180, -50, 180, -40],
       attribution: 'GEBCO Compilation Group (2025) · via Quantarctica 4 (NPI)',
     },
     'satellite-world': {
@@ -833,7 +833,7 @@ export class WodMapEngine {
       layout: {
         'text-field': ['concat', ['get', 'name'], '\n(', ['get', 'sector'], ')'],
         'text-size': 10,
-        'text-font': ['Roboto Regular', 'Arial Unicode MS Regular'],
+        'text-font': ['Roboto Regular'],
         'text-anchor': 'center',
         'text-allow-overlap': false,
       },
@@ -877,7 +877,7 @@ export class WodMapEngine {
         'text-field': ['get', 'name'],
         'text-size': 10,
         'symbol-placement': 'line',
-        'text-font': ['Roboto Regular', 'Arial Unicode MS Regular'],
+        'text-font': ['Roboto Regular'],
         'text-allow-overlap': false,
       },
       paint: {
@@ -948,7 +948,7 @@ export class WodMapEngine {
       layout: {
         'text-field': ['get', 'name'],
         'text-size': ['get', 'size'],
-        'text-font': ['Open Sans Regular', 'Arial Unicode MS Regular'],
+        'text-font': ['Open Sans Regular'],
         'text-letter-spacing': 0.25,
         'text-allow-overlap': true,
         'text-ignore-placement': true,
