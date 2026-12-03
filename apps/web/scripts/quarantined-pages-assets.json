@@ -1,0 +1,14 @@
+{
+  "policy": "AGENTS.md · Invariantes: cero datos sintéticos, de muestra o de relleno; capas bloqueadas listadas en AGENT_SYNC_STATE.md. Estos archivos vienen del commit fijado de pb124-pages y se publicaban pese a estar bloqueados. import-pages-assets.mjs los reemplaza por colecciones vacías con el motivo, para que ninguna capa los muestre.",
+  "audit": "docs/DATA_AUDIT_2026-12-03.md",
+  "files": {
+    "data/web/geojson/gfw_encounters.geojson": "GFW de muestra: encuentros inventados (MMSI redondo 257400000, IDs gfw-enc-2026-00x). Falta exportación real con token GFW.",
+    "data/web/geojson/gfw_fishing_effort.geojson": "GFW de muestra: celdas de esfuerzo pesquero sin exportación verificable de Global Fishing Watch.",
+    "data/web/geojson/gfw_sar_detections.geojson": "GFW de muestra: detecciones SAR con IDs secuenciales gfw-sar-2026-00x, sin exportación verificable.",
+    "data/web/geojson/gfw_vessel_presence.geojson": "GFW de muestra: presencia de buques sin exportación verificable (freshness OFFICIAL_STATIC sin fecha ni consulta).",
+    "data/web/geojson/sar_regions.geojson": "SAR/MRCC con contactos Inmarsat-C de relleno (470123456, 460123456). Falta límites SRR oficiales OMI (GISIS).",
+    "data/web/geojson/polar_friction_sectors.geojson": "Índice de Fricción Polar (PFI) sin fuente ni método; motor eliminado. La capa verificada es heatmaps/polar_presence_pressure_heatmap.json.",
+    "data/web/geojson/grey_zones_buffers.geojson": "Buffers SIGINT/BeiDou con niveles de tensión sin fuente (afirmaciones de actividad militar no verificadas).",
+    "data/web/geojson/grey_zones_defense.geojson": "Infraestructura 'dual-use' con niveles de tensión sin fuente (afirmaciones de actividad militar no verificadas). La capa verificada es heatmaps/geopolitical_friction_heatmap.json."
+  }
+}

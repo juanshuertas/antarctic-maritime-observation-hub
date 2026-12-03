@@ -6,10 +6,12 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 
 ## Rama activa
 
-- Rama de trabajo: `feat/fluid-multispecies-migrations`
-- Base: `main` @ `7e262fed` (PR #54 fusionado).
+- Rama de trabajo: `chore/data-upgrade-v1` (auditoría y primer upgrade de datos, ver `docs/DATA_AUDIT_2026-12-03.md`)
+- Base: `main` @ `f26444af` (Merge PR #55: tráfico polar y validación de Pages).
 - Producción: https://juanshuertas.github.io/antarctic-maritime-observation-hub/olea/observatory/?z=1.63&c=-74.992%2C29.709
-- Misión actual: revisar tráfico polar y desbloquear el próximo despliegue de Pages. Última rama de Pages observada: `ae34b6fd`. Los despliegues #53 y #54 fallaron en la importación de `pyproj`.
+- Deploy de Pages restaurado por el PR #55 (CI ya no regenera el contexto Spilhaus con pyproj; verifica
+  los hashes de lo comiteado). Esta rama conserva ese enfoque y añade: registro SHA-256 completo y
+  verificación en CI de la cuarentena de capas bloqueadas.
 
 ## Revisión de tráfico y publicación (3 dic 2026)
 
@@ -128,6 +130,15 @@ probado en `OneOceanCanvas.tsx`. No es necesario resolver este problema de pypro
 
 El ORCID fijo `0009-0004-8842-1820` (dígito de control inválido, 404 en pub.orcid.org) se reemplazó por un campo editable: `passport-data.ts` inicia `orcid: ''` y `IdentityBinding.tsx` mantiene el valor en estado local (`orcidInput`), mostrando **"Pendiente de vinculación real"** en vez de "Falló" mientras está vacío. Al escribir un ORCID se valida en vivo (dígito de control ISO 7064 MOD 11-2 + consulta a `pub.orcid.org`) exactamente como antes. Verificado con Playwright: panel vacío → sin "Falló"; ORCID inválido escrito → "Falló · dígito de control inválido".
 
+## Estado de pruebas (3 dic 2026, rama `chore/data-upgrade-v1`, contenedor Linux)
+
+- `validate_public_data.py` (heatmaps + registro de 35 archivos) y `sync_quantarctica_online.py --check` (18 capas): ok
+- `build_spilhaus_context.py` con Python 3.12 + pyproj 3.8.0: salida idéntica byte a byte a lo comiteado
+- `pytest services/backend/tests` (Python 3.11): 31 ok
+- `pnpm --filter @amoh/web build` y `build:pages`: ok; cuarentena verificada en `dist-pages-olea`
+- `check-polar-heatmaps.mjs` (`OLEA_URL=http://localhost:4173/`): 9 capas + hashes públicos ok
+- Smoke Playwright `observatory/`, `one-ocean/`, `sat-atlas/` en 1280×800 y 390×844: 0 errores de página, sin scroll horizontal, ninguna petición a capas en cuarentena
+
 ## Estado de pruebas (2 dic 2026, contenedor Linux)
 
 - `pytest services/backend/tests`: 25 ok, 6 skip
@@ -140,6 +151,18 @@ El ORCID fijo `0009-0004-8842-1820` (dígito de control inválido, 404 en pub.or
 - Smoke Playwright: Spilhaus 57 corredores / 4 de baja confianza, FLIR y NVG en Globo 3D, roster ≤250 km, pasaporte (ORCID editable, sin "Falló" por defecto); sin scroll horizontal en ambos tamaños
 - Error de consola "Pn" (hallado en una pasada anterior sobre el bundle minificado): reproducido en esta sesión y correlacionado con fallos de red del sandbox (502 de `/api/*` y CORS de CelesTrak) que hacen que MapLibre no pueda decodificar una imagen de una respuesta rota — trazado a `vendor-maplibre-*.js`, no a ningún archivo tocado por esta misión ni por ninguna sesión anterior. Sigue sin ser un bloqueante de esta misión.
 - Pendiente: subir la rama, abrir PR a `main`, fusionar y verificar producción
+
+## Upgrade de datos v1 (3 dic 2026, rama `chore/data-upgrade-v1`)
+
+- Registro SHA-256 completo: 35 archivos públicos en `scientific_products.json` (faltaban 11);
+  `validate_public_data.py` ahora exige registro completo y sin entradas sobrantes.
+- Cuarentena de 8 capas bloqueadas que seguían publicadas desde el commit fijado `cb55bb4f`
+  (GFW ×4, `sar_regions`, `polar_friction_sectors`, `grey_zones_buffers`, `grey_zones_defense`):
+  `apps/web/scripts/quarantined-pages-assets.json` + `import-pages-assets.mjs`.
+- Pendiente de decisión del autor: ~30 capas sin fuente del bundle fijado, `krill.geojson` mal
+  etiquetada, 8 pares de duplicados exactos (detalle en `docs/DATA_AUDIT_2026-12-03.md`).
+- Local: `C:\AMOH\data\bathymetry\quantarctica4` (2,38 GB, copia exacta de `quantarctica\v4`)
+  movida a `C:\AMOH\data\_to_delete\`; `build_spilhaus_science.py` lee `quantarctica/v4`.
 
 ## Estado automático
 
@@ -156,9 +179,8 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 - [Claude (Cowork) | 2026-12-02 03:40 | codex/one-ocean-verified-closure | reconciliación con sesión de Codex (sin cambios de código: ya cubierto por `main` o nunca comiteado), ORCID editable en passport-data.ts/IdentityBinding.tsx, limpieza de basura sin trackear en la raíz del repo del usuario | rama ya subida a origin; abrir PR a main, fusionar y vigilar deploy-pages.yml]
 - [Claude (Cowork) | 2026-12-02 06:50 | feat/fluid-multispecies-migrations | scripts/build_multispecies_migrations.py (nuevo), apps/web/public/data/science/multispecies_migrations.json (nuevo), scientific_products.json | Fase 1 completa: 1.054 individuos reales de 5 especies RAATD (Quantarctica v4) con profundidad IBCSO v2, simplificación RDP 12 km, penguin/albatros excluidos y documentados por falta de trayectorias reales locales. Siguiente: Fase 2, apps/web/src/lib/fluid-migration-engine.ts (motor de partículas/streamlines + proyección Spilhaus en cliente)]
 - [Claude (Cowork) | 2026-12-02 09:20 | feat/fluid-multispecies-migrations | apps/web/src/lib/fluid-migration-engine.ts (nuevo), apps/web/src/lib/multispecies-cesium-layer.ts (nuevo), apps/web/src/lib/live-spatial-feeds.ts, apps/web/src/lib/tactical-vision.ts, apps/web/src/lib/cesium-sat-orbital-v16.ts, apps/web/src/components/OneOceanCanvas.tsx, apps/web/src/components/OceanPointCard.tsx, apps/web/scripts/check-fluid-migrations.local.mjs (nuevo, verificación local), apps/web/scripts/check-globe-multispecies.local.mjs (nuevo, verificación local) | Fases 2-5 completas: motor de corredores de fluidos (curva Catmull-Rom centrípeta + gran círculo + proyección Spilhaus en cliente con índice espacial), filtros de especie/gremio y alternancia de vistas en el panel Spilhaus, detector AIS≤50km extendido a las 5 especies + tarjeta de riesgo fauna-buque ≤250km, arcos geodésicos multiespecie en Globo 3D compatibles con FLIR/NVG, y corrección de un bug de stacking-context en móvil (overlay Cesium) descubierto en el panel multiespecie y también presente en tactical-vision.ts. pytest, build, build:pages, check-polar-heatmaps.mjs y las verificaciones Playwright locales de esta misión pasan en 1280×800 y 390×844. Siguiente: subir esta rama a origin (sin credenciales de push en esta sesión/contenedor), abrir PR a main, fusionar y verificar producción]
-
 - [Codex | 2026-12-03 22:03 | feat/fluid-multispecies-migrations | tráfico AIS/ADS-B, API ADS-B, deploy-pages.yml, validación pública, smoke polar, AGENT_SYNC_STATE.md | cotejar el próximo despliegue de Pages tras integrar la rama en main y verificar el tráfico en producción]
 - [Codex | 2026-12-03 22:44 | feat/fluid-multispecies-migrations | open-vessel-feed.ts, WodMapPanel.tsx, AGENT_SYNC_STATE.md | integrar en main, verificar Pages y comprobar que el indicador AIS directo conecte en producción]
 - [Codex | 2026-12-03 22:55 | feat/fluid-multispecies-migrations | AGENT_SYNC_STATE.md | integración y producción verificadas; en la siguiente sesión comprobar la cadencia de capturas ADS-B programadas]
-
 - [Codex | 2026-12-03 23:09 | feat/fluid-multispecies-migrations | OneOceanCanvas.tsx, AGENT_SYNC_STATE.md | integrar en main y repetir la prueba de huella mensual en Pages] Vista mensual con fondo RAATD completo (opacidad relativa 28%). Sin cambios en los hashes científicos. Verificados 24 productos, 18 activos Quantarctica, 31 pruebas backend, build web, 9 heatmaps y huella mensual con control temporal en 1280×800 y 390×844.
+- [Claude (Cowork) | 2026-12-03 22:30 | chore/data-upgrade-v1 | .github/workflows/deploy-pages.yml, scripts/requirements.txt (nuevo), scripts/validate_public_data.py, scripts/build_spilhaus_science.py, apps/web/scripts/import-pages-assets.mjs, apps/web/scripts/quarantined-pages-assets.json (nuevo), apps/web/public/sat-atlas/index.html, apps/web/public/data/science/scientific_products.json, apps/web/public/data/field_observations_spilhaus.geojson, docs/DATA_AUDIT_2026-12-03.md (nuevo) | Auditoría de datos: arreglo del deploy roto desde #53 (pyproj/Python 3.12), registro SHA-256 completo, cuarentena de 8 capas bloqueadas, instantánea GFS etiquetada; local: 2,38 GB duplicados movidos a _to_delete. Siguiente: revisar y fusionar el PR a main, vigilar deploy-pages.yml y verificar multispecies_migrations.json en producción; luego decidir las capas sin fuente de la sección 4 del informe]

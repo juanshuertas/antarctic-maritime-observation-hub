@@ -8,6 +8,7 @@ on:
       - 'research/olea_catalog/field_ground_truth/**'
       - 'scripts/ingest_field_observations.py'
       - 'scripts/validate_public_data.py'
+      - 'scripts/sync_quantarctica_online.py'
       - 'packages/contracts/**'
       - 'services/backend/app/**'
       - 'services/backend/scripts/export_api_static.py'
@@ -75,6 +76,7 @@ jobs:
           test -s apps/web/dist-pages-olea/data/web/tiles/gsfm_seafloor_geomorphology/0/0/0.webp
           test -s apps/web/dist-pages-olea/data/web/tiles/bedmap3_ice_thickness/0/0/0.webp
           grep -Fq '/antarctic-maritime-observation-hub/olea/assets/' apps/web/dist-pages-olea/index.html
+          node -e "const q=require('./apps/web/scripts/quarantined-pages-assets.json');for(const p of Object.keys(q.files)){const d=JSON.parse(require('fs').readFileSync('apps/web/dist-pages-olea/'+p,'utf8'));if(!d.blocked||d.features.length)throw new Error('cuarentena no aplicada: '+p)}"
       - name: Upload OLEA bundle
         uses: actions/upload-artifact@v4
         with:

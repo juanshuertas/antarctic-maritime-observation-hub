@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -20,6 +20,21 @@ const assets = [
   'polar-icons.svg',
 ]
 
+// Capas del commit fijado que violan las invariantes de AGENTS.md (datos de muestra, relleno o
+// afirmaciones sin fuente). Se publican como colecciones vacías con el motivo: ninguna capa las
+// dibuja y cualquiera que abra la URL ve por qué están bloqueadas.
+function quarantine() {
+  const list = JSON.parse(readFileSync(new URL('./quarantined-pages-assets.json', import.meta.url), 'utf8'))
+  for (const [path, reason] of Object.entries(list.files)) {
+    const target = join(publicDir, path)
+    if (!existsSync(target)) throw new Error(`Cuarentena: ${path} no existe en el commit fijado`)
+    writeFileSync(target, JSON.stringify({
+      type: 'FeatureCollection', features: [], blocked: true, reason, policy: list.policy, audit: list.audit,
+    }))
+  }
+  console.log(`Cuarentena aplicada a ${Object.keys(list.files).length} capas bloqueadas`)
+}
+
 const temp = mkdtempSync(join(tmpdir(), 'olea-public-assets-'))
 try {
   const archive = join(temp, 'assets.tar')
@@ -29,6 +44,7 @@ try {
   ], { cwd: repoDir, stdio: 'inherit' })
   mkdirSync(publicDir, { recursive: true })
   execFileSync('tar', ['-xf', archive, '-C', publicDir, '--strip-components', '1'], { stdio: 'inherit' })
+  quarantine()
 } catch (error) {
   console.error('Comprueba que Git y tar estén disponibles y ejecuta git fetch origin pb124-pages.')
   throw error
