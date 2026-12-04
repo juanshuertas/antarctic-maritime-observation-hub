@@ -137,13 +137,31 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       const overlay=document.createElement("canvas");
       const outgoingHeat=document.createElement("canvas");
       const outgoingHeatCtx=outgoingHeat.getContext("2d")!;
+      const blendedHeat=document.createElement("canvas");
+      const blendedHeatCtx=blendedHeat.getContext("2d")!;
+      const blendHeat=(progress:number)=>{
+        if(blendedHeat.width!==overlay.width || blendedHeat.height!==overlay.height){
+          blendedHeat.width=overlay.width;blendedHeat.height=overlay.height;
+        }
+        blendedHeatCtx.clearRect(0,0,blendedHeat.width,blendedHeat.height);
+        blendedHeatCtx.save();
+        // Add weighted premultiplied colors and alpha before compositing over the map.
+        blendedHeatCtx.globalCompositeOperation='lighter';
+        blendedHeatCtx.globalAlpha=1-progress;
+        blendedHeatCtx.drawImage(outgoingHeat,0,0);
+        blendedHeatCtx.globalAlpha=progress;
+        blendedHeatCtx.drawImage(overlay,0,0);
+        blendedHeatCtx.restore();
+        return blendedHeat;
+      };
       const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
       const heatFadeMs=280;
       let heatFadeStart=-Infinity;
       let heatViewport='';
       let motionTime=0;
       let migrationTime=0;
-      let lastFrameTime=0;
+      let lastFrameTime:number|undefined;
+      const resetFrameTime=()=>{lastFrameTime=undefined;};
       const background=document.createElement("canvas");
       const backgroundCtx=background.getContext("2d")!;
       let backgroundKey="";
@@ -264,10 +282,10 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
         if(multispecies!==lastRiskMode){lastRiskMode=multispecies;void refreshRisk();}
         const animate=!reducedMotion.matches;
         const fluidAnimated=multispecies && fluidView==='completo' && animate;
-        const delta=Math.min(frameTime-(lastFrameTime || frameTime),50);
+        const delta=document.hidden || lastFrameTime===undefined?0:Math.max(0,frameTime-lastFrameTime);
         if(animate && flow)motionTime+=delta;
         if(fluidAnimated)migrationTime+=delta*Math.max(.25,speed);
-        lastFrameTime=frameTime;
+        lastFrameTime=document.hidden?undefined:frameTime;
         const time=animate?motionTime:0;
         const key=track+'|'+flow+'|'+z+'|'+contours+'|'+day+'|'+routes+'|'+field+'|'+active.join(',')+'|'+month+'|'+taxon+'|'+corridors+'|'+multispecies+'|'+speciesFilter+'|'+fluidView+'|'+animate;
         if(dirty||key!==previous||(flow && animate)||fluidAnimated||Number.isFinite(heatFadeStart)){
@@ -313,18 +331,9 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
           if(heatKey!==overlayKey){
             if(animate && viewportKey===heatViewport && w && h){
               const previousAlpha=Math.min(1,(frameTime-heatFadeStart)/heatFadeMs);
-              if(previousAlpha===1){
-                outgoingHeat.width=w;outgoingHeat.height=h;
-              }else{
-                outgoingHeatCtx.globalCompositeOperation='destination-in';
-                outgoingHeatCtx.fillStyle='#fff';
-                outgoingHeatCtx.globalAlpha=1-previousAlpha;
-                outgoingHeatCtx.fillRect(0,0,w,h);
-                outgoingHeatCtx.globalCompositeOperation='source-over';
-              }
-              outgoingHeatCtx.globalAlpha=previousAlpha;
-              outgoingHeatCtx.drawImage(overlay,0,0);
-              outgoingHeatCtx.globalAlpha=1;
+              const previousHeat=previousAlpha===1?overlay:blendHeat(previousAlpha);
+              outgoingHeat.width=overlay.width;outgoingHeat.height=overlay.height;
+              outgoingHeatCtx.drawImage(previousHeat,0,0);
               heatFadeStart=frameTime;
             }else heatFadeStart=-Infinity;
             heatViewport=viewportKey;
@@ -335,12 +344,11 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
           }
           if(w && h){
             const progress=animate?Math.min(1,(frameTime-heatFadeStart)/heatFadeMs):1;
-            if(progress<1){
-              c.globalAlpha=1-progress;c.drawImage(outgoingHeat,0,0);
-              c.globalAlpha=progress;
-            }else heatFadeStart=-Infinity;
-            c.drawImage(overlay,0,0);
-            c.globalAlpha=1;
+            if(progress<1)c.drawImage(blendHeat(progress),0,0);
+            else{
+              heatFadeStart=-Infinity;
+              c.drawImage(overlay,0,0);
+            }
           }
           if(corridors){
             c.save();c.translate(w/2-center[0]*scale,h/2+center[1]*scale);c.scale(scale,-scale);
@@ -531,7 +539,8 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       const observer=new ResizeObserver(()=>{dirty=true;});observer.observe(el);
       el.addEventListener('wheel',wheel,{passive:false});el.addEventListener('keydown',keydown);el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',cancel);window.addEventListener('popstate',read);
       frame=requestAnimationFrame(draw);el.dataset.ready='true';
-      cleanup=()=>{clearInterval(riskTimer);observer.disconnect();img.close();relief.close();cancelAnimationFrame(frame);el.removeEventListener('wheel',wheel);el.removeEventListener('keydown',keydown);el.removeEventListener('pointerdown',down);el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',cancel);window.removeEventListener('popstate',read);};
+      document.addEventListener('visibilitychange',resetFrameTime);
+      cleanup=()=>{document.removeEventListener('visibilitychange',resetFrameTime);clearInterval(riskTimer);observer.disconnect();img.close();relief.close();cancelAnimationFrame(frame);el.removeEventListener('wheel',wheel);el.removeEventListener('keydown',keydown);el.removeEventListener('pointerdown',down);el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',cancel);window.removeEventListener('popstate',read);};
     }
     start().catch(()=>{if(!abort.signal.aborted)setFailed(true);});
     return ()=>{abort.abort();cleanup();};
