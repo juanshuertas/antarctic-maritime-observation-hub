@@ -135,6 +135,15 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       if(abort.signal.aborted){img.close();relief.close();return;}
       const fields=new Int16Array(fieldBytes);
       const overlay=document.createElement("canvas");
+      const outgoingHeat=document.createElement("canvas");
+      const outgoingHeatCtx=outgoingHeat.getContext("2d")!;
+      const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+      const heatFadeMs=280;
+      let heatFadeStart=-Infinity;
+      let heatViewport='';
+      let motionTime=0;
+      let migrationTime=0;
+      let lastFrameTime=0;
       const background=document.createElement("canvas");
       const backgroundCtx=background.getContext("2d")!;
       let backgroundKey="";
@@ -250,12 +259,18 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
         const path=new Path2D(); for(const part of parts)part.forEach(([x,y],i)=>i?path.lineTo(x,y):path.moveTo(x,y));return {name,path};
       });
       const xy=(x:number,y:number):XY=>[w/2+(x-center[0])*scale,h/2-(y-center[1])*scale];
-      function draw(time:number){
+      function draw(frameTime:number){
         const {track,flow,z,contours,day,routes,field,active,month,taxon,corridors,multispecies,speciesFilter,fluidView,speed}=opts.current;
         if(multispecies!==lastRiskMode){lastRiskMode=multispecies;void refreshRisk();}
-        const fluidAnimated=multispecies && fluidView==='completo';
-        const key=track+'|'+flow+'|'+z+'|'+contours+'|'+day+'|'+routes+'|'+field+'|'+active.join(',')+'|'+month+'|'+taxon+'|'+corridors+'|'+multispecies+'|'+speciesFilter+'|'+fluidView;
-        if(dirty||key!==previous||flow||fluidAnimated){
+        const animate=!reducedMotion.matches;
+        const fluidAnimated=multispecies && fluidView==='completo' && animate;
+        const delta=Math.min(frameTime-(lastFrameTime || frameTime),50);
+        if(animate && flow)motionTime+=delta;
+        if(fluidAnimated)migrationTime+=delta*Math.max(.25,speed);
+        lastFrameTime=frameTime;
+        const time=animate?motionTime:0;
+        const key=track+'|'+flow+'|'+z+'|'+contours+'|'+day+'|'+routes+'|'+field+'|'+active.join(',')+'|'+month+'|'+taxon+'|'+corridors+'|'+multispecies+'|'+speciesFilter+'|'+fluidView+'|'+animate;
+        if(dirty||key!==previous||(flow && animate)||fluidAnimated||Number.isFinite(heatFadeStart)){
           const c=ctx!; previous=key;dirty=false;w=el.clientWidth;h=el.clientHeight;
           const dpr=Math.min(window.devicePixelRatio||1,3);
           if(el.width!==Math.round(w*dpr)||el.height!==Math.round(h*dpr)){el.width=Math.round(w*dpr);el.height=Math.round(h*dpr);}
@@ -293,14 +308,40 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
             }
           }
           if(w && h)c.drawImage(background,0,0,w,h);
-          const heatKey=JSON.stringify([center,zoom,w,h,active,month,taxon]);
+          const viewportKey=JSON.stringify([center,zoom,w,h]);
+          const heatKey=JSON.stringify([viewportKey,active,month,taxon]);
           if(heatKey!==overlayKey){
+            if(animate && viewportKey===heatViewport && w && h){
+              const previousAlpha=Math.min(1,(frameTime-heatFadeStart)/heatFadeMs);
+              if(previousAlpha===1){
+                outgoingHeat.width=w;outgoingHeat.height=h;
+              }else{
+                outgoingHeatCtx.globalCompositeOperation='destination-in';
+                outgoingHeatCtx.fillStyle='#fff';
+                outgoingHeatCtx.globalAlpha=1-previousAlpha;
+                outgoingHeatCtx.fillRect(0,0,w,h);
+                outgoingHeatCtx.globalCompositeOperation='source-over';
+              }
+              outgoingHeatCtx.globalAlpha=previousAlpha;
+              outgoingHeatCtx.drawImage(overlay,0,0);
+              outgoingHeatCtx.globalAlpha=1;
+              heatFadeStart=frameTime;
+            }else heatFadeStart=-Infinity;
+            heatViewport=viewportKey;
             overlayKey=heatKey;
             overlay.width=w;overlay.height=h;
             drawHeat(overlay.getContext('2d')!,science,active,month,taxon,xy,w,h);
             el.dataset.heatmaps=active.filter(k=>k in science.layers).join(',');
           }
-          if(w && h)c.drawImage(overlay,0,0);
+          if(w && h){
+            const progress=animate?Math.min(1,(frameTime-heatFadeStart)/heatFadeMs):1;
+            if(progress<1){
+              c.globalAlpha=1-progress;c.drawImage(outgoingHeat,0,0);
+              c.globalAlpha=progress;
+            }else heatFadeStart=-Infinity;
+            c.drawImage(overlay,0,0);
+            c.globalAlpha=1;
+          }
           if(corridors){
             c.save();c.translate(w/2-center[0]*scale,h/2+center[1]*scale);c.scale(scale,-scale);
             for(const corridor of corridorPaths){
@@ -351,12 +392,12 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
             }
             if(w && h)c.drawImage(routeOverlay,0,0,w,h);
             c.save();c.translate(w/2-center[0]*scale,h/2+center[1]*scale);c.scale(scale,-scale);
-            if(fullView){
-              const periodMs=14000/Math.max(.25,speed);
+            if(fluidAnimated){
+              const periodMs=14000;
               for(const {corridor,phase} of visible){
                 for(const segment of corridor.segments){
                   if(segment.totalKm<1)continue;
-                  const headFraction=((time+phase%periodMs)/periodMs)%1;
+                  const headFraction=((migrationTime+phase%periodMs)/periodMs)%1;
                   const particles=fluidTrainPositions(segment,headFraction,4);
                   for(const particle of particles){
                     const [px,py]=xy(...particle.xy);
@@ -366,7 +407,7 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
                   }
                 }
               }
-            } else {
+            } else if(!fullView) {
               // Vista fenológica mensual: cada fijo real se desvanece de entrada/salida con
               // seasonalVisibility() (smoothstep) en vez de un corte duro, para que el
               // corredor "crezca" y se encoja orgánicamente con el día del año.
@@ -388,8 +429,8 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
           }
           if(riskPoints.length){
             c.save();c.strokeStyle='#ff4d4f';c.fillStyle='#ff4d4f';c.lineWidth=2;c.font='10px system-ui';
-            for(const risk of riskPoints){const [rx,ry]=xy(...risk.point);c.beginPath();c.arc(rx,ry,7+(time/200)%5,0,2*Math.PI);c.stroke();c.fillText(risk.label,rx+10,ry-6);}
-            c.restore();dirty=true;
+            for(const risk of riskPoints){const [rx,ry]=xy(...risk.point);c.beginPath();c.arc(rx,ry,8,0,2*Math.PI);c.stroke();c.fillText(risk.label,rx+10,ry-6);}
+            c.restore();
           }
           if(field)for(const station of stations){
             const [sx,sy]=xy(...station.point);c.fillStyle='#ffe276';c.strokeStyle='#182530';
@@ -439,10 +480,15 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
               const vx=(ex-sx)*speedKmH/100,vy=(ey-sy)*speedKmH/100;
               c.globalAlpha=.58;
               c.fillRect(sx-1,sy-1,2,2);
+              if(!animate){
+                c.beginPath();c.moveTo(sx,sy);c.lineTo(sx+vx*24,sy+vy*24);c.stroke();
+                continue;
+              }
               for(let i=0;i<3;i++){
                 const hours=(elapsedHours+i*8)%24;
                 const tail=Math.max(0,hours-4);
-                const opacity=Math.min(1,hours/2,(24-hours)/3);
+                const fade=Math.min(1,hours/2,(24-hours)/3);
+                const opacity=fade*fade*(3-2*fade);
                 c.globalAlpha=opacity*.42;
                 c.lineWidth=1;
                 c.beginPath();
