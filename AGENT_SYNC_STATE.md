@@ -170,3 +170,5 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 - [Codex | 2026-12-04 00:01 | codex/pages-globe-geojson | cinematic-orbit-gods-eye-v12.ts, AGENT_SYNC_STATE.md | integrar tras CI y ejecutar prueba estricta del globo en Pages] PR #60 integrado en 47973a86 y publicado. Se eliminaron los tres 404 de tráfico y la consola de escritorio pasó. En móvil quedaba una serialización intermitente: el modo orbital reenviaba instancias de querySourceFeatures al worker. Se exportan ahora objetos GeoJSON planos. Hashes científicos sin cambios.
 
 [CODEX | 2026-12-04 00:07:12 UTC | codex/pages-globe-geojson | cinematic-orbit-gods-eye-v12.ts | Verificar en Pages la consola estricta del globo en escritorio y móvil con satélites sin ID.]
+
+[CODEX | 2026-12-04 00:09:31 UTC | codex/pages-globe-geojson | cinematic-orbit-gods-eye-v12.ts | Verificar copia de propiedades de vector tile para el worker de MapLibre en Pages.]

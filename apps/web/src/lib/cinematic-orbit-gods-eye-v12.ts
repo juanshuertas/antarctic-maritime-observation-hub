@@ -404,7 +404,7 @@ function featureCollectionFromCanonical(map: MlMap, sourceId: string): FeatureCo
       if (seen.has(key)) continue;
       seen.add(key);
       // MapLibre query results carry class instances that its worker cannot serialize.
-      const feature: GeoJSON.Feature = { type: 'Feature', geometry: g, properties: f.properties };
+      const feature: GeoJSON.Feature = { type: 'Feature', geometry: g, properties: f.properties == null ? null : { ...f.properties } };
       if (f.id != null) feature.id = f.id;
       clean.push(feature);
     }
