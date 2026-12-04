@@ -135,6 +135,9 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       if(abort.signal.aborted){img.close();relief.close();return;}
       const fields=new Int16Array(fieldBytes);
       const overlay=document.createElement("canvas");
+      const background=document.createElement("canvas");
+      const backgroundCtx=background.getContext("2d")!;
+      let backgroundKey="";
       const routeOverlay=document.createElement("canvas");
       const routeCtx=routeOverlay.getContext("2d")!;
       let routeKey="";
@@ -193,15 +196,28 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       // es matemáticamente idéntico a project(), solo más rápido de calcular en lote.
       const navIndex=buildNavIndex(nav);
       const projectFn=(lon:number,lat:number):XY=>projectIndexed(nav,nodes,half,lon,lat,navIndex,(x,y)=>geography(nav,nodes,half,x,y));
-      let fluidCorridors:{corridor:FluidCorridor;paths:Path2D[]}[]=[];
+      let fluidCorridors:{corridor:FluidCorridor;paths:Path2D[];observations:XY[];phase:number}[]=[];
+      let visibleCorridors=fluidCorridors;
+      let visibleFilter='';
+      let visibleSource=fluidCorridors;
       get('multispecies_migrations.json').then(r=>r.json() as Promise<MultispeciesDoc>).then(doc=>{
         if(abort.signal.aborted)return;
         fluidCorridors=doc.individuals.map(individual=>{
-          const corridor=buildFluidCorridor(individual,projectFn);
+          const projected=new Map<string,XY>();
+          const projectFix=(lon:number,lat:number):XY=>{
+            const key=lon+','+lat;
+            const point=projected.get(key) ?? projectFn(lon,lat);
+            projected.set(key,point);
+            return point;
+          };
+          const observations=individual.path.map(({lon,lat})=>projectFix(lon,lat));
+          const corridor=buildFluidCorridor(individual,projectFix,4);
+          let phase=0;
+          for(const letter of corridor.id)phase=(phase*31+letter.charCodeAt(0))>>>0;
           const paths=corridor.segments.map(segment=>{
             const p=new Path2D();segment.curve.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));return p;
           });
-          return {corridor,paths};
+          return {corridor,paths,observations,phase};
         });
         setGuildCounts(countByGuild(doc));setSpeciesCounts(countBySpecies(doc));
         el.dataset.fluidCorridors=String(fluidCorridors.length);dirty=true;
@@ -244,30 +260,39 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
           const dpr=Math.min(window.devicePixelRatio||1,3);
           if(el.width!==Math.round(w*dpr)||el.height!==Math.round(h*dpr)){el.width=Math.round(w*dpr);el.height=Math.round(h*dpr);}
           scale=Math.max(w,h)/(2*half)*2**(zoom-1.63);
-          c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#07182b';c.fillRect(0,0,w,h);
-          const [left,top]=xy(-half,half);
-          c.drawImage(img,left,top,2*half*scale,2*half*scale);
-          c.drawImage(relief,left,top,2*half*scale,2*half*scale);
-          c.save();c.translate(w/2-center[0]*scale,h/2+center[1]*scale);c.scale(scale,-scale);
-          for(const {name,path} of lines){c.strokeStyle=name.includes('graticules')?'rgba(148,197,233,.08)':name.includes('ice')?'#86b6cc55':'rgba(56,189,248,.22)';c.lineWidth=(name.includes('graticules')?.6:1)/scale;c.stroke(path);}
-          if(contours){c.strokeStyle='#b4efff99';c.lineWidth=.65/scale;c.stroke(depthLines);}
-          c.restore();
-          if(z){
-            // Connect measured grid neighbors, leaving unsampled areas open.
-            const samples=atlas.terrain.samples;
-            for(const face of data.terrainFaces){
-              const sample=samples[face[0]];
-              const depth=Math.max(0,Math.min(1,1+sample[2]/5500));
-              const light=Math.min(1.25,Math.max(.75,1+12*(sample[7]-sample[8])));
-              c.fillStyle=`rgb(${Math.round((9+29*depth)*light)},${Math.round((40+75*depth)*light)},${Math.round((67+94*depth)*light)})`;
-              c.beginPath();
-              face.forEach((index,i)=>{
-                const [px,py,bed]=samples[index], [x,y]=xy(px,py+bed*z);
-                if(i)c.lineTo(x,y);else c.moveTo(x,y);
-              });
-              c.closePath();c.fill();
+          c.setTransform(dpr,0,0,dpr,0,0);
+          const nextBackgroundKey=JSON.stringify([center,zoom,w,h,dpr,z,contours]);
+          if(nextBackgroundKey!==backgroundKey){
+            backgroundKey=nextBackgroundKey;
+            background.width=el.width;
+            background.height=el.height;
+            const base=backgroundCtx;
+            base.setTransform(dpr,0,0,dpr,0,0);base.fillStyle='#07182b';base.fillRect(0,0,w,h);
+            const [left,top]=xy(-half,half);
+            base.drawImage(img,left,top,2*half*scale,2*half*scale);
+            base.drawImage(relief,left,top,2*half*scale,2*half*scale);
+            base.save();base.translate(w/2-center[0]*scale,h/2+center[1]*scale);base.scale(scale,-scale);
+            for(const {name,path} of lines){base.strokeStyle=name.includes('graticules')?'rgba(148,197,233,.08)':name.includes('ice')?'#86b6cc55':'rgba(56,189,248,.22)';base.lineWidth=(name.includes('graticules')?.6:1)/scale;base.stroke(path);}
+            if(contours){base.strokeStyle='#b4efff99';base.lineWidth=.65/scale;base.stroke(depthLines);}
+            base.restore();
+            if(z){
+              // Connect measured grid neighbors, leaving unsampled areas open.
+              const samples=atlas.terrain.samples;
+              for(const face of data.terrainFaces){
+                const sample=samples[face[0]];
+                const depth=Math.max(0,Math.min(1,1+sample[2]/5500));
+                const light=Math.min(1.25,Math.max(.75,1+12*(sample[7]-sample[8])));
+                base.fillStyle=`rgb(${Math.round((9+29*depth)*light)},${Math.round((40+75*depth)*light)},${Math.round((67+94*depth)*light)})`;
+                base.beginPath();
+                face.forEach((index,i)=>{
+                  const [px,py,bed]=samples[index], [x,y]=xy(px,py+bed*z);
+                  if(i)base.lineTo(x,y);else base.moveTo(x,y);
+                });
+                base.closePath();base.fill();
+              }
             }
           }
+          if(w && h)c.drawImage(background,0,0,w,h);
           const heatKey=JSON.stringify([center,zoom,w,h,active,month,taxon]);
           if(heatKey!==overlayKey){
             overlayKey=heatKey;
@@ -287,8 +312,13 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
             c.restore();
           }
           if(multispecies){
-            const matches=(c0:FluidCorridor)=>speciesFilter==='all'||c0.speciesCode===speciesFilter||c0.guild===speciesFilter;
-            const visible=fluidCorridors.filter(f=>matches(f.corridor));
+            if(visibleSource!==fluidCorridors || visibleFilter!==speciesFilter){
+              visibleSource=fluidCorridors;
+              visibleFilter=speciesFilter;
+              visibleCorridors=fluidCorridors.filter(({corridor})=>
+                speciesFilter==='all'||corridor.speciesCode===speciesFilter||corridor.guild===speciesFilter);
+            }
+            const visible=visibleCorridors;
             const fullView=fluidView==='completo';
             const nextRouteKey=JSON.stringify([center,zoom,w,h,dpr,speciesFilter,fluidView,fluidCorridors.length]);
             if(nextRouteKey!==routeKey && w && h){
@@ -296,23 +326,37 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
               routeOverlay.width=el.width;routeOverlay.height=el.height;
               routeCtx.setTransform(dpr,0,0,dpr,0,0);
               routeCtx.translate(w/2-center[0]*scale,h/2+center[1]*scale);routeCtx.scale(scale,-scale);
-              for(const {corridor,paths} of visible){
-                const opacity=corridor.confidenceLow?.3:.45;
+              const markers=new Map<string,Path2D>();
+              let observationCount=0;
+              for(const {corridor,paths,observations} of visible){
+                const opacity=corridor.confidenceLow?.18:.25;
                 routeCtx.globalAlpha=fullView?opacity:opacity*.28;
                 routeCtx.strokeStyle=corridor.color;routeCtx.lineWidth=1/scale;
                 routeCtx.setLineDash(corridor.confidenceLow?[6/scale,4/scale]:[]);
                 for(const path of paths)routeCtx.stroke(path);
+                if(fullView){
+                  const markerPath=markers.get(corridor.color) ?? new Path2D();
+                  markers.set(corridor.color,markerPath);
+                  const d=1.65/scale;
+                  for(const [x,y] of observations)markerPath.rect(x-d/2,y-d/2,d,d);
+                  observationCount+=observations.length;
+                }
               }
+              routeCtx.globalAlpha=.68;
+              for(const [color,points] of markers){
+                routeCtx.fillStyle=color;
+                routeCtx.fill(points);
+              }
+              el.dataset.migrationParticles=String(observationCount);
             }
             if(w && h)c.drawImage(routeOverlay,0,0,w,h);
             c.save();c.translate(w/2-center[0]*scale,h/2+center[1]*scale);c.scale(scale,-scale);
             if(fullView){
-              for(const {corridor} of visible){
-                let hash=0;for(let i=0;i<corridor.id.length;i++)hash=(hash*31+corridor.id.charCodeAt(i))>>>0;
-                const periodMs=14000/Math.max(.25,speed);
+              const periodMs=14000/Math.max(.25,speed);
+              for(const {corridor,phase} of visible){
                 for(const segment of corridor.segments){
                   if(segment.totalKm<1)continue;
-                  const headFraction=((time+hash%periodMs)/periodMs)%1;
+                  const headFraction=((time+phase%periodMs)/periodMs)%1;
                   const particles=fluidTrainPositions(segment,headFraction,4);
                   for(const particle of particles){
                     const [px,py]=xy(...particle.xy);
@@ -385,11 +429,32 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
           if(flow){
             // The projected endpoints encode a geodesic bearing with a 100 km reference length.
             // Integrate each frozen sample independently for up to 24 simulated hours.
-            const elapsedHours=(time/500)%24;
+            c.save();
+            c.fillStyle='#62e6db';
+            c.strokeStyle='#62e6db';
+            const elapsedHours=time/500;
             for(const [x,y,u,v,,speedKmH] of data.currents){
-              const distanceRatio=speedKmH*24/100;
-              segment(x,y,x+(u-x)*distanceRatio,y+(v-y)*distanceRatio,'#62e6db',elapsedHours/24);
+              const [sx,sy]=xy(x,y);
+              const [ex,ey]=xy(u,v);
+              const vx=(ex-sx)*speedKmH/100,vy=(ey-sy)*speedKmH/100;
+              c.globalAlpha=.58;
+              c.fillRect(sx-1,sy-1,2,2);
+              for(let i=0;i<3;i++){
+                const hours=(elapsedHours+i*8)%24;
+                const tail=Math.max(0,hours-4);
+                const opacity=Math.min(1,hours/2,(24-hours)/3);
+                c.globalAlpha=opacity*.42;
+                c.lineWidth=1;
+                c.beginPath();
+                c.moveTo(sx+vx*tail,sy+vy*tail);
+                c.lineTo(sx+vx*hours,sy+vy*hours);
+                c.stroke();
+                c.globalAlpha=opacity*.93;
+                c.fillRect(sx+vx*hours-1.4,sy+vy*hours-1.4,2.8,2.8);
+              }
             }
+            c.restore();
+            el.dataset.currentSamples=String(data.currents.length);
           }
           for(const [id,points] of Object.entries(data.tracks)){
             if(track!=='*' && id!==track)continue;
@@ -453,7 +518,7 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
         </select></label>
         <div className="ocean-key" data-testid="multispecies-legend">{speciesCounts.map(s=><span key={s.code} style={{color:s.color}}>● {english?s.common_en:s.common_es}</span>)}</div>
         <div className="ocean-row" role="group" aria-label={english?'Corridor view':'Vista de corredor'}>
-          <button type="button" aria-pressed={fluidView==='completo'} onClick={()=>setFluidView('completo')}>{english?'Animated track':'Recorrido animado'}</button>
+          <button type="button" aria-pressed={fluidView==='completo'} onClick={()=>setFluidView('completo')}>{english?'Full tracks · fixes and flow':'Recorridos completos · puntos y flujo'}</button>
           <button type="button" aria-pressed={fluidView==='fenologico'} onClick={()=>setFluidView('fenologico')}>{english?'Monthly phenology':'Fenológica mensual'}</button>
         </div>
         <small className="block">{english?'Track animation indicates observation order. It does not estimate travel speed or drift.':'La animación indica el orden de las observaciones. La velocidad de viaje y la deriva requieren mediciones independientes.'}</small>
