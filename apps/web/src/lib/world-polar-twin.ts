@@ -26,16 +26,16 @@ async function fetchGrid(stem: string): Promise<Grid> {
   const meta: GridMeta = await metaResponse.json();
   const response = await fetch(BASE + meta.payload.file);
   if (!response.ok) throw new Error(stem + ': grid unavailable');
-  let bytes = await response.arrayBuffer();
-  const head = new Uint8Array(bytes, 0, 2);
-  if (head[0] === 0x1f && head[1] === 0x8b) {
-    // Integrity check on the exact published payload before decoding it.
-    if (hex(await crypto.subtle.digest('SHA-256', bytes)) !== meta.payload.sha256) {
-      throw new Error(stem + ': SHA-256 mismatch');
-    }
-    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-    bytes = await new Response(stream).arrayBuffer();
+  const payload = await response.arrayBuffer();
+  const header = new Uint8Array(payload);
+  if (payload.byteLength !== meta.payload.bytes || header[0] !== 0x1f || header[1] !== 0x8b) {
+    throw new Error(stem + ': unexpected gzip payload');
   }
+  if (hex(await crypto.subtle.digest('SHA-256', payload)) !== meta.payload.sha256) {
+    throw new Error(stem + ': SHA-256 mismatch');
+  }
+  const stream = new Blob([payload]).stream().pipeThrough(new DecompressionStream('gzip'));
+  const bytes = await new Response(stream).arrayBuffer();
   const rows = Number(meta.grid.rows);
   const cols = Number(meta.grid.cols);
   const count = rows * cols;
@@ -127,7 +127,7 @@ function bedmachineSampler(grid: Grid) {
 }
 
 type Column = NonNullable<ReturnType<ReturnType<typeof bedmachineSampler>>>;
-const COLORS = { rock: '#8a6a48', water: '#2a77b8', grounded: '#eef4f8', floating: '#9fd6ee', air: '#0d2a35' };
+const COLORS = { rock: '#8a6a48', water: '#2a77b8', grounded: '#eef4f8', floating: '#9fd6ee', air: '#0d2a35', noData: '#555366' };
 const PRESETS: Record<string, { label: string; a: [number, number]; b: [number, number] }> = {
   ross: { label: 'Mar de Ross → plataforma de Ross', a: [-75.0, 178.0], b: [-86.0, -160.0] },
   larsen: { label: 'Mar de Weddell → plataforma Larsen C', a: [-67.0, -57.0], b: [-67.2, -66.0] },
@@ -157,6 +157,7 @@ export function installPolarTwin(scene: Scene, Cesium: typeof import('cesium'), 
       <ul class="olea-twin-key">
         <li><i style="background:${COLORS.rock}"></i>Roca</li><li><i style="background:${COLORS.water}"></i>Agua</li>
         <li><i style="background:${COLORS.grounded}"></i>Hielo apoyado</li><li><i style="background:${COLORS.floating}"></i>Hielo flotante</li>
+        <li><i style="background:${COLORS.air}"></i>Aire</li><li><i style="background:${COLORS.noData}"></i>Sin datos</li>
       </ul>
     </figure>
     <small>Datos medidos y compilados, no inferidos: IBCSO v2 (doi:10.1594/PANGAEA.937574) y BedMachine Antarctica v4.1 (NSIDC-0756; Morlighem et al. 2020). Altitudes sobre el nivel medio del mar.</small>`;
@@ -240,25 +241,29 @@ export function installPolarTwin(scene: Scene, Cesium: typeof import('cesium'), 
     }
   }, { signal });
 
-  function clearSection() {
-    sectionRequest++;
-    picking = undefined;
-    draw.textContent = 'Trazar sección (2 clics)';
+  function resetSectionDisplay() {
     if (line) scene.groundPrimitives.remove(line);
     if (ends) scene.primitives.remove(ends);
     line = undefined;
     ends = undefined;
     figure.hidden = true;
     clearButton.hidden = true;
-    sectionStatus.textContent = '';
     scene.requestRender();
   }
 
-  function drawSection(points: Column[], kms: number[], total: number) {
+  function clearSection() {
+    sectionRequest++;
+    picking = undefined;
+    draw.textContent = 'Trazar sección (2 clics)';
+    sectionStatus.textContent = '';
+    resetSectionDisplay();
+  }
+
+  function drawSection(points: (Column | undefined)[], kms: number[], total: number) {
     const ctx = canvas.getContext('2d')!;
     const { width, height } = canvas;
     const pad = { left: 72, right: 10, top: 14, bottom: 26 };
-    const known = points.filter(Boolean);
+    const known = points.filter(p => p !== undefined);
     const lo = Math.min(-200, ...known.map(p => p.bed));
     const hi = Math.max(200, ...known.map(p => p.surface));
     const span = hi - lo;
@@ -272,9 +277,12 @@ export function installPolarTwin(scene: Scene, Cesium: typeof import('cesium'), 
       ctx.fillRect(x0, Y(to), x1 - x0 + 0.6, Y(from) - Y(to));
     };
     points.forEach((p, i) => {
-      if (!p) return;
       const x0 = X(i ? (kms[i - 1] + kms[i]) / 2 : 0);
       const x1 = X(i < kms.length - 1 ? (kms[i] + kms[i + 1]) / 2 : total);
+      if (!p) {
+        band(x0, x1, lo, hi, COLORS.noData);
+        return;
+      }
       const base = p.thickness > 0 ? p.surface - p.thickness : p.surface;
       band(x0, x1, lo, p.bed, COLORS.rock);
       if (p.mask === 0) band(x0, x1, p.bed, 0, COLORS.water);
@@ -303,6 +311,7 @@ export function installPolarTwin(scene: Scene, Cesium: typeof import('cesium'), 
 
   async function runSection(a: Cartographic, b: Cartographic) {
     const request = ++sectionRequest;
+    resetSectionDisplay();
     sectionStatus.textContent = 'Cargando BedMachine v4.1 (3,9 MB, verificado por SHA-256)…';
     try {
       const sample = bedmachineSampler(await loadGrid('polar_twin_bedmachine'));
@@ -310,22 +319,24 @@ export function installPolarTwin(scene: Scene, Cesium: typeof import('cesium'), 
       const geodesic = new Cesium.EllipsoidGeodesic(a, b);
       const total = geodesic.surfaceDistance / 1000;
       const kms: number[] = [];
-      const columns: Column[] = [];
+      const columns: (Column | undefined)[] = [];
       const scratch = new Cesium.Cartographic();
       for (let i = 0; i < SAMPLES; i++) {
         const f = i / (SAMPLES - 1);
         const p = geodesic.interpolateUsingFraction(f, scratch);
         kms.push(f * total);
-        columns.push(sample(Cesium.Math.toDegrees(p.longitude), Cesium.Math.toDegrees(p.latitude))!);
+        columns.push(sample(Cesium.Math.toDegrees(p.longitude), Cesium.Math.toDegrees(p.latitude)));
       }
-      const known = columns.filter(Boolean);
+      const known = columns.filter(c => c !== undefined);
       if (known.length < SAMPLES / 4) {
         sectionStatus.textContent = 'La sección queda fuera de la malla de BedMachine (Antártida y su plataforma, al sur de ~60° S).';
-        figure.hidden = true;
         return;
       }
       const step = total / (SAMPLES - 1);
-      const km = (test: (c: Column) => boolean) => columns.filter(c => c && test(c)).length * step;
+      const km = (test: (c: Column) => boolean) => step * columns.reduce((weight, column, index) => {
+        if (!column || !test(column)) return weight;
+        return weight + (index === 0 || index === columns.length - 1 ? 0.5 : 1);
+      }, 0);
       const maxIce = Math.max(0, ...known.map(c => c.thickness));
       const cavity = Math.max(0, ...known.map(c => (c.thickness > 0 ? c.surface - c.thickness - c.bed : 0)));
       const deepest = Math.min(...known.map(c => c.bed));
@@ -333,7 +344,7 @@ export function installPolarTwin(scene: Scene, Cesium: typeof import('cesium'), 
       const summary = `${n.format(total)} km · océano abierto ${n.format(km(c => c.mask === 0))} km · hielo flotante ` +
         `${n.format(km(c => c.mask === 3))} km · hielo apoyado ${n.format(km(c => c.mask === 2 || c.mask === 4))} km. ` +
         `Espesor máximo de hielo ${n.format(maxIce)} m; mayor columna de agua bajo el hielo ${n.format(cavity)} m; ` +
-        `lecho más profundo ${n.format(deepest)} m.` + (known.length < SAMPLES ? ' Tramos sin dato quedan vacíos.' : '');
+        `lecho más profundo ${n.format(deepest)} m.` + (known.length < SAMPLES ? ' Los tramos sin cobertura se muestran como «Sin datos».' : '');
       drawSection(columns, kms, total);
       canvas.setAttribute('aria-label', 'Sección de ocupación roca, agua y hielo. ' + summary);
       caption.textContent = summary;
@@ -341,7 +352,6 @@ export function installPolarTwin(scene: Scene, Cesium: typeof import('cesium'), 
       sectionStatus.textContent = 'Muestras puntuales cada 5 km de BedMachine (vecino más cercano); sin interpolación.';
 
       const positions = [a, b].map(c => Cesium.Cartographic.toCartesian(c));
-      if (line) scene.groundPrimitives.remove(line);
       line = scene.groundPrimitives.add(new Cesium.GroundPolylinePrimitive({
         geometryInstances: new Cesium.GeometryInstance({
           geometry: new Cesium.GroundPolylineGeometry({ positions, width: 4 }),
@@ -349,7 +359,6 @@ export function installPolarTwin(scene: Scene, Cesium: typeof import('cesium'), 
         }),
         appearance: new Cesium.PolylineColorAppearance(),
       }));
-      if (ends) scene.primitives.remove(ends);
       ends = scene.primitives.add(new Cesium.BillboardCollection({ scene }));
       positions.forEach((position, i) => ends!.add({
         position,
@@ -357,9 +366,13 @@ export function installPolarTwin(scene: Scene, Cesium: typeof import('cesium'), 
         heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
         disableDepthTestDistance: Number.POSITIVE_INFINITY,
       }));
+      line.show = visible;
+      ends.show = visible;
       clearButton.hidden = false;
       scene.requestRender();
     } catch (error) {
+      if (request !== sectionRequest || signal.aborted) return;
+      resetSectionDisplay();
       console.warn('[OLEA] BedMachine section unavailable', error);
       sectionStatus.textContent = 'Sección BedMachine no disponible.';
     }

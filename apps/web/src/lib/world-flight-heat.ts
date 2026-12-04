@@ -3,9 +3,9 @@ import type { Scene } from 'cesium';
 import type { FeatureCollection, Point } from 'geojson';
 
 const products = new Map([
-  ['krill_density_heatmap', { label: 'Densidad de krill', source: 'KRILLBASE', field: 'density', unit: 'ind/m²' }],
-  ['cetaceans_heatmap', { label: 'Registros de cetáceos', source: 'RAATD', field: 'count', unit: 'posiciones' }],
-  ['microplastics_southern_ocean_heatmap', { label: 'Microplásticos', source: 'NOAA NCEI', field: 'concentration', unit: 'piezas/m³' }],
+  ['krill_density_heatmap', { label: 'Densidad de krill', source: 'KRILLBASE', field: 'density', countLabel: 'celdas', unit: 'ind/m²' }],
+  ['cetaceans_heatmap', { label: 'Registros de cetáceos', source: 'RAATD', field: 'count', countLabel: 'celdas', unit: 'posiciones' }],
+  ['microplastics_southern_ocean_heatmap', { label: 'Microplásticos', source: 'NOAA NCEI', field: 'concentration', countLabel: 'muestras', unit: 'piezas/m³' }],
 ]);
 
 export function installFlightHeat(
@@ -79,7 +79,7 @@ export function installFlightHeat(
         });
       }
       const maxText = new Intl.NumberFormat('es', { maximumSignificantDigits: 4 }).format(maximum);
-      status.textContent = product.source + ' · ' + points.length + ' celdas · azul → naranja: 0–' + maxText +
+      status.textContent = product.source + ' · ' + points.length + ' ' + product.countLabel + ' · azul → naranja: 0–' + maxText +
         ' ' + product.unit + ' (escala logarítmica)';
       scene.requestRender();
     } catch (error) {
