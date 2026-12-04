@@ -28,6 +28,8 @@ try {
     const text = await caption.innerText();
     assert.match(text, /océano abierto [1-9]/, text);
     assert.match(text, /hielo apoyado [1-9]/, text);
+    assert.match(await twin.locator('[data-twin-section-status]').innerText(),
+      /Muestras cada 3,54 km en este corte · malla BedMachine de 5 km/);
 
     await twin.locator('[data-twin-relief]').check();
     await page.waitForFunction(() => /al sur de 50° S/.test(document.querySelector('[data-twin-relief-status]')?.textContent || ''),

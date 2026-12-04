@@ -2621,18 +2621,22 @@ export function installCesiumSatOrbitalV16(
 
       const globe = scene.globe;
       const previousTerrain = globe.terrainProvider;
+      let baseTerrain = previousTerrain;
       void Cesium.ArcGISTiledElevationTerrainProvider.fromUrl(
         'https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer',
       ).then(async (provider: import('cesium').ArcGISTiledElevationTerrainProvider) => {
         // Validate a root tile before swapping providers so a failed service leaves a usable globe.
         await provider.requestTileGeometry(0, 0, 0);
-        // Keep a terrain the user selected meanwhile (e.g. the IBCSO polar twin).
-        if (destroyed || scene.isDestroyed() || globe.terrainProvider !== previousTerrain) return;
-        globe.terrainProvider = provider;
-        scene.requestRender();
+        if (destroyed || scene.isDestroyed()) return;
+        baseTerrain = provider;
+        if (globe.terrainProvider === previousTerrain) {
+          globe.terrainProvider = provider;
+          scene.requestRender();
+        }
         provider.errorEvent.addEventListener((error: import('cesium').TileProviderError) => {
           if (destroyed || scene.isDestroyed() || globe.terrainProvider !== provider ||
               error.level !== 0) return;
+          baseTerrain = previousTerrain;
           globe.terrainProvider = previousTerrain;
           scene.requestRender();
         });
@@ -2981,7 +2985,7 @@ export function installCesiumSatOrbitalV16(
       cesiumReady = true;
 
       tacticalVision = installTacticalVision(widget, Cesium, overlay);
-      worldExplorer = installWorldExplorer(widget, Cesium, trafficIcons, tacticalVision, overlay);
+      worldExplorer = installWorldExplorer(widget, Cesium, trafficIcons, tacticalVision, overlay, () => baseTerrain);
 
       multispeciesLayer = installMultispeciesCesiumLayer(widget, Cesium);
       {

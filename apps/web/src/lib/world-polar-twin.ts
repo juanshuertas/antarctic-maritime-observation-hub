@@ -135,7 +135,13 @@ const PRESETS: Record<string, { label: string; a: [number, number]; b: [number, 
   vostok: { label: 'Lago subglacial Vostok', a: [-76.0, 103.0], b: [-79.0, 107.5] },
 };
 
-export function installPolarTwin(scene: Scene, Cesium: typeof import('cesium'), panel: HTMLElement, signal: AbortSignal) {
+export function installPolarTwin(
+  scene: Scene,
+  Cesium: typeof import('cesium'),
+  panel: HTMLElement,
+  signal: AbortSignal,
+  getBaseTerrain: () => TerrainProvider,
+) {
   const root = panel.querySelector<HTMLElement>('[data-polar-twin]')!;
   root.innerHTML = `
     <label class="olea-twin-row"><input type="checkbox" data-twin-relief> Relieve IBCSO v2 (fondo marino y hielo)</label>
@@ -173,7 +179,6 @@ export function installPolarTwin(scene: Scene, Cesium: typeof import('cesium'), 
   const canvas = root.querySelector<HTMLCanvasElement>('[data-twin-canvas]')!;
   const caption = root.querySelector<HTMLElement>('[data-twin-caption]')!;
   const { globe } = scene;
-  let previousTerrain: TerrainProvider | undefined;
   let previousExaggeration = 1;
   let twinTerrain: TerrainProvider | undefined;
   let visible = false;
@@ -209,7 +214,6 @@ export function installPolarTwin(scene: Scene, Cesium: typeof import('cesium'), 
         },
       });
       if (globe.terrainProvider !== twinTerrain) {
-        previousTerrain = globe.terrainProvider;
         previousExaggeration = scene.verticalExaggeration;
       }
       globe.terrainProvider = twinTerrain;
@@ -225,8 +229,10 @@ export function installPolarTwin(scene: Scene, Cesium: typeof import('cesium'), 
   }
 
   function disableRelief() {
-    if (twinTerrain && globe.terrainProvider === twinTerrain && previousTerrain) globe.terrainProvider = previousTerrain;
-    scene.verticalExaggeration = previousExaggeration;
+    if (twinTerrain && globe.terrainProvider === twinTerrain) {
+      globe.terrainProvider = getBaseTerrain();
+      scene.verticalExaggeration = previousExaggeration;
+    }
     exag.disabled = true;
     reliefStatus.textContent = '';
     scene.requestRender();
@@ -349,7 +355,8 @@ export function installPolarTwin(scene: Scene, Cesium: typeof import('cesium'), 
       canvas.setAttribute('aria-label', 'Sección de ocupación roca, agua y hielo. ' + summary);
       caption.textContent = summary;
       figure.hidden = false;
-      sectionStatus.textContent = 'Muestras puntuales cada 5 km de BedMachine (vecino más cercano); sin interpolación.';
+      const spacing = new Intl.NumberFormat('es', { maximumSignificantDigits: 3 }).format(step);
+      sectionStatus.textContent = `Muestras cada ${spacing} km en este corte · malla BedMachine de 5 km · vecino más cercano, sin interpolación.`;
 
       const positions = [a, b].map(c => Cesium.Cartographic.toCartesian(c));
       line = scene.groundPrimitives.add(new Cesium.GroundPolylinePrimitive({

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import type { Cartesian3, CesiumWidget } from 'cesium';
+import type { Cartesian3, CesiumWidget, TerrainProvider } from 'cesium';
 import type { VisionMode } from './tactical-vision';
 import { installFlightHeat } from './world-flight-heat';
 import { installPolarTwin } from './world-polar-twin';
@@ -19,6 +19,7 @@ export function installWorldExplorer(
   icons: Record<'vessel' | 'aircraft' | 'satellite', string>,
   vision: { setMode: (mode: VisionMode) => void; mode: () => VisionMode },
   overlay: HTMLElement,
+  getBaseTerrain: () => TerrainProvider,
 ) {
   const { camera, scene } = widget;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -136,7 +137,7 @@ export function installWorldExplorer(
   visionSelect.value = vision.mode();
   visionSelect.addEventListener('change', () => vision.setMode(visionSelect.value as VisionMode), { signal });
   const flightHeat = installFlightHeat(scene, Cesium, panel, () => vision.setMode('NONE'), signal);
-  const polarTwin = installPolarTwin(scene, Cesium, panel, signal);
+  const polarTwin = installPolarTwin(scene, Cesium, panel, signal, getBaseTerrain);
   overlay.addEventListener('olea-vision-change', () => {
     visionSelect.value = vision.mode();
     if (visionSelect.value !== 'NONE') flightHeat.reset();

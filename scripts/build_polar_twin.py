@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import io
 import json
 from pathlib import Path
 
@@ -57,7 +58,10 @@ def to_int16(values: np.ndarray, invalid: np.ndarray) -> np.ndarray:
 
 
 def write_grid(out: Path, stem: str, blob: bytes, meta: dict) -> None:
-    payload = gzip.compress(blob, compresslevel=9, mtime=0)
+    buffer = io.BytesIO()
+    with gzip.GzipFile(fileobj=buffer, mode="wb", compresslevel=9, mtime=0) as stream:
+        stream.write(blob)
+    payload = buffer.getvalue()
     (out / f"{stem}.bin").write_bytes(payload)
     meta["payload"] = {
         "file": f"{stem}.bin",
@@ -67,7 +71,7 @@ def write_grid(out: Path, stem: str, blob: bytes, meta: dict) -> None:
         "sha256": hashlib.sha256(payload).hexdigest(),
     }
     text = json.dumps(meta, ensure_ascii=False, indent=1) + "\n"
-    (out / f"{stem}.json").write_text(text, encoding="utf-8")
+    (out / f"{stem}.json").write_bytes(text.encode("utf-8"))
     print(stem, len(payload), meta["payload"]["sha256"])
 
 
