@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import type { Cartesian3, CesiumWidget } from 'cesium';
+import type { VisionMode } from './tactical-vision';
+import { installFlightHeat } from './world-flight-heat';
 import './world-explorer.css';
 
 export interface TrafficObservation {
@@ -14,6 +16,8 @@ export function installWorldExplorer(
   widget: CesiumWidget,
   Cesium: typeof import('cesium'),
   icons: Record<'vessel' | 'aircraft' | 'satellite', string>,
+  vision: { setMode: (mode: VisionMode) => void; mode: () => VisionMode },
+  overlay: HTMLElement,
 ) {
   const { camera, scene } = widget;
   const panel = document.createElement('details');
@@ -41,6 +45,24 @@ export function installWorldExplorer(
         <button type="submit" form="olea-world-coordinates" value="oblique">Vista oblicua</button>
         <label><input type="checkbox" checked> Luz solar</label>
       </div>
+      <details class="olea-world-flight">
+        <summary>Vista dron</summary>
+        <div class="olea-world-view">
+          <button type="button" data-flight="oblique">Oblicua</button>
+          <button type="button" data-flight="nadir">Cenital</button>
+        </div>
+        <label>Visión
+          <select data-vision>
+            <option value="NONE">Natural</option>
+            <option value="FLIR">FLIR · color simulado</option>
+            <option value="NVG">Nocturna · simulada</option>
+          </select>
+        </label>
+        <label>Mapa de calor científico
+          <select data-flight-heat><option value="">Desactivado</option></select>
+        </label>
+        <small role="status" data-heat-status></small>
+      </details>
       <details class="olea-world-legend">
         <summary>Símbolos del mapa</summary>
         <ul>
@@ -103,6 +125,34 @@ export function installWorldExplorer(
   const pointers = new Map<number, string>();
   const listeners = new AbortController();
   const { signal } = listeners;
+  const visionSelect = panel.querySelector<HTMLSelectElement>('[data-vision]')!;
+  visionSelect.value = vision.mode();
+  visionSelect.addEventListener('change', () => vision.setMode(visionSelect.value as VisionMode), { signal });
+  const flightHeat = installFlightHeat(scene, Cesium, panel, () => vision.setMode('NONE'), signal);
+  overlay.addEventListener('olea-vision-change', () => {
+    visionSelect.value = vision.mode();
+    if (visionSelect.value !== 'NONE') flightHeat.reset();
+  }, { signal });
+  panel.querySelectorAll<HTMLButtonElement>('[data-flight]').forEach(button => {
+    button.addEventListener('click', () => {
+      endFollow();
+      stop();
+      camera.cancelFlight();
+      const center = new Cesium.Cartesian2(scene.canvas.clientWidth / 2, scene.canvas.clientHeight / 2);
+      const ray = camera.getPickRay(center);
+      const current = camera.positionCartographic;
+      const target = (ray && scene.globe.pick(ray, scene)) ??
+        Cesium.Cartesian3.fromRadians(current.longitude, current.latitude);
+      camera.flyToBoundingSphere(new Cesium.BoundingSphere(target, 1), {
+        duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1.2,
+        offset: new Cesium.HeadingPitchRange(
+          camera.heading,
+          button.dataset.flight === 'nadir' ? -Cesium.Math.PI_OVER_TWO : Cesium.Math.toRadians(-50),
+          Cesium.Math.clamp(Cesium.Cartesian3.distance(camera.positionWC, target), 1_000, 240_000),
+        ),
+      });
+    }, { signal });
+  });
   const locale = new Intl.NumberFormat('es', { maximumFractionDigits: 0 });
   const horizontal = new Cesium.Cartesian3();
   let frame = 0;
@@ -269,6 +319,7 @@ export function installWorldExplorer(
     },
     setVisible(visible: boolean) {
       panel.hidden = !visible;
+      flightHeat.setVisible(visible);
       if (!visible) {
         endFollow();
         readObservation = undefined;
@@ -283,6 +334,7 @@ export function installWorldExplorer(
       stop();
       detach();
       listeners.abort();
+      flightHeat.destroy();
       panel.remove();
     },
   };

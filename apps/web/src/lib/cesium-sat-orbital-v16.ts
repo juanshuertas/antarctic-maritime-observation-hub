@@ -649,7 +649,7 @@ export function installCesiumSatOrbitalV16(
   const vesselObservations = new Map<string, TrafficObservation>();
   const aircraftObservations = new Map<string, TrafficObservation>();
   let worldExplorer: ReturnType<typeof installWorldExplorer> | undefined;
-  let tacticalCleanup: (() => void) | null = null;
+  let tacticalVision: ReturnType<typeof installTacticalVision> | undefined;
   let multispeciesLayer: MultispeciesCesiumLayer | null = null;
   let multispeciesPanel: HTMLElement | null = null;
   let multispeciesPanelObserver: MutationObserver | null = null;
@@ -2979,8 +2979,8 @@ export function installCesiumSatOrbitalV16(
 
       cesiumReady = true;
 
-      tacticalCleanup = installTacticalVision(widget, Cesium, overlay);
-      worldExplorer = installWorldExplorer(widget, Cesium, trafficIcons);
+      tacticalVision = installTacticalVision(widget, Cesium, overlay);
+      worldExplorer = installWorldExplorer(widget, Cesium, trafficIcons, tacticalVision, overlay);
 
       multispeciesLayer = installMultispeciesCesiumLayer(widget, Cesium);
       {
@@ -3211,7 +3211,7 @@ export function installCesiumSatOrbitalV16(
 
       try {
         worldExplorer?.destroy();
-        tacticalCleanup?.();
+        tacticalVision?.destroy();
       } catch {}
 
       try {

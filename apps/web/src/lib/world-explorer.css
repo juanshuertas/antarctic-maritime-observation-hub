@@ -92,3 +92,21 @@
   color: #8ee5df;
   font-size: 18px;
 }
+
+.olea-world-explorer {
+  max-height: calc(100dvh - 150px);
+  overflow: auto;
+}
+.olea-world-flight summary { padding: 4px 0; }
+.olea-world-flight label {
+  display: grid;
+  gap: 3px;
+  margin-top: 7px;
+}
+.olea-world-flight select {
+  background: #153742;
+  color: inherit;
+  border: 1px solid #48777b;
+  border-radius: 5px;
+  min-height: 34px;
+}
