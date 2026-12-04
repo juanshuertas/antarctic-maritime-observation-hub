@@ -76,8 +76,8 @@ export async function contactsWithin(lat: number, lon: number, radiusKm = ROSTER
   return contacts.sort((a, b) => a.distanceKm - b.distanceKm);
 }
 
-/** Installs the vision toggle and roster panel over a CesiumWidget. Returns a cleanup function. */
-export function installTacticalVision(widget: any, Cesium: any, container: HTMLElement): () => void {
+/** Installs the vision toggle and roster panel over a CesiumWidget. Shares the vision controls with the flight panel. */
+export function installTacticalVision(widget: any, Cesium: any, container: HTMLElement) {
   let stage: any = null;
   let mode: VisionMode = 'NONE';
   const start = performance.now();
@@ -105,6 +105,7 @@ export function installTacticalVision(widget: any, Cesium: any, container: HTMLE
   note.style.opacity = '.65';
   note.textContent = 'FLIR/NVG: estilos sobre la imagen renderizada, no datos térmicos.';
   const setMode = (next: VisionMode) => {
+    if (mode === next && container.dataset.visionMode === next) return;
     mode = next;
     if (stage) { widget.scene.postProcessStages.remove(stage); stage = null; }
     if (next !== 'NONE') {
@@ -119,6 +120,7 @@ export function installTacticalVision(widget: any, Cesium: any, container: HTMLE
       child.setAttribute('aria-pressed', String(child.dataset.mode === next));
       child.style.background = child.dataset.mode === next ? '#0e7490' : 'transparent';
     }
+    container.dispatchEvent(new Event('olea-vision-change'));
     widget.scene.requestRender();
   };
   for (const [value, label] of [['NONE', 'Normal'], ['FLIR', 'FLIR / térmico'], ['NVG', 'NVG']] as const) {
@@ -166,10 +168,10 @@ export function installTacticalVision(widget: any, Cesium: any, container: HTMLE
   }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
 
   (window as any).__oleaTacticalVision = { setMode, mode: () => mode };
-  return () => {
+  return { setMode, mode: () => mode, destroy() {
     handler.destroy();
     if (stage) widget.scene.postProcessStages.remove(stage);
     overlayObserver.disconnect();
     panel.remove();
-  };
+  } };
 }
