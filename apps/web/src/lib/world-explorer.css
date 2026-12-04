@@ -46,7 +46,8 @@
 .olea-world-movement button { flex: 1; touch-action: none; }
 .olea-world-controls small { color: #b7d3d4; }
 @media (max-width: 767px) {
-  .olea-world-explorer { bottom: 126px; }
+  /* Above the FLIR/NVG strip (bottom 76px, up to ~70px tall) so neither covers the other. */
+  .olea-world-explorer { bottom: 160px; }
 }
 
 .olea-world-view {
@@ -109,4 +110,68 @@
   border: 1px solid #48777b;
   border-radius: 5px;
   min-height: 34px;
+}
+
+.olea-world-twin summary { padding: 4px 0; }
+.olea-twin {
+  display: grid;
+  gap: 8px;
+  margin-top: 6px;
+}
+.olea-twin label {
+  display: grid;
+  gap: 3px;
+}
+.olea-twin .olea-twin-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.olea-world-controls .olea-twin .olea-twin-row input,
+.olea-world-controls .olea-twin input[type="range"] {
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  accent-color: #68ffd8;
+}
+.olea-world-controls .olea-twin input[type="range"] { width: 100%; }
+.olea-twin select {
+  background: #153742;
+  color: inherit;
+  border: 1px solid #48777b;
+  border-radius: 5px;
+  min-height: 34px;
+}
+.olea-twin-figure { margin: 0; }
+.olea-twin-figure canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid #48777b;
+  border-radius: 6px;
+}
+.olea-twin-figure figcaption {
+  margin-top: 5px;
+  color: #d9eef0;
+  font-size: 12px;
+}
+.olea-twin-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 5px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.olea-twin-key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border: 1px solid #ffffff55;
+  vertical-align: -1px;
+}
+@media (max-width: 767px) {
+  .olea-world-explorer { max-height: calc(100dvh - 240px); }
 }

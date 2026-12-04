@@ -2626,7 +2626,8 @@ export function installCesiumSatOrbitalV16(
       ).then(async (provider: import('cesium').ArcGISTiledElevationTerrainProvider) => {
         // Validate a root tile before swapping providers so a failed service leaves a usable globe.
         await provider.requestTileGeometry(0, 0, 0);
-        if (destroyed || scene.isDestroyed()) return;
+        // Keep a terrain the user selected meanwhile (e.g. the IBCSO polar twin).
+        if (destroyed || scene.isDestroyed() || globe.terrainProvider !== previousTerrain) return;
         globe.terrainProvider = provider;
         scene.requestRender();
         provider.errorEvent.addEventListener((error: import('cesium').TileProviderError) => {

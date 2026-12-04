@@ -31,6 +31,15 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 - Edge confirmó en el Observatorio público el WebSocket de Open Waters, las teselas australes y un buque visible con última posición a las 22:55 UTC. Pasaron los nueve mapas de calor y la comprobación de sus hashes públicos.
 - ADS-B: captura pública `dbf5fae` de las 22:50 UTC, flujo 47221514204, 3/3 sectores consultados y cero posiciones recientes. La caché de GitHub Raw sirvió temporalmente la captura anterior; Edge verificó la nueva captura una vez propagada.
 
+## Gemelo 3D polar en el Globo (4 dic 2026)
+
+- Aplica al mapa la parte reproducible hoy de la arquitectura «OLEA Visión 3D» (ocupación volumétrica + render): `world-polar-twin.ts`, sección «Gemelo 3D polar» dentro de «Explorar la Tierra».
+- Relieve IBCSO v2 (superficie de hielo y fondo marino, media de bloques 4×10 celdas, ≈0,106° × 0,043°) como `CustomHeightmapTerrainProvider` con exageración vertical ×1–×25. Al norte de 50° S el globo queda a nivel del mar mientras el modo está activo; el último grado antes del borde norte se suaviza solo como costura visual. Al desactivarlo se restaura el relieve Esri anterior. `cesium-sat-orbital-v16.ts` ya no sustituye un relieve elegido por el usuario cuando Esri responde tarde.
+- Sección de ocupación BedMachine v4.1: roca / agua / hielo apoyado / hielo flotante a lo largo de un corte trazado con dos clics o de 4 cortes predefinidos (Ross, Larsen C, Pine Island, Vostok; composición de clases verificada en los datos). Muestras puntuales cada 5 km, vecino más cercano, sin interpolación. El navegador comprueba el SHA-256 del payload antes de descomprimirlo.
+- Nada inferido por red neuronal: las redes A (océano volumétrico desde satélite) y B (BEV de hielo desde cámara de buque) siguen bloqueadas por falta de GPU, licencia de OceanDepths sin confirmar y ausencia de video calibrado con NMEA.
+- Móvil: el panel «Explorar la Tierra» quedaba tapado por la franja FLIR/NVG a 390×844 (`bottom:126px` frente a franja hasta 146 px); ahora `bottom:160px` y alto máximo `100dvh − 240px`.
+- Comprobación local `apps/web/scripts/check-polar-twin.local.mjs`: corte Ross = 1.272 km (océano 326, flotante 776, apoyado 152 km; hielo máx. 1.032 m; mayor columna de agua bajo el hielo 514 m; lecho mín. −904 m) en 1280×800 y 390×844, sin errores de consola del módulo ni scroll horizontal.
+
 ## Productos publicados (SHA-256 completo)
 
 | Producto | Registros | SHA-256 | Fuente / generador |
@@ -43,6 +52,8 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 | `science/raatd_unassigned.json` | 4 hipótesis E/F baja confianza | `f8cdffb0f40f39584e88fe7dc3b6009d9024ec9ad4465ca4eaa053d1d8efe98b` | ídem |
 | `science/mapped_earth_migrations.json` | 5 rutas | `7937a73b12d96981413ebddcc834bb117037d2602fedcfd786f870cb22864acc` | ídem |
 | `science/multispecies_migrations.json` | 1.054 individuos (57 ballena jorobada, 437 elefante marino del sur, 313 lobo fino antártico, 90 foca cangrejera, 157 foca de Weddell) / 45.578 fijos simplificados (RDP 12 km, de 145.684 crudos) | `600c42624c05b05aa1494f46b88f88e5ac2ad0bd145cd72b1657843b17282b9a` | RAATD (Ropert-Coudert) vía Quantarctica v4, Biology/MarineMammals · profundidad de IBCSO v2 bed · `scripts/build_multispecies_migrations.py` |
+| `science/polar_twin_ibcso_surface.bin` (+ `.json`, `2194067024d0e5be28cda1b179ce3093729a2f412fdb22a39a12d5a3feb4174c`) | 3.381 × 939 celdas, −8.300 a 4.410 m | `ce021339a82783233fee2ddbc93acd3cc931236c765dc4b55ca14b7854aca7e5` | IBCSO v2 ice-surface WGS84 (doi:10.1594/PANGAEA.937574; entrada SHA-256 `c1520e5d…`) · `scripts/build_polar_twin.py --data C:\AMOH\data` |
+| `science/polar_twin_bedmachine.bin` (+ `.json`, `10817d50f465a8efde8aa02b1b3335063cfdc63c49c8bc4718ce4ba19cd272b0`) | 1.333 × 1.333 columnas a 5 km (60.710 de hielo flotante, 479.922 apoyado) | `f59d796edeef8ba411a27516140fb57e140f2766388a21bcb4da920000012d3e` | BedMachine Antarctica v4.1, NSIDC-0756 (entrada SHA-256 `6bd08dbb…`) · ídem; salida reproducible byte a byte |
 
 Los 7 mapas de calor previos (krill, cetáceos, migración, sísmica, pingüinos, microplásticos, GBIF) no cambian; sus hashes están en `apps/web/public/data/heatmaps/index.json`.
 
@@ -121,7 +132,7 @@ probado en `OneOceanCanvas.tsx`. No es necesario resolver este problema de pypro
 | SAR/MRCC (19/19) | `sar_regions.geojson` con Inmarsat-C de relleno (470123456, 460123456) | límites SRR oficiales OMI (GISIS) |
 | 16 unidades CIOH/DIMAR | no hay polígonos locales (solo ZEE Marine Regions) | geometrías del Bol. Cient. CIOH 42(1) 2023 |
 | PFI / buffers SIGINT / fricción oceanopolítica | índices y afirmaciones sin fuente | — (motor eliminado) |
-| Relieve IBCSO/BedMachine en Cesium 3D | no hay proveedor de terreno (quantized-mesh) generado | teselar IBCSO v2 + BedMachine v4 |
+| Relieve IBCSO a 500 m en Cesium 3D | resuelto a ≈4,5 km con `CustomHeightmapTerrainProvider` (Gemelo 3D polar); falta resolución nativa | teselas quantized-mesh de IBCSO v2 (cesium-terrain-builder) |
 | Reconciliación con sesión de ChatGPT Codex (2 dic 2026) | volcado de Codex cotejado contra esta rama | capa de geofísica marina (GlobSed/AntGG/ADMAP/IBCSO/Lindeque) ya estaba en `main`@`d0f23d6c`; publicación directa de FieldFly por Codex nunca se comiteó (corte por límite de uso), reemplazada por la propia de esta rama; `colombia_eez_dimar_cioh.geojson` confirmado como ZEE Marine Regions, no unidades CIOH/DIMAR; AISStream/gods-eye-view es un proyecto externo sin relación con AMOH — nada que fusionar |
 
 ## ORCID del pasaporte (corregido)
@@ -175,3 +186,5 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
   TypeScript aprobado. Vite compiló en el reintento (45,72 s), con avisos de fuentes y tamaño de los paquetes.
 
 - [Codex | 2026-12-04 00:54 | feat/fluid-multispecies-migrations | cesium-sat-orbital-v16.ts, tactical-vision.ts, world-explorer.ts, world-explorer.css, world-flight-heat.ts, AGENT_SYNC_STATE.md | verificar la vista dron en Pages después de integrar la rama] Base 92c36592 y main e56945aa. Cámara oblicua y cenital sobre el foco actual, filtros visuales FLIR/NVG y capas científicas bajo demanda con una textura compartida. Edge validó ambas cámaras, los filtros, la carga y la separación de paletas en 1280×800 y 390×844. KRILLBASE 1.673 celdas, RAATD 1.151 y NOAA NCEI 109. Validados 24 productos SHA-256, 18 activos Quantarctica, 31 pruebas backend y nueve capas con hashes públicos. Sin cambios en los archivos de datos. Build web aprobado (Vite 61 s).
+
+- [Claude (Cowork) | 2026-12-04 03:40 | feat/fluid-multispecies-migrations | scripts/build_polar_twin.py (nuevo), apps/web/src/lib/world-polar-twin.ts (nuevo), world-explorer.ts, world-explorer.css, cesium-sat-orbital-v16.ts, apps/web/scripts/check-polar-twin.local.mjs (nuevo), science/polar_twin_{ibcso_surface,bedmachine}.{bin,json}, scientific_products.json, AGENT_SYNC_STATE.md | integrar la rama en main y verificar en Pages el Gemelo 3D polar (relieve IBCSO y corte Ross) en escritorio y 390×844] Base a4771be4. 28 entradas del manifiesto científico, 18 activos Quantarctica, pytest 25 ok / 6 skip (contenedor sin dependencias opcionales), build web aprobado, check-polar-heatmaps 9 capas y hashes públicos, check-polar-twin en ambos tamaños.
