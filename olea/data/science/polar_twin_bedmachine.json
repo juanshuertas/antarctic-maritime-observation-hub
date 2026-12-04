@@ -1,0 +1,73 @@
+{
+ "product": "OLEA polar twin · BedMachine Antarctica occupancy columns",
+ "description": "Point samples of BedMachine Antarctica surface, ice thickness, bed and mask. The globe derives rock / water / ice / air along a section from these four values; no value is interpolated between samples by this script.",
+ "source": {
+  "dataset": "BedMachine Antarctica v4.1 (NSIDC-0756)",
+  "reference": "Morlighem, M. et al. (2020) Deep glacial troughs and stabilizing ridges unveiled beneath the margins of the Antarctic ice sheet. Nat. Geosci. 13, 132–137. https://doi.org/10.1038/s41561-019-0510-8",
+  "license": "No restrictions on access or use",
+  "file": "bathymetry/bedmachine_v4_nsidc/NSIDC-0756_BedMachineAntarctica_19700101-20191001_V04.1.nc",
+  "bytes": 1198815840,
+  "sha256": "6bd08dbbe1a781834450cd25f7b5f438463a540a873d819bb781912e7ecb1538"
+ },
+ "method": "every 10th 500 m cell, starting at index 5",
+ "vertical_reference": "metres above the EIGEN-6C4 geoid (mean sea level), as distributed",
+ "grid": {
+  "crs": "EPSG:3031",
+  "x0_m": -3330500.0,
+  "y0_m": 3330500.0,
+  "dx_m": 5000.0,
+  "dy_m": -5000.0,
+  "cols": 1333,
+  "rows": 1333,
+  "order": "row-major following y0+row*dy, x0+col*dx"
+ },
+ "arrays": [
+  {
+   "name": "surface_m",
+   "dtype": "int16",
+   "encoding": "row-delta"
+  },
+  {
+   "name": "thickness_m",
+   "dtype": "int16",
+   "encoding": "row-delta"
+  },
+  {
+   "name": "bed_m",
+   "dtype": "int16",
+   "encoding": "row-delta"
+  },
+  {
+   "name": "mask",
+   "dtype": "int8",
+   "encoding": "raw",
+   "classes": [
+    "ocean",
+    "ice_free_land",
+    "grounded_ice",
+    "floating_ice",
+    "lake_vostok"
+   ]
+  }
+ ],
+ "nodata": -32768,
+ "stats": {
+  "cells_by_mask": {
+   "ocean": 1232810,
+   "ice_free_land": 2838,
+   "grounded_ice": 479922,
+   "floating_ice": 60710,
+   "lake_vostok": 609
+  },
+  "max_thickness_m": 5095,
+  "min_bed_m": -8029,
+  "floating_cells_with_cavity": 60653
+ },
+ "payload": {
+  "file": "polar_twin_bedmachine.bin",
+  "compression": "gzip",
+  "bytes": 3884135,
+  "uncompressed_bytes": 12438223,
+  "sha256": "f59d796edeef8ba411a27516140fb57e140f2766388a21bcb4da920000012d3e"
+ }
+}
