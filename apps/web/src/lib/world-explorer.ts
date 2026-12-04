@@ -20,6 +20,8 @@ export function installWorldExplorer(
   overlay: HTMLElement,
 ) {
   const { camera, scene } = widget;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const easingFunction = Cesium.EasingFunction.SINUSOIDAL_IN_OUT;
   const panel = document.createElement('details');
   panel.className = 'olea-world-explorer';
   panel.innerHTML = `
@@ -144,7 +146,8 @@ export function installWorldExplorer(
       const target = (ray && scene.globe.pick(ray, scene)) ??
         Cesium.Cartesian3.fromRadians(current.longitude, current.latitude);
       camera.flyToBoundingSphere(new Cesium.BoundingSphere(target, 1), {
-        duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1.2,
+        duration: reducedMotion.matches ? 0 : 1.2,
+        easingFunction,
         offset: new Cesium.HeadingPitchRange(
           camera.heading,
           button.dataset.flight === 'nadir' ? -Cesium.Math.PI_OVER_TWO : Cesium.Math.toRadians(-50),
@@ -237,12 +240,13 @@ export function installWorldExplorer(
     event.preventDefault();
     endFollow();
     stop();
-    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 2.5;
+    const duration = reducedMotion.matches ? 0 : 2.5;
     if (event.submitter instanceof HTMLButtonElement && event.submitter.value === 'oblique') {
       const target = Cesium.Cartographic.fromDegrees(lon.valueAsNumber, lat.valueAsNumber);
       target.height = Math.max(0, scene.globe.getHeight(target) ?? 0);
       camera.flyToBoundingSphere(new Cesium.BoundingSphere(Cesium.Cartographic.toCartesian(target), 1), {
         duration,
+        easingFunction,
         offset: new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(-38), 24_000),
       });
       scene.requestRender();
@@ -252,6 +256,7 @@ export function installWorldExplorer(
       destination: Cesium.Cartesian3.fromDegrees(lon.valueAsNumber, lat.valueAsNumber, 30_000),
       orientation: { heading: 0, pitch: -Cesium.Math.PI_OVER_TWO, roll: 0 },
       duration,
+      easingFunction,
     });
     scene.requestRender();
   }, { signal });

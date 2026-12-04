@@ -395,11 +395,15 @@ export function useMapLayers({ map, activeLayers, layerOpacities = {} }: UseMapL
           const opacity = layerOpacities[layerId];
           if (opacity !== undefined) {
             const l = map.getLayer(mapLayerId);
-            if (l?.type === 'raster') map.setPaintProperty(mapLayerId, 'raster-opacity', opacity);
-            if (l?.type === 'fill') map.setPaintProperty(mapLayerId, 'fill-opacity', opacity);
-            if (l?.type === 'line') map.setPaintProperty(mapLayerId, 'line-opacity', opacity);
-            if (l?.type === 'circle') map.setPaintProperty(mapLayerId, 'circle-opacity', opacity);
-            if (l?.type === 'heatmap') map.setPaintProperty(mapLayerId, 'heatmap-opacity', opacity);
+            if (l?.type === 'raster' || l?.type === 'fill' || l?.type === 'line' ||
+                l?.type === 'circle' || l?.type === 'heatmap') {
+              const property = `${l.type}-opacity` as const;
+              map.setPaintProperty(mapLayerId, `${property}-transition`, {
+                duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 240,
+                delay: 0,
+              });
+              map.setPaintProperty(mapLayerId, property, opacity);
+            }
           }
         }
       }
