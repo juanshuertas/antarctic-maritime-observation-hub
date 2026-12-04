@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Cesium renders the Antarctic globe and elevated traffic from the Observatory.
 // The 2D and bathymetry views remain in MapLibre.
+import { installWorldExplorer, type TrafficObservation } from './world-explorer';
 import { installTacticalVision } from './tactical-vision';
 import { installMultispeciesCesiumLayer, type MultispeciesCesiumLayer } from './multispecies-cesium-layer';
 
@@ -645,7 +646,10 @@ export function installCesiumSatOrbitalV16(
   let Cesium: any = null;
   let satellite: any = null;
   let widget: any = null;
-  let tacticalCleanup: (() => void) | null = null;
+  const vesselObservations = new Map<string, TrafficObservation>();
+  const aircraftObservations = new Map<string, TrafficObservation>();
+  let worldExplorer: ReturnType<typeof installWorldExplorer> | undefined;
+  let tacticalVision: ReturnType<typeof installTacticalVision> | undefined;
   let multispeciesLayer: MultispeciesCesiumLayer | null = null;
   let multispeciesPanel: HTMLElement | null = null;
   let multispeciesPanelObserver: MutationObserver | null = null;
@@ -656,8 +660,11 @@ export function installCesiumSatOrbitalV16(
   let vesselSymbols: any = null;
   let satelliteSymbols: any = null;
   const vessels = new Map<string, TrafficSymbol>();
-  const shipImage = trafficCanvas('vessel');
-  const satelliteImage = trafficCanvas('satellite');
+  const trafficIcons = {
+    vessel: trafficCanvas('vessel').toDataURL(),
+    aircraft: aircraftCanvas().toDataURL(),
+    satellite: trafficCanvas('satellite').toDataURL(),
+  };
   let aircraftTrails: any = null;
   let aircraftEndpoints: any = null;
   let aircraftLabels: any = null;
@@ -705,7 +712,7 @@ export function installCesiumSatOrbitalV16(
   let lastCameraMode: Mode = 'UNKNOWN';
 
   const heatSpriteCache =
-    new Map<number, HTMLCanvasElement>();
+    new Map<number, string>();
 
   const orbitRows =
     new Map<number, any>();
@@ -835,7 +842,8 @@ export function installCesiumSatOrbitalV16(
     const collection = ship ? vesselSymbols : satelliteSymbols;
     const layer = ship ? 'maritime_vessels' : 'polar_satellites';
     const marker = collection.add({
-      position, id, image: ship ? shipImage : satelliteImage, width: 28, height: 28,
+      position, id, image: trafficIcons[type], width: 28, height: 28,
+      scaleByDistance: new Cesium.NearFarScalar(100_000, 1, 22_000_000, 0.65),
     });
     const symbol: TrafficSymbol = { marker, transform };
     void Cesium.Model.fromGltfAsync({
@@ -876,11 +884,13 @@ export function installCesiumSatOrbitalV16(
     const visible = !!WorkspaceStore.getState().activeLayers.maritime_vessels;
     vesselSymbols.show = visible;
     const seen = new Set<string>();
+    vesselObservations.clear();
     if (visible && reports && 'features' in reports) {
       for (const report of reports.features) {
         const properties = report.properties;
         if (report.geometry?.type !== 'Point' || !properties?.mmsi) continue;
-        const age = Date.now() - Date.parse(properties.timestamp ?? '');
+        const observedAt = Date.parse(properties.timestamp ?? '');
+        const age = Date.now() - observedAt;
         if (!Number.isFinite(age) || age < -60_000 || age > 900_000) continue;
         const [longitude, latitude] = report.geometry.coordinates;
         if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) continue;
@@ -893,6 +903,9 @@ export function installCesiumSatOrbitalV16(
           amohType: 'vessel', name: properties.name || `MMSI ${key}`, mmsi: key,
           heading, speedKts: properties.sog, source: properties.source,
         };
+        vesselObservations.set(key, {
+          label: id.name, position, observedAt, expiresAt: observedAt + 900_000, range: 3200,
+        });
         const symbol = vessels.get(key);
         if (!symbol) vessels.set(key, addTrafficSymbol('vessel', position, transform, id));
         else {
@@ -1262,7 +1275,7 @@ export function installCesiumSatOrbitalV16(
 
   const heatSprite = (
     tier: number,
-  ): HTMLCanvasElement => {
+  ): string => {
     const cached =
       heatSpriteCache.get(tier);
 
@@ -1333,12 +1346,9 @@ export function installCesiumSatOrbitalV16(
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 128, 128);
 
-    heatSpriteCache.set(
-      tier,
-      canvas,
-    );
-
-    return canvas;
+    const texture = canvas.toDataURL();
+    heatSpriteCache.set(tier, texture);
+    return texture;
   };
 
   const updateHeat = () => {
@@ -1929,6 +1939,7 @@ export function installCesiumSatOrbitalV16(
       }
       if (destroyed || !isImmersive(mode)) return;
 
+      aircraftObservations.clear();
       aircraftBillboards.removeAll();
       aircraftTrails.removeAll();
       aircraftEndpoints.removeAll();
@@ -1949,7 +1960,7 @@ export function installCesiumSatOrbitalV16(
         const feature of features
       ) {
         const observed = Date.parse(feature.properties?.observed_at ?? '');
-        if (!Number.isFinite(observed) || now - observed > 300_000) continue;
+        if (!Number.isFinite(observed) || observed - now > 60_000 || now - observed > 300_000) continue;
         const f =
           lonLatAltFromFeature(
             feature,
@@ -1971,11 +1982,13 @@ export function installCesiumSatOrbitalV16(
             ),
           );
 
+        aircraftObservations.set(f.id, {
+          label: f.callsign || f.id, position, observedAt: observed, expiresAt: observed + 300_000, range: 4500,
+        });
         aircraftBillboards.add({
           position,
           show: !aircraftModels.get(f.id)?.model.ready,
-          image:
-            aircraftCanvas(),
+          image: trafficIcons.aircraft,
           width: 28,
           height: 28,
           rotation:
@@ -2595,6 +2608,35 @@ export function installCesiumSatOrbitalV16(
         // dark globe fallback
       }
 
+      const { scene, imageryLayers } = widget;
+      // Stream satellite imagery above the global NASA image, which also covers failed tiles.
+      void Cesium.ArcGisMapServerImageryProvider.fromUrl(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer',
+        { enablePickFeatures: false },
+      ).then((provider: import('cesium').ArcGisMapServerImageryProvider) => {
+        if (destroyed || scene.isDestroyed()) return;
+        imageryLayers.addImageryProvider(provider);
+        scene.requestRender();
+      }).catch(() => { /* NASA Blue Marble remains underneath. */ });
+
+      const globe = scene.globe;
+      const previousTerrain = globe.terrainProvider;
+      void Cesium.ArcGISTiledElevationTerrainProvider.fromUrl(
+        'https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer',
+      ).then(async (provider: import('cesium').ArcGISTiledElevationTerrainProvider) => {
+        // Validate a root tile before swapping providers so a failed service leaves a usable globe.
+        await provider.requestTileGeometry(0, 0, 0);
+        if (destroyed || scene.isDestroyed()) return;
+        globe.terrainProvider = provider;
+        scene.requestRender();
+        provider.errorEvent.addEventListener((error: import('cesium').TileProviderError) => {
+          if (destroyed || scene.isDestroyed() || globe.terrainProvider !== provider ||
+              error.level !== 0) return;
+          globe.terrainProvider = previousTerrain;
+          scene.requestRender();
+        });
+      }).catch(() => { /* Ellipsoid remains available. */ });
+
       activeCollection =
         widget.scene.primitives.add(
           new Cesium.PointPrimitiveCollection(),
@@ -2757,6 +2799,18 @@ export function installCesiumSatOrbitalV16(
 
           const data =
             picked?.id;
+
+          if (data?.amohType === 'vessel') {
+            const key = String(data.mmsi);
+            worldExplorer?.selectTraffic(() => WorkspaceStore.getState().activeLayers.maritime_vessels
+              ? vesselObservations.get(key) : undefined);
+          } else if (data?.amohType === 'aircraft') {
+            const key = String(data.id);
+            worldExplorer?.selectTraffic(() => WorkspaceStore.getState().activeLayers.polar_aircraft
+              ? aircraftObservations.get(key) : undefined);
+          } else {
+            worldExplorer?.selectTraffic();
+          }
 
           if (!data) {
             hud.style.display =
@@ -2925,7 +2979,8 @@ export function installCesiumSatOrbitalV16(
 
       cesiumReady = true;
 
-      tacticalCleanup = installTacticalVision(widget, Cesium, overlay);
+      tacticalVision = installTacticalVision(widget, Cesium, overlay);
+      worldExplorer = installWorldExplorer(widget, Cesium, trafficIcons, tacticalVision, overlay);
 
       multispeciesLayer = installMultispeciesCesiumLayer(widget, Cesium);
       {
@@ -3065,6 +3120,7 @@ export function installCesiumSatOrbitalV16(
     geophysicsVisible = nextGeophysics;
     // MapLibre owns the geophysics layers in both flat and globe projections.
     if (!isImmersive(next) || geophysicsVisible) {
+      worldExplorer?.setVisible(false);
       if (widget) widget.useDefaultRenderLoop = false;
       hud.style.display = 'none';
       setOverlayVisible(map, overlay, false);
@@ -3076,6 +3132,7 @@ export function installCesiumSatOrbitalV16(
       await pendingInitialization;
       if (destroyed || request !== modeRequest) return;
       setOverlayVisible(map, overlay, true);
+      worldExplorer?.setVisible(next === 'GLOBE');
       widget.useDefaultRenderLoop = true;
       widget.resize();
       widget.scene.requestRender();
@@ -3085,6 +3142,8 @@ export function installCesiumSatOrbitalV16(
     } catch (error) {
       if (destroyed) return;
       console.warn('OLEA Globe 3D could not initialize', error);
+      worldExplorer?.destroy();
+      worldExplorer = undefined;
       widget?.destroy();
       widget = null;
       pendingInitialization = null;
@@ -3151,7 +3210,8 @@ export function installCesiumSatOrbitalV16(
       } catch {}
 
       try {
-        tacticalCleanup?.();
+        worldExplorer?.destroy();
+        tacticalVision?.destroy();
       } catch {}
 
       try {

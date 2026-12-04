@@ -172,3 +172,5 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 [CODEX | 2026-12-04 00:07:12 UTC | codex/pages-globe-geojson | cinematic-orbit-gods-eye-v12.ts | Verificar en Pages la consola estricta del globo en escritorio y móvil con satélites sin ID.]
 
 [CODEX | 2026-12-04 00:09:31 UTC | codex/pages-globe-geojson | cinematic-orbit-gods-eye-v12.ts | Verificar copia de propiedades de vector tile para el worker de MapLibre en Pages.]
+
+- [Codex | 2026-12-04 14:19 | codex/publish-world-flight | MapPage.tsx, cesium-sat-orbital-v16.ts, tactical-vision.ts, world-explorer.ts, world-explorer.css, world-flight-heat.ts, AGENT_SYNC_STATE.md | comprobar Mundo 3D y Vista dron en Pages tras el despliegue] Integración aislada sobre main e56945aa de la exploración, el seguimiento, el relieve y las capas de a4771be4. Entrada Mundo 3D en el selector del Observatorio. El gemelo polar de la rama de desarrollo queda en su PR independiente. Sin cambios de productos científicos.
