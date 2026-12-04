@@ -392,18 +392,21 @@ function immersiveCleanup(map: MlMap) {
 function featureCollectionFromCanonical(map: MlMap, sourceId: string): FeatureCollection | null {
   if (!map.getSource(sourceId)) return null;
   try {
-    const features = map.querySourceFeatures(sourceId) as unknown as GeoJSON.Feature[];
+    const features = map.querySourceFeatures(sourceId);
     if (!features.length) return null;
     const clean: GeoJSON.Feature[] = [];
     const seen = new Set<string>();
     for (const f of features) {
-      const g: any = f.geometry;
+      const g = f.geometry;
       if (g?.type !== 'Point' || !Array.isArray(g.coordinates)) continue;
       const id = String(f.id ?? (f.properties as any)?.id ?? (f.properties as any)?.norad_id ?? (f.properties as any)?.icao24 ?? '');
       const key = `${id}:${g.coordinates[0]}:${g.coordinates[1]}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      clean.push(f);
+      // MapLibre query results carry class instances that its worker cannot serialize.
+      const feature: GeoJSON.Feature = { type: 'Feature', geometry: g, properties: f.properties == null ? null : { ...f.properties } };
+      if (f.id != null) feature.id = f.id;
+      clean.push(feature);
     }
     return clean.length ? { type: 'FeatureCollection', features: clean } : null;
   } catch { return null; }

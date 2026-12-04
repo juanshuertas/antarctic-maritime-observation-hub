@@ -14,9 +14,7 @@ try {
     page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
     const response = await page.goto(new URL('observatory/', base).href, { waitUntil: 'domcontentloaded' });
     assert.equal(response.status(), 200);
-    const globeButton = page.locator('button[aria-pressed]').filter({ hasText: '3D' }).first();
-    await globeButton.waitFor({ timeout: 30000 });
-    await globeButton.click();
+    await page.getByRole('combobox', { name: /^(Proyección|Projection)$/ }).selectOption('globe', { timeout: 30000 });
     const explorer = page.locator('.olea-world-explorer');
     await explorer.waitFor({ state: 'visible', timeout: 60000 });
     await explorer.locator('summary').first().click();

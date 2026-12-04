@@ -46,7 +46,6 @@
 .olea-world-movement button { flex: 1; touch-action: none; }
 .olea-world-controls small { color: #b7d3d4; }
 @media (max-width: 767px) {
-  /* Above the FLIR/NVG strip (bottom 76px, up to ~70px tall) so neither covers the other. */
   .olea-world-explorer { bottom: 160px; }
 }
 

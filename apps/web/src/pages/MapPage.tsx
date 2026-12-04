@@ -5410,7 +5410,7 @@ const activeSdgCount = useMemo(() => {
                 {mode === 'GLOBE' && <Globe2 aria-hidden="true" className="h-3.5 w-3.5" />}
                 {mode === 'SAT' && <Satellite aria-hidden="true" className="h-3.5 w-3.5" />}
                 {mode === 'BATHYMETRY' && <Waves aria-hidden="true" className="h-3.5 w-3.5" />}
-                <span className="whitespace-nowrap">{mode === 'BATHYMETRY' ? 'IBCSO' : mode === 'MAP' ? '2D' : mode === 'GLOBE' ? '3D' : 'Satélite'}</span>
+                <span className="whitespace-nowrap">{mode === 'BATHYMETRY' ? 'IBCSO' : mode === 'MAP' ? '2D' : mode === 'GLOBE' ? (englishCanvas ? '3D World' : 'Mundo 3D') : 'Satélite'}</span>
 
 
 

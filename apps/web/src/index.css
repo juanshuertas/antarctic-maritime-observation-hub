@@ -10,7 +10,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('../fonts/Poppins-Regular.woff2') format('woff2');
+  src: url('/fonts/Poppins-Regular.woff2') format('woff2');
 }
 
 @font-face {
@@ -18,7 +18,7 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url('../fonts/Poppins-Medium.woff2') format('woff2');
+  src: url('/fonts/Poppins-Medium.woff2') format('woff2');
 }
 
 @font-face {
@@ -26,7 +26,7 @@
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url('../fonts/Poppins-SemiBold.woff2') format('woff2');
+  src: url('/fonts/Poppins-SemiBold.woff2') format('woff2');
 }
 
 @font-face {
@@ -34,7 +34,7 @@
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url('../fonts/Poppins-Bold.woff2') format('woff2');
+  src: url('/fonts/Poppins-Bold.woff2') format('woff2');
 }
 
 @font-face {
@@ -42,7 +42,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('../fonts/DMSerifDisplay-Regular.woff2') format('woff2');
+  src: url('/fonts/DMSerifDisplay-Regular.woff2') format('woff2');
 }
 
 @font-face {
@@ -50,7 +50,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('../fonts/JetBrainsMono-Regular.woff2') format('woff2');
+  src: url('/fonts/JetBrainsMono-Regular.woff2') format('woff2');
 }
 
 @font-face {
@@ -58,7 +58,7 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url('../fonts/JetBrainsMono-Medium.woff2') format('woff2');
+  src: url('/fonts/JetBrainsMono-Medium.woff2') format('woff2');
 }
 
 @font-face {
@@ -66,7 +66,7 @@
   font-style: normal;
   font-weight: 200 900;
   font-display: swap;
-  src: url('../fonts/SourceSerif4-Variable.woff2') format('woff2');
+  src: url('/fonts/SourceSerif4-Variable.woff2') format('woff2');
 }
 
 @font-face {
@@ -74,7 +74,7 @@
   font-style: normal;
   font-weight: 200 900;
   font-display: swap;
-  src: url('../fonts/SourceSans3-Variable.woff2') format('woff2');
+  src: url('/fonts/SourceSans3-Variable.woff2') format('woff2');
 }
 
 @font-face {
@@ -82,7 +82,7 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('../fonts/IBMPlexMono-Regular.woff2') format('woff2');
+  src: url('/fonts/IBMPlexMono-Regular.woff2') format('woff2');
 }
 
 @font-face {
@@ -90,7 +90,7 @@
   font-style: normal;
   font-weight: 500;
   font-display: swap;
-  src: url('../fonts/IBMPlexMono-Medium.woff2') format('woff2');
+  src: url('/fonts/IBMPlexMono-Medium.woff2') format('woff2');
 }
 
 :root {
