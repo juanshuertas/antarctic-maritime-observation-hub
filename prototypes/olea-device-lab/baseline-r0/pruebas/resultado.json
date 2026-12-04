@@ -1,0 +1,32 @@
+{
+  "barra": {
+    "triangulos": 972,
+    "dimensiones_mm": [
+      130.0,
+      45.0,
+      5.0
+    ],
+    "volumen_mm3": 29087.1,
+    "bordes": "2 caras opuestas por arista"
+  },
+  "soporte": {
+    "triangulos": 84,
+    "dimensiones_mm": [
+      100.0,
+      84.0,
+      33.0
+    ],
+    "volumen_mm3": 64978.2,
+    "bordes": "2 caras opuestas por arista"
+  },
+  "metrologia_planar": {
+    "escenas_sinteticas": 120,
+    "ruido_px_sigma": 0.3,
+    "longitud_de_control_mm": 64.938,
+    "error_longitud_p95_mm": 0.196,
+    "error_centro_independiente_p95_mm": 0.247,
+    "error_escala_px_simple_p95_mm": 3.229,
+    "umbral_sintetico_p95_mm": 0.75
+  },
+  "limitaciones": "Sin impresión, imágenes reales, reconstrucción 3D, inmersión, cargas ni ensayos espaciales."
+}

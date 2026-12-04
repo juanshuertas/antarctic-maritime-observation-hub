@@ -1,0 +1,9 @@
+ID,Muestra,Lote,Perfil,Instrumento,Ensayo,Criterio provisional,Valor medido,Resultado,Responsable,Fecha,Evidencia
+B01,Barra control,,,,Centro a centro,100 mm +/- 0.5 mm o rechazar ajuste,,Pendiente,,,
+B02,Barra reciclada,,,,Centro a centro,100 mm +/- 0.5 mm o rechazar ajuste,,Pendiente,,,
+B03,Ambas barras,,,,Distancia independiente tras rectificación,error absoluto <= 1 mm en el banco,,Pendiente,,,
+B04,Soporte control,,,,Estabilidad con masa inerte,no vuelco deslizamiento ni fisura según protocolo del taller,,Pendiente,,,
+B05,Soporte reciclado,,,,Estabilidad con masa inerte,no vuelco deslizamiento ni fisura según protocolo del taller,,Pendiente,,,
+B06,Maqueta inerte,,,,Fotogrametría multivista,registrar distancias independientes y zonas sin reconstruir,,Pendiente,,,
+B07,Celular reacondicionado,,,,Captura offline,archivos originales exportables y registro de tiempo,,Pendiente,,,
+B08,Portátil reacondicionado,,,,Ingesta y huellas,archivos originales y manifiesto consistentes,,Pendiente,,,

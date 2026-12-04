@@ -1,0 +1,43 @@
+{
+  "entrenamiento_escenas": 36,
+  "validacion_escenas": 12,
+  "umbral_ML": 0.35,
+  "regla_suavizada": "Promedio 3×3, umbral 0.10 m en la escena ficticia",
+  "proposito": "Priorizar revisión humana, no atribuir daño ni autorizar intervención.",
+  "test": {
+    "escenas": 18,
+    "regla_simple": {
+      "F1": 0.639,
+      "precision": 0.525,
+      "recobrado": 0.814
+    },
+    "regla_suavizada": {
+      "F1": 0.899,
+      "precision": 0.885,
+      "recobrado": 0.914
+    },
+    "ML": {
+      "F1": 0.837,
+      "precision": 0.832,
+      "recobrado": 0.843
+    }
+  },
+  "transfer": {
+    "escenas": 18,
+    "regla_simple": {
+      "F1": 0.333,
+      "precision": 0.224,
+      "recobrado": 0.654
+    },
+    "regla_suavizada": {
+      "F1": 0.635,
+      "precision": 0.538,
+      "recobrado": 0.774
+    },
+    "ML": {
+      "F1": 0.63,
+      "precision": 0.589,
+      "recobrado": 0.676
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "base": {
+    "triangulos": 940,
+    "caja_mm": [
+      [
+        -63.0,
+        63.0
+      ],
+      [
+        -20.0,
+        85.0
+      ],
+      [
+        0.0,
+        39.0
+      ]
+    ],
+    "volumen_mm3": 113789.4,
+    "solidos": 1
+  },
+  "derecha": {
+    "triangulos": 262,
+    "caja_mm": [
+      [
+        -25.0,
+        7.0
+      ],
+      [
+        7.0,
+        58.0
+      ],
+      [
+        0.0,
+        26.0
+      ]
+    ],
+    "volumen_mm3": 10816.21,
+    "solidos": 1
+  },
+  "izquierda": {
+    "triangulos": 262,
+    "caja_mm": [
+      [
+        -7.0,
+        25.0
+      ],
+      [
+        7.0,
+        58.0
+      ],
+      [
+        0.0,
+        26.0
+      ]
+    ],
+    "volumen_mm3": 10816.21,
+    "solidos": 1
+  },
+  "carrera": {
+    "posiciones_mm_por_lado": 17,
+    "orificios_por_mordaza": 2,
+    "muestra_circunferencia_M4": 16,
+    "abertura_rigida_nominal_mm": [
+      64,
+      96
+    ]
+  },
+  "limitacion": "No se imprimió; no evalúa fricción, estabilidad, fundas, resistencia ni torsión."
+}

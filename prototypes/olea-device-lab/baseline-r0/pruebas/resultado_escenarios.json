@@ -1,0 +1,23 @@
+{
+  "escenarios": 27,
+  "chequeos_fisicos": "masa, centroide y dispersión coinciden con solución ideal",
+  "desplazamiento_ideal_m": [
+    6.0,
+    60.0
+  ],
+  "F1_promedio": {
+    "clara": {
+      "F1_optico": 0.927,
+      "F1_acustico": 0.807
+    },
+    "media": {
+      "F1_optico": 0.743,
+      "F1_acustico": 0.808
+    },
+    "baja": {
+      "F1_optico": 0.434,
+      "F1_acustico": 0.808
+    }
+  },
+  "alcance": "Simulación didáctica. No está calibrada ni usa batimetría, corrientes o datos del San José."
+}

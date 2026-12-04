@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>OLEA · Diagnóstico móvil</title><link rel="stylesheet" href="style.css"><script src="diagnostico.js" defer></script>
+</head><body><main>
+<p class="eyebrow">OLEA / AMOH · R1</p>
+<h1>Diagnóstico de sensores</h1>
+<p>Prueba de banco para iPhone, Samsung y otros Android. Cada prueba se inicia por separado. No se guardan imágenes ni coordenadas, no se pide micrófono y no se suben datos.</p>
+<p id="contexto" role="status"></p>
+<section id="sensores" aria-label="Sensores"></section>
+<section id="acciones" aria-label="Datos locales">
+<button type="button" id="detener">Detener pruebas</button>
+<button type="button" id="exportar">Exportar JSON</button>
+<button type="button" id="borrar">Borrar resultados</button>
+<p id="aviso" role="status"></p>
+</section>
+<section aria-label="Sensores fuera del diagnóstico web">
+<h2>Qué no prueba esta página</h2>
+<p>No verifica presión atmosférica, LiDAR o profundidad AR, RAW, magnetómetro sin fusionar, GNSS crudo, proximidad, luz ambiental ni sensores biométricos. Que no aparezcan aquí no significa que falten en el teléfono. Usa el inventario nativo por modelo y comprueba una muestra válida; nunca uses el teléfono como sonda de profundidad.</p>
+</section>
+<noscript>Activa JavaScript para ejecutar el diagnóstico.</noscript>
+</main></body></html>

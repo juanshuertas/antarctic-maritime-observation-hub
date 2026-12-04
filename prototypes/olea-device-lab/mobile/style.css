@@ -1,0 +1,13 @@
+:root{color-scheme:light dark;font-family:system-ui,sans-serif;--accent:#006366;--outline:#879ca4}
+body{margin:0;line-height:1.55}
+main{max-width:48rem;margin:auto;padding:1.5rem 1rem 3rem}
+.eyebrow{letter-spacing:.14em;font-size:.8rem;font-weight:800}
+h1{font-size:clamp(1.8rem,6vw,3rem);margin:.1rem 0}
+h2{font-size:1.24rem;margin:0 0 .5rem}
+article{border:1px solid var(--outline);border-radius:.7rem;padding:1rem;margin:1rem 0}
+dl{display:grid;grid-template-columns:minmax(5rem,max-content) 1fr;gap:.25rem .75rem}
+dt{font-weight:700}dd{margin:0;overflow-wrap:anywhere}
+button{font:inherit;padding:.5rem .8rem;margin:.15rem;border-radius:.45rem;border:1px solid var(--outline);cursor:pointer}
+button:focus-visible{outline:3px solid #4592c5;outline-offset:2px}
+button:disabled{cursor:not-allowed;opacity:.65}
+video{width:100%;max-height:16rem;background:#09212d;margin:.5rem 0;object-fit:contain}
