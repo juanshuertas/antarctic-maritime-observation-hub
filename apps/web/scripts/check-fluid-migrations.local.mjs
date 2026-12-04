@@ -6,6 +6,10 @@ const product = await fetch(new URL('data/science/multispecies_migrations.json',
   assert.ok(response.ok, `Dataset HTTP ${response.status}`);
   return response.json();
 });
+const ocean = await fetch(new URL('data/science/one_ocean_canvas.json', base)).then(response => {
+  assert.ok(response.ok, `Ocean canvas HTTP ${response.status}`);
+  return response.json();
+});
 const species = new Set(product.individuals.map(track => track.species_code));
 const guilds = new Set(product.individuals.map(track => track.guild));
 assert.ok(guilds.has('pinguinos') && guilds.has('aves_pelagicas'));
@@ -49,15 +53,20 @@ try {
     // Toggle view modes.
     await page.getByRole('button', { name: /Fenológica mensual/ }).click();
     await page.waitForTimeout(300);
-    await page.getByRole('button', { name: /Recorrido animado/ }).click();
+    await page.getByRole('button', { name: /Recorridos completos/ }).click();
     await page.waitForTimeout(300);
 
-    // Filter to a single species and confirm no crash.
+    const expectedFixes = product.individuals.reduce((count, track) => count + track.path.length, 0);
+    await page.waitForFunction(expected => Number(document.querySelector('canvas[data-migration-particles]')?.dataset.migrationParticles) === expected, expectedFixes);
+
+    // Filter to a single species and verify its exact observation count.
     await select.selectOption('HUWH');
-    await page.waitForTimeout(300);
+    const whaleFixes = product.individuals.filter(track => track.species_code === 'HUWH').reduce((count, track) => count + track.path.length, 0);
+    await page.waitForFunction(expected => Number(document.querySelector('canvas[data-migration-particles]')?.dataset.migrationParticles) === expected, whaleFixes);
     await select.selectOption('all');
 
     await page.getByText(/Open-Meteo · Corrientes/).click();
+    await page.waitForFunction(expected => Number(document.querySelector('canvas[data-current-samples]')?.dataset.currentSamples) === expected, ocean.currents.length);
     const performance = await page.evaluate(() => new Promise(resolve => {
       const intervals = [];
       let started, previous;

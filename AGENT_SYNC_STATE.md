@@ -174,3 +174,7 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 [CODEX | 2026-12-04 00:09:31 UTC | codex/pages-globe-geojson | cinematic-orbit-gods-eye-v12.ts | Verificar copia de propiedades de vector tile para el worker de MapLibre en Pages.]
 
 - [Codex | 2026-12-04 14:19 | codex/publish-world-flight | MapPage.tsx, cesium-sat-orbital-v16.ts, tactical-vision.ts, world-explorer.ts, world-explorer.css, world-flight-heat.ts, AGENT_SYNC_STATE.md | comprobar Mundo 3D y Vista dron en Pages tras el despliegue] Integración aislada sobre main e56945aa de la exploración, el seguimiento, el relieve y las capas de a4771be4. Entrada Mundo 3D en el selector del Observatorio. El gemelo polar de la rama de desarrollo queda en su PR independiente. Sin cambios de productos científicos.
+
+- [Codex | 2026-12-04 15:17:31 UTC | codex/migration-particles | OneOceanCanvas.tsx, build_multispecies_migrations.py, check-fluid-migrations.local.mjs, multispecies_migrations.json, scientific_products.json | Verificar en Pages los 84.028 puntos, el filtro y las corrientes.]
+
+  RAATD: 2.299 recorridos / 17 especies; 495 recorridos de ocho aves añadidos. SHA-256: 64126a3d7cdfe2320f2edfbf791e7ecf94ac51b3614141b56692a5317deb811d. Verificados 24 productos, 18 capas Quantarctica y 9 mapas de calor. Foca de Ross (PANGAEA.929949): descarga de series individuales bloqueada por HTTP 429/503; sin publicación. Rama aislada desde main para evitar conflictos del globo con la rama compartida.

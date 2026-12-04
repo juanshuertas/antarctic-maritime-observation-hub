@@ -90,6 +90,14 @@ SPECIES = {
 BIRD_SPECIES = {
     "ADPE": ("Pingüino Adelia", "Adélie penguin", "Pygoscelis adeliae", "pinguinos", "#84d5ff"),
     "EMPE": ("Pingüino emperador", "Emperor penguin", "Aptenodytes forsteri", "pinguinos", "#ffe078"),
+    "KIPE": ("Pingüino rey", "King penguin", "Aptenodytes patagonicus", "pinguinos", "#fcb45d"),
+    "MAPE": ("Pingüino macaroni", "Macaroni penguin", "Eudyptes chrysolophus", "pinguinos", "#e4dd73"),
+    "ROPE": ("Pingüino real", "Royal penguin", "Eudyptes schlegeli", "pinguinos", "#ff934f"),
+    "ANPE": ("Petrel antártico", "Antarctic petrel", "Thalassoica antarctica", "aves_pelagicas", "#98f4ef"),
+    "WHCP": ("Petrel de mentón blanco", "White-chinned petrel", "Procellaria aequinoctialis", "aves_pelagicas", "#f1a1bd"),
+    "GHAL": ("Albatros de cabeza gris", "Grey-headed albatross", "Thalassarche chrysostoma", "aves_pelagicas", "#aabeff"),
+    "DMSA": ("Albatros oscuro", "Sooty albatross", "Phoebetria fusca", "aves_pelagicas", "#cc97af"),
+    "LMSA": ("Albatros de manto claro", "Light-mantled albatross", "Phoebetria palpebrata", "aves_pelagicas", "#9ce389"),
     "WAAL": ("Albatros errante", "Wandering albatross", "Diomedea exulans", "aves_pelagicas", "#e9f1ff"),
     "BBAL": ("Albatros de ceja negra", "Black-browed albatross", "Thalassarche melanophris", "aves_pelagicas", "#d397ff"),
 }
@@ -344,7 +352,7 @@ def main():
             "note": "Gaps left by simplification are re-densified for rendering only, client-side, with "
             "great-circle interpolation (see OneOceanCanvas.greatCircle); no new fixes are stored here.",
         },
-        "species": {abbr: {k: v for k, v in meta.items() if k != "file"} for abbr, meta in SPECIES.items()},
+        "species": {abbr: {k: v for k, v in meta.items() if k != "file"} for abbr, meta in SPECIES.items() if species_counts[abbr]},
         "species_not_included": NOT_INCLUDED,
         "counts": {
             "individuals_total": len(individuals),
