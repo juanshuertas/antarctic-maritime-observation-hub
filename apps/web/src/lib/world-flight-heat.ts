@@ -33,6 +33,7 @@ export function installFlightHeat(
 
   function clear() {
     active?.abort();
+    active = undefined;
     if (markers) scene.primitives.remove(markers);
     markers = undefined;
     scene.requestRender();
@@ -94,7 +95,10 @@ export function installFlightHeat(
   return {
     setVisible(next: boolean) {
       visible = next;
-      if (markers) markers.show = next;
+      if (markers) {
+        markers.show = next;
+        scene.requestRender();
+      }
     },
     reset() {
       if (!select.value) return;

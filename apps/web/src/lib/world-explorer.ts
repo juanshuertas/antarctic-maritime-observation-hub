@@ -174,11 +174,7 @@ export function installWorldExplorer(
     previousTime = 0;
   }
 
-  function tick(time: number) {
-    frame = 0;
-    const dt = previousTime ? Math.min((time - previousTime) / 1000, 0.05) : 0;
-    previousTime = time;
-    const keys = new Set([...pressed, ...pointers.values()]);
+  function move(keys: ReadonlySet<string>, dt: number) {
     const forward = Number(keys.has('KeyW')) - Number(keys.has('KeyS'));
     const right = Number(keys.has('KeyD')) - Number(keys.has('KeyA'));
     const up = Number(keys.has('KeyE')) - Number(keys.has('KeyQ'));
@@ -204,6 +200,14 @@ export function installWorldExplorer(
       });
       scene.requestRender();
     }
+  }
+
+  function tick(time: number) {
+    frame = 0;
+    const dt = previousTime ? Math.min((time - previousTime) / 1000, 0.05) : 0;
+    previousTime = time;
+    const keys = new Set([...pressed, ...pointers.values()]);
+    move(keys, dt);
     if (keys.size) frame = requestAnimationFrame(tick);
     else previousTime = 0;
   }
@@ -281,11 +285,9 @@ export function installWorldExplorer(
   panel.addEventListener('click', event => {
     const key = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-move]')?.dataset.move;
     if (!key || event.detail !== 0) return;
-    const held = pressed.has(key);
-    pressed.add(key);
-    start();
-    if (held) return;
-    pressed.delete(key);
+    endFollow();
+    camera.cancelFlight();
+    move(new Set([key]), 0.016);
   }, { signal });
   window.addEventListener('keydown', event => {
     if (!panel.open || panel.hidden || event.altKey || event.ctrlKey || event.metaKey ||
