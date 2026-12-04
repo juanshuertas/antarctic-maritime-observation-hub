@@ -660,8 +660,11 @@ export function installCesiumSatOrbitalV16(
   let vesselSymbols: any = null;
   let satelliteSymbols: any = null;
   const vessels = new Map<string, TrafficSymbol>();
-  const shipImage = trafficCanvas('vessel');
-  const satelliteImage = trafficCanvas('satellite');
+  const trafficIcons = {
+    vessel: trafficCanvas('vessel').toDataURL(),
+    aircraft: aircraftCanvas().toDataURL(),
+    satellite: trafficCanvas('satellite').toDataURL(),
+  };
   let aircraftTrails: any = null;
   let aircraftEndpoints: any = null;
   let aircraftLabels: any = null;
@@ -709,7 +712,7 @@ export function installCesiumSatOrbitalV16(
   let lastCameraMode: Mode = 'UNKNOWN';
 
   const heatSpriteCache =
-    new Map<number, HTMLCanvasElement>();
+    new Map<number, string>();
 
   const orbitRows =
     new Map<number, any>();
@@ -839,7 +842,8 @@ export function installCesiumSatOrbitalV16(
     const collection = ship ? vesselSymbols : satelliteSymbols;
     const layer = ship ? 'maritime_vessels' : 'polar_satellites';
     const marker = collection.add({
-      position, id, image: ship ? shipImage : satelliteImage, width: 28, height: 28,
+      position, id, image: trafficIcons[type], width: 28, height: 28,
+      scaleByDistance: new Cesium.NearFarScalar(100_000, 1, 22_000_000, 0.65),
     });
     const symbol: TrafficSymbol = { marker, transform };
     void Cesium.Model.fromGltfAsync({
@@ -1271,7 +1275,7 @@ export function installCesiumSatOrbitalV16(
 
   const heatSprite = (
     tier: number,
-  ): HTMLCanvasElement => {
+  ): string => {
     const cached =
       heatSpriteCache.get(tier);
 
@@ -1342,12 +1346,9 @@ export function installCesiumSatOrbitalV16(
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 128, 128);
 
-    heatSpriteCache.set(
-      tier,
-      canvas,
-    );
-
-    return canvas;
+    const texture = canvas.toDataURL();
+    heatSpriteCache.set(tier, texture);
+    return texture;
   };
 
   const updateHeat = () => {
@@ -1987,8 +1988,7 @@ export function installCesiumSatOrbitalV16(
         aircraftBillboards.add({
           position,
           show: !aircraftModels.get(f.id)?.model.ready,
-          image:
-            aircraftCanvas(),
+          image: trafficIcons.aircraft,
           width: 28,
           height: 28,
           rotation:
@@ -2608,6 +2608,35 @@ export function installCesiumSatOrbitalV16(
         // dark globe fallback
       }
 
+      const { scene, imageryLayers } = widget;
+      // Stream satellite imagery above the global NASA image, which also covers failed tiles.
+      void Cesium.ArcGisMapServerImageryProvider.fromUrl(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer',
+        { enablePickFeatures: false },
+      ).then((provider: import('cesium').ArcGisMapServerImageryProvider) => {
+        if (destroyed || scene.isDestroyed()) return;
+        imageryLayers.addImageryProvider(provider);
+        scene.requestRender();
+      }).catch(() => { /* NASA Blue Marble remains underneath. */ });
+
+      const globe = scene.globe;
+      const previousTerrain = globe.terrainProvider;
+      void Cesium.ArcGISTiledElevationTerrainProvider.fromUrl(
+        'https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer',
+      ).then(async (provider: import('cesium').ArcGISTiledElevationTerrainProvider) => {
+        // Validate a root tile before swapping providers so a failed service leaves a usable globe.
+        await provider.requestTileGeometry(0, 0, 0);
+        if (destroyed || scene.isDestroyed()) return;
+        globe.terrainProvider = provider;
+        scene.requestRender();
+        provider.errorEvent.addEventListener((error: import('cesium').TileProviderError) => {
+          if (destroyed || scene.isDestroyed() || globe.terrainProvider !== provider ||
+              error.level !== 0) return;
+          globe.terrainProvider = previousTerrain;
+          scene.requestRender();
+        });
+      }).catch(() => { /* Ellipsoid remains available. */ });
+
       activeCollection =
         widget.scene.primitives.add(
           new Cesium.PointPrimitiveCollection(),
@@ -2951,7 +2980,7 @@ export function installCesiumSatOrbitalV16(
       cesiumReady = true;
 
       tacticalCleanup = installTacticalVision(widget, Cesium, overlay);
-      worldExplorer = installWorldExplorer(widget, Cesium);
+      worldExplorer = installWorldExplorer(widget, Cesium, trafficIcons);
 
       multispeciesLayer = installMultispeciesCesiumLayer(widget, Cesium);
       {

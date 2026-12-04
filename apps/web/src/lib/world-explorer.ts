@@ -10,7 +10,11 @@ export interface TrafficObservation {
   range: number;
 }
 
-export function installWorldExplorer(widget: CesiumWidget, Cesium: typeof import('cesium')) {
+export function installWorldExplorer(
+  widget: CesiumWidget,
+  Cesium: typeof import('cesium'),
+  icons: Record<'vessel' | 'aircraft' | 'satellite', string>,
+) {
   const { camera, scene } = widget;
   const panel = document.createElement('details');
   panel.className = 'olea-world-explorer';
@@ -20,7 +24,7 @@ export function installWorldExplorer(widget: CesiumWidget, Cesium: typeof import
       <output aria-label="Posición de la cámara"></output>
       <button type="button" class="olea-world-follow" hidden>Seguir</button>
       <small class="olea-world-traffic" role="status"></small>
-      <form>
+      <form id="olea-world-coordinates">
         <label>Latitud <input name="lat" type="number" min="-90" max="90" step="any" required></label>
         <label>Longitud <input name="lon" type="number" min="-180" max="180" step="any" required></label>
         <button type="submit">Ir</button>
@@ -33,11 +37,30 @@ export function installWorldExplorer(widget: CesiumWidget, Cesium: typeof import
         <button type="button" data-move="KeyQ" aria-label="Descender">−</button>
         <button type="button" data-move="KeyE" aria-label="Ascender">+</button>
       </div>
+      <div class="olea-world-view">
+        <button type="submit" form="olea-world-coordinates" value="oblique">Vista oblicua</button>
+        <label><input type="checkbox" checked> Luz solar</label>
+      </div>
+      <details class="olea-world-legend">
+        <summary>Símbolos del mapa</summary>
+        <ul>
+          <li><img data-icon="vessel" alt=""> <span><b>Buque · AIS</b> — última posición reportada.</span></li>
+          <li><img data-icon="aircraft" alt=""> <span><b>Avión · ADS-B</b> — posición transmitida por la aeronave.</span></li>
+          <li><img data-icon="satellite" alt=""> <span><b>Satélite</b> — posición calculada a partir de elementos orbitales.</span></li>
+          <li><span aria-hidden="true">⌒</span> <span><b>Corredor RAATD</b> — recorrido entre posiciones de fauna marcadas.</span></li>
+          <li><span aria-hidden="true">▦</span> <span><b>Mapa de calor</b> — observaciones agregadas por celda.</span></li>
+        </ul>
+        <small>Imágenes y relieve: Esri y colaboradores. Vista global de respaldo: NASA Blue Marble.</small>
+      </details>
       <small>W A S D para moverte · Q E para bajar y subir · arrastra para orientar la vista</small>
     </div>`;
   document.body.append(panel);
 
+  for (const [type, icon] of Object.entries(icons)) {
+    panel.querySelector<HTMLImageElement>(`[data-icon="${type}"]`)!.src = icon;
+  }
   const form = panel.querySelector('form')!;
+  const sunlight = panel.querySelector<HTMLInputElement>('.olea-world-view input')!;
   const lat = form.querySelector<HTMLInputElement>('[name=lat]')!;
   const lon = form.querySelector<HTMLInputElement>('[name=lon]')!;
   const output = panel.querySelector('output')!;
@@ -151,14 +174,30 @@ export function installWorldExplorer(widget: CesiumWidget, Cesium: typeof import
       endFollow();
     }
   }, { signal });
+  sunlight.checked = scene.globe.enableLighting;
+  sunlight.addEventListener('change', () => {
+    scene.globe.enableLighting = sunlight.checked;
+    scene.requestRender();
+  }, { signal });
   form.addEventListener('submit', event => {
     event.preventDefault();
     endFollow();
     stop();
+    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 2.5;
+    if (event.submitter instanceof HTMLButtonElement && event.submitter.value === 'oblique') {
+      const target = Cesium.Cartographic.fromDegrees(lon.valueAsNumber, lat.valueAsNumber);
+      target.height = Math.max(0, scene.globe.getHeight(target) ?? 0);
+      camera.flyToBoundingSphere(new Cesium.BoundingSphere(Cesium.Cartographic.toCartesian(target), 1), {
+        duration,
+        offset: new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(-38), 24_000),
+      });
+      scene.requestRender();
+      return;
+    }
     camera.flyTo({
       destination: Cesium.Cartesian3.fromDegrees(lon.valueAsNumber, lat.valueAsNumber, 30_000),
       orientation: { heading: 0, pitch: -Cesium.Math.PI_OVER_TWO, roll: 0 },
-      duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 2.5,
+      duration,
     });
     scene.requestRender();
   }, { signal });

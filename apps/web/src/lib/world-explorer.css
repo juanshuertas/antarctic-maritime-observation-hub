@@ -48,3 +48,47 @@
 @media (max-width: 767px) {
   .olea-world-explorer { bottom: 126px; }
 }
+
+.olea-world-view {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.olea-world-view label {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  white-space: nowrap;
+}
+.olea-world-controls .olea-world-view input {
+  width: auto;
+  min-height: 0;
+  accent-color: #68ffd8;
+}
+.olea-world-legend summary {
+  padding: 4px 0;
+}
+.olea-world-legend ul {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  max-height: 165px;
+  overflow: auto;
+}
+.olea-world-legend li {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 7px;
+  align-items: center;
+}
+.olea-world-legend img {
+  width: 24px;
+  height: 24px;
+}
+.olea-world-legend li > [aria-hidden="true"] {
+  text-align: center;
+  color: #8ee5df;
+  font-size: 18px;
+}
