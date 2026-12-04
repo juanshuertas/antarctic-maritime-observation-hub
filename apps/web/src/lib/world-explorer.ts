@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import type { Cartesian3, CesiumWidget } from 'cesium';
+import type { Cartesian3, CesiumWidget, TerrainProvider } from 'cesium';
 import type { VisionMode } from './tactical-vision';
 import { installFlightHeat } from './world-flight-heat';
+import { installPolarTwin } from './world-polar-twin';
 import './world-explorer.css';
 
 export interface TrafficObservation {
@@ -18,6 +19,7 @@ export function installWorldExplorer(
   icons: Record<'vessel' | 'aircraft' | 'satellite', string>,
   vision: { setMode: (mode: VisionMode) => void; mode: () => VisionMode },
   overlay: HTMLElement,
+  getBaseTerrain: () => TerrainProvider,
 ) {
   const { camera, scene } = widget;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -64,6 +66,10 @@ export function installWorldExplorer(
           <select data-flight-heat><option value="">Desactivado</option></select>
         </label>
         <small role="status" data-heat-status></small>
+      </details>
+      <details class="olea-world-twin">
+        <summary>Gemelo 3D polar</summary>
+        <div class="olea-twin" data-polar-twin></div>
       </details>
       <details class="olea-world-legend">
         <summary>Símbolos del mapa</summary>
@@ -131,6 +137,7 @@ export function installWorldExplorer(
   visionSelect.value = vision.mode();
   visionSelect.addEventListener('change', () => vision.setMode(visionSelect.value as VisionMode), { signal });
   const flightHeat = installFlightHeat(scene, Cesium, panel, () => vision.setMode('NONE'), signal);
+  const polarTwin = installPolarTwin(scene, Cesium, panel, signal, getBaseTerrain);
   overlay.addEventListener('olea-vision-change', () => {
     visionSelect.value = vision.mode();
     if (visionSelect.value !== 'NONE') flightHeat.reset();
@@ -327,6 +334,7 @@ export function installWorldExplorer(
     setVisible(visible: boolean) {
       panel.hidden = !visible;
       flightHeat.setVisible(visible);
+      polarTwin.setVisible(visible);
       if (!visible) {
         endFollow();
         readObservation = undefined;
@@ -342,6 +350,7 @@ export function installWorldExplorer(
       detach();
       listeners.abort();
       flightHeat.destroy();
+      polarTwin.destroy();
       panel.remove();
     },
   };

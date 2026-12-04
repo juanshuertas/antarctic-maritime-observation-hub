@@ -1,0 +1,42 @@
+{
+ "product": "OLEA polar twin · IBCSO v2 surface relief",
+ "description": "Block mean of IBCSO v2 ice-surface elevation (sea floor in the ocean, ice or rock surface on land), metres relative to mean sea level.",
+ "source": {
+  "dataset": "International Bathymetric Chart of the Southern Ocean (IBCSO) v2",
+  "doi": "10.1594/PANGAEA.937574",
+  "file": "bathymetry/ibcso_v2/IBCSO_v2_ice-surface_WGS84.tif",
+  "bytes": 57162667,
+  "sha256": "c1520e5dfe3f46c7b4daf100ce8c3c2c0b8a26792aaaad2a478b25a6faa3dbbb"
+ },
+ "method": "mean of valid 4x10 source cells; cells without data keep the sentinel",
+ "grid": {
+  "crs": "EPSG:4326",
+  "origin_lon": -180.0,
+  "origin_lat": -50.0,
+  "step_lon": 0.10647055359642484,
+  "step_lat": -0.04258822143856993,
+  "cols": 3381,
+  "rows": 939,
+  "order": "row-major from origin_lat southwards, columns eastwards"
+ },
+ "arrays": [
+  {
+   "name": "elevation_m",
+   "dtype": "int16",
+   "encoding": "row-delta"
+  }
+ ],
+ "nodata": -32768,
+ "stats": {
+  "valid_cells": 3174759,
+  "min_m": -8300,
+  "max_m": 4410
+ },
+ "payload": {
+  "file": "polar_twin_ibcso_surface.bin",
+  "compression": "gzip",
+  "bytes": 3231692,
+  "uncompressed_bytes": 6349518,
+  "sha256": "ce021339a82783233fee2ddbc93acd3cc931236c765dc4b55ca14b7854aca7e5"
+ }
+}
