@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Cesium renders the Antarctic globe and elevated traffic from the Observatory.
 // The 2D and bathymetry views remain in MapLibre.
-import { installWorldExplorer } from './world-explorer';
+import { installWorldExplorer, type TrafficObservation } from './world-explorer';
 import { installTacticalVision } from './tactical-vision';
 import { installMultispeciesCesiumLayer, type MultispeciesCesiumLayer } from './multispecies-cesium-layer';
 
@@ -646,6 +646,8 @@ export function installCesiumSatOrbitalV16(
   let Cesium: any = null;
   let satellite: any = null;
   let widget: any = null;
+  const vesselObservations = new Map<string, TrafficObservation>();
+  const aircraftObservations = new Map<string, TrafficObservation>();
   let worldExplorer: ReturnType<typeof installWorldExplorer> | undefined;
   let tacticalCleanup: (() => void) | null = null;
   let multispeciesLayer: MultispeciesCesiumLayer | null = null;
@@ -878,11 +880,13 @@ export function installCesiumSatOrbitalV16(
     const visible = !!WorkspaceStore.getState().activeLayers.maritime_vessels;
     vesselSymbols.show = visible;
     const seen = new Set<string>();
+    vesselObservations.clear();
     if (visible && reports && 'features' in reports) {
       for (const report of reports.features) {
         const properties = report.properties;
         if (report.geometry?.type !== 'Point' || !properties?.mmsi) continue;
-        const age = Date.now() - Date.parse(properties.timestamp ?? '');
+        const observedAt = Date.parse(properties.timestamp ?? '');
+        const age = Date.now() - observedAt;
         if (!Number.isFinite(age) || age < -60_000 || age > 900_000) continue;
         const [longitude, latitude] = report.geometry.coordinates;
         if (!Number.isFinite(longitude) || !Number.isFinite(latitude)) continue;
@@ -895,6 +899,9 @@ export function installCesiumSatOrbitalV16(
           amohType: 'vessel', name: properties.name || `MMSI ${key}`, mmsi: key,
           heading, speedKts: properties.sog, source: properties.source,
         };
+        vesselObservations.set(key, {
+          label: id.name, position, observedAt, expiresAt: observedAt + 900_000, range: 3200,
+        });
         const symbol = vessels.get(key);
         if (!symbol) vessels.set(key, addTrafficSymbol('vessel', position, transform, id));
         else {
@@ -1931,6 +1938,7 @@ export function installCesiumSatOrbitalV16(
       }
       if (destroyed || !isImmersive(mode)) return;
 
+      aircraftObservations.clear();
       aircraftBillboards.removeAll();
       aircraftTrails.removeAll();
       aircraftEndpoints.removeAll();
@@ -1951,7 +1959,7 @@ export function installCesiumSatOrbitalV16(
         const feature of features
       ) {
         const observed = Date.parse(feature.properties?.observed_at ?? '');
-        if (!Number.isFinite(observed) || now - observed > 300_000) continue;
+        if (!Number.isFinite(observed) || observed - now > 60_000 || now - observed > 300_000) continue;
         const f =
           lonLatAltFromFeature(
             feature,
@@ -1973,6 +1981,9 @@ export function installCesiumSatOrbitalV16(
             ),
           );
 
+        aircraftObservations.set(f.id, {
+          label: f.callsign || f.id, position, observedAt: observed, expiresAt: observed + 300_000, range: 4500,
+        });
         aircraftBillboards.add({
           position,
           show: !aircraftModels.get(f.id)?.model.ready,
@@ -2759,6 +2770,18 @@ export function installCesiumSatOrbitalV16(
 
           const data =
             picked?.id;
+
+          if (data?.amohType === 'vessel') {
+            const key = String(data.mmsi);
+            worldExplorer?.selectTraffic(() => WorkspaceStore.getState().activeLayers.maritime_vessels
+              ? vesselObservations.get(key) : undefined);
+          } else if (data?.amohType === 'aircraft') {
+            const key = String(data.id);
+            worldExplorer?.selectTraffic(() => WorkspaceStore.getState().activeLayers.polar_aircraft
+              ? aircraftObservations.get(key) : undefined);
+          } else {
+            worldExplorer?.selectTraffic();
+          }
 
           if (!data) {
             hud.style.display =

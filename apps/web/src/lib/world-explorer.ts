@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-import type { CesiumWidget } from 'cesium';
+import type { Cartesian3, CesiumWidget } from 'cesium';
 import './world-explorer.css';
+
+export interface TrafficObservation {
+  label: string;
+  position: Cartesian3;
+  observedAt: number;
+  expiresAt: number;
+  range: number;
+}
 
 export function installWorldExplorer(widget: CesiumWidget, Cesium: typeof import('cesium')) {
   const { camera, scene } = widget;
@@ -10,6 +18,8 @@ export function installWorldExplorer(widget: CesiumWidget, Cesium: typeof import
     <summary>Explorar la Tierra</summary>
     <div class="olea-world-controls">
       <output aria-label="Posición de la cámara"></output>
+      <button type="button" class="olea-world-follow" hidden>Seguir</button>
+      <small class="olea-world-traffic" role="status"></small>
       <form>
         <label>Latitud <input name="lat" type="number" min="-90" max="90" step="any" required></label>
         <label>Longitud <input name="lon" type="number" min="-180" max="180" step="any" required></label>
@@ -31,6 +41,40 @@ export function installWorldExplorer(widget: CesiumWidget, Cesium: typeof import
   const lat = form.querySelector<HTMLInputElement>('[name=lat]')!;
   const lon = form.querySelector<HTMLInputElement>('[name=lon]')!;
   const output = panel.querySelector('output')!;
+  const followButton = panel.querySelector<HTMLButtonElement>('.olea-world-follow')!;
+  const trafficStatus = panel.querySelector('.olea-world-traffic')!;
+  let readObservation: (() => TrafficObservation | undefined) | undefined;
+  let followTimer: number | undefined;
+  let lastPosition: Cartesian3 | undefined;
+
+  function endFollow(message = '') {
+    if (followTimer !== undefined) {
+      window.clearInterval(followTimer);
+      camera.lookAtTransform(Cesium.Matrix4.IDENTITY);
+      scene.requestRender();
+    }
+    followTimer = undefined;
+    lastPosition = undefined;
+    followButton.textContent = 'Seguir';
+    trafficStatus.textContent = message;
+  }
+
+  function updateFollow() {
+    const observation = readObservation?.();
+    followButton.hidden = !observation || observation.expiresAt <= Date.now();
+    if (!observation || observation.expiresAt <= Date.now()) {
+      endFollow('Sin reporte reciente');
+      return;
+    }
+    if (!Cesium.Cartesian3.equals(lastPosition, observation.position)) {
+      camera.lookAt(observation.position, new Cesium.HeadingPitchRange(camera.heading, -Math.PI / 4, observation.range));
+      lastPosition = observation.position;
+      scene.requestRender();
+    }
+    const status = `${observation.label} · reporte de las ${new Date(observation.observedAt).toLocaleTimeString('es')}`;
+    if (trafficStatus.textContent !== status) trafficStatus.textContent = status;
+  }
+
   const movement = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE']);
   const pressed = new Set<string>();
   const pointers = new Map<number, string>();
@@ -92,6 +136,7 @@ export function installWorldExplorer(widget: CesiumWidget, Cesium: typeof import
   }
 
   function start() {
+    endFollow();
     camera.cancelFlight();
     if (!frame) {
       previousTime = performance.now() - 16;
@@ -101,10 +146,14 @@ export function installWorldExplorer(widget: CesiumWidget, Cesium: typeof import
 
   panel.addEventListener('toggle', () => {
     if (panel.open) showPosition();
-    else stop();
+    else {
+      stop();
+      endFollow();
+    }
   }, { signal });
   form.addEventListener('submit', event => {
     event.preventDefault();
+    endFollow();
     stop();
     camera.flyTo({
       destination: Cesium.Cartesian3.fromDegrees(lon.valueAsNumber, lat.valueAsNumber, 30_000),
@@ -112,6 +161,23 @@ export function installWorldExplorer(widget: CesiumWidget, Cesium: typeof import
       duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 2.5,
     });
     scene.requestRender();
+  }, { signal });
+  followButton.addEventListener('click', () => {
+    if (followTimer !== undefined) {
+      endFollow();
+      return;
+    }
+    stop();
+    camera.cancelFlight();
+    followTimer = window.setInterval(updateFollow, 1000);
+    followButton.textContent = 'Dejar de seguir';
+    updateFollow();
+  }, { signal });
+  scene.canvas.addEventListener('pointerdown', () => {
+    if (followTimer !== undefined) endFollow();
+  }, { signal });
+  scene.canvas.addEventListener('wheel', () => {
+    if (followTimer !== undefined) endFollow();
   }, { signal });
   panel.addEventListener('pointerdown', event => {
     const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-move]');
@@ -151,15 +217,30 @@ export function installWorldExplorer(widget: CesiumWidget, Cesium: typeof import
   });
   panel.hidden = true;
   return {
+    selectTraffic(read?: () => TrafficObservation | undefined) {
+      if (panel.hidden) return;
+      endFollow();
+      readObservation = read;
+      const observation = read?.();
+      followButton.hidden = !observation || observation.expiresAt <= Date.now();
+      if (!followButton.hidden) {
+        followButton.textContent = `Seguir ${observation?.label}`;
+        panel.open = true;
+      }
+    },
     setVisible(visible: boolean) {
       panel.hidden = !visible;
       if (!visible) {
+        endFollow();
+        readObservation = undefined;
+        followButton.hidden = true;
         stop();
         panel.open = false;
         camera.cancelFlight();
       }
     },
     destroy() {
+      endFollow();
       stop();
       detach();
       listeners.abort();
