@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-12-08T07:41:14.726927Z",
+  "fetched_at": "2026-12-08T19:47:58.850698Z",
   "sources": {
     "weather": "https://api.open-meteo.com/v1/forecast?latitude=-67.57,-77.85,-62.238&longitude=-68.13,166.67,-58.667&current=temperature_2m,wind_speed_10m&wind_speed_unit=kn&timezone=UTC",
     "earth_resources_tle": [
