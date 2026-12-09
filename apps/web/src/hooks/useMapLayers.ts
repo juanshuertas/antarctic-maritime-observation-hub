@@ -9,6 +9,7 @@ import {
   describeGebcoFeature,
 } from '../lib/olea-research-layer-registry';
 import { describeSarFeature } from '../lib/olea-sar-layers';
+import { describePolarResearchFeature, polarScalarLayerIds } from '../lib/polar-research-layers';
 import { registerAmohIcons, getIconForLayer } from '../lib/map-icon-atlas';
 import { OfflineManager } from '../lib/offline-manager';
 
@@ -111,6 +112,7 @@ const SYMBOL_ONLY_LAYERS = new Set([
 // es una lectura falsa del dato, ademas de 6.720 simbolos superpuestos.
 // Estas capas se dibujan como circulos planos y nada mas.
 const DENSE_FIELD_LAYERS = new Set([
+  ...polarScalarLayerIds,
   'khalifa_ml_exploratory_cpu',
   'lindeque_sediment_reference',
   'antgg_gravity_anomaly',
@@ -474,14 +476,17 @@ export function useMapLayers({ map, activeLayers, layerOpacities = {} }: UseMapL
           ? describeSarFeature(rawLayerId, props)
           : null;
 
+        const polarInfo = describePolarResearchFeature(rawLayerId, props);
         const payload = {
           ...props,
           ...(pangaeaInfo ?? {}),
           ...(copernicusInfo ?? {}),
           ...(gebcoInfo ?? {}),
           ...(sarInfo ?? {}),
+          ...(polarInfo ?? {}),
           id: props.id || props.FID || props.name || `${rawLayerId}-${Date.now()}`,
           name:
+            polarInfo?.name ||
             pangaeaInfo?.name ||
             copernicusInfo?.name ||
             gebcoInfo?.name ||
