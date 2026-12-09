@@ -1,5 +1,4 @@
 import OneOceanCanvas from '../components/OneOceanCanvas';
-import SpatialMetricPanel from '../components/SpatialMetricPanel';
 
 
 
@@ -7,7 +6,6 @@ import SpatialMetricPanel from '../components/SpatialMetricPanel';
 
 
 
-import CrossAnalysisPanel from '../components/CrossAnalysisPanel';
 
 
 
@@ -483,7 +481,7 @@ export default function MapPage() {
       // Si la URL traia una vista, manda sobre el encuadre por defecto.
       const urlState = readMapUrlState();
       applyUrlStateToMap(urlState, (coords, zoom) => handleFlyTo(coords, zoom));
-      detach = attachUrlSync(candidate as unknown as MinimalMap, { getLayers: () => [] });
+      detach = attachUrlSync(candidate as unknown as MinimalMap, {});
     };
     attach();
     return () => { cancelled = true; if (detach) detach(); };
@@ -1184,14 +1182,6 @@ const activeSdgCount = useMemo(() => {
 
 
   const [legendOpen, setLegendOpen] = useState(true);
-
-
-
-
-
-
-
-  const [legendKey, setLegendKey] = useState(0);
 
 
 
@@ -6518,14 +6508,6 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                      setLegendKey((k) => k + 1);
-
-
-
-
-
-
-
                       setToolsMenuOpen(false);
 
 
@@ -7315,14 +7297,6 @@ const activeSdgCount = useMemo(() => {
 
 
             <AutoLegend
-
-
-
-
-
-
-
-              key={legendKey}
 
 
 
@@ -8807,22 +8781,6 @@ const activeSdgCount = useMemo(() => {
 
 
 
-
-
-
-
-
-
-
-      {false && <CrossAnalysisPanel />}
-
-
-
-
-
-
-
-      {false && <SpatialMetricPanel />}
 
 
 
