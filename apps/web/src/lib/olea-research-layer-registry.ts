@@ -1,9 +1,11 @@
 // OLEA_RESEARCH_V2 — additive registry overlay for canonical research layers.
 import type { LayerDefinition } from './layer-registry';
 import { polarResearchRegistry } from './polar-research-layers';
+import { seaLevelAnomalyRegistry } from './sea-level-anomaly-layer';
 
 export const OLEA_RESEARCH_LAYER_REGISTRY: Record<string, LayerDefinition> = {
   ...polarResearchRegistry,
+  ...seaLevelAnomalyRegistry,
   khalifa_ml_exploratory_cpu: {
     id: 'khalifa_ml_exploratory_cpu',
     name: 'Espesor sedimentario estimado · Modelo exploratorio en CPU',

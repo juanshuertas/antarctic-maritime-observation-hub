@@ -4,10 +4,11 @@ on:
     - cron: '27 */3 * * *'   # navigation grid + Drake windows, webcams
     - cron: '47 */6 * * *'   # sea level (tide + learned residual), open media + FieldFly
     - cron: '17 5 * * *'     # sea-ice extent ML (NSIDC updates daily)
+    - cron: '37 7 * * *'     # LSTM sea-level anomaly candidates (telemanom)
   workflow_dispatch:
     inputs:
       jobs:
-        description: 'Comma-separated: sea_ice,sea_level,navigation,cameras,media'
+        description: 'Comma-separated: sea_ice,sea_level,navigation,cameras,media,anomalies'
         default: 'sea_ice,sea_level,navigation,cameras,media'
 permissions:
   contents: write
@@ -17,7 +18,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -40,6 +41,7 @@ jobs:
             '27 */3 * * *') echo "jobs=navigation,cameras" >> "$GITHUB_OUTPUT" ;;
             '47 */6 * * *') echo "jobs=sea_level,media" >> "$GITHUB_OUTPUT" ;;
             '17 5 * * *')   echo "jobs=sea_ice" >> "$GITHUB_OUTPUT" ;;
+            '37 7 * * *')   echo "jobs=anomalies" >> "$GITHUB_OUTPUT" ;;
             *)              echo "jobs=$(printf '%s' "${JOBS_INPUT:-sea_ice,sea_level,navigation,cameras,media}" | tr -cd 'a-z_,')" >> "$GITHUB_OUTPUT" ;;
           esac
       - name: Install dependencies
@@ -50,6 +52,8 @@ jobs:
             *cameras*|*media*)
               pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
               command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) ;;
+            *anomalies*)
+              pip install --index-url https://download.pytorch.org/whl/cpu torch ;;
           esac
       - name: Restore download and model-weight caches
         uses: actions/cache@v4

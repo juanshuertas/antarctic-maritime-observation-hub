@@ -10,6 +10,7 @@ import {
 } from '../lib/olea-research-layer-registry';
 import { describeSarFeature } from '../lib/olea-sar-layers';
 import { describePolarResearchFeature, polarScalarLayerIds } from '../lib/polar-research-layers';
+import { describeSeaLevelAnomalyFeature } from '../lib/sea-level-anomaly-layer';
 import { registerAmohIcons, getIconForLayer } from '../lib/map-icon-atlas';
 import { OfflineManager } from '../lib/offline-manager';
 
@@ -476,7 +477,8 @@ export function useMapLayers({ map, activeLayers, layerOpacities = {} }: UseMapL
           ? describeSarFeature(rawLayerId, props)
           : null;
 
-        const polarInfo = describePolarResearchFeature(rawLayerId, props);
+        const polarInfo = describePolarResearchFeature(rawLayerId, props)
+          ?? describeSeaLevelAnomalyFeature(rawLayerId, props);
         const payload = {
           ...props,
           ...(pangaeaInfo ?? {}),
