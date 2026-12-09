@@ -21,14 +21,14 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 - Documento: `docs/OLEA_PRONOSTICO_OCEANICO_ML.md` (resultados medidos, datos que faltan, repos).
 - Hielo (NSIDC G02135 v4, prueba 2017–2026): ML (corrección sobre persistencia amortiguada) gana a +1 d en los 6
   sectores (17–27 %) y en Weddell hasta +14 d; en el resto gana la persistencia amortiguada y es la que se publica.
-- Nivel del mar (UHSLC 2017–, ERA5, IOC, Open-Meteo; niveles y presión respecto a su mediana/media de 30 días):
-  MAE ML Faraday 3,3 cm, Ushuaia 6,8, Stanley 4,8, Deseado 8,7 (gana a la mejor referencia 2–25 %); Base Prat
-  bloqueada por calidad (38 % horas válidas, saltos de datum). Selección del método por hora de antelación.
+- Nivel del mar (UHSLC, ERA5, IOC, Open-Meteo): referencia y filtro de picos causales, con rezagos de viento
+  alineados entre evaluación y operación. Las cifras anteriores se retiraron hasta verificar el recálculo.
+  Base Prat sigue bloqueada por calidad.
 - Cámaras: 4/4 detecciones COCO de «barco» en la primera muestra fueron falsos positivos (icebergs en Palmer, tanque en
   McMurdo) → se publican como candidatos sin validar y se marcan objetos fijos por persistencia. Nunca personas.
   Webcams sin licencia de republicación verificada: solo métricas, hora, SHA-256 y enlace.
 - Medios: iNaturalist y Commons (CC0/CC BY/CC BY-SA); Flickr con secreto `FLICKR_API_KEY`. Bug corregido antes de
-  publicar: el filtro dejaba pasar CC BY-NC. Instagram/Facebook/X/TikTok excluidos (términos y privacidad).
+  publicar: el filtro dejaba pasar CC BY-NC. Instagram/Facebook/X/TikTok excluidos del catálogo público.
 - `CameraWall.tsx` mostraba telemetría escrita a mano (temperatura, viento, hielo, profundidad) en 16 cámaras y
   valores de respaldo inventados: eliminados (ahora «—»). Sus licencias declaradas y `live_webcams.geojson` /
   `research_vessel_webcams.geojson` (activos de pb124-pages) siguen sin verificar: pendiente.
@@ -273,3 +273,5 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 - [Claude Code | 2026-12-09 01:18 UTC | fix/olea-audit-mapped-earth-physics | fluid-migration-engine.ts, OneOceanCanvas.tsx, test-fluid-migration-engine.mjs, services/backend/app/services/*, services/backend/tests/{test_geophysics_ml.py,make_geophysics_fixtures.py}, scripts/{run_khalifa_pipeline,run_ku_nasa_calibration,build_ku_derived_predictors,prithvi_antarctic_check,download_geophysics,run_ku_block_cv_2deg,build_spilhaus_context}.py, scripts/EJECUTAR_KHALIFA_NASA.bat, ci.yml, .gitignore, .gitattributes, docs/OLEA_REPOS_EXTERNOS_2026-12.md | revisar checks del PR, fusionar y verificar la animación en producción; después, decidir si republicar science/ku_validation.json con A2 (registro SHA).] Base 8d854f0c. 35 pruebas backend, typecheck, lint sin errores, build y build:pages, 28 productos, 18 activos Quantarctica, 9 capas polares + hashes, check-fluid-migrations y check-globe-multispecies en 1280×800 y 390×844.
 
 - [Claude Code | 2026-12-09 | feat/ocean-forecast-ml-cameras | services/backend/app/ocean/*, scripts/run_ocean_forecasts.py, .github/workflows/ocean-forecasts.yml, ci.yml, requirements-ocean.txt, tests/test_ocean.py, OceanForecastPage.tsx, App.tsx, MenuSheet.tsx, CameraWall.tsx, check-ocean-forecast.local.mjs, docs/OLEA_PRONOSTICO_OCEANICO_ML.md | tras fusionar #70 y este PR, lanzar ocean-forecasts.yml manualmente (workflow_dispatch) para la primera publicación y revisar /pronostico en producción; luego etiquetado de candidatos de cámaras y validar licencias de CameraWall.]
+
+- [Codex | 2026-12-09 03:25 UTC | feat/ocean-forecast-ml-cameras | ocean-forecasts.yml, OceanForecastPage.tsx, common.py, marine.py, sea_level.py, test_ocean.py, OLEA_PRONOSTICO_OCEANICO_ML.md, AGENT_SYNC_STATE.md | verificar CI del PR #71 y recalcular nivel del mar con cobertura ERA5 completa.] Correcciones sobre head 47b946db y base del PR cff768cd. Verificados 61 tests backend, build web, 28 productos, 9 mapas polares en navegador y 18 capas Quantarctica con los activos de Pages. Sin cambios a datos públicos. Análisis de Instagram pendiente de una sesión autorizada en el entorno seguro de Meta.

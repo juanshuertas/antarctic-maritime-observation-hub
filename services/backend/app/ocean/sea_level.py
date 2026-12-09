@@ -211,6 +211,15 @@ def trailing_mean(values: np.ndarray, window: int = BASE_DAYS * 24, min_count: i
     return np.where(n >= min_count, out, np.nan)
 
 
+def wind_history(target_hours: np.ndarray, hours: np.ndarray, values: np.ndarray) -> np.ndarray:
+    """Mean wind component at t, t−3, t−6 and t−9 hours."""
+    samples = np.stack([_align(target_hours - lag, hours, values) for lag in range(0, 12, 3)])
+    valid = np.isfinite(samples)
+    counts = valid.sum(axis=0)
+    return np.divide(np.where(valid, samples, 0).sum(axis=0), counts,
+                     out=np.full(len(target_hours), np.nan), where=counts > 0)
+
+
 def build_samples(hour: np.ndarray, resid: np.ndarray, mslp: np.ndarray, u: np.ndarray, v: np.ndarray,
                   origins: np.ndarray, leads: np.ndarray, p_base: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Rows (origin, lead) -> features, target, and the persistence/IB terms needed by baselines."""
@@ -222,8 +231,8 @@ def build_samples(hour: np.ndarray, resid: np.ndarray, mslp: np.ndarray, u: np.n
     o, lead, t = o[ok], lead[ok], t[ok]
     r0 = np.nanmean(np.stack([resid[np.clip(o - k, 0, n - 1)] for k in range(3)]), axis=0)
     doy = ((hour[t] // 24) % 365.25) / 365.25 * 2 * np.pi
-    u_prev = np.nanmean(np.stack([u[np.clip(t - k, 0, n - 1)] for k in range(0, 12, 3)]), axis=0)
-    v_prev = np.nanmean(np.stack([v[np.clip(t - k, 0, n - 1)] for k in range(0, 12, 3)]), axis=0)
+    u_prev = wind_history(hour[t], hour, u)
+    v_prev = wind_history(hour[t], hour, v)
     # Pressure is measured against its own trailing 30-day mean at the origin, like sea level.
     X = np.column_stack([lead, r0, mslp[t] - p_base[o], mslp[o] - p_base[o], mslp[t] - mslp[o], u[t], v[t],
                          u_prev, v_prev, np.sin(doy), np.cos(doy)])
@@ -241,7 +250,7 @@ def _model():
 
 
 def trailing_median(hour: np.ndarray, values: np.ndarray, days: int = BASE_DAYS, min_days: int = 20) -> np.ndarray:
-    """Median of the previous ``days`` daily medians (inclusive), mapped back to each hour.
+    """Median of the previous ``days`` completed daily medians, mapped back to each hour.
 
     Fast-delivery and IOC data carry datum steps after sensor changes (Base Prat: ~25 cm). Measuring
     every level against this trailing baseline removes the steps and matches what can be computed
@@ -261,25 +270,26 @@ def trailing_median(hour: np.ndarray, values: np.ndarray, days: int = BASE_DAYS,
                 daily[int(chunk_d[0])] = np.median(chunk_v)
     base = np.full(ndays, np.nan)
     for i in range(ndays):
-        win = daily[max(0, i - days + 1):i + 1]
+        win = daily[max(0, i - days):i]
         if np.isfinite(win).sum() >= min_days:
             base[i] = np.nanmedian(win)
     return base[(day - d0).astype(int)]
 
 
 def despike(values: np.ndarray, window: int = 25, k: float = 6.0) -> np.ndarray:
-    """NaN-out isolated spikes: more than k robust sigmas from a running median."""
+    """Flag spikes using only the previous hourly values and their local robust scale."""
     out = values.copy()
     finite = np.isfinite(values)
-    if finite.sum() < window:
-        return out
     from numpy.lib.stride_tricks import sliding_window_view
 
-    padded = np.pad(values, window // 2, constant_values=np.nan)
-    med = np.nanmedian(sliding_window_view(padded, window), axis=1)
-    dev = np.abs(values - med)
-    mad = np.nanmedian(dev[finite]) or 1e-3
-    out[dev > k * 1.4826 * mad] = np.nan
+    padded = np.pad(values, (window, 0), constant_values=np.nan)
+    history = sliding_window_view(padded, window)[:-1]
+    eligible = finite & (np.isfinite(history).sum(axis=1) >= window // 2 + 1)
+    recent = history[eligible]
+    med = np.nanmedian(recent, axis=1)
+    mad = np.nanmedian(np.abs(recent - med[:, None]), axis=1)
+    out[eligible] = np.where(np.abs(values[eligible] - med) > k * 1.4826 * np.maximum(mad, 1e-3),
+                             np.nan, values[eligible])
     return out
 
 
@@ -305,7 +315,9 @@ def train_and_evaluate(gauge: Gauge, uhslc_text: str, era5: dict[str, np.ndarray
     origins = np.arange(3, len(grid) - 1, ORIGIN_STEP_H)
     p_base = trailing_mean(mslp)
     X, y, aux = build_samples(grid, resid, mslp, u, v, origins, LEADS, p_base)
-    origin_hour = np.repeat(grid[origins], len(LEADS))[:len(y)]
+    origin_index = np.repeat(origins, len(LEADS))
+    target_index = origin_index + np.tile(LEADS, len(origins))
+    origin_hour = grid[origin_index[target_index < len(grid)]]
     valid = np.isfinite(X).all(axis=1) & np.isfinite(y)
     train = valid & (origin_hour < test_h - 72)
     test = valid & (origin_hour >= test_h)
@@ -388,14 +400,14 @@ def operational_forecast(gauge: Gauge, trained: dict[str, Any], ioc_payload: lis
     p_base_now = float(np.nanmean(past)) if np.isfinite(past).sum() >= 20 * 24 else np.nan
     u = _align(future, met["hour"], met["u"])
     v = _align(future, met["hour"], met["v"])
+    u_prev = wind_history(future, met["hour"], met["u"])
+    v_prev = wind_history(future, met["hour"], met["v"])
     rows = []
     needs_r0 = {"ml", "persistence", "persistence_plus_barometer"}
     used: set[str] = set()
     for i, h in enumerate(future):
         lead = i + 1
         key = str(int(min(LEADS, key=lambda L: abs(L - lead))))
-        u_prev = np.nanmean(u[max(0, i - 9):i + 1:3])
-        v_prev = np.nanmean(v[max(0, i - 9):i + 1:3])
         doy = ((h // 24) % 365.25) / 365.25 * 2 * np.pi
         have_met = bool(np.isfinite([mslp[0], mslp[i + 1], u[i], v[i], p_base_now]).all())
         options = [m for m in trained["per_lead"]
@@ -403,7 +415,7 @@ def operational_forecast(gauge: Gauge, trained: dict[str, Any], ioc_payload: lis
         method = min(options, key=lambda m: trained["per_lead"][m][key])
         if method == "ml":
             x = np.array([[lead, r0, mslp[i + 1] - p_base_now, mslp[0] - p_base_now, mslp[i + 1] - mslp[0], u[i], v[i],
-                           u_prev, v_prev, np.sin(doy), np.cos(doy)]])
+                           u_prev[i], v_prev[i], np.sin(doy), np.cos(doy)]])
             r = float(trained["final_model"].predict(x)[0])
         elif method == "persistence_plus_barometer":
             r = r0 + IB_M_PER_HPA * (mslp[i + 1] - mslp[0])

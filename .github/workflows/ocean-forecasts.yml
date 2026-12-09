@@ -60,15 +60,21 @@ jobs:
           key: ocean-cache-${{ github.run_id }}
           restore-keys: ocean-cache-
       - name: Run ${{ steps.pick.outputs.jobs }}
+        id: forecast
         env:
           FLICKR_API_KEY: ${{ secrets.FLICKR_API_KEY }}
         run: python scripts/run_ocean_forecasts.py --out pages/olea/data/live/ocean --cache .cache/ocean --jobs "${{ steps.pick.outputs.jobs }}"
       - name: Publish dated products
+        if: ${{ !cancelled() && (steps.forecast.outcome == 'success' || steps.forecast.outcome == 'failure') }}
         working-directory: pages
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if [[ ! -f olea/data/live/ocean/index.json ]]; then exit 0; fi
           git add -A olea/data/live/ocean
+          if [[ "${{ steps.forecast.outcome }}" == failure ]] && git diff --cached --quiet -- olea/data/live/ocean/index.json; then
+            exit 0
+          fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "data: OLEA ocean ${{ steps.pick.outputs.jobs }}"
           for i in 1 2 3; do git push origin HEAD:pb124-pages && exit 0; git pull --rebase origin pb124-pages; done

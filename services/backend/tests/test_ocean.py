@@ -6,12 +6,13 @@ machinery can be checked without network access.
 from __future__ import annotations
 
 import json
+from urllib.error import HTTPError
 from datetime import date, datetime, timedelta, timezone
 
 import numpy as np
 import pytest
 
-from app.ocean import cameras, marine, open_media, sea_level
+from app.ocean import cameras, common, marine, open_media, sea_level
 from app.ocean import sea_ice
 
 sklearn = pytest.importorskip("sklearn")
@@ -109,7 +110,8 @@ def test_wmo_scales():
     assert marine.beaufort(33.9) == 7 and marine.beaufort(34) == 8 and marine.beaufort(70) == 12
 
 
-def test_drake_route_distance_and_windows_with_stub_api():
+@pytest.mark.parametrize("missing_wind", [False, True])
+def test_drake_route_distance_and_windows_with_stub_api(missing_wind):
     route = marine._great_circle(marine.USHUAIA, marine.FILDES, 12)
     assert 500 < marine.route_distance_nm(route) < 560
     now = datetime(2026, 12, 9, 1, 0, tzinfo=timezone.utc)
@@ -119,12 +121,49 @@ def test_drake_route_distance_and_windows_with_stub_api():
         n = len(params["latitude"].split(","))
         var = params["hourly"]
         value = 3.0 if var == "wave_height" else 25.0
-        return json.dumps([{"hourly": {"time": times, var: [value] * len(times)}} for _ in range(n)]).encode()
+        payload = [{"hourly": {"time": times, var: [value] * len(times)}} for _ in range(n)]
+        if missing_wind and var == "wind_speed_10m":
+            payload[0]["hourly"][var][5] = None
+        return json.dumps(payload).encode()
 
     result = marine.drake_windows(now, getter)
     assert result["windows"] and result["windows"][0]["depart_utc"] == "2026-12-09T06:00:00Z"
     w = result["windows"][0]
-    assert w["max_hs_m"] == 3.0 and w["wmo_sea_state"] == 5 and w["beaufort"] == 6
+    assert w["complete"] is not missing_wind
+    if missing_wind:
+        assert w["max_hs_m"] is None and w["max_wind_kn"] is None
+        assert result["windows"][1]["complete"]
+    else:
+        assert w["max_hs_m"] == 3.0 and w["wmo_sea_state"] == 5 and w["beaufort"] == 6
+
+
+def test_http_failure_omits_request_query(monkeypatch):
+    def reject(request, **kwargs):
+        raise HTTPError(request.full_url, 403, request.full_url, None, None)
+
+    monkeypatch.setattr(common, "urlopen", reject)
+    with pytest.raises(RuntimeError, match=r"^GET failed: example\.org \(HTTP 403\)$"):
+        common.http_get("https://example.org/rest", {"api_key": "test-only"})
+
+
+def test_sea_level_preprocessing_is_independent_of_future_observations():
+    hours = np.arange(24 * 5)
+    level = np.sin(hours * np.pi / 6)
+    cutoff = 24 * 3 + 12
+    modified = level.copy()
+    modified[cutoff:] += 100
+    for raw in (level[:cutoff], modified):
+        clean = sea_level.despike(raw)
+        baseline = sea_level.trailing_median(hours[:len(raw)], clean, days=2, min_days=1)
+        expected = sea_level.trailing_median(hours, sea_level.despike(level), days=2, min_days=1)
+        np.testing.assert_allclose(baseline[:cutoff], expected[:cutoff])
+
+
+def test_wind_history_uses_exact_lags_and_includes_hours_before_forecast_origin():
+    hours = np.arange(100, 120)
+    wind = (hours - 100).astype(float)
+    np.testing.assert_allclose(sea_level.wind_history(np.array([110, 111, 112]), hours, wind),
+                               [5.5, 6.5, 7.5])
 
 
 # ----------------------------------------------------------------------------- cameras

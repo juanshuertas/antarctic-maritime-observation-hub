@@ -39,21 +39,11 @@ por eso el modelo aprende la corrección. Cobertura de la banda del 80 % en 2021
 
 ### Nivel del mar (prueba desde 2024-01-01; tiempo de ERA5 como pronóstico perfecto)
 
-Niveles respecto a la mediana de los últimos 30 días del mareógrafo (absorbe los saltos de datum de
-los datos sin control de calidad). Error medio absoluto en cm, 1–72 h:
-
-| Mareógrafo | ML | Solo marea | Barómetro invertido | Persistencia + barómetro | ML vs mejor referencia |
-|---|---|---|---|---|---|
-| Faraday / Vernadsky | **3,3** | 10,4 | 4,5 | 3,5 | +6,6 % |
-| Ushuaia | **6,8** | 13,3 | 8,2 | 7,4 | +8,7 % |
-| Port Stanley | **4,8** | 9,7 | 5,9 | 5,0 | +2,4 % |
-| Puerto Deseado | **8,7** | 12,6 | 11,7 | 14,7 | +25,3 % |
-| Base Prat | — | 32 | — | — | bloqueado por calidad |
-
-En las primeras horas gana persistencia + barómetro (en Faraday 1,5 cm a 1 h frente a 2,3 cm del ML) y
-el producto la usa; el ML gana desde ~15–25 h. Base Prat no pasa la compuerta de calidad (38 % de horas
-válidas, saltos de datum de ~25 cm tras cambios de sensor, error de la marea sola 32 cm): solo se
-muestra el motivo. Los errores en vivo serán mayores porque el pronóstico meteorológico no es perfecto.
+La referencia del mareógrafo usa las medianas de los días completos de los últimos 30 días.
+El filtro de picos usa únicamente observaciones anteriores. La evaluación y la operación
+usan las mismas horas de viento para el cálculo de los rezagos. Las cifras de error de la
+versión anterior quedan retiradas hasta verificar el recálculo. ERA5 sigue siendo un
+reanálisis. Base Prat permanece bloqueada por calidad (38 % de horas válidas y saltos de datum).
 
 ### Cámaras: lo que salió mal y cómo se corrigió
 
@@ -92,6 +82,7 @@ lugar en ≥4 fotogramas distintos, y nunca se cuentan personas.
 
 - La navegación es salida de modelos públicos; no sustituye METAREA VI ni los partes oficiales.
 - Las webcams verificadas no publican licencia de republicación: OLEA guarda métricas, hora, SHA-256 y enlace, no la imagen.
-- Solo fotos CC0 / dominio público / CC BY / CC BY-SA, con su atribución. Instagram, Facebook, X y TikTok
-  no se usan: sus términos prohíben la recolección automática y mezclan personas privadas.
+- Solo fotos CC0 / dominio público / CC BY / CC BY-SA, con su atribución. El catálogo público excluye Instagram, Facebook, X y TikTok.
+- Cualquier análisis de imágenes de Instagram para ML se realiza dentro del entorno seguro autorizado
+  de Meta. Solo se exportan resultados agregados aprobados, como conteos, tablas y figuras.
 - Nunca se detectan ni cuentan personas.

@@ -155,8 +155,13 @@ def drake_windows(now: datetime, getter: Callable[..., bytes] = http_get, knots:
     route = _great_circle(USHUAIA, FILDES, 12)
     marine = _fetch(MARINE_URL, route, ("wave_height",), {}, getter)
     wind = _fetch(WEATHER_URL, route, ("wind_speed_10m",), {"wind_speed_unit": "kn"}, getter)
-    times = [datetime.fromisoformat(t).replace(tzinfo=timezone.utc) for t in marine[0]["hourly"]["time"]]
-    index = {t: i for i, t in enumerate(times)}
+    def by_time(payload, variable):
+        hourly = payload["hourly"]
+        return {datetime.fromisoformat(t).replace(tzinfo=timezone.utc): value
+                for t, value in zip(hourly["time"], hourly[variable])}
+
+    waves = [by_time(payload, "wave_height") for payload in marine]
+    winds = [by_time(payload, "wind_speed_10m") for payload in wind]
     legs = [0.0]
     for k in range(1, len(route)):
         legs.append(legs[-1] + route_distance_nm(route[k - 1:k + 1]))
@@ -170,22 +175,19 @@ def drake_windows(now: datetime, getter: Callable[..., bytes] = http_get, knots:
         complete = True
         for k, nm in enumerate(legs):
             t = depart + timedelta(hours=round(nm / knots))
-            i = index.get(t)
-            if i is None:
+            hs = waves[k].get(t)
+            wkn = winds[k].get(t)
+            if hs is None or wkn is None:
                 complete = False
+                worst_hs = worst_wind = None
                 break
-            hs = marine[k]["hourly"]["wave_height"][i]
-            wkn = wind[k]["hourly"]["wind_speed_10m"][i]
-            if hs is not None:
-                worst_hs = hs if worst_hs is None else max(worst_hs, hs)
-            if wkn is not None:
-                worst_wind = wkn if worst_wind is None else max(worst_wind, wkn)
-        if not complete:
-            break
+            worst_hs = hs if worst_hs is None else max(worst_hs, hs)
+            worst_wind = wkn if worst_wind is None else max(worst_wind, wkn)
         state = sea_state(worst_hs)
         windows.append({
             "depart_utc": iso(depart),
             "arrive_utc": iso(depart + timedelta(hours=round(total_nm / knots))),
+            "complete": complete,
             "max_hs_m": _round(worst_hs), "max_wind_kn": _round(worst_wind, 0),
             "wmo_sea_state": state[0] if state else None, "wmo_sea_state_es": state[1] if state else None,
             "beaufort": beaufort(worst_wind),

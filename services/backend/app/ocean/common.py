@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
 USER_AGENT = "OLEA-ocean-forecast/1.0 (+https://github.com/juanshuertas/antarctic-maritime-observation-hub)"
@@ -43,7 +43,8 @@ def http_get(url: str, params: dict[str, Any] | None = None, *, timeout: int = 6
         except (URLError, TimeoutError, ConnectionError) as exc:
             last = exc
         time.sleep(backoff * (attempt + 1))
-    raise RuntimeError(f"GET failed: {url[:160]} ({last})")
+    reason = f"HTTP {last.code}" if isinstance(last, HTTPError) else type(last).__name__
+    raise RuntimeError(f"GET failed: {urlsplit(url).hostname} ({reason})") from None
 
 
 def http_json(url: str, params: dict[str, Any] | None = None, **kwargs: Any) -> Any:

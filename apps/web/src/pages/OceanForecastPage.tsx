@@ -97,7 +97,7 @@ export default function OceanForecastPage() {
   const nav = d['navigation_forecast.json'], grid = d['navigation_grid.json'], sl = d['sea_level_forecast.json'];
   const ice = d['sea_ice_forecast.json'], cams = d['cameras.json'], media = d['open_media.json'], index = d['index.json'];
   const loading = Object.keys(d).length === 0;
-  const openWindows = useMemo(() => (nav?.drake?.windows ?? []).filter((w: Json) => (w.max_hs_m ?? 99) < 4 && (w.max_wind_kn ?? 99) < 34), [nav]);
+  const openWindows = useMemo(() => (nav?.drake?.windows ?? []).filter((w: Json) => w.complete === true && (w.max_hs_m ?? 99) < 4 && (w.max_wind_kn ?? 99) < 34), [nav]);
 
   return <main className="mx-auto max-w-5xl space-y-5 p-4 text-slate-200" data-testid="ocean-forecast-page">
     <header className="space-y-1">
@@ -114,7 +114,7 @@ export default function OceanForecastPage() {
         <div className="overflow-x-auto"><table className="w-full text-sm" data-testid="drake-windows">
           <thead><tr className="text-left text-slate-400"><th>Salida</th><th>Llegada</th><th>Hs máx.</th><th>Mar</th><th>Viento máx.</th><th>Beaufort</th></tr></thead>
           <tbody>{nav.drake.windows.map((w: Json) => <tr key={w.depart_utc} className={(w.max_hs_m ?? 0) >= 6 || (w.max_wind_kn ?? 0) >= 34 ? 'text-orange-300' : ''}>
-            <td>{when(w.depart_utc)}</td><td>{when(w.arrive_utc)}</td><td>{fmt(w.max_hs_m)} m</td><td>{w.wmo_sea_state} · {w.wmo_sea_state_es}</td><td>{fmt(w.max_wind_kn, 0)} kn</td><td>{w.beaufort}</td></tr>)}</tbody>
+            <td>{when(w.depart_utc)}</td><td>{when(w.arrive_utc)}</td>{w.complete !== true ? <td colSpan={4}>Cobertura sin confirmar</td> : <><td>{fmt(w.max_hs_m)} m</td><td>{w.wmo_sea_state} · {w.wmo_sea_state_es}</td><td>{fmt(w.max_wind_kn, 0)} kn</td><td>{w.beaufort}</td></>}</tr>)}</tbody>
         </table></div>
         {grid && <div className="grid gap-3 md:grid-cols-2">
           <div><WaveMap grid={grid} step={step} />
