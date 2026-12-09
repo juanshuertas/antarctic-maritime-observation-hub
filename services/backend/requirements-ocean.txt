@@ -1,0 +1,9 @@
+# OLEA ocean forecasts and monitors (scripts/run_ocean_forecasts.py, .github/workflows/ocean-forecasts.yml).
+# The FastAPI backend does not need these. torch/torchvision (CPU) for vessel candidates are installed
+# separately in the workflow from the PyTorch CPU index; without them detection reports "unavailable".
+numpy>=1.24,<2
+scipy>=1.11
+scikit-learn>=1.3
+openpyxl>=3.1
+utide>=0.3
+pillow>=10

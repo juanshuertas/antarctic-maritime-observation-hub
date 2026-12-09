@@ -6,10 +6,89 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 
 ## Rama activa
 
-- Rama de trabajo: `fix/olea-audit-mapped-earth-physics` (PR a `main`).
-- Base: `main` @ `8d854f0c` (PR #59 fusionado: gemelo polar + corredores multiespecie).
+- Rama de trabajo: `feat/telemetry-anomaly-lstm` (desde `main` @ `0e2105fc`, que incluye el PR #75).
 - Producción: https://juanshuertas.github.io/antarctic-maritime-observation-hub/olea/observatory/?z=1.63&c=-74.992%2C29.709
-- Misión actual: auditoría + física de Mapped Earth en los corredores multiespecie + pipeline KU versionado (ver bloque del 9 dic).
+- Misión actual: detector LSTM de anomalías (telemanom, NASA JPL) validado con SMAP/MSL y aplicado al nivel del mar
+  de los 5 mareógrafos, con capa en el mapa. Siguen vigentes el pronóstico oceánico y la física del agua.
+
+## Anomalías LSTM de nivel del mar (9 dic 2026)
+
+- Código: `services/backend/app/ocean/anomaly.py` (LSTM 2×80, dropout 0,3, EWMA, umbral no paramétrico, poda p=0,13),
+  `sea_level_anomaly.py`, job `anomalies` en `scripts/run_ocean_forecasts.py` y `ocean-forecasts.yml` (cron 07:37 UTC,
+  torch CPU, timeout del workflow 45→90 min). Productos `live/ocean/sea_level_anomalies.{json,geojson}` con SHA-256 en
+  `index.json`. Pruebas `services/backend/tests/test_anomaly.py` (8; la del LSTM se omite sin torch).
+- Validación: `scripts/benchmark_telemanom.py` + `.github/workflows/telemanom-benchmark.yml` (20 fragmentos, en PR y
+  manual) sobre los 82 canales SMAP/MSL etiquetados por NASA JPL; espejo HF `appleparan/telemanom@2d22e106` con SHA-256
+  LFS por archivo y longitudes contra `labeled_anomalies.csv@2e6c5b6c` (SHA-256 `057ce2d6…`). Run 48383418554
+  (81 canales, 82 filas de etiquetas porque P-2 aparece dos veces): SMAP precisión 87,3 % / recall 79,7 % (artículo
+  85,5/85,5); MSL 69,6/44,4 (artículo 92,6/69,4); total 82,6/67,6 (artículo 87,5/80,0). Resultado en
+  `research/telemanom_benchmark/results.json`, SHA-256 `e8bf11cee5e1fb7c9304c7d3ede9ed9cd4ceed353ab0ea9a0b385b1919d8e363`.
+  Pendiente: entender por qué MSL rinde menos que en el artículo.
+- Primera corrida de nivel del mar (UHSLC hasta 2026-10-31; misma salida en dos corridas): Faraday 11 candidatos,
+  Prat 4 (salto de 1,22 m el 2026-06-09), Ushuaia 4, Stanley 1, Deseado 15. LSTM supera a la persistencia a 1 h en
+  Faraday (+3 %), Ushuaia (+20 %) y Deseado (+9 %); no en Prat (−33 %) ni Stanley (−9 %), y la ficha lo dice.
+  Sin etiquetas expertas: candidatos para revisión. Detalle en `docs/OLEA_PRONOSTICO_OCEANICO_ML.md`.
+- Mapa: `apps/web/src/lib/sea-level-anomaly-layer.ts` (Ambiente › Nivel del mar), ficha con jurisdicción real
+  (la genérica ponía «Tratado Antártico» a Puerto Deseado). Comprobación `apps/web/scripts/check-sea-level-anomalies.mjs`.
+- Hasta que el job corra en producción, la capa pedirá un archivo que aún no existe en Pages: lanzar
+  `ocean-forecasts.yml` con `jobs=anomalies` tras fusionar.
+
+## Física del agua en Spilhaus One Ocean (9 dic 2026)
+
+- Antes: la capa «Corrientes» eran 93 muestras puntuales de una instantánea (2026-11-28) extrapoladas en línea recta
+  24 h; a escala del mapa la deriva (~17 km) era invisible y se veían puntos fijos. No había campo ni advección.
+- Ahora: `scripts/build_spilhaus_currents.py` pide a Open-Meteo Marine la corriente superficial total de MeteoFrance SMOC
+  0,08° (euleriana + oleaje + marea) para UNA hora válida, en 4.987 puntos oceánicos (cada 2,5° al sur de 40° S, 3° hasta
+  66° N, 3×6° en el Ártico), con ritmo ≤400 coordenadas/min. Interpola (IDW, 6 vecinos, ≤450 km) a una malla Spilhaus
+  181×181 y calcula la velocidad proyectada midiendo el desplazamiento ESRI:54099 de un paso geodésico de 10 km.
+  Producto: `spilhaus_currents.json` (metadatos + las 4.865 muestras crudas) y `spilhaus_currents.bin` (int16, planos
+  vx, vy, u, v en mm/s), ambos en `scientific_products.json`. Hora válida 2026-12-09T15:00Z; 17.588 nodos con dato;
+  rapidez mediana 0,22 m/s, p95 0,61, máx 1,58. Requiere pyproj ≥3.8 (PROJ ≥9.6 trae Spilhaus); caché cruda en
+  `<OLEA_DATA>/ocean_cache/spilhaus_currents/<hora>/` (esta corrida quedó en la nube, no en `C:\AMOH\data`).
+- Web: `apps/web/src/lib/ocean-current-field.ts` (interpolación bilineal con costa, RK2 punto medio con subpasos,
+  partículas en arreglos planos que se renuevan al salir del agua o de la vista). `OneOceanCanvas.tsx`: 1.200–4.500
+  trazadores con estela por desvanecimiento, color por rapidez real (6 tramos), escala declarada «1 s ≈ N días de deriva»
+  (36 px/s para 0,3 m/s a cualquier zoom), líneas de corriente estáticas con `prefers-reduced-motion`, corriente al hacer
+  clic, leyenda con fuente y límites (no es pronóstico; muestreo 2,5–3° no resuelve remolinos). Respaldo: si falta el
+  campo vuelve a las 93 muestras.
+- Visual: nombres de océanos y paso Drake, rótulos con halo encima de las capas animadas, costa más legible, viñeta en
+  pantalla y relieve IBCSO al 85 %.
+- Comprobación física: en el paso Drake (50–60° S, 70–55° O) el flujo medio de las muestras va al este (u = 0,19 m/s,
+  Corriente Circumpolar); al clic en el Pacífico sur ecuatorial da 0,30 m/s hacia 278° (Corriente Ecuatorial del Sur).
+- Rendimiento (Chromium headless sin GPU): 1280×800 sin corrientes 43 fps, con trazadores 25 fps; 390×844 con trazadores 52 fps.
+- Pendiente: refrescar el campo (diario) desde `ocean-forecasts.yml` publicando en `live/` y que la web lo prefiera.
+
+## Piloto espacial de hielo
+
+- Origen: Sentinel-1 EW GRD HH+HV (15 escenas de ASF) y OSI-438 (25 km, inicio 2025-08-01). Referencia de persistencia con 2.642 celdas por plazo y MAE de 3,98 / 5,80 / 6,73 puntos porcentuales a 1 / 3 / 7 días. El JSON local registra los SHA-256 de los insumos.
+- Entornos de investigación externos al checkout y sin cambios en productos publicados.
+- Validación: 28 productos científicos, 61 pruebas de backend, compilación web y nueve mapas de calor con hashes correctos. El chequeo de Quantarctica conserva el fallo de base asociado al archivo de costa ausente.
+
+- Revisión sobre `81cbfd19`: instalación mínima, ejecución desde caché sin red y cruce por día UTC entre las fechas OSI-438 y los IDs de ASF. Corrida fresca y repetición offline con hashes y métricas idénticos. ASF devolvió 15 escenas en la ventana; 0 / 2 / 1 candidatas en las fechas de verificación a 1 / 3 / 7 días.
+- Verificación de la revisión: 28 productos científicos, 61 pruebas backend, build web y nueve capas polares con hashes en Edge. Las 18 capas Quantarctica se verificaron con una copia temporal que combina los activos de Pages `241ba4b1` y las isóbatas versionadas del checkout.
+
+## Pronóstico oceánico y monitoreo (9 dic 2026)
+
+- Código: `services/backend/app/ocean/` (`sea_ice`, `sea_level`, `marine`, `cameras`, `open_media`, `vision`, `common`);
+  ejecutable `scripts/run_ocean_forecasts.py`; workflow `.github/workflows/ocean-forecasts.yml` (cada 3 h navegación y
+  cámaras, cada 6 h nivel del mar y medios, diario hielo) que publica en `pb124-pages:olea/data/live/ocean/` con
+  `index.json` (SHA-256 por producto). Página `/pronostico` (`OceanForecastPage.tsx`), enlazada desde el menú.
+- Documento: `docs/OLEA_PRONOSTICO_OCEANICO_ML.md` (resultados medidos, datos que faltan, repos).
+- Hielo (NSIDC G02135 v4, prueba 2017–2026): ML (corrección sobre persistencia amortiguada) gana a +1 d en los 6
+  sectores (17–27 %) y en Weddell hasta +14 d; en el resto gana la persistencia amortiguada y es la que se publica.
+- Nivel del mar (UHSLC, ERA5, IOC, Open-Meteo): referencia y filtro de picos causales, con rezagos de viento
+  alineados entre evaluación y operación. Las cifras anteriores se retiraron hasta verificar el recálculo.
+  Base Prat sigue bloqueada por calidad.
+- Cámaras: 4/4 detecciones COCO de «barco» en la primera muestra fueron falsos positivos (icebergs en Palmer, tanque en
+  McMurdo) → se publican como candidatos sin validar y se marcan objetos fijos por persistencia. Nunca personas.
+  Webcams sin licencia de republicación verificada: solo métricas, hora, SHA-256 y enlace.
+- Medios: iNaturalist y Commons (CC0/CC BY/CC BY-SA); Flickr con secreto `FLICKR_API_KEY`. Bug corregido antes de
+  publicar: el filtro dejaba pasar CC BY-NC. Instagram/Facebook/X/TikTok excluidos del catálogo público.
+- `CameraWall.tsx` mostraba telemetría escrita a mano (temperatura, viento, hielo, profundidad) en 16 cámaras y
+  valores de respaldo inventados: eliminados (ahora «—»). Sus licencias declaradas y `live_webcams.geojson` /
+  `research_vessel_webcams.geojson` (activos de pb124-pages) siguen sin verificar: pendiente.
+- Dependencias: `services/backend/requirements-ocean.txt` (numpy<2 por pandas 2.2.0); torch/torchvision CPU solo en el
+  workflow. CI de backend instala requirements-ocean.
 
 ## Auditoría y física Mapped Earth (9 dic 2026)
 
@@ -190,6 +269,7 @@ El ORCID fijo `0009-0004-8842-1820` (dígito de control inválido, 404 en pub.or
 
 Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PASO EXACTO]`
 
+- [Codex | 2026-12-09 03:45 | codex/antarctic-sea-ice-pilot | scripts de instalación y piloto espacial, docs/OLEA_PRONOSTICO_OCEANICO_ML.md, AGENT_SYNC_STATE.md | comprobar preprocesamiento de las escenas ASF y comparar pronósticos Copernicus archivados contra OSI-438]
 - [Claude (Cowork) | 2026-12-01 22:10 | codex/one-ocean-verified-closure | heatmaps 10–11, claims Art. IV, KU 150 km, RAATD, live-spatial-feeds, FieldFly | subir rama (sin credenciales en la sesión)]
 - [Claude (Cowork) | 2026-12-02 01:30 | codex/one-ocean-verified-closure | KU 2°×2°, corredores RAATD en Spilhaus, alertas AIS, Sentinel-2 STAC, FLIR/NVG + roster 250 km, World ID↔ORCID↔NFC, AGENTS.md/CLAUDE.md/AGENT_SYNC_STATE.md, scripts/sync_agents.ps1 | push de la rama, PR a main, merge, vigilar deploy-pages.yml y verificar producción]
 - [Claude (Cowork) | 2026-12-02 03:40 | codex/one-ocean-verified-closure | reconciliación con sesión de Codex (sin cambios de código: ya cubierto por `main` o nunca comiteado), ORCID editable en passport-data.ts/IdentityBinding.tsx, limpieza de basura sin trackear en la raíz del repo del usuario | rama ya subida a origin; abrir PR a main, fusionar y vigilar deploy-pages.yml]
@@ -251,3 +331,27 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 - [Codex | 2026-12-09 03:27 UTC | codex/meta-research-access | OLEA_SOLICITUD_ACCESO_META.md, AGENT_SYNC_STATE.md | revisar la propuesta y presentar la solicitud formal por el canal de Meta.] Base ace63036. Cambio documental sin código ni datos nuevos.
 
 - [Codex | 2026-12-09 03:54:58 UTC | codex/meta-research-access | docs/OLEA_SOLICITUD_ACCESO_META.md, AGENT_SYNC_STATE.md | revisar con la institución el periodo y área de estudio, presentar la solicitud y ejecutar el piloto cuando se autorice el acceso.] Sobre 1248c518. Adaptación documental del protocolo de Nascimento y Noernberg. Sin cambios de código ni de productos o hashes. Validados 28 productos científicos, build web, 9 mapas polares con SHA-256 y 35 casos backend. Quantarctica --check señala el recurso de Pages coastline ausente o cambiado.
+
+- [Codex | 2026-12-09 23:39 UTC | codex/meta-research-access | AGENT_SYNC_STATE.md | verificar los checks del PR #72 y revisar la solicitud con la institución.] Integración de main 555fdd70 en 36b17d49. Conservadas las entradas de ambas ramas. Verificados 41 productos, 9 mapas polares y sus SHA-256 en Pages, compilación web y backend en Python 3.11 (68 aprobadas, 1 omitida). Quantarctica sigue señalando el activo coastline de Pages. Sin cambios en código ni datos del PR.
+
+- [Claude Code | 2026-12-09 | feat/ocean-forecast-ml-cameras | services/backend/app/ocean/*, scripts/run_ocean_forecasts.py, .github/workflows/ocean-forecasts.yml, ci.yml, requirements-ocean.txt, tests/test_ocean.py, OceanForecastPage.tsx, App.tsx, MenuSheet.tsx, CameraWall.tsx, check-ocean-forecast.local.mjs, docs/OLEA_PRONOSTICO_OCEANICO_ML.md | tras fusionar #70 y este PR, lanzar ocean-forecasts.yml manualmente (workflow_dispatch) para la primera publicación y revisar /pronostico en producción; luego etiquetado de candidatos de cámaras y validar licencias de CameraWall.]
+
+- [Codex | 2026-12-09 03:25 UTC | feat/ocean-forecast-ml-cameras | ocean-forecasts.yml, OceanForecastPage.tsx, common.py, marine.py, sea_level.py, test_ocean.py, OLEA_PRONOSTICO_OCEANICO_ML.md, AGENT_SYNC_STATE.md | verificar CI del PR #71 y recalcular nivel del mar con cobertura ERA5 completa.] Correcciones sobre head 47b946db y base del PR cff768cd. Verificados 61 tests backend, build web, 28 productos, 9 mapas polares en navegador y 18 capas Quantarctica con los activos de Pages. Sin cambios a datos públicos. Análisis de Instagram pendiente de una sesión autorizada en el entorno seguro de Meta.
+
+- [Codex | 2026-12-09 03:57:30 UTC | codex/antarctic-sea-ice-pilot | scripts/run_sea_ice_spatial_pilot.py, scripts/setup_sea_ice_research.py, docs/OLEA_PRONOSTICO_OCEANICO_ML.md, AGENT_SYNC_STATE.md | Verificar los checks de GitHub del PR #74 sobre el nuevo commit.]
+
+- [Codex | 2026-12-09 14:52:23 UTC | codex/antarctic-sea-ice-pilot | build_polar_research_layers.py, polar_research_products, biblioteca del Observatorio, 11 GeoJSON, scientific_products.json, check-polar-research.mjs, OLEA_PRONOSTICO_OCEANICO_ML.md, AGENT_SYNC_STATE.md | Tras integrar el PR, verificar las 11 capas en Pages y conseguir pronósticos CryoCast para las fechas OSI-438 del piloto. ] Base 240ea2e9; SHA-256 del manifiesto 4a6dcf4b4f14cc063d320ce6b22ef2f9673b8283c77545bdf1f8e8e7ce2e3c48. Regeneración reproducible; 39 productos, 18 activos de Quantarctica con el árbol de Pages, 61 pruebas backend, build web, 9 mapas polares, 11 capas de investigación y 7 enlaces fijados verificados en Edge.
+
+- [Codex | 2026-12-09 17:17:37 UTC | codex/antarctic-sea-ice-pilot | scripts/{run_sea_ice_spatial_pilot,build_polar_research_layers}.py, apps/web/{src/hooks/useMapLayers.ts,src/lib/polar-research-layers.ts,scripts/check-polar-research.mjs}, docs/OLEA_PRONOSTICO_OCEANICO_ML.md, AGENT_SYNC_STATE.md | comprobar las 11 capas en Pages tras la integración del PR #74.] Correcciones sobre a68d3a83. Piloto offline con 2.642 pares por plazo y MAE de 3,98/5,80/6,73 pp. Manifiesto SHA-256 4a6dcf4b4f14cc063d320ce6b22ef2f9673b8283c77545bdf1f8e8e7ce2e3c48. Regeneración idéntica y conservación de los hashes al simular fallo de ASF o bloqueo durante el reemplazo. Backend 61 tests, build web, 39 productos, 9 mapas de calor, 11 capas de investigación y 7 enlaces verificados en Edge. Quantarctica 18 activos con el árbol de Pages, costa ausente en el checkout.
+
+- [Claude Code | 2026-12-09 15:40 UTC | feat/spilhaus-water-physics | scripts/build_spilhaus_currents.py, apps/web/src/lib/ocean-current-field.ts, apps/web/scripts/test-ocean-current-field.mjs, OneOceanCanvas.tsx, one-ocean.css, apps/web/package.json, ci.yml, public/data/science/{spilhaus_currents.json,spilhaus_currents.bin,scientific_products.json}, AGENT_SYNC_STATE.md, docs/OLEA_PRONOSTICO_OCEANICO_ML.md | revisar y fusionar el PR; luego añadir el refresco diario del campo SMOC a ocean-forecasts.yml.] Verificados validate_public_data (30 productos), Quantarctica (18), 61 tests backend, test:engine (+ corrientes), build web y check-polar-heatmaps local (9 capas).
+
+- [Codex | 2026-12-09 17:31:50 UTC | feat/spilhaus-water-physics | ocean-current-field.ts, OneOceanCanvas.tsx, test-ocean-current-field.mjs, AGENT_SYNC_STATE.md | revisar los checks del PR #75 antes de integrar.] Correcciones sobre c90dc34f (base del PR 2e41c252): RK2 rechaza extremos sin cobertura y la animación integra el tiempo visible con subpasos adicionales en fotogramas lentos. Regresiones de costa y avance a 10 FPS aprobadas. Verificados test:engine, 61 pruebas backend, build web, 30 productos científicos, 18 activos Quantarctica y 9 capas de calor con hashes en Edge local. Sin cambios a los datos ni a sus hashes.
+
+- [Codex | 2026-12-09 17:52:41 UTC | feat/spilhaus-water-physics | AGENT_SYNC_STATE.md, scientific_products.json | comprobar los checks de GitHub del PR #75 antes de integrar.] Merge de main 235434e9 sobre 2babb1d2. Conservados el piloto de hielo y el campo SMOC. Manifiesto SHA-256 2bda51b830a4cc8aad794d49b4d49d09f7c657592c1d5d9f7313362bbb18ea9f. Verificados 41 productos, 18 activos Quantarctica, 61 pruebas backend, test:engine, build web, 9 mapas polares y 11 capas de investigación en Edge local.
+
+- [Codex | 2026-12-09 | codex/olea-map-cleanup | MapPage.tsx, AutoLegend.tsx, LayerPanel.tsx (retirado), map-url-state.ts, test-map-url-state.mjs, apps/web/package.json | revisar y fusionar tras CI; verificar el enlace compartido en Pages] Base main 0e2105fc. Eliminado el panel sin referencias y retirados dos montajes inactivos del mapa; ambos paneles de análisis siguen disponibles en el Centro de Control. La leyenda emite una fila por ID semántico y el mapa conserva parámetros de enlaces al actualizar la cámara. Sin cambios de datos. Verificados build, lint sin errores, test:engine (incluye 4 regresiones de URL), 41 productos científicos, 18 activos Quantarctica, 9 mapas de calor y transición Spilhaus a Mercator en Chromium a 1280 y 390 px. Backend local no ejecutado: no se pudo instalar DuckDB 0.9.2 bajo Python 3.12; queda el job de CI con Python 3.11.
+
+- [Claude Code | 2026-12-09 19:20 UTC | feat/telemetry-anomaly-lstm | services/backend/app/ocean/{anomaly,sea_level_anomaly}.py, services/backend/tests/test_anomaly.py, scripts/{benchmark_telemanom,run_ocean_forecasts}.py, .github/workflows/{ocean-forecasts,telemanom-benchmark}.yml, apps/web/src/lib/{sea-level-anomaly-layer,olea-research-layer-registry,olea-canonical-layer-tree}.ts, apps/web/src/hooks/useMapLayers.ts, apps/web/scripts/check-sea-level-anomalies.mjs, docs/OLEA_PRONOSTICO_OCEANICO_ML.md, AGENT_SYNC_STATE.md | fusionar el PR #77; lanzar ocean-forecasts.yml con jobs=anomalies y correr check-sea-level-anomalies.mjs contra Pages.] Verificados validate_public_data (41 productos), pytest 63 ok / 6 skip, typecheck + build web, test:engine, check-polar-heatmaps (9 capas + hashes) y check-sea-level-anomalies en 1280×800 y 390×844 con los productos generados localmente. Quantarctica --check conserva el fallo previo de la costa ausente en el checkout. Ningún archivo de apps/web/public/data/ cambió.
+
+- [Codex | 2026-12-09 21:16:27 UTC | codex/olea-map-cleanup | AGENT_SYNC_STATE.md | comprobar CI del PR #76 y verificar el enlace compartido en Pages tras integrarlo.] Merge de main acef8744 sobre 4c073e55. Conservadas ambas entradas del historial. Sin cambios en los datos del PR. Manifiesto SHA-256 2bda51b830a4cc8aad794d49b4d49d09f7c657592c1d5d9f7313362bbb18ea9f. Verificados 41 productos científicos, 18 activos Quantarctica tras importar Pages, 9 capas polares y sus hashes en Edge, build web, lint sin errores, test:engine y backend en Python 3.11 (68 aprobadas, 1 omitida).

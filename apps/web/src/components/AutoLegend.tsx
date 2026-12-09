@@ -119,7 +119,7 @@ export default function AutoLegend({ activeLayers, className = '', onClose }: Au
 
   // Collect all active entries, prioritizing LAYER_SEMANTICS
   const activeIds = Object.entries(activeLayers)
-    .filter(([_, enabled]) => enabled)
+    .filter(([, enabled]) => enabled)
     .map(([id]) => id);
 
   interface MergedLegendItem {
@@ -134,8 +134,11 @@ export default function AutoLegend({ activeLayers, className = '', onClose }: Au
 
   const visibleEntries: MergedLegendItem[] = [];
 
+  const shown = new Set<string>();
   for (const id of activeIds) {
     const sem = getLayerSemantics(id);
+    const canonicalId = sem?.id ?? id;
+    if (shown.has(canonicalId)) continue;
     if (sem) {
       visibleEntries.push({
         id: sem.id,
@@ -159,6 +162,7 @@ export default function AutoLegend({ activeLayers, className = '', onClose }: Au
         ...leg,
       });
     }
+    if (sem || LEGEND_REGISTRY[id]) shown.add(canonicalId);
   }
 
   if (visibleEntries.length === 0 || isDismissed) return null;
