@@ -7,6 +7,10 @@ import {
   buildNavIndex, projectIndexed, buildFluidCorridor, seasonalVisibility, streakAt, streakTailDays, streakAlpha,
   streakPaleMix, advanceAnnualClock, paleColor, MAPPED_EARTH_STREAK, countByGuild, countBySpecies, type MultispeciesDoc, type FluidCorridor, type GuildCount, type SpeciesCount,
 } from '../lib/fluid-migration-engine';
+import {
+  parseCurrentField, sampleReal, simulatedSecondsPerSecond, CurrentParticles, CURRENT_SPEED_BINS, CURRENT_SPEED_COLORS,
+  type CurrentField, type CurrentFieldMeta,
+} from '../lib/ocean-current-field';
 
 type XY = [number, number];
 type Track = [string, number, number][];
@@ -21,6 +25,12 @@ const colors: Record<string,string> = { A:'#38BDF8', G:'#2DD4BF', C:'#F59E0B', D
 const regions: [string,number,number][] = [
   ['SOUTH AMERICA',-59,-16], ['NORTH AMERICA',-103,42], ['AFRICA',22,4], ['EUROPE',22,53],
   ['INDIA',79,22], ['ASIA',94,50], ['ALASKA',-151,64], ['ANTARCTICA',44,-82],
+];
+// Nombres de océanos (convención cartográfica de los mapas Spilhaus): [es, en, lon, lat].
+const oceanNames: [string,string,number,number][] = [
+  ['OCÉANO AUSTRAL','SOUTHERN OCEAN',-115,-62], ['OCÉANO AUSTRAL','SOUTHERN OCEAN',75,-58],
+  ['OCÉANO PACÍFICO','PACIFIC OCEAN',-135,-12], ['OCÉANO ATLÁNTICO','ATLANTIC OCEAN',-18,-22],
+  ['OCÉANO ÍNDICO','INDIAN OCEAN',78,-22], ['PASO DRAKE','DRAKE PASSAGE',-64,-58.5],
 ];
 const dayMs=86400000;
 const yearStart=Date.UTC(2001,0,1);
@@ -96,6 +106,8 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
   const [guildCounts,setGuildCounts]=useState<GuildCount[]>([]);
   const [speciesCounts,setSpeciesCounts]=useState<SpeciesCount[]>([]);
   const [faunaRiskCount,setFaunaRiskCount]=useState<number|null>(null);
+  const [currentMeta,setCurrentMeta]=useState<CurrentFieldMeta|null>(null);
+  const [flowDays,setFlowDays]=useState<number|null>(null);
   const breedingStocks=useRef<NonNullable<PolarScience["breeding_stocks"]>>({});
   const candidates=useRef<PolarScience["hypotheses"]>({});
   const observedDays=useRef<Record<string,Set<number>>>({});
@@ -194,6 +206,23 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
         stations=data.features.map((f:FieldPoint)=>({id:f.id,source:f.properties.source,point:project(nav,nodes,half,...f.geometry.coordinates)}));dirty=true;
       }).catch(()=>{});
       const labels=regions.map(([name,lon,lat])=>({name,point:project(nav,nodes,half,lon,lat)}));
+      const oceanLabels=oceanNames.map(([es,en,lon,lat])=>({name:english?en:es,point:project(nav,nodes,half,lon,lat)}));
+      // Campo de corrientes SMOC (scripts/build_spilhaus_currents.py). Opcional: si falta, la
+      // capa vuelve a las 93 muestras de one_ocean_canvas.json.
+      let currentField:CurrentField|null=null;
+      Promise.all([
+        get('spilhaus_currents.json').then(r=>r.json() as Promise<CurrentFieldMeta>),
+        get('spilhaus_currents.bin').then(r=>r.arrayBuffer()),
+      ]).then(([meta,buffer])=>{
+        if(abort.signal.aborted)return;
+        currentField=parseCurrentField(meta,buffer);setCurrentMeta(meta);
+        el.dataset.currentField=String(meta.sample_count);dirty=true;
+      }).catch(()=>{});
+      const trail=document.createElement('canvas');
+      const trailCtx=trail.getContext('2d')!;
+      let trailKey='';
+      let particles:CurrentParticles|null=null;
+      let shownDays=-1;
       // Continuous RAATD corridors: every daily fix, with long gaps (150–1000 km) densified along
       // the great circle and projected to ESRI:54099. Tracks without fixes south of 50 S are dashed.
       let corridorPaths:{id:string;sector:string;inferred:boolean;path:Path2D;end:XY}[]=[];
@@ -306,11 +335,15 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
             base.setTransform(dpr,0,0,dpr,0,0);base.fillStyle='#07182b';base.fillRect(0,0,w,h);
             const [left,top]=xy(-half,half);
             base.drawImage(img,left,top,2*half*scale,2*half*scale);
-            base.drawImage(relief,left,top,2*half*scale,2*half*scale);
+            base.globalAlpha=.85;base.drawImage(relief,left,top,2*half*scale,2*half*scale);base.globalAlpha=1;
             base.save();base.translate(w/2-center[0]*scale,h/2+center[1]*scale);base.scale(scale,-scale);
-            for(const {name,path} of lines){base.strokeStyle=name.includes('graticules')?'rgba(148,197,233,.08)':name.includes('ice')?'#86b6cc55':'rgba(56,189,248,.22)';base.lineWidth=(name.includes('graticules')?.6:1)/scale;base.stroke(path);}
+            for(const {name,path} of lines){base.strokeStyle=name.includes('graticules')?'rgba(148,197,233,.07)':name.includes('ice')?'#9cc7da66':'rgba(120,205,240,.38)';base.lineWidth=(name.includes('graticules')?.6:name.includes('coast')?1.1:1)/scale;base.stroke(path);}
             if(contours){base.strokeStyle='#b4efff99';base.lineWidth=.65/scale;base.stroke(depthLines);}
             base.restore();
+            // Viñeta en pantalla (no es dato): oscurece los bordes para que el océano central respire.
+            const vignette=base.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.hypot(w,h)*.62);
+            vignette.addColorStop(0,'rgba(3,10,18,0)');vignette.addColorStop(1,'rgba(3,10,18,.55)');
+            base.fillStyle=vignette;base.fillRect(0,0,w,h);
             if(z){
               // Connect measured grid neighbors, leaving unsampled areas open.
               const samples=atlas.terrain.samples;
@@ -470,15 +503,6 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
             const a=xy(ax,ay),b=xy(bx,by);c.strokeStyle=color;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();
             c.fillStyle=color;c.beginPath();c.arc(a[0]+(b[0]-a[0])*phase,a[1]+(b[1]-a[1])*phase,1.7,0,2*Math.PI);c.fill();
           }
-          c.save();
-          c.font='600 10px system-ui';c.textAlign='center';
-          const placed:XY[]=[];
-          for(const {name,point} of labels){
-            const [x,y]=xy(...point);
-            if(x<35||x>w-35||y<14||y>h-14||placed.some(([a,b])=>Math.abs(a-x)<75&&Math.abs(b-y)<15))continue;
-            placed.push([x,y]);c.fillStyle='#96b8c9';c.fillText(name,x,y);
-          }
-          c.restore();
           if(routes){
             // A seasonal illustration, independent of the observation timestamps.
             const progress=day<119?0:day<196?(day-119)/77:day<244?1:day<305?1-(day-244)/61:0;
@@ -497,7 +521,61 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
               c.restore();
             }
           }
-          if(flow){
+          if(!flow)trailKey='';
+          if(flow && currentField && w && h){
+            // Física del agua: trazadores advectados (RK2) por el campo SMOC congelado de una hora.
+            // Cada partícula vive 2–5 s de animación; la estela es el desvanecimiento del lienzo.
+            const field=currentField;
+            const bounds:[number,number,number,number]=[
+              Math.max(-half,center[0]-w/2/scale),Math.max(-half,center[1]-h/2/scale),
+              Math.min(half,center[0]+w/2/scale),Math.min(half,center[1]+h/2/scale),
+            ];
+            const rate=simulatedSecondsPerSecond(scale);
+            const rawDays=rate/86400, days=rawDays>=10?Math.round(rawDays):Math.round(rawDays*10)/10;
+            if(days!==shownDays){shownDays=days;setFlowDays(days);}
+            const viewKey=JSON.stringify([center,zoom,w,h,dpr,animate]);
+            if(viewKey!==trailKey){
+              trailKey=viewKey;trail.width=el.width;trail.height=el.height;
+              particles=new CurrentParticles(animate?Math.round(Math.min(4500,Math.max(1200,w*h/220))):1800);
+              particles.seed(field,bounds);
+              if(!animate){
+                // Sin movimiento: líneas de corriente estáticas de ~1,5 s de animación equivalente.
+                trailCtx.setTransform(dpr,0,0,dpr,0,0);trailCtx.lineCap='round';trailCtx.lineWidth=1.1;
+                const steps=16;
+                for(let s=0;s<steps;s++){
+                  particles.step(field,1.5/steps,rate,bounds,2/scale);
+                  const paths=CURRENT_SPEED_COLORS.map(()=>new Path2D());
+                  for(let k=0;k<particles.count;k++){
+                    if(!particles.alive[k]||particles.age[k]===0)continue;
+                    const [ax,ay]=xy(particles.px[k],particles.py[k]),[bx,by]=xy(particles.x[k],particles.y[k]);
+                    paths[particles.bin[k]].moveTo(ax,ay);paths[particles.bin[k]].lineTo(bx,by);
+                  }
+                  trailCtx.globalAlpha=.25+.65*s/steps;
+                  paths.forEach((path,b)=>{trailCtx.strokeStyle=CURRENT_SPEED_COLORS[b];trailCtx.stroke(path);});
+                }
+              }
+            }
+            if(animate && particles){
+              const dtAnim=delta/1000;
+              trailCtx.setTransform(1,0,0,1,0,0);
+              trailCtx.globalCompositeOperation='destination-in';
+              trailCtx.fillStyle=`rgba(0,0,0,${Math.pow(.9,dtAnim*60).toFixed(3)})`;
+              trailCtx.fillRect(0,0,trail.width,trail.height);
+              trailCtx.globalCompositeOperation='source-over';
+              particles.step(field,dtAnim,rate,bounds,2/scale);
+              const paths=CURRENT_SPEED_COLORS.map(()=>new Path2D());
+              for(let k=0;k<particles.count;k++){
+                if(!particles.alive[k]||(particles.px[k]===particles.x[k]&&particles.py[k]===particles.y[k]))continue;
+                const [ax,ay]=xy(particles.px[k],particles.py[k]),[bx,by]=xy(particles.x[k],particles.y[k]);
+                paths[particles.bin[k]].moveTo(ax,ay);paths[particles.bin[k]].lineTo(bx,by);
+              }
+              trailCtx.setTransform(dpr,0,0,dpr,0,0);trailCtx.lineCap='round';trailCtx.lineWidth=1.15;trailCtx.globalAlpha=.92;
+              paths.forEach((path,b)=>{trailCtx.strokeStyle=CURRENT_SPEED_COLORS[b];trailCtx.stroke(path);});
+            }
+            c.drawImage(trail,0,0,w,h);
+            el.dataset.currentParticles=String(particles?.count ?? 0);
+          }else if(flow){
+            // Respaldo sin campo SMOC: 93 muestras puntuales de one_ocean_canvas.json.
             // The projected endpoints encode a geodesic bearing with a 100 km reference length.
             // Integrate each frozen sample independently for up to 24 simulated hours.
             c.save();
@@ -532,6 +610,27 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
             c.restore();
             el.dataset.currentSamples=String(data.currents.length);
           }
+          // Rótulos encima de las capas animadas: océanos en cursiva espaciada, continentes en versalitas.
+          c.save();
+          c.textAlign='center';c.textBaseline='middle';
+          const placed:XY[]=[];
+          const halo=(text:string,x:number,y:number)=>{c.strokeText(text,x,y);c.fillText(text,x,y);};
+          c.lineJoin='round';c.strokeStyle='rgba(5,17,27,.75)';c.lineWidth=3;
+          c.font='italic 500 11px system-ui';(c as CanvasRenderingContext2D&{letterSpacing?:string}).letterSpacing='2.5px';
+          c.fillStyle='rgba(125,196,222,.62)';
+          for(const {name,point} of oceanLabels){
+            const [x,y]=xy(...point);
+            if(x<60||x>w-60||y<16||y>h-16||placed.some(([a,b])=>Math.abs(a-x)<140&&Math.abs(b-y)<18))continue;
+            placed.push([x,y]);halo(name,x,y);
+          }
+          c.font='600 10px system-ui';(c as CanvasRenderingContext2D&{letterSpacing?:string}).letterSpacing='1.5px';
+          c.fillStyle='#a9c6d4';
+          for(const {name,point} of labels){
+            const [x,y]=xy(...point);
+            if(x<35||x>w-35||y<14||y>h-14||placed.some(([a,b])=>Math.abs(a-x)<75&&Math.abs(b-y)<15))continue;
+            placed.push([x,y]);halo(name,x,y);
+          }
+          c.restore();
           for(const [id,points] of Object.entries(data.tracks)){
             if(track!=='*' && id!==track)continue;
             for(let i=1;i<points.length;i++){
@@ -552,7 +651,9 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
           const rect=el.getBoundingClientRect(),x=center[0]+(e.clientX-rect.left-w/2)/scale,y=center[1]-(e.clientY-rect.top-h/2)/scale;
           const geo=geography(nav,nodes,half,x,y);const result=inspectFields(science,fields,x,y,english,geo);
           const station=opts.current.field && stations.find(s=>Math.hypot(s.point[0]-x,s.point[1]-y)*scale<10);
-          setDetail(geo ? (station ? station.id+' · '+station.source+' · ' : '')+geo[1].toFixed(2)+'°, '+geo[0].toFixed(2)+'° · ESRI:54099 '+Math.round(x)+', '+Math.round(y)+' m · '+(result || (english?'Outside sampled coverage':'Fuera de la cobertura muestreada')):'');
+          const water=opts.current.flow && currentField ? sampleReal(currentField,x,y) : null;
+          const waterText=water ? (english?'Surface current ':'Corriente superficial ')+water.speed.toFixed(2).replace('.',english?'.':',')+' m/s '+(english?'toward ':'hacia ')+Math.round(water.toward)+'° · ' : '';
+          setDetail(geo ? (station ? station.id+' · '+station.source+' · ' : '')+geo[1].toFixed(2)+'°, '+geo[0].toFixed(2)+'° · ESRI:54099 '+Math.round(x)+', '+Math.round(y)+' m · '+waterText+(result || (english?'Outside sampled coverage':'Fuera de la cobertura muestreada')):'');
         } else save(); drag=null;
       };
       const cancel=()=>{drag=null;};
@@ -576,8 +677,15 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       {track && track!=='*' && <small className="block">{english?'Feeding sector hypothesis':'Hipótesis por sector de alimentación'} · {candidates.current[track]?.[0] ?? (english?'Undetermined':'Indeterminada')}</small>}
       {track && track!=='*' && <small className="block">{stockEvidence ? <a href={stockEvidence.source} target="_blank" rel="noreferrer">{english?'Published breeding stock':'Stock reproductivo publicado'} · {stockEvidence.stock}</a> : (english?'Breeding stock unverified':'Stock reproductivo sin verificar')}</small>}
       {candidates.current[track] && <small className="block">{candidates.current[track][1]}/{candidates.current[track][2]} · {english?'Net track bearing':'Rumbo neto observado'} {candidates.current[track][3] ?? '—'}°</small>}
-      <label className="block"><input type="checkbox" checked={flow} onChange={e=>setFlow(e.target.checked)}/> Open-Meteo · {english?'Currents':'Corrientes'} · 2026-11-28 UTC</label>
-      {flow && <small className="block">{english?'Passive drift over 24 simulated hours at each sampled velocity. Single snapshot, no forecast.':'Deriva pasiva de 24 horas simuladas a la velocidad de cada punto muestreado. Instantánea sin pronóstico.'}</small>}
+      <label className="block"><input type="checkbox" checked={flow} onChange={e=>setFlow(e.target.checked)}/> {currentMeta ? <>SMOC 0,08° · {english?'Currents':'Corrientes'} · {currentMeta.valid_time_utc.slice(0,10)} {currentMeta.valid_time_utc.slice(11,16)} UTC</> : <>Open-Meteo · {english?'Currents':'Corrientes'} · 2026-11-28 UTC</>}</label>
+      {flow && currentMeta && <div className="ocean-flow-legend" data-testid="current-legend">
+        <div className="ocean-flow-ramp" aria-hidden="true">{CURRENT_SPEED_COLORS.map(color=><span key={color} style={{background:color}}/>)}</div>
+        <div className="ocean-flow-ticks"><span>0</span>{CURRENT_SPEED_BINS.map(v=><span key={v}>{String(v).replace('.',english?'.':',')}</span>)}<span>m/s</span></div>
+        <small className="block">{english
+          ?`Total surface current (Eulerian + waves + tides) from MeteoFrance SMOC via Open-Meteo, ${currentMeta.sample_count.toLocaleString('en')} samples for one hour. Tracers follow that frozen field: 1 s of animation ≈ ${flowDays?.toLocaleString('en') ?? '—'} days of drift at this zoom. Not a drift forecast. Samples are 2.5–3° apart, so eddies and narrow boundary currents are not resolved, and swirls smaller than ~600 km may be sampling artefacts.`
+          :`Corriente superficial total (euleriana + oleaje + marea) del modelo SMOC de Météo-France vía Open-Meteo, ${currentMeta.sample_count.toLocaleString('es-CO')} muestras de una sola hora. Los trazadores siguen ese campo congelado: 1 s de animación ≈ ${flowDays?.toLocaleString('es-CO') ?? '—'} días de deriva a este zoom. No es un pronóstico de deriva. Las muestras están cada 2,5–3°: no resuelve remolinos ni corrientes de borde estrechas, y giros menores de ~600 km pueden ser efecto del muestreo.`}</small>
+      </div>}
+      {flow && !currentMeta && <small className="block">{english?'Passive drift over 24 simulated hours at each sampled velocity. Single snapshot, no forecast.':'Deriva pasiva de 24 horas simuladas a la velocidad de cada punto muestreado. Instantánea sin pronóstico.'}</small>}
       <label className="block"><input type="checkbox" checked={contours} onChange={e=>setContours(e.target.checked)}/> IBCSO v2 · {english?"Depth contours":"Isóbatas"} (500–4.000 m)</label>
       <label className="block py-2">IBCSO v2 · Z ×{z} <input type="range" min="0" max="100" value={z} onChange={e=>setZ(Number(e.target.value))}/></label>
       <label className="block"><input type="checkbox" checked={field} onChange={e=>setField(e.target.checked)}/> {english?'Field observations':'Observaciones de campo'}</label>
@@ -601,7 +709,7 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
         <small className="block">{english?'Mapped Earth-style motion: each dot moves by the real dates of its RAATD fixes (constant speed between daily fixes); tracks from different years share one annual cycle. The trail shows its own last days, not drift or currents.':'Movimiento al estilo Mapped Earth: cada punto avanza según las fechas reales de sus fijos RAATD (velocidad constante entre fijos diarios); recorridos de años distintos comparten un ciclo anual. La estela muestra sus propios últimos días, no deriva ni corrientes.'}</small>
       </div>}
       <button type="button" onClick={skip}>{english?'Skip to next week with observations':'Saltar a la próxima semana con observaciones'}</button>
-      <small className="block">Natural Earth · RAATD / Quantarctica · IBCSO v2</small>
+      <small className="block">Natural Earth · RAATD / Quantarctica · IBCSO v2{currentMeta ? ' · Open-Meteo / Copernicus Marine SMOC (CC BY 4.0)' : ''}</small>
     </details>
     <div className="ocean-glass ocean-clock">
       <div className="ocean-row"><button aria-label={playing?(english?'Pause':'Pausar'):(english?'Play':'Reproducir')} onClick={()=>setPlaying(!playing)}>{playing?'Ⅱ':'▶'}</button>

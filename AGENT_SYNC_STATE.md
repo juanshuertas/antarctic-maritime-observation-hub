@@ -6,9 +6,35 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 
 ## Rama activa
 
-- Rama de trabajo: `codex/antarctic-sea-ice-pilot`, base `main` @ `2e41c252` (PR #73 integrado).
+- Rama de trabajo: `feat/spilhaus-water-physics` (sincronizada con `main` @ `235434e9`, que incluye el PR #74).
 - Producción: https://juanshuertas.github.io/antarctic-maritime-observation-hub/olea/observatory/?z=1.63&c=-74.992%2C29.709
-- Misión actual: piloto espacial de hielo en Bellingshausen. El pronóstico sectorial y el monitoreo ingresaron con el PR #73.
+- Misión actual: física del agua en el mapa Spilhaus One Ocean (campo real de corrientes y trazadores advectados) y
+  mejora visual del mapa. Siguen vigentes el pronóstico oceánico y el monitoreo (bloque siguiente).
+
+## Física del agua en Spilhaus One Ocean (9 dic 2026)
+
+- Antes: la capa «Corrientes» eran 93 muestras puntuales de una instantánea (2026-11-28) extrapoladas en línea recta
+  24 h; a escala del mapa la deriva (~17 km) era invisible y se veían puntos fijos. No había campo ni advección.
+- Ahora: `scripts/build_spilhaus_currents.py` pide a Open-Meteo Marine la corriente superficial total de MeteoFrance SMOC
+  0,08° (euleriana + oleaje + marea) para UNA hora válida, en 4.987 puntos oceánicos (cada 2,5° al sur de 40° S, 3° hasta
+  66° N, 3×6° en el Ártico), con ritmo ≤400 coordenadas/min. Interpola (IDW, 6 vecinos, ≤450 km) a una malla Spilhaus
+  181×181 y calcula la velocidad proyectada midiendo el desplazamiento ESRI:54099 de un paso geodésico de 10 km.
+  Producto: `spilhaus_currents.json` (metadatos + las 4.865 muestras crudas) y `spilhaus_currents.bin` (int16, planos
+  vx, vy, u, v en mm/s), ambos en `scientific_products.json`. Hora válida 2026-12-09T15:00Z; 17.588 nodos con dato;
+  rapidez mediana 0,22 m/s, p95 0,61, máx 1,58. Requiere pyproj ≥3.8 (PROJ ≥9.6 trae Spilhaus); caché cruda en
+  `<OLEA_DATA>/ocean_cache/spilhaus_currents/<hora>/` (esta corrida quedó en la nube, no en `C:\AMOH\data`).
+- Web: `apps/web/src/lib/ocean-current-field.ts` (interpolación bilineal con costa, RK2 punto medio con subpasos,
+  partículas en arreglos planos que se renuevan al salir del agua o de la vista). `OneOceanCanvas.tsx`: 1.200–4.500
+  trazadores con estela por desvanecimiento, color por rapidez real (6 tramos), escala declarada «1 s ≈ N días de deriva»
+  (36 px/s para 0,3 m/s a cualquier zoom), líneas de corriente estáticas con `prefers-reduced-motion`, corriente al hacer
+  clic, leyenda con fuente y límites (no es pronóstico; muestreo 2,5–3° no resuelve remolinos). Respaldo: si falta el
+  campo vuelve a las 93 muestras.
+- Visual: nombres de océanos y paso Drake, rótulos con halo encima de las capas animadas, costa más legible, viñeta en
+  pantalla y relieve IBCSO al 85 %.
+- Comprobación física: en el paso Drake (50–60° S, 70–55° O) el flujo medio de las muestras va al este (u = 0,19 m/s,
+  Corriente Circumpolar); al clic en el Pacífico sur ecuatorial da 0,30 m/s hacia 278° (Corriente Ecuatorial del Sur).
+- Rendimiento (Chromium headless sin GPU): 1280×800 sin corrientes 43 fps, con trazadores 25 fps; 390×844 con trazadores 52 fps.
+- Pendiente: refrescar el campo (diario) desde `ocean-forecasts.yml` publicando en `live/` y que la web lo prefiera.
 
 ## Piloto espacial de hielo
 
@@ -289,3 +315,9 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 - [Codex | 2026-12-09 14:52:23 UTC | codex/antarctic-sea-ice-pilot | build_polar_research_layers.py, polar_research_products, biblioteca del Observatorio, 11 GeoJSON, scientific_products.json, check-polar-research.mjs, OLEA_PRONOSTICO_OCEANICO_ML.md, AGENT_SYNC_STATE.md | Tras integrar el PR, verificar las 11 capas en Pages y conseguir pronósticos CryoCast para las fechas OSI-438 del piloto. ] Base 240ea2e9; SHA-256 del manifiesto 4a6dcf4b4f14cc063d320ce6b22ef2f9673b8283c77545bdf1f8e8e7ce2e3c48. Regeneración reproducible; 39 productos, 18 activos de Quantarctica con el árbol de Pages, 61 pruebas backend, build web, 9 mapas polares, 11 capas de investigación y 7 enlaces fijados verificados en Edge.
 
 - [Codex | 2026-12-09 17:17:37 UTC | codex/antarctic-sea-ice-pilot | scripts/{run_sea_ice_spatial_pilot,build_polar_research_layers}.py, apps/web/{src/hooks/useMapLayers.ts,src/lib/polar-research-layers.ts,scripts/check-polar-research.mjs}, docs/OLEA_PRONOSTICO_OCEANICO_ML.md, AGENT_SYNC_STATE.md | comprobar las 11 capas en Pages tras la integración del PR #74.] Correcciones sobre a68d3a83. Piloto offline con 2.642 pares por plazo y MAE de 3,98/5,80/6,73 pp. Manifiesto SHA-256 4a6dcf4b4f14cc063d320ce6b22ef2f9673b8283c77545bdf1f8e8e7ce2e3c48. Regeneración idéntica y conservación de los hashes al simular fallo de ASF o bloqueo durante el reemplazo. Backend 61 tests, build web, 39 productos, 9 mapas de calor, 11 capas de investigación y 7 enlaces verificados en Edge. Quantarctica 18 activos con el árbol de Pages, costa ausente en el checkout.
+
+- [Claude Code | 2026-12-09 15:40 UTC | feat/spilhaus-water-physics | scripts/build_spilhaus_currents.py, apps/web/src/lib/ocean-current-field.ts, apps/web/scripts/test-ocean-current-field.mjs, OneOceanCanvas.tsx, one-ocean.css, apps/web/package.json, ci.yml, public/data/science/{spilhaus_currents.json,spilhaus_currents.bin,scientific_products.json}, AGENT_SYNC_STATE.md, docs/OLEA_PRONOSTICO_OCEANICO_ML.md | revisar y fusionar el PR; luego añadir el refresco diario del campo SMOC a ocean-forecasts.yml.] Verificados validate_public_data (30 productos), Quantarctica (18), 61 tests backend, test:engine (+ corrientes), build web y check-polar-heatmaps local (9 capas).
+
+- [Codex | 2026-12-09 17:31:50 UTC | feat/spilhaus-water-physics | ocean-current-field.ts, OneOceanCanvas.tsx, test-ocean-current-field.mjs, AGENT_SYNC_STATE.md | revisar los checks del PR #75 antes de integrar.] Correcciones sobre c90dc34f (base del PR 2e41c252): RK2 rechaza extremos sin cobertura y la animación integra el tiempo visible con subpasos adicionales en fotogramas lentos. Regresiones de costa y avance a 10 FPS aprobadas. Verificados test:engine, 61 pruebas backend, build web, 30 productos científicos, 18 activos Quantarctica y 9 capas de calor con hashes en Edge local. Sin cambios a los datos ni a sus hashes.
+
+- [Codex | 2026-12-09 17:52:41 UTC | feat/spilhaus-water-physics | AGENT_SYNC_STATE.md, scientific_products.json | comprobar los checks de GitHub del PR #75 antes de integrar.] Merge de main 235434e9 sobre 2babb1d2. Conservados el piloto de hielo y el campo SMOC. Manifiesto SHA-256 2bda51b830a4cc8aad794d49b4d49d09f7c657592c1d5d9f7313362bbb18ea9f. Verificados 41 productos, 18 activos Quantarctica, 61 pruebas backend, test:engine, build web, 9 mapas polares y 11 capas de investigación en Edge local.

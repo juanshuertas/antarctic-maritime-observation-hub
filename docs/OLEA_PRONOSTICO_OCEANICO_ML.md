@@ -52,6 +52,15 @@ icebergs en Palmer y el tanque de combustible de McMurdo (96 % de confianza). Po
 se publican como **candidatos sin validar**, se marcan como objeto fijo los que reaparecen en el mismo
 lugar en ≥4 fotogramas distintos, y nunca se cuentan personas.
 
+## Corrientes en el mapa Spilhaus (9 dic 2026)
+
+- `scripts/build_spilhaus_currents.py --data <OLEA_DATA> [--refresh]`: corriente superficial total SMOC 0,08° (Open-Meteo
+  Marine) en 4.987 puntos oceánicos para una sola hora, interpolada a la malla Spilhaus; publica
+  `spilhaus_currents.json/.bin` con SHA-256. El mapa One Ocean integra ese campo congelado con trazadores (RK2): muestra
+  líneas de corriente de esa hora, no un pronóstico de deriva. Muestreo cada 2,5–3°: no resuelve remolinos.
+- Comprobación: flujo medio hacia el este en el paso Drake (Corriente Circumpolar), hacia el oeste en el Pacífico
+  ecuatorial sur. Pruebas en `apps/web/scripts/test-ocean-current-field.mjs` (incluidas en `test:engine`).
+
 ## Qué datos faltan para que el ML aprenda
 
 | Modelo | Le falta | Cómo conseguirlo | Efecto esperado |
