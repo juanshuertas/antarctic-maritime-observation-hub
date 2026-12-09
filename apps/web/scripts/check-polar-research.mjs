@@ -27,7 +27,7 @@ try {
   }
 
   const manifest = await (await page.request.get(new URL('data/science/scientific_products.json', base).href)).json();
-  for (const { id, label, count } of layers) {
+  for (const { id, label, count, palette } of layers) {
     await search.fill(label);
     const card = library.getByText(label, { exact: true })
       .locator('xpath=ancestor::div[.//button[@title="Activar Capa"]][1]').first();
@@ -39,8 +39,24 @@ try {
     const body = await response.body();
     assert.equal(createHash('sha256').update(body).digest('hex'), manifest[file].sha256, id);
     assert.equal(JSON.parse(body).features.length, count, id);
-    await page.waitForFunction((layerId) =>
-      window.__amohHeatRuntimeMap?.getLayer(`amoh-layer-${layerId}`), id);
+    const mapLayerId = `amoh-layer-${id}`;
+    await page.waitForFunction((layerId) => window.__amohHeatRuntimeMap?.getLayer(layerId), mapLayerId);
+    const rendered = await page.evaluate((layerId) => {
+      const map = window.__amohHeatRuntimeMap;
+      const { type } = map.getLayer(layerId);
+      return {
+        type,
+        radius: type === 'circle' ? map.getPaintProperty(layerId, 'circle-radius') : null,
+        glow: Boolean(map.getLayer(`${layerId}-glow`)),
+        symbol: Boolean(map.getLayer(`${layerId}-symbol`)),
+      };
+    }, mapLayerId);
+    assert.equal(rendered.type, palette.length ? 'circle' : 'line', id);
+    if (palette.length) {
+      assert.deepEqual(rendered.radius, ['interpolate', ['linear'], ['zoom'], 2, 2, 7, 5], id);
+      assert.equal(rendered.glow, false, id);
+      assert.equal(rendered.symbol, false, id);
+    }
   }
   console.log(`Verified ${layers.length} rendered layers and ${repositories.length} pinned GitHub links.`);
 } finally {

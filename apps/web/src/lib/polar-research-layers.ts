@@ -4,6 +4,9 @@ import products from './polar-research-products.json';
 
 export const polarRepositories = products.repositories;
 export const polarBaseline = products.baseline;
+export const polarScalarLayerIds = products.layers
+  .filter(({ palette }) => palette.length > 0)
+  .map(({ id }) => id);
 
 export function findPolarRepositories(query: string) {
   return polarRepositories.filter(({ name, role, status }) =>

@@ -104,15 +104,13 @@ def evaluate(day, cache, *, offline=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, required=True, help="Raw data root outside the repository")
+    parser.add_argument("--data", type=Path, required=True, help="Raw data root, such as C:/AMOH/data")
     parser.add_argument("--date", type=date.fromisoformat, required=True, help="OSI-438 initialization date")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--baseline-only", action="store_true", help="Evaluate OSI-438 without querying ASF")
     modes.add_argument("--offline", action="store_true", help="Evaluate using cached OSI-438 files only")
     args = parser.parse_args()
     data_root = args.data.resolve()
-    if data_root.is_relative_to(Path(__file__).resolve().parents[1]):
-        parser.error("--data must be outside the OLEA checkout")
     cache = data_root / "sea_ice_pilot"
     if not args.offline:
         cache.mkdir(parents=True, exist_ok=True)

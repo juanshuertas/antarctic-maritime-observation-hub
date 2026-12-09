@@ -4,6 +4,8 @@ from datetime import date, timedelta
 from hashlib import file_digest
 import json
 from pathlib import Path
+from shutil import copy2
+from tempfile import TemporaryDirectory
 
 from netCDF4 import Dataset
 import numpy as np
@@ -48,17 +50,17 @@ def points(lon, lat, values, valid):
     ]
 
 
-def publish(identifier, label, description, group, unit, credit, palette, features, provenance):
+def stage_layer(output, identifier, label, description, group, unit, credit, palette, features, provenance):
     if not features:
         raise ValueError(f"Empty layer: {identifier}")
-    write_json(SCIENCE / f"{identifier}.geojson", {
+    write_json(output / f"{identifier}.geojson", {
         "type": "FeatureCollection", "features": features, "provenance": provenance, "credit": credit,
     })
     return {"id": identifier, "label": label, "description": description, "group": group,
             "unit": unit, "credit": credit, "palette": palette, "count": len(features)}
 
 
-def era5_layers(data):
+def era5_layers(data, output):
     source = data / "earth2/antarctica/era5_arco_20260621T12.nc"
     provenance = {"date_utc": ERA5_TIME + "Z", "source": "ARCO-ERA5 via NVIDIA Earth2Studio",
                   "source_url": "https://github.com/google-research/arco-era5", "netcdf_sha256": digest(source)}
@@ -83,26 +85,26 @@ def era5_layers(data):
             else:
                 field = dataset[variable][:]
             values = field.astype(float).filled(np.nan) * scale + offset
-            yield publish(f"polar_era5_{variable}", f"ERA5 · {label}",
+            yield stage_layer(output, f"polar_era5_{variable}", f"ERA5 · {label}",
                           "Reanálisis histórico del 21-06-2026 a las 12:00 UTC. "
                           "Puntos de una submuestra de 1° × 3° entre 85° S y 50° S.",
                           group, unit, ERA5_CREDIT, palette,
                           points(longitude, latitude, values, sampled & np.isfinite(values)), provenance)
 
 
-def osi_layers(cache):
+def osi_layers(cache, output):
     west, south, east, north = BOUNDS
     for lead in (0, *LEADS):
         day = INITIAL + timedelta(days=lead)
         values, lon, lat, source = observation(day, cache, offline=True)
         valid = (west <= lon) & (lon <= east) & (south <= lat) & (lat <= north) & np.isfinite(values)
-        yield publish(f"polar_osi438_{day:%Y%m%d}", f"OSI-438 · Hielo observado · {day}",
+        yield stage_layer(output, f"polar_osi438_{day:%Y%m%d}", f"OSI-438 · Hielo observado · {day}",
                       "Concentración histórica en el mar de Bellingshausen. "
                       "Cada punto representa el centro de una celda válida de 25 km.",
                       "cryosphere", "%", OSI_CREDIT, [0, 15, 100], points(lon, lat, values, valid), source)
 
 
-def sar_layer(refresh):
+def sar_layer(refresh, output):
     path = SCIENCE / "polar_sentinel1_footprints.geojson"
     if not refresh and path.exists():
         product = json.loads(path.read_text(encoding="utf-8"))
@@ -117,36 +119,63 @@ def sar_layer(refresh):
             for scene in catalog["scenes"]
         ]
         provenance = {"query": catalog["query"], "source": "ASF DAAC Sentinel-1 EW GRD_MD HH+HV"}
-    return publish("polar_sentinel1_footprints", "Sentinel-1 · Huellas SAR · agosto 2025",
+    return stage_layer(output, "polar_sentinel1_footprints", "Sentinel-1 · Huellas SAR · agosto 2025",
                    "Cobertura de escenas candidatas entre el 1 y el 8 de agosto en Bellingshausen. "
                    "La huella indica cobertura de adquisición.", "cryosphere", "", ASF_CREDIT, [],
                    features, provenance)
 
 
+def replace_products(output, destinations):
+    backups = output / "backups"
+    backups.mkdir()
+    for destination in destinations:
+        if destination.exists():
+            copy2(destination, backups / destination.name)
+
+    replaced = []
+    try:
+        for destination in destinations:
+            (output / destination.name).replace(destination)
+            replaced.append(destination)
+    except OSError:
+        for destination in reversed(replaced):
+            backup = backups / destination.name
+            if backup.exists():
+                backup.replace(destination)
+            else:
+                destination.unlink()
+        raise
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, required=True, help="Raw data root outside the checkout")
+    parser.add_argument("--data", type=Path, required=True, help="Raw data root, such as C:/AMOH/data")
     parser.add_argument("--refresh-sar", action="store_true", help="Refresh the historical ASF catalog query")
     args = parser.parse_args()
     data = args.data.resolve()
-    if data.is_relative_to(ROOT):
-        parser.error("--data must be outside the checkout")
     cache = data / "sea_ice_pilot"
     baseline = evaluate(INITIAL, cache, offline=True)
-    layers = [*era5_layers(data), *osi_layers(cache), sar_layer(args.refresh_sar)]
     repositories = [
         {"name": name, "url": f"https://github.com/{repo}/tree/{revision}", "role": role, "status": status}
         for repo, revision in SOURCES
         for name in [repo.split("/")[-1]]
         for role, status in [REPOSITORIES[name]]
     ]
-    write_json(METADATA, {"layers": layers, "repositories": repositories, "baseline": baseline}, pretty=True)
     manifest = SCIENCE / "scientific_products.json"
-    products = json.loads(manifest.read_text(encoding="utf-8"))
-    for layer in layers:
-        path = SCIENCE / f"{layer['id']}.geojson"
-        products[path.name] = {"bytes": path.stat().st_size, "sha256": digest(path)}
-    write_json(manifest, dict(sorted(products.items())))
+    with TemporaryDirectory(prefix=".polar-research-", dir=SCIENCE) as directory:
+        output = Path(directory)
+        layers = [*era5_layers(data, output), *osi_layers(cache, output), sar_layer(args.refresh_sar, output)]
+        write_json(output / METADATA.name, {
+            "layers": layers, "repositories": repositories, "baseline": baseline,
+        }, pretty=True)
+        products = json.loads(manifest.read_text(encoding="utf-8"))
+        destinations = []
+        for layer in layers:
+            path = output / f"{layer['id']}.geojson"
+            products[path.name] = {"bytes": path.stat().st_size, "sha256": digest(path)}
+            destinations.append(SCIENCE / path.name)
+        write_json(output / manifest.name, dict(sorted(products.items())))
+        replace_products(output, [*destinations, METADATA, manifest])
 
 
 if __name__ == "__main__":
