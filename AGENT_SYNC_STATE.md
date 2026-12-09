@@ -6,11 +6,35 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 
 ## Rama activa
 
-- Rama de trabajo: `feat/ocean-forecast-ml-cameras` (apilada sobre `fix/olea-audit-mapped-earth-physics`, PR #70).
-- Base: `main` @ `8d854f0c`; este PR se fusiona después de #70.
+- Rama de trabajo: `feat/spilhaus-water-physics` (desde `main` @ `2e41c252`, con #70, #71 y #73 ya fusionados).
 - Producción: https://juanshuertas.github.io/antarctic-maritime-observation-hub/olea/observatory/?z=1.63&c=-74.992%2C29.709
-- Misión actual: pronóstico oceánico con ML (hielo marino, nivel del mar), navegación circumpolar, monitoreo de webcams,
-  fotos abiertas y dron, todo programado en GitHub Actions (ver bloque «Pronóstico oceánico y monitoreo»).
+- Misión actual: física del agua en el mapa Spilhaus One Ocean (campo real de corrientes y trazadores advectados) y
+  mejora visual del mapa. Siguen vigentes el pronóstico oceánico y el monitoreo (bloque siguiente).
+
+## Física del agua en Spilhaus One Ocean (9 dic 2026)
+
+- Antes: la capa «Corrientes» eran 93 muestras puntuales de una instantánea (2026-11-28) extrapoladas en línea recta
+  24 h; a escala del mapa la deriva (~17 km) era invisible y se veían puntos fijos. No había campo ni advección.
+- Ahora: `scripts/build_spilhaus_currents.py` pide a Open-Meteo Marine la corriente superficial total de MeteoFrance SMOC
+  0,08° (euleriana + oleaje + marea) para UNA hora válida, en 4.987 puntos oceánicos (cada 2,5° al sur de 40° S, 3° hasta
+  66° N, 3×6° en el Ártico), con ritmo ≤400 coordenadas/min. Interpola (IDW, 6 vecinos, ≤450 km) a una malla Spilhaus
+  181×181 y calcula la velocidad proyectada midiendo el desplazamiento ESRI:54099 de un paso geodésico de 10 km.
+  Producto: `spilhaus_currents.json` (metadatos + las 4.865 muestras crudas) y `spilhaus_currents.bin` (int16, planos
+  vx, vy, u, v en mm/s), ambos en `scientific_products.json`. Hora válida 2026-12-09T15:00Z; 17.588 nodos con dato;
+  rapidez mediana 0,22 m/s, p95 0,61, máx 1,58. Requiere pyproj ≥3.8 (PROJ ≥9.6 trae Spilhaus); caché cruda en
+  `<OLEA_DATA>/ocean_cache/spilhaus_currents/<hora>/` (esta corrida quedó en la nube, no en `C:\AMOH\data`).
+- Web: `apps/web/src/lib/ocean-current-field.ts` (interpolación bilineal con costa, RK2 punto medio con subpasos,
+  partículas en arreglos planos que se renuevan al salir del agua o de la vista). `OneOceanCanvas.tsx`: 1.200–4.500
+  trazadores con estela por desvanecimiento, color por rapidez real (6 tramos), escala declarada «1 s ≈ N días de deriva»
+  (36 px/s para 0,3 m/s a cualquier zoom), líneas de corriente estáticas con `prefers-reduced-motion`, corriente al hacer
+  clic, leyenda con fuente y límites (no es pronóstico; muestreo 2,5–3° no resuelve remolinos). Respaldo: si falta el
+  campo vuelve a las 93 muestras.
+- Visual: nombres de océanos y paso Drake, rótulos con halo encima de las capas animadas, costa más legible, viñeta en
+  pantalla y relieve IBCSO al 85 %.
+- Comprobación física: en el paso Drake (50–60° S, 70–55° O) el flujo medio de las muestras va al este (u = 0,19 m/s,
+  Corriente Circumpolar); al clic en el Pacífico sur ecuatorial da 0,30 m/s hacia 278° (Corriente Ecuatorial del Sur).
+- Rendimiento (Chromium headless sin GPU): 1280×800 sin corrientes 43 fps, con trazadores 25 fps; 390×844 con trazadores 52 fps.
+- Pendiente: refrescar el campo (diario) desde `ocean-forecasts.yml` publicando en `live/` y que la web lo prefiera.
 
 ## Pronóstico oceánico y monitoreo (9 dic 2026)
 
@@ -275,3 +299,5 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 - [Claude Code | 2026-12-09 | feat/ocean-forecast-ml-cameras | services/backend/app/ocean/*, scripts/run_ocean_forecasts.py, .github/workflows/ocean-forecasts.yml, ci.yml, requirements-ocean.txt, tests/test_ocean.py, OceanForecastPage.tsx, App.tsx, MenuSheet.tsx, CameraWall.tsx, check-ocean-forecast.local.mjs, docs/OLEA_PRONOSTICO_OCEANICO_ML.md | tras fusionar #70 y este PR, lanzar ocean-forecasts.yml manualmente (workflow_dispatch) para la primera publicación y revisar /pronostico en producción; luego etiquetado de candidatos de cámaras y validar licencias de CameraWall.]
 
 - [Codex | 2026-12-09 03:25 UTC | feat/ocean-forecast-ml-cameras | ocean-forecasts.yml, OceanForecastPage.tsx, common.py, marine.py, sea_level.py, test_ocean.py, OLEA_PRONOSTICO_OCEANICO_ML.md, AGENT_SYNC_STATE.md | verificar CI del PR #71 y recalcular nivel del mar con cobertura ERA5 completa.] Correcciones sobre head 47b946db y base del PR cff768cd. Verificados 61 tests backend, build web, 28 productos, 9 mapas polares en navegador y 18 capas Quantarctica con los activos de Pages. Sin cambios a datos públicos. Análisis de Instagram pendiente de una sesión autorizada en el entorno seguro de Meta.
+
+- [Claude Code | 2026-12-09 15:40 UTC | feat/spilhaus-water-physics | scripts/build_spilhaus_currents.py, apps/web/src/lib/ocean-current-field.ts, apps/web/scripts/test-ocean-current-field.mjs, OneOceanCanvas.tsx, one-ocean.css, apps/web/package.json, ci.yml, public/data/science/{spilhaus_currents.json,spilhaus_currents.bin,scientific_products.json}, AGENT_SYNC_STATE.md, docs/OLEA_PRONOSTICO_OCEANICO_ML.md | revisar y fusionar el PR; luego añadir el refresco diario del campo SMOC a ocean-forecasts.yml.] Verificados validate_public_data (30 productos), Quantarctica (18), 61 tests backend, test:engine (+ corrientes), build web y check-polar-heatmaps local (9 capas).

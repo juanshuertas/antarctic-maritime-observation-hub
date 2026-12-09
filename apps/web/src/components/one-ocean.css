@@ -20,3 +20,8 @@
 @media (max-width:767px) {
   .one-ocean-hud {bottom:calc(180px + env(safe-area-inset-bottom));max-height:calc(100% - 258px)}
 }
+
+.ocean-flow-legend {margin:4px 0 2px}
+.ocean-flow-ramp {display:flex;height:6px;border-radius:3px;overflow:hidden}
+.ocean-flow-ramp span {flex:1}
+.ocean-flow-ticks {display:flex;justify-content:space-between;font-size:10px;color:#b1cad8;font-variant-numeric:tabular-nums;margin-top:2px}

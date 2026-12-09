@@ -33,7 +33,7 @@ jobs:
         run: pnpm typecheck
       - name: Lint web app
         run: pnpm lint
-      - name: Test migration engine (Mapped Earth physics) on the published RAATD product
+      - name: Test migration engine (Mapped Earth physics) and Spilhaus current tracers on published products
         run: pnpm --filter @amoh/web test:engine
       - name: Build workspace apps
         run: pnpm build
