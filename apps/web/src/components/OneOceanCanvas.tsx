@@ -4,8 +4,8 @@ import './one-ocean.css';
 import { drawHeat, inspectFields, type PolarScience } from './spilhaus-science';
 import { assessLiveWhaleVesselRisk, assessLiveFaunaVesselRisk, WHALE_VESSEL_RISK_KM } from '../lib/live-spatial-feeds';
 import {
-  buildNavIndex, projectIndexed, buildFluidCorridor, fluidTrainPositions, seasonalVisibility,
-  countByGuild, countBySpecies, type MultispeciesDoc, type FluidCorridor, type GuildCount, type SpeciesCount,
+  buildNavIndex, projectIndexed, buildFluidCorridor, seasonalVisibility, streakAt, streakTailDays, streakAlpha,
+  streakPaleMix, advanceAnnualClock, paleColor, MAPPED_EARTH_STREAK, countByGuild, countBySpecies, type MultispeciesDoc, type FluidCorridor, type GuildCount, type SpeciesCount,
 } from '../lib/fluid-migration-engine';
 
 type XY = [number, number];
@@ -113,8 +113,8 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       if(dates.has(next)){setDay(next);return;}
     }
   };
-  const opts=useRef({track,flow,z,contours,day,routes,field,active,month,taxon,corridors,multispecies,speciesFilter,fluidView,speed});
-  useEffect(()=>{opts.current={track,flow,z,contours,day,routes,field,active,month,taxon,corridors,multispecies,speciesFilter,fluidView,speed};},[track,flow,z,contours,day,routes,field,active,month,taxon,corridors,multispecies,speciesFilter,fluidView,speed]);
+  const opts=useRef({track,flow,z,contours,day,routes,field,active,month,taxon,corridors,multispecies,speciesFilter,fluidView,speed,playing});
+  useEffect(()=>{opts.current={track,flow,z,contours,day,routes,field,active,month,taxon,corridors,multispecies,speciesFilter,fluidView,speed,playing};},[track,flow,z,contours,day,routes,field,active,month,taxon,corridors,multispecies,speciesFilter,fluidView,speed,playing]);
   useEffect(()=>{
     const el=canvas.current!, ctx=el.getContext('2d');
     if(!ctx) return;
@@ -159,7 +159,8 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       let heatFadeStart=-Infinity;
       let heatViewport='';
       let motionTime=0;
-      let migrationTime=0;
+      // Reloj anual fraccional de la física Mapped Earth (día del año, 0..365).
+      let migrationDay=0;
       let lastFrameTime:number|undefined;
       const resetFrameTime=()=>{lastFrameTime=undefined;};
       const background=document.createElement("canvas");
@@ -223,7 +224,7 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       // es matemáticamente idéntico a project(), solo más rápido de calcular en lote.
       const navIndex=buildNavIndex(nav);
       const projectFn=(lon:number,lat:number):XY=>projectIndexed(nav,nodes,half,lon,lat,navIndex,(x,y)=>geography(nav,nodes,half,x,y));
-      let fluidCorridors:{corridor:FluidCorridor;paths:Path2D[];observations:XY[];phase:number}[]=[];
+      let fluidCorridors:{corridor:FluidCorridor;paths:Path2D[];observations:XY[]}[]=[];
       let visibleCorridors=fluidCorridors;
       let visibleFilter='';
       let visibleSource=fluidCorridors;
@@ -239,12 +240,10 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
           };
           const observations=individual.path.map(({lon,lat})=>projectFix(lon,lat));
           const corridor=buildFluidCorridor(individual,projectFix,4);
-          let phase=0;
-          for(const letter of corridor.id)phase=(phase*31+letter.charCodeAt(0))>>>0;
           const paths=corridor.segments.map(segment=>{
             const p=new Path2D();segment.curve.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));return p;
           });
-          return {corridor,paths,observations,phase};
+          return {corridor,paths,observations};
         });
         setGuildCounts(countByGuild(doc));setSpeciesCounts(countBySpecies(doc));
         el.dataset.fluidCorridors=String(fluidCorridors.length);dirty=true;
@@ -278,13 +277,17 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       });
       const xy=(x:number,y:number):XY=>[w/2+(x-center[0])*scale,h/2-(y-center[1])*scale];
       function draw(frameTime:number){
-        const {track,flow,z,contours,day,routes,field,active,month,taxon,corridors,multispecies,speciesFilter,fluidView,speed}=opts.current;
+        const {track,flow,z,contours,day,routes,field,active,month,taxon,corridors,multispecies,speciesFilter,fluidView,speed,playing}=opts.current;
         if(multispecies!==lastRiskMode){lastRiskMode=multispecies;void refreshRisk();}
         const animate=!reducedMotion.matches;
-        const fluidAnimated=multispecies && fluidView==='completo' && animate;
+        // El control de día avanza 1 día cada 500/speed ms: el reloj fluido usa la misma tasa.
+        const daysPerSecond=2*speed;
+        const fluidAnimated=multispecies && fluidView==='completo' && animate && playing;
         const delta=document.hidden || lastFrameTime===undefined?0:Math.max(0,frameTime-lastFrameTime);
         if(animate && flow)motionTime+=delta;
-        if(fluidAnimated)migrationTime+=delta*Math.max(.25,speed);
+        // Resincroniza con el control de día al pausar, arrastrar el deslizador o desfasarse.
+        if(!fluidAnimated || Math.abs(((migrationDay-day+365+182.5)%365)-182.5)>1.5)migrationDay=day;
+        else migrationDay=advanceAnnualClock(migrationDay,delta,daysPerSecond);
         lastFrameTime=document.hidden?undefined:frameTime;
         const time=animate?motionTime:0;
         const key=track+'|'+flow+'|'+z+'|'+contours+'|'+day+'|'+routes+'|'+field+'|'+active.join(',')+'|'+month+'|'+taxon+'|'+corridors+'|'+multispecies+'|'+speciesFilter+'|'+fluidView+'|'+animate;
@@ -378,7 +381,8 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
               const markers=new Map<string,Path2D>();
               let observationCount=0;
               for(const {corridor,paths,observations} of visible){
-                const opacity=corridor.confidenceLow?.18:.25;
+                // Capa base tenue: el movimiento (estelas) lleva la lectura, como en Mapped Earth.
+                const opacity=corridor.confidenceLow?.09:.13;
                 routeCtx.globalAlpha=fullView?opacity:opacity*.28;
                 routeCtx.strokeStyle=corridor.color;routeCtx.lineWidth=1/scale;
                 routeCtx.setLineDash(corridor.confidenceLow?[6/scale,4/scale]:[]);
@@ -391,7 +395,7 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
                   observationCount+=observations.length;
                 }
               }
-              routeCtx.globalAlpha=.68;
+              routeCtx.globalAlpha=.3;
               for(const [color,points] of markers){
                 routeCtx.fillStyle=color;
                 routeCtx.fill(points);
@@ -400,22 +404,40 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
             }
             if(w && h)c.drawImage(routeOverlay,0,0,w,h);
             c.save();c.translate(w/2-center[0]*scale,h/2+center[1]*scale);c.scale(scale,-scale);
-            if(fluidAnimated){
-              const periodMs=14000;
-              for(const {corridor,phase} of visible){
-                for(const segment of corridor.segments){
-                  if(segment.totalKm<1)continue;
-                  const headFraction=((migrationTime+phase%periodMs)/periodMs)%1;
-                  const particles=fluidTrainPositions(segment,headFraction,4);
-                  for(const particle of particles){
-                    const [px,py]=xy(...particle.xy);
-                    if(px<-3||px>w+3||py<-3||py>h+3)continue;
-                    c.globalAlpha=particle.alpha*.95;c.fillStyle=corridor.color;
-                    c.beginPath();c.arc(particle.xy[0],particle.xy[1],2.2/scale,0,2*Math.PI);c.fill();
-                  }
-                }
+            if(fullView){
+              // Física Mapped Earth: cada individuo está donde dicen sus fechas reales en el
+              // ciclo anual; la estela son posiciones pasadas suyas, agrupadas por color y
+              // muestra para dibujar todo con ~6 trazos por especie.
+              const tailDays=streakTailDays(daysPerSecond);
+              const samples=MAPPED_EARTH_STREAK.samples;
+              const heads=new Map<string,Path2D>(),tails=new Map<string,Path2D[]>();
+              const headRadius=Math.max(1.6,Math.min(3.2,1.1+zoom*.4))/scale;
+              let activeHeads=0;
+              for(const {corridor} of visible){
+                const streak=streakAt(corridor,migrationDay,tailDays);
+                if(!streak)continue;
+                const [hx,hy]=xy(...streak.head);
+                if(hx<-24||hx>w+24||hy<-24||hy>h+24)continue;
+                activeHeads++;
+                let tailPaths=tails.get(corridor.color);
+                if(!tailPaths){tailPaths=Array.from({length:samples},()=>new Path2D());tails.set(corridor.color,tailPaths);}
+                let prev=streak.head;
+                streak.tail.forEach((point,k)=>{tailPaths![k].moveTo(prev[0],prev[1]);tailPaths![k].lineTo(point[0],point[1]);prev=point;});
+                const headPath=heads.get(corridor.color) ?? new Path2D();
+                heads.set(corridor.color,headPath);
+                headPath.moveTo(streak.head[0]+headRadius,streak.head[1]);
+                headPath.arc(streak.head[0],streak.head[1],headRadius,0,2*Math.PI);
               }
-            } else if(!fullView) {
+              c.lineCap='round';c.lineWidth=1.25/scale;
+              for(const [color,paths] of tails)paths.forEach((path,k)=>{
+                const v=(k+.5)/samples;
+                c.globalAlpha=streakAlpha(v);c.strokeStyle=paleColor(color,streakPaleMix(v));c.stroke(path);
+              });
+              c.globalAlpha=MAPPED_EARTH_STREAK.headAlpha;
+              for(const [color,path] of heads){c.fillStyle=color;c.fill(path);}
+              el.dataset.migrationHeads=String(activeHeads);
+              el.dataset.migrationClock=migrationDay.toFixed(2);
+            } else {
               // Vista fenológica mensual: cada fijo real se desvanece de entrada/salida con
               // seasonalVisibility() (smoothstep) en vez de un corte duro, para que el
               // corredor "crezca" y se encoja orgánicamente con el día del año.
@@ -576,7 +598,7 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
           <button type="button" aria-pressed={fluidView==='completo'} onClick={()=>setFluidView('completo')}>{english?'Full tracks · fixes and flow':'Recorridos completos · puntos y flujo'}</button>
           <button type="button" aria-pressed={fluidView==='fenologico'} onClick={()=>setFluidView('fenologico')}>{english?'Monthly phenology':'Fenológica mensual'}</button>
         </div>
-        <small className="block">{english?'Track animation indicates observation order. It does not estimate travel speed or drift.':'La animación indica el orden de las observaciones. La velocidad de viaje y la deriva requieren mediciones independientes.'}</small>
+        <small className="block">{english?'Mapped Earth-style motion: each dot moves by the real dates of its RAATD fixes (constant speed between daily fixes); tracks from different years share one annual cycle. The trail shows its own last days, not drift or currents.':'Movimiento al estilo Mapped Earth: cada punto avanza según las fechas reales de sus fijos RAATD (velocidad constante entre fijos diarios); recorridos de años distintos comparten un ciclo anual. La estela muestra sus propios últimos días, no deriva ni corrientes.'}</small>
       </div>}
       <button type="button" onClick={skip}>{english?'Skip to next week with observations':'Saltar a la próxima semana con observaciones'}</button>
       <small className="block">Natural Earth · RAATD / Quantarctica · IBCSO v2</small>
