@@ -1,7 +1,7 @@
 {
-  "lan_ip": "10.0.135.147",
+  "lan_ip": "10.1.0.118",
   "frontend_port": 5174,
-  "qr_target_url": "http://10.0.135.147:5174/",
+  "qr_target_url": "http://10.1.0.118:5174/",
   "disallowed_hosts": [
     "localhost",
     "127.0.0.1",
