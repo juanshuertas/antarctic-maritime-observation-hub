@@ -95,3 +95,45 @@ lugar en ≥4 fotogramas distintos, y nunca se cuentan personas.
 - Cualquier análisis de imágenes de Instagram para ML se realiza dentro del entorno seguro autorizado
   de Meta. Solo se exportan resultados agregados aprobados, como conteos, tablas y figuras.
 - Nunca se detectan ni cuentan personas.
+
+## Piloto espacial de Bellingshausen
+
+El pronóstico de extensión por sector que entró en el PR #73 se complementa con una referencia por celda de 25 km. El piloto cubre un dominio acotado dentro de la región de Bellingshausen y usa concentración OSI-438 por celda. El pronóstico sectorial usa extensión NSIDC agregada para Bellingshausen–Amundsen. Sus métricas tienen escalas y unidades distintas. Para reproducir el piloto, instalar sus dependencias con uv en un directorio externo.
+
+```powershell
+uv run --no-project --python 3.12 python scripts/setup_sea_ice_research.py --tools-dir C:/AMOH.worktrees/sea-ice-tools --pilot-only
+& C:/AMOH.worktrees/sea-ice-tools/venv-pilot/Scripts/python.exe scripts/run_sea_ice_spatial_pilot.py --data C:/AMOH/data --date 2025-08-01
+```
+
+Con Git 2.49+ se puede omitir `--pilot-only` para instalar las herramientas de investigación. El instalador fija las revisiones de siete repositorios externos. Instala HyP3 SDK y Copernicus Marine Toolbox en el entorno del piloto, y OceanBench en otro entorno por su versión de Copernicus. Agregar `--install-models` para instalar CryoCast, Earth2Studio, Aurora, TerraTorch e icepyx en entornos individuales. SeaIceExtent queda disponible como código de referencia y la instalación de TerraTorch cubre la biblioteca, con los pesos de Prithvi-EO por descargar al ejecutar el modelo elegido. En Linux el intérprete de cada entorno está en `bin/python`.
+
+En este equipo, CryoCast y Earth2Studio se instalaron mediante Ubuntu en WSL. CryoCast depende de una versión de eccodeslib sin rueda para Windows, y Earth2Studio requiere compilar pygrib en ese sistema. Para instalarlos en WSL usando las revisiones obtenidas arriba:
+
+```bash
+for name in cryocast earth2studio; do
+  uv venv --python 3.12 "$HOME/olea-sea-ice-tools/venv-$name" &&
+  uv pip install --torch-backend cpu \
+    --python "$HOME/olea-sea-ice-tools/venv-$name/bin/python" \
+    "/mnt/c/AMOH.worktrees/sea-ice-tools/$name"
+done
+```
+
+El piloto conserva los NetCDF originales en `--data/sea_ice_pilot` y escribe a stdout un JSON con las huellas SAR, fechas, URL y hashes SHA-256. ASF devolvió 15 escenas GRD de Sentinel-1 en modo EW con HH+HV para el dominio 90–55° O y 73–61° S. La evaluación reutiliza la concentración inicial OSI-438 del 1 de agosto de 2025 como pronóstico y compara con las observaciones posteriores en las celdas válidas comunes. Se excluyen tierra, lagos, temperatura alta e interpolación espacial o temporal. El IoU mide el solapamiento de hielo al aplicar un umbral de concentración del 15 %. El informe asocia los IDs de Sentinel-1 a la observación inicial y a cada fecha de verificación por día UTC. Son escenas candidatas para validación, con cobertura espacial y coincidencia horaria por verificar. Usar `--baseline-only` para calcular la referencia sin consultar ASF, o `--offline` para hacerlo sin red con los cuatro NetCDF en caché.
+
+| Plazo | Celdas | MAE (puntos porcentuales) | IoU |
+| --- | ---: | ---: | ---: |
+| +1 día | 2.642 | 3,98 | 0,911 |
+| +3 días | 2.642 | 5,80 | 0,872 |
+| +7 días | 2.642 | 6,73 | 0,867 |
+
+La concentración procede de [OSI SAF OSI-438](https://osi-saf.eumetsat.int/products/osi-438), copyright 2025 EUMETSAT. Las escenas proceden del [catálogo ASF](https://docs.asf.alaska.edu/api/keywords/). El resultado corresponde a una fecha inicial y sirve como referencia retrospectiva. Para comparar Copernicus y CryoCast, se requieren pronósticos archivados de las mismas fechas de emisión, más fechas de inicio y una rejilla de evaluación común. El catálogo SAR aporta candidatas para comprobar productos preprocesados y evaluar la segmentación de SeaIceExtent. La evaluación de viento y oleaje con Earth2Studio o Aurora y los flujos con Prithvi-EO e ICESat-2 quedan pendientes.
+
+### Capas en el Observatorio
+
+En la biblioteca de capas del mapa, el dominio Ambiente incluye las revisiones fijas de los siete repositorios de investigación y el resultado de la referencia retrospectiva OSI-438. La búsqueda por nombre lleva al enlace de GitHub y al estado de cada integración.
+
+- **OSI-438** presenta cuatro capas fechadas de concentración para Bellingshausen como centros de celda de 25 km. Las mismas máscaras de calidad del piloto se aplican al exportar cada capa.
+- **Sentinel-1** presenta las huellas de 15 escenas candidatas de ASF para el mismo período. Su geometría cubre el área de adquisición.
+- **ERA5 vía Earth2Studio** presenta un corte del 21 de junio de 2026 a las 12:00 UTC para temperatura a 2 m, temperatura del mar, concentración de hielo, rapidez del viento a 10 m, presión a nivel medio del mar y altura significativa del oleaje. El mapa carga cada variable bajo demanda con submuestreo de la rejilla original entre 85° S y 50° S.
+
+Con el entorno del piloto, ejecutar `python scripts/build_polar_research_layers.py --data C:/AMOH/data`. La exportación registra los hashes de los archivos de entrada y salida y reutiliza la captura ASF versionada. Pasar `--refresh-sar` para repetir la consulta histórica a ASF. La exportación prepara todas las capas y sus hashes antes de reemplazar los archivos publicados. Si falla la consulta a ASF o falta un insumo, se conserva la exportación anterior.
