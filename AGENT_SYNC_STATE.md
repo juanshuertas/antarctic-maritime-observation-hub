@@ -16,6 +16,9 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 - Entornos de investigación externos al checkout y sin cambios en productos publicados.
 - Validación: 28 productos científicos, 61 pruebas de backend, compilación web y nueve mapas de calor con hashes correctos. El chequeo de Quantarctica conserva el fallo de base asociado al archivo de costa ausente.
 
+- Revisión sobre `81cbfd19`: instalación mínima, ejecución desde caché sin red y cruce por día UTC entre las fechas OSI-438 y los IDs de ASF. Corrida fresca y repetición offline con hashes y métricas idénticos. ASF devolvió 15 escenas en la ventana; 0 / 2 / 1 candidatas en las fechas de verificación a 1 / 3 / 7 días.
+- Verificación de la revisión: 28 productos científicos, 61 pruebas backend, build web y nueve capas polares con hashes en Edge. Las 18 capas Quantarctica se verificaron con una copia temporal que combina los activos de Pages `241ba4b1` y las isóbatas versionadas del checkout.
+
 ## Pronóstico oceánico y monitoreo (9 dic 2026)
 
 - Código: `services/backend/app/ocean/` (`sea_ice`, `sea_level`, `marine`, `cameras`, `open_media`, `vision`, `common`);
@@ -280,3 +283,5 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 - [Claude Code | 2026-12-09 | feat/ocean-forecast-ml-cameras | services/backend/app/ocean/*, scripts/run_ocean_forecasts.py, .github/workflows/ocean-forecasts.yml, ci.yml, requirements-ocean.txt, tests/test_ocean.py, OceanForecastPage.tsx, App.tsx, MenuSheet.tsx, CameraWall.tsx, check-ocean-forecast.local.mjs, docs/OLEA_PRONOSTICO_OCEANICO_ML.md | tras fusionar #70 y este PR, lanzar ocean-forecasts.yml manualmente (workflow_dispatch) para la primera publicación y revisar /pronostico en producción; luego etiquetado de candidatos de cámaras y validar licencias de CameraWall.]
 
 - [Codex | 2026-12-09 03:25 UTC | feat/ocean-forecast-ml-cameras | ocean-forecasts.yml, OceanForecastPage.tsx, common.py, marine.py, sea_level.py, test_ocean.py, OLEA_PRONOSTICO_OCEANICO_ML.md, AGENT_SYNC_STATE.md | verificar CI del PR #71 y recalcular nivel del mar con cobertura ERA5 completa.] Correcciones sobre head 47b946db y base del PR cff768cd. Verificados 61 tests backend, build web, 28 productos, 9 mapas polares en navegador y 18 capas Quantarctica con los activos de Pages. Sin cambios a datos públicos. Análisis de Instagram pendiente de una sesión autorizada en el entorno seguro de Meta.
+
+- [Codex | 2026-12-09 03:57:30 UTC | codex/antarctic-sea-ice-pilot | scripts/run_sea_ice_spatial_pilot.py, scripts/setup_sea_ice_research.py, docs/OLEA_PRONOSTICO_OCEANICO_ML.md, AGENT_SYNC_STATE.md | Verificar los checks de GitHub del PR #74 sobre el nuevo commit.]

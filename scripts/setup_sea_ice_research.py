@@ -13,7 +13,8 @@ SOURCES = (
     ("torchgeo/terratorch", "be6a7118669c9c5c6ef9634cd393b0d0bdcfba3e"),
     ("icesat2py/icepyx", "9846370b3003843a120144e060cc5ca3fca7d24e"),
 )
-PILOT = ("numpy==1.26.4", "netCDF4==1.7.5.1.post1", "hyp3-sdk==7.7.8", "copernicusmarine==2.3.0")
+PILOT = ("numpy==1.26.4", "netCDF4==1.7.5.1.post1")
+RESEARCH = ("hyp3-sdk==7.7.8", "copernicusmarine==2.3.0")
 
 
 def run(*command):
@@ -30,7 +31,9 @@ def install(environment, *packages):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tools-dir", required=True, type=Path)
-    parser.add_argument("--install-models", action="store_true",
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--pilot-only", action="store_true", help="Install only the spatial pilot dependencies")
+    modes.add_argument("--install-models", action="store_true",
                         help="Also install each optional Python model in its own environment")
     args = parser.parse_args()
     root = args.tools_dir.resolve()
@@ -38,7 +41,10 @@ def main():
     if root.is_relative_to(repo):
         parser.error("--tools-dir must be outside the OLEA checkout")
     root.mkdir(parents=True, exist_ok=True)
-    install(root / "venv-pilot", *PILOT)
+    if args.pilot_only:
+        install(root / "venv-pilot", *PILOT)
+        return
+    install(root / "venv-pilot", *PILOT, *RESEARCH)
     failed = []
     for repo, revision in SOURCES:
         name = repo.split("/")[-1]
