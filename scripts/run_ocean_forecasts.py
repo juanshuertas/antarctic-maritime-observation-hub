@@ -10,6 +10,7 @@ Jobs:
   navigation  Open-Meteo Marine/forecast grid + Drake crossing windows, 7 days
   cameras     public station/ship webcams -> image metrics and vessel candidates
   media       Commons / iNaturalist / Flickr (CC) + FieldFly drone shots -> metrics
+  anomalies   UHSLC + ERA5 -> LSTM sea-level anomaly candidates (telemanom), needs torch
 
 Every product is written with its SHA-256 into ``index.json``. A job that fails keeps the
 previous product untouched and records the error; nothing is filled in.
@@ -25,10 +26,10 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "services" / "backend"))
 
-from app.ocean import cameras, marine, open_media, sea_ice, sea_level  # noqa: E402
+from app.ocean import cameras, marine, open_media, sea_ice, sea_level, sea_level_anomaly  # noqa: E402
 from app.ocean.common import cached_download, iso, sha256_bytes, utc_now, write_json  # noqa: E402
 
-JOBS = ("sea_ice", "sea_level", "navigation", "cameras", "media")
+JOBS = ("sea_ice", "sea_level", "navigation", "cameras", "media", "anomalies")
 
 
 def read_json(path: Path):
@@ -77,6 +78,10 @@ def main() -> int:
                                                detect=not args.no_detect)
                 publish(job, "cameras.json", product)
                 publish(job, "cameras_history.json", {"generated_utc": iso(now), **history})
+            elif job == "anomalies":
+                detail, geojson = sea_level_anomaly.run(args.cache, now)
+                publish(job, "sea_level_anomalies.json", detail)
+                publish(job, "sea_level_anomalies.geojson", geojson)
             elif job == "media":
                 publish(job, "open_media.json", open_media.run(now, REPO, out, read_json(out / "open_media.json"),
                                                                detect=not args.no_detect))

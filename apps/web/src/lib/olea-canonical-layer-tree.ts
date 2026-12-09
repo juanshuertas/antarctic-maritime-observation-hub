@@ -13,6 +13,7 @@ import {
   OLEA_SAR_META,
 } from './olea-sar-layers';
 import { polarResearchTreeItems } from './polar-research-layers';
+import { seaLevelAnomalyTreeItem } from './sea-level-anomaly-layer';
 
 export interface CanonicalLayerMeta {
   domain: string;
@@ -459,6 +460,7 @@ const EXTRA_LAYERS: LeafLayerItem[] = [
   // Radar de apertura sintética (NASA ASF · ESA · JAXA · CSA)
   ...OLEA_SAR_TREE_ITEMS,
   ...polarResearchTreeItems,
+  seaLevelAnomalyTreeItem,
   {
     "id": "antgg_gravity_anomaly",
     "label": "AntGG2021 — Anomalía de Gravedad",
@@ -667,5 +669,11 @@ for (const layer of polarResearchTreeItems) {
     role: layer.id.startsWith('polar_era5_') ? 'ENVIRONMENT_STATE' : 'REMOTE_OBSERVATION',
   };
 }
+
+CANONICAL_LAYER_META[seaLevelAnomalyTreeItem.id] = {
+  domain: seaLevelAnomalyTreeItem.domain,
+  group: seaLevelAnomalyTreeItem.subdomain,
+  role: 'ENVIRONMENT_STATE',
+};
 
 export const CANONICAL_LAYER_TREE: DomainCategory[] = buildCanonicalTree();

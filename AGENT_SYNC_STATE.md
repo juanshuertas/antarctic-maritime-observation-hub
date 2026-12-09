@@ -6,10 +6,29 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 
 ## Rama activa
 
-- Rama de trabajo: `feat/spilhaus-water-physics` (sincronizada con `main` @ `235434e9`, que incluye el PR #74).
+- Rama de trabajo: `feat/telemetry-anomaly-lstm` (desde `main` @ `0e2105fc`, que incluye el PR #75).
 - Producción: https://juanshuertas.github.io/antarctic-maritime-observation-hub/olea/observatory/?z=1.63&c=-74.992%2C29.709
-- Misión actual: física del agua en el mapa Spilhaus One Ocean (campo real de corrientes y trazadores advectados) y
-  mejora visual del mapa. Siguen vigentes el pronóstico oceánico y el monitoreo (bloque siguiente).
+- Misión actual: detector LSTM de anomalías (telemanom, NASA JPL) validado con SMAP/MSL y aplicado al nivel del mar
+  de los 5 mareógrafos, con capa en el mapa. Siguen vigentes el pronóstico oceánico y la física del agua.
+
+## Anomalías LSTM de nivel del mar (9 dic 2026)
+
+- Código: `services/backend/app/ocean/anomaly.py` (LSTM 2×80, dropout 0,3, EWMA, umbral no paramétrico, poda p=0,13),
+  `sea_level_anomaly.py`, job `anomalies` en `scripts/run_ocean_forecasts.py` y `ocean-forecasts.yml` (cron 07:37 UTC,
+  torch CPU, timeout del workflow 45→90 min). Productos `live/ocean/sea_level_anomalies.{json,geojson}` con SHA-256 en
+  `index.json`. Pruebas `services/backend/tests/test_anomaly.py` (8; la del LSTM se omite sin torch).
+- Validación: `scripts/benchmark_telemanom.py` + `.github/workflows/telemanom-benchmark.yml` (20 fragmentos, en PR y
+  manual) sobre los 82 canales SMAP/MSL etiquetados por NASA JPL; espejo HF `appleparan/telemanom@2d22e106` con SHA-256
+  LFS por archivo y longitudes contra `labeled_anomalies.csv@2e6c5b6c` (SHA-256 `057ce2d6…`). Corrida local P-1:
+  error normalizado 5,8 % (artículo: 5,9 % de media). Métricas de los 82 canales: ver artefacto del workflow.
+- Primera corrida de nivel del mar (UHSLC hasta 2026-10-31; misma salida en dos corridas): Faraday 11 candidatos,
+  Prat 4 (salto de 1,22 m el 2026-06-09), Ushuaia 4, Stanley 1, Deseado 15. LSTM supera a la persistencia a 1 h en
+  Faraday (+3 %), Ushuaia (+20 %) y Deseado (+9 %); no en Prat (−33 %) ni Stanley (−9 %), y la ficha lo dice.
+  Sin etiquetas expertas: candidatos para revisión. Detalle en `docs/OLEA_PRONOSTICO_OCEANICO_ML.md`.
+- Mapa: `apps/web/src/lib/sea-level-anomaly-layer.ts` (Ambiente › Nivel del mar), ficha con jurisdicción real
+  (la genérica ponía «Tratado Antártico» a Puerto Deseado). Comprobación `apps/web/scripts/check-sea-level-anomalies.mjs`.
+- Hasta que el job corra en producción, la capa pedirá un archivo que aún no existe en Pages: lanzar
+  `ocean-forecasts.yml` con `jobs=anomalies` tras fusionar.
 
 ## Física del agua en Spilhaus One Ocean (9 dic 2026)
 
@@ -321,3 +340,5 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 - [Codex | 2026-12-09 17:31:50 UTC | feat/spilhaus-water-physics | ocean-current-field.ts, OneOceanCanvas.tsx, test-ocean-current-field.mjs, AGENT_SYNC_STATE.md | revisar los checks del PR #75 antes de integrar.] Correcciones sobre c90dc34f (base del PR 2e41c252): RK2 rechaza extremos sin cobertura y la animación integra el tiempo visible con subpasos adicionales en fotogramas lentos. Regresiones de costa y avance a 10 FPS aprobadas. Verificados test:engine, 61 pruebas backend, build web, 30 productos científicos, 18 activos Quantarctica y 9 capas de calor con hashes en Edge local. Sin cambios a los datos ni a sus hashes.
 
 - [Codex | 2026-12-09 17:52:41 UTC | feat/spilhaus-water-physics | AGENT_SYNC_STATE.md, scientific_products.json | comprobar los checks de GitHub del PR #75 antes de integrar.] Merge de main 235434e9 sobre 2babb1d2. Conservados el piloto de hielo y el campo SMOC. Manifiesto SHA-256 2bda51b830a4cc8aad794d49b4d49d09f7c657592c1d5d9f7313362bbb18ea9f. Verificados 41 productos, 18 activos Quantarctica, 61 pruebas backend, test:engine, build web, 9 mapas polares y 11 capas de investigación en Edge local.
+
+- [Claude Code | 2026-12-09 19:20 UTC | feat/telemetry-anomaly-lstm | services/backend/app/ocean/{anomaly,sea_level_anomaly}.py, services/backend/tests/test_anomaly.py, scripts/{benchmark_telemanom,run_ocean_forecasts}.py, .github/workflows/{ocean-forecasts,telemanom-benchmark}.yml, apps/web/src/lib/{sea-level-anomaly-layer,olea-research-layer-registry,olea-canonical-layer-tree}.ts, apps/web/src/hooks/useMapLayers.ts, apps/web/scripts/check-sea-level-anomalies.mjs, docs/OLEA_PRONOSTICO_OCEANICO_ML.md, AGENT_SYNC_STATE.md | revisar el resultado de telemanom-benchmark.yml en el PR (82 canales) y anotarlo; tras fusionar, lanzar ocean-forecasts.yml con jobs=anomalies y correr check-sea-level-anomalies.mjs contra Pages.] Verificados validate_public_data (41 productos), pytest 63 ok / 6 skip, typecheck + build web, test:engine, check-polar-heatmaps (9 capas + hashes) y check-sea-level-anomalies en 1280×800 y 390×844 con los productos generados localmente. Quantarctica --check conserva el fallo previo de la costa ausente en el checkout. Ningún archivo de apps/web/public/data/ cambió.

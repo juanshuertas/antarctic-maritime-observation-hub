@@ -52,6 +52,50 @@ icebergs en Palmer y el tanque de combustible de McMurdo (96 % de confianza). Po
 se publican como **candidatos sin validar**, se marcan como objeto fijo los que reaparecen en el mismo
 lugar en ≥4 fotogramas distintos, y nunca se cuentan personas.
 
+## Anomalías de nivel del mar con LSTM (telemanom, 9 dic 2026)
+
+- **Detector** (`services/backend/app/ocean/anomaly.py`): reimplementación de Hundman et al. 2018 (KDD,
+  doi:10.1145/3219819.3219845; código de referencia NASA JPL `khundman/telemanom`, BSD-3). Un LSTM de 2 capas
+  (80 unidades, dropout 0,3) predice el valor siguiente de cada canal; el error se suaviza con EWMA y el umbral
+  ε = μ + zσ se elige sin supuestos paramétricos (z de 2,5 a 11,5), también sobre el error invertido, con poda
+  p = 0,13. Umbral y puntuación en numpy (probados sin torch); el LSTM necesita torch CPU.
+- **Validación con etiquetas expertas** (`scripts/benchmark_telemanom.py`, workflow `telemanom-benchmark.yml`):
+  82 canales SMAP y MSL (Curiosity) etiquetados por NASA JPL. El bucket S3 original responde 403, así que los
+  `.npy` vienen del espejo Hugging Face `appleparan/telemanom` fijado en `2d22e106`; cada archivo se compara con el
+  SHA-256 de su puntero Git LFS y cada serie de prueba con el `num_values` de `labeled_anomalies.csv`
+  (commit `2e6c5b6c`, SHA-256 `057ce2d6…`). Primera corrida local, canal P-1 de SMAP: error normalizado a 1 paso de
+  5,8 % (el artículo informa 5,9 % de media). El resultado de los 82 canales lo produce el workflow (20 fragmentos
+  en paralelo, ~11 min por canal en CPU) y se compara con la tabla 2 del artículo (SMAP 85,5 %/85,5 %, MSL
+  92,6 %/69,4 % de precisión/recall).
+- **Aplicación** (`sea_level_anomaly.py`, job `anomalies`, diario 07:37 UTC): canal = residuo no mareal de los
+  5 mareógrafos del pronóstico (UHSLC − mediana de 30 días − marea UTide); impulsores = presión ERA5 respecto a su
+  media de 30 días y viento u, v (el papel de los comandos de la nave). Entrenamiento 2021–2022 (2017–2022 si
+  faltan horas), evaluación desde 2023, lotes diarios contra 30 días, l_s = 72 h. Umbrales sobre valores
+  estandarizados (como telemanom); los eventos se informan en metros. Productos `sea_level_anomalies.json` y
+  `sea_level_anomalies.geojson` en `live/ocean/` con SHA-256 en `index.json`.
+- **Resultados de la primera corrida** (datos UHSLC hasta 2026-10-31, reproducibles con semilla fija):
+
+  | Mareógrafo | Horas evaluadas | MAE LSTM 1 h | MAE persistencia | Candidatos desde 2023 | Últimos 365 d |
+  |---|---|---|---|---|---|
+  | Faraday / Vernadsky | 23.863 | 1,30 cm | 1,35 cm | 11 | 2 |
+  | Base Prat | 9.752 | 12,0 cm | 9,1 cm | 4 | 1 |
+  | Ushuaia | 6.864 | 1,85 cm | 2,32 cm | 4 | 2 |
+  | Port Stanley | 1.651 | 2,67 cm | 2,46 cm | 1 | 0 |
+  | Puerto Deseado | 24.023 | 3,53 cm | 3,89 cm | 15 | 3 |
+
+  Coherencias: el 22-jul-2024 se marcan a la vez Faraday y Base Prat con la presión 43–45 hPa por debajo de su
+  media de 30 días; en Base Prat el mayor candidato (2026-06-09, error 1,22 m durante 106 h) es del tipo de los
+  saltos de datum ya documentados en esa estación. En Base Prat y Stanley el LSTM no supera a la persistencia: sus
+  candidatos se marcan como menos fiables en la ficha del mapa.
+- **Límites**: en estos mareógrafos no hay etiquetas expertas, así que la precisión aquí no se conoce; son
+  candidatos para revisión (falla de sensor, salto de datum, seiche, efecto del hielo…), no eventos confirmados ni
+  causas. UHSLC fast-delivery llega con 1–2 meses de retraso: no es alerta en tiempo real. Siguiente paso: correr
+  el mismo detector sobre el último mes de IOC y sobre series geofísicas (magnetómetros INTERMAGNET de Vernadsky).
+- **Mapa**: capa «Anomalías de nivel del mar · LSTM (mareógrafos)» en Ambiente › Nivel del mar
+  (`apps/web/src/lib/sea-level-anomaly-layer.ts`); color = candidatos en los últimos 365 días del registro.
+  Comprobación `apps/web/scripts/check-sea-level-anomalies.mjs` (SHA-256 contra `index.json`, 5 mareógrafos, ficha
+  al hacer clic, 1280×800 y 390×844).
+
 ## Corrientes en el mapa Spilhaus (9 dic 2026)
 
 - `scripts/build_spilhaus_currents.py --data <OLEA_DATA> [--refresh]`: corriente superficial total SMOC 0,08° (Open-Meteo
