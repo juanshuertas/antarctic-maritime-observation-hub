@@ -1,0 +1,245 @@
+{
+  "layers": [
+    {
+      "id": "polar_era5_t2m",
+      "label": "ERA5 · Temperatura del aire a 2 m",
+      "description": "Reanálisis histórico del 21-06-2026 a las 12:00 UTC. Puntos de una submuestra de 1° × 3° entre 85° S y 50° S.",
+      "group": "atmosphere_weather",
+      "unit": "°C",
+      "credit": "Contiene información modificada de Copernicus Climate Change Service (2026)",
+      "palette": [
+        -65,
+        -20,
+        10
+      ],
+      "count": 4320
+    },
+    {
+      "id": "polar_era5_sst",
+      "label": "ERA5 · Temperatura superficial del mar",
+      "description": "Reanálisis histórico del 21-06-2026 a las 12:00 UTC. Puntos de una submuestra de 1° × 3° entre 85° S y 50° S.",
+      "group": "ocean_circulation",
+      "unit": "°C",
+      "credit": "Contiene información modificada de Copernicus Climate Change Service (2026)",
+      "palette": [
+        -2,
+        3,
+        11
+      ],
+      "count": 2625
+    },
+    {
+      "id": "polar_era5_sic",
+      "label": "ERA5 · Concentración de hielo marino",
+      "description": "Reanálisis histórico del 21-06-2026 a las 12:00 UTC. Puntos de una submuestra de 1° × 3° entre 85° S y 50° S.",
+      "group": "cryosphere",
+      "unit": "%",
+      "credit": "Contiene información modificada de Copernicus Climate Change Service (2026)",
+      "palette": [
+        0,
+        50,
+        100
+      ],
+      "count": 2625
+    },
+    {
+      "id": "polar_era5_wind10m",
+      "label": "ERA5 · Rapidez del viento a 10 m",
+      "description": "Reanálisis histórico del 21-06-2026 a las 12:00 UTC. Puntos de una submuestra de 1° × 3° entre 85° S y 50° S.",
+      "group": "atmosphere_weather",
+      "unit": "m/s",
+      "credit": "Contiene información modificada de Copernicus Climate Change Service (2026)",
+      "palette": [
+        0,
+        12,
+        25
+      ],
+      "count": 4320
+    },
+    {
+      "id": "polar_era5_msl",
+      "label": "ERA5 · Presión a nivel medio del mar",
+      "description": "Reanálisis histórico del 21-06-2026 a las 12:00 UTC. Puntos de una submuestra de 1° × 3° entre 85° S y 50° S.",
+      "group": "atmosphere_weather",
+      "unit": "hPa",
+      "credit": "Contiene información modificada de Copernicus Climate Change Service (2026)",
+      "palette": [
+        940,
+        980,
+        1030
+      ],
+      "count": 4320
+    },
+    {
+      "id": "polar_era5_swh",
+      "label": "ERA5 · Altura significativa del oleaje",
+      "description": "Reanálisis histórico del 21-06-2026 a las 12:00 UTC. Puntos de una submuestra de 1° × 3° entre 85° S y 50° S.",
+      "group": "ocean_circulation",
+      "unit": "m",
+      "credit": "Contiene información modificada de Copernicus Climate Change Service (2026)",
+      "palette": [
+        0,
+        5,
+        12
+      ],
+      "count": 1697
+    },
+    {
+      "id": "polar_osi438_20250801",
+      "label": "OSI-438 · Hielo observado · 2025-08-01",
+      "description": "Concentración histórica en el mar de Bellingshausen. Cada punto representa el centro de una celda válida de 25 km.",
+      "group": "cryosphere",
+      "unit": "%",
+      "credit": "EUMETSAT OSI SAF OSI-438 · Copyright © 2025 EUMETSAT · CC BY 4.0",
+      "palette": [
+        0,
+        15,
+        100
+      ],
+      "count": 2642
+    },
+    {
+      "id": "polar_osi438_20250802",
+      "label": "OSI-438 · Hielo observado · 2025-08-02",
+      "description": "Concentración histórica en el mar de Bellingshausen. Cada punto representa el centro de una celda válida de 25 km.",
+      "group": "cryosphere",
+      "unit": "%",
+      "credit": "EUMETSAT OSI SAF OSI-438 · Copyright © 2025 EUMETSAT · CC BY 4.0",
+      "palette": [
+        0,
+        15,
+        100
+      ],
+      "count": 2642
+    },
+    {
+      "id": "polar_osi438_20250804",
+      "label": "OSI-438 · Hielo observado · 2025-08-04",
+      "description": "Concentración histórica en el mar de Bellingshausen. Cada punto representa el centro de una celda válida de 25 km.",
+      "group": "cryosphere",
+      "unit": "%",
+      "credit": "EUMETSAT OSI SAF OSI-438 · Copyright © 2025 EUMETSAT · CC BY 4.0",
+      "palette": [
+        0,
+        15,
+        100
+      ],
+      "count": 2642
+    },
+    {
+      "id": "polar_osi438_20250808",
+      "label": "OSI-438 · Hielo observado · 2025-08-08",
+      "description": "Concentración histórica en el mar de Bellingshausen. Cada punto representa el centro de una celda válida de 25 km.",
+      "group": "cryosphere",
+      "unit": "%",
+      "credit": "EUMETSAT OSI SAF OSI-438 · Copyright © 2025 EUMETSAT · CC BY 4.0",
+      "palette": [
+        0,
+        15,
+        100
+      ],
+      "count": 2642
+    },
+    {
+      "id": "polar_sentinel1_footprints",
+      "label": "Sentinel-1 · Huellas SAR · agosto 2025",
+      "description": "Cobertura de escenas candidatas entre el 1 y el 8 de agosto en Bellingshausen. La huella indica cobertura de adquisición.",
+      "group": "cryosphere",
+      "unit": "",
+      "credit": "ASF DAAC · Contiene datos Copernicus Sentinel modificados (2025)",
+      "palette": [],
+      "count": 15
+    }
+  ],
+  "repositories": [
+    {
+      "name": "SeaIceExtent",
+      "url": "https://github.com/ai4er-cdt/SeaIceExtent/tree/7566d44167477c1febeb78e1a2ca811c812b9c64",
+      "role": "Segmentación SAR",
+      "status": "Huellas Sentinel-1 disponibles; pendiente el preprocesamiento y una segmentación validada."
+    },
+    {
+      "name": "oceanbench",
+      "url": "https://github.com/mercator-ocean/oceanbench/tree/7923d7986b03ccc0918675ed32585bb4cbd5d93a",
+      "role": "Evaluación oceánica",
+      "status": "Pendientes pronósticos y observaciones comparables en una rejilla común."
+    },
+    {
+      "name": "cryocast",
+      "url": "https://github.com/alan-turing-institute/cryocast/tree/9c4dc160c5bac5fcc024feccbdfc7601dcb68b43",
+      "role": "Pronóstico de hielo",
+      "status": "OSI-438 disponible como referencia; pendientes pronósticos coincidentes con las fechas del piloto."
+    },
+    {
+      "name": "earth2studio",
+      "url": "https://github.com/NVIDIA/earth2studio/tree/15bfe757e674b3535efac4ac6baecb92a90cf81b",
+      "role": "Acceso a datos y ejecución de modelos",
+      "status": "Seis capas de reanálisis ERA5 disponibles; pendiente una corrida de pronóstico austral."
+    },
+    {
+      "name": "aurora",
+      "url": "https://github.com/microsoft/aurora/tree/67759102488dc8159b594269d49a065e2f01f1c4",
+      "role": "Pronóstico atmosférico",
+      "status": "Pendiente una corrida austral con entradas compatibles y verificación de los resultados."
+    },
+    {
+      "name": "terratorch",
+      "url": "https://github.com/torchgeo/terratorch/tree/be6a7118669c9c5c6ef9634cd393b0d0bdcfba3e",
+      "role": "Inferencia geoespacial con Prithvi-EO",
+      "status": "Pendientes pesos del modelo elegido, escenas compatibles y validación local."
+    },
+    {
+      "name": "icepyx",
+      "url": "https://github.com/icesat2py/icepyx/tree/9846370b3003843a120144e060cc5ca3fca7d24e",
+      "role": "Acceso a ICESat-2",
+      "status": "Pendiente la selección de pasadas y el control de calidad de los datos altimétricos."
+    }
+  ],
+  "baseline": {
+    "method": "retrospective persistence",
+    "ice_threshold_percent": 15,
+    "source": {
+      "url": "https://thredds.met.no/thredds/fileServer/osisaf/met.no/reprocessed/ice/conc_438_files/2025/08/ice_conc_sh_ease2-250_icdr-v3p0-amsr_202508011200.nc",
+      "sha256": "6ab41a84542868ecd22503a88eb1eeb32242a3b3a0e1399ca382cb0ce3bd22f3",
+      "date": "2025-08-01"
+    },
+    "scores": [
+      {
+        "lead_days": 1,
+        "verification": {
+          "url": "https://thredds.met.no/thredds/fileServer/osisaf/met.no/reprocessed/ice/conc_438_files/2025/08/ice_conc_sh_ease2-250_icdr-v3p0-amsr_202508021200.nc",
+          "sha256": "6bf257b5ea4daffe11884c7654c5168d4be11ef7981346658dc9c4af122a36ce",
+          "date": "2025-08-02"
+        },
+        "paired_cells": 2642,
+        "region_cells_including_land": 3259,
+        "mae_percentage_points": 3.982165026495079,
+        "ice_iou": 0.9106463878326996
+      },
+      {
+        "lead_days": 3,
+        "verification": {
+          "url": "https://thredds.met.no/thredds/fileServer/osisaf/met.no/reprocessed/ice/conc_438_files/2025/08/ice_conc_sh_ease2-250_icdr-v3p0-amsr_202508041200.nc",
+          "sha256": "7fdef1efff24696ef7a3f22d2559ce40e44d1cd5ce461b7b81a4243c4d8f8281",
+          "date": "2025-08-04"
+        },
+        "paired_cells": 2642,
+        "region_cells_including_land": 3259,
+        "mae_percentage_points": 5.799140802422408,
+        "ice_iou": 0.8722826086956522
+      },
+      {
+        "lead_days": 7,
+        "verification": {
+          "url": "https://thredds.met.no/thredds/fileServer/osisaf/met.no/reprocessed/ice/conc_438_files/2025/08/ice_conc_sh_ease2-250_icdr-v3p0-amsr_202508081200.nc",
+          "sha256": "21f6cd925e01d9ba05c91ee725f8191fc31df58de88b1a83d0e736f966bc54b4",
+          "date": "2025-08-08"
+        },
+        "paired_cells": 2642,
+        "region_cells_including_land": 3259,
+        "mae_percentage_points": 6.7250757002271,
+        "ice_iou": 0.866546438232642
+      }
+    ]
+  }
+}

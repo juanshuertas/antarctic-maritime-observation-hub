@@ -132,6 +132,8 @@ import LayerDetailModal from './LayerDetailModal';
 import { scientificSupplementMatches } from '../lib/scientific-domain-supplement.generated';
 
 import ScientificDomainSupplement from './ScientificDomainSupplement';
+import PolarResearchCatalog from './PolarResearchCatalog';
+import { findPolarRepositories } from '../lib/polar-research-layers';
 
 import LayerDataCoverage from './LayerDataCoverage';
 
@@ -2423,7 +2425,8 @@ export default function HierarchicalLayerLibrary({
 
 
 
-              if (q && filteredDomainLeaves.length === 0 && !scientificSupplementMatches(domain.id, q)) return null;
+              const hasPolarCatalog = domain.id === 'ENVIRONMENT' && findPolarRepositories(q).length > 0;
+              if (q && filteredDomainLeaves.length === 0 && !scientificSupplementMatches(domain.id, q) && !hasPolarCatalog) return null;
 
 
 
@@ -2928,6 +2931,7 @@ export default function HierarchicalLayerLibrary({
 
 
                       <ScientificDomainSupplement domainId={domain.id} searchQuery={searchQuery} />
+                      {hasPolarCatalog && <PolarResearchCatalog query={q} />}
 
                       {domain.subdomains.map((sub) => (
 

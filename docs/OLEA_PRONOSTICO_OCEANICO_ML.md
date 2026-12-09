@@ -118,3 +118,13 @@ El piloto conserva los NetCDF originales en `--data/sea_ice_pilot` y escribe a s
 | +7 días | 2.642 | 6,73 | 0,867 |
 
 La concentración procede de [OSI SAF OSI-438](https://osi-saf.eumetsat.int/products/osi-438), copyright 2025 EUMETSAT. Las escenas proceden del [catálogo ASF](https://docs.asf.alaska.edu/api/keywords/). El resultado corresponde a una fecha inicial y sirve como referencia retrospectiva. Para comparar Copernicus y CryoCast, se requieren pronósticos archivados de las mismas fechas de emisión, más fechas de inicio y una rejilla de evaluación común. El catálogo SAR aporta candidatas para comprobar productos preprocesados y evaluar la segmentación de SeaIceExtent. La evaluación de viento y oleaje con Earth2Studio o Aurora y los flujos con Prithvi-EO e ICESat-2 quedan pendientes.
+
+### Capas en el Observatorio
+
+En la biblioteca de capas del mapa, el dominio Ambiente incluye las revisiones fijas de los siete repositorios de investigación y el resultado de la referencia retrospectiva OSI-438. La búsqueda por nombre lleva al enlace de GitHub y al estado de cada integración.
+
+- **OSI-438** presenta cuatro capas fechadas de concentración para Bellingshausen como centros de celda de 25 km. Las mismas máscaras de calidad del piloto se aplican al exportar cada capa.
+- **Sentinel-1** presenta las huellas de 15 escenas candidatas de ASF para el mismo período. Su geometría cubre el área de adquisición.
+- **ERA5 vía Earth2Studio** presenta un corte del 21 de junio de 2026 a las 12:00 UTC para temperatura a 2 m, temperatura del mar, concentración de hielo, rapidez del viento a 10 m, presión a nivel medio del mar y altura significativa del oleaje. El mapa carga cada variable bajo demanda con submuestreo de la rejilla original entre 85° S y 50° S.
+
+Con el entorno del piloto, ejecutar `python scripts/build_polar_research_layers.py --data C:/AMOH/data`. La exportación registra los hashes de los archivos de entrada y salida y reutiliza la captura ASF versionada. Pasar `--refresh-sar` para repetir la consulta histórica a ASF.

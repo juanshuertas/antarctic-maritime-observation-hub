@@ -9,6 +9,7 @@ import {
   describeGebcoFeature,
 } from '../lib/olea-research-layer-registry';
 import { describeSarFeature } from '../lib/olea-sar-layers';
+import { describePolarResearchFeature } from '../lib/polar-research-layers';
 import { registerAmohIcons, getIconForLayer } from '../lib/map-icon-atlas';
 import { OfflineManager } from '../lib/offline-manager';
 
@@ -474,14 +475,17 @@ export function useMapLayers({ map, activeLayers, layerOpacities = {} }: UseMapL
           ? describeSarFeature(rawLayerId, props)
           : null;
 
+        const polarInfo = describePolarResearchFeature(rawLayerId, props);
         const payload = {
           ...props,
           ...(pangaeaInfo ?? {}),
           ...(copernicusInfo ?? {}),
           ...(gebcoInfo ?? {}),
           ...(sarInfo ?? {}),
+          ...(polarInfo ?? {}),
           id: props.id || props.FID || props.name || `${rawLayerId}-${Date.now()}`,
           name:
+            polarInfo?.name ||
             pangaeaInfo?.name ||
             copernicusInfo?.name ||
             gebcoInfo?.name ||
