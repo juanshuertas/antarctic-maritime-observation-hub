@@ -30,6 +30,13 @@ models/*.onnx
 # Credenciales (CRÍTICO)
 .env
 .env.local
+.env.*
+!.env.example
+.private/
+*DO NOT SEND*
+*promocode*
+.mcp.json
+.claude/settings.local.json
 credentials/
 credentials/*.json
 *service-account*.json
@@ -42,3 +49,6 @@ credentials/*.json
 .DS_Store
 Thumbs.db
 /data/external_sources/
+
+# Registros de los lanzadores locales (scripts/EJECUTAR_KHALIFA_NASA.bat)
+khalifa_*run.log

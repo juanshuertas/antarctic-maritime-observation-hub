@@ -74,24 +74,41 @@ function catmullRomSegment(p0: XY, p1: XY, p2: XY, p3: XY, segments: number, out
  *  con `segmentsPerSpan` subdivisiones por tramo (controla la densidad para 60 fps). */
 export function catmullRomCurve(points: XY[], segmentsPerSpan = 10): XY[] {
   if (points.length < 3) return points.slice();
-  const out: XY[] = [points[0]];
+  // Cada tramo aporta su punto inicial (s=0, igual al fijo i) y sus interiores; el último
+  // fijo se añade al final. Así el fijo i queda exactamente en el índice i*segmentsPerSpan
+  // y la curva termina en el último fijo real (antes se quedaba un subtramo antes y el
+  // primer fijo salía duplicado).
+  const out: XY[] = [];
   for (let i = 0; i < points.length - 1; i++) {
     const p0 = points[Math.max(0, i - 1)], p1 = points[i], p2 = points[i + 1], p3 = points[Math.min(points.length - 1, i + 2)];
     catmullRomSegment(p0, p1, p2, p3, segmentsPerSpan, out);
   }
+  out.push(points[points.length - 1]);
   return out;
 }
 
 export interface FluidSegment {
   curve: XY[]; // puntos ya suavizados y proyectados, listos para canvas lineTo
   curveDepthM: number[]; // profundidad real interpolada linealmente entre fijos, un valor por punto de `curve`
-  rawFixes: { xy: XY; julianDay: number; dateIso: string; depthM: number }[]; // fijos reales, sin densificar
+  // Vértices del tramo en orden: fijos reales (`densified: false`) y puntos de gran círculo
+  // añadidos solo para dibujar (`densified: true`, heredan fecha/profundidad del fijo destino).
+  rawFixes: { xy: XY; julianDay: number; dateIso: string; depthM: number; densified: boolean }[];
   cumulativeKm: number[]; // distancia acumulada a lo largo de `curve`, para animar partículas
   totalKm: number;
+  // Reloj de la física «Mapped Earth»: días transcurridos desde el primer fijo del individuo,
+  // uno por punto de `curve`, no decreciente. Se reparte entre fijos reales según la distancia
+  // recorrida (velocidad constante entre fechas reales consecutivas).
+  curveDays: number[];
+  startDays: number;
+  endDays: number;
 }
 export interface FluidCorridor {
   id: string; speciesCode: string; speciesCommonEs: string; guild: string; color: string;
   confidenceLow: boolean; confidenceNote: string | null; segments: FluidSegment[];
+  /** Día del año (0 = 1 ene) del primer fijo real; ancla el recorrido al ciclo anual. */
+  startDayOfYear: number;
+  /** Días entre el primer y el último fijo real. */
+  durationDays: number;
 }
 
 const HUGE_GAP_KM = 1000; // por encima de esto, no se conecta (mismo criterio que OneOceanCanvas corridorPaths)
@@ -100,36 +117,91 @@ const DENSIFY_GAP_KM = 150; // por encima de esto, se rellena con great-circle a
 /** Construye un corredor "fluido" (curva continua + metadatos de animación) a partir de
  *  un individuo real de multispecies_migrations.json. `project` es el mismo project()
  *  de malla de OneOceanCanvas: esta función no reproyecta nada por su cuenta. */
+const DAY_MS = 86_400_000;
+
+/** Día absoluto (UTC) de una fecha ISO `AAAA-MM-DD`. */
+function isoDayNumber(iso: string): number {
+  return Math.floor(Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) / DAY_MS);
+}
+
+/** Día del año 0..364 con el mismo calendario no bisiesto que usa el control de día de OneOceanCanvas. */
+export function isoDayOfYear(iso: string): number {
+  const month = Number(iso.slice(5, 7)), day = Number(iso.slice(8, 10));
+  return Math.round((Date.UTC(2001, month - 1, month === 2 ? Math.min(28, day) : day) - Date.UTC(2001, 0, 1)) / DAY_MS);
+}
+
+/**
+ * Tiempo (días desde `originDay`) de cada vértice de un tramo. RAATD solo trae la fecha,
+ * así que varios fijos del mismo día comparten fecha: entre el primer vértice de una fecha
+ * real y el primero de la siguiente, el tiempo se reparte según la distancia proyectada
+ * (velocidad constante en ese intervalo). Tras el último ancla se reparte en un día.
+ */
+function vertexDays(dates: string[], realMask: boolean[], points: XY[], originDay: number): number[] {
+  const n = points.length;
+  const cum: number[] = [0];
+  for (let i = 1; i < n; i++) cum.push(cum[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
+  const anchors: { index: number; day: number }[] = [];
+  let lastDay = -Infinity;
+  for (let i = 0; i < n; i++) {
+    if (!realMask[i]) continue;
+    const day = isoDayNumber(dates[i]) - originDay;
+    if (day > lastDay) { anchors.push({ index: i, day }); lastDay = day; }
+  }
+  if (!anchors.length) return points.map(() => 0);
+  const out: number[] = Array.from({ length: n }, () => 0);
+  for (let i = 0; i <= anchors[0].index; i++) out[i] = anchors[0].day;
+  for (let a = 0; a < anchors.length; a++) {
+    const from = anchors[a];
+    const to = anchors[a + 1] ?? { index: n - 1, day: from.day + 1 };
+    const span = cum[to.index] - cum[from.index];
+    for (let i = from.index; i <= to.index; i++) {
+      const f = span > 0 ? (cum[i] - cum[from.index]) / span : (to.index === from.index ? 0 : (i - from.index) / (to.index - from.index));
+      out[i] = from.day + (to.day - from.day) * f;
+    }
+  }
+  return out;
+}
+
+/** Construye un corredor "fluido" (curva continua + metadatos de animación) a partir de
+ *  un individuo real de multispecies_migrations.json. `project` es el mismo project()
+ *  de malla de OneOceanCanvas: esta función no reproyecta nada por su cuenta. */
 export function buildFluidCorridor(individual: MultispeciesIndividual, project: ProjectFn, segmentsPerSpan = 10): FluidCorridor {
-  const runs: MultispeciesFix[][] = [];
-  let current: MultispeciesFix[] = [];
+  type Vertex = { fix: MultispeciesFix; densified: boolean };
+  const runs: Vertex[][] = [];
+  let current: Vertex[] = [];
   for (const fix of individual.path) {
-    const prev = current[current.length - 1];
+    const prev = current[current.length - 1]?.fix;
     if (prev) {
       const gapKm = haversineKm(prev.lon, prev.lat, fix.lon, fix.lat);
-      if (gapKm >= HUGE_GAP_KM) { runs.push(current); current = [fix]; continue; }
+      if (gapKm >= HUGE_GAP_KM) { runs.push(current); current = [{ fix, densified: false }]; continue; }
       if (gapKm > DENSIFY_GAP_KM) {
-        for (const [lon, lat] of greatCircle([prev.lon, prev.lat], [fix.lon, fix.lat])) {
-          current.push({ lon, lat, date: fix.date, julian_day: fix.julian_day, depth_m: fix.depth_m });
+        const arc = greatCircle([prev.lon, prev.lat], [fix.lon, fix.lat]);
+        // El último punto del gran círculo es el propio fijo destino: no se duplica.
+        for (const [lon, lat] of arc.slice(0, -1)) {
+          current.push({ fix: { lon, lat, date: fix.date, julian_day: fix.julian_day, depth_m: fix.depth_m }, densified: true });
         }
       }
     }
-    current.push(fix);
+    current.push({ fix, densified: false });
   }
   if (current.length) runs.push(current);
 
+  const firstDate = individual.path[0]?.date ?? '2001-01-01';
+  const lastDate = individual.path[individual.path.length - 1]?.date ?? firstDate;
+  const originDay = isoDayNumber(firstDate);
+
   const segments: FluidSegment[] = runs.filter(run => run.length >= 1).map(run => {
-    const rawFixes = run.map(f => ({ xy: project(f.lon, f.lat), julianDay: f.julian_day, dateIso: f.date, depthM: f.depth_m }));
+    const rawFixes = run.map(({ fix: f, densified }) => ({ xy: project(f.lon, f.lat), julianDay: f.julian_day, dateIso: f.date, depthM: f.depth_m, densified }));
     const points = rawFixes.map(f => f.xy);
     const curve = catmullRomCurve(points, segmentsPerSpan);
+    const smooth = points.length >= 3;
     // Profundidad real interpolada linealmente por tramo (no una invención: es el mismo
-    // par de fijos reales que delimita cada tramo de la curva, solo repartido entre sus
-    // subdivisiones visuales).
-    const curveDepthM: number[] = [];
-    if (rawFixes.length < 3) {
-      for (let i = 0; i < curve.length; i++) curveDepthM.push(rawFixes[Math.min(rawFixes.length - 1, Math.round(i / Math.max(1, curve.length - 1) * (rawFixes.length - 1)))].depthM);
+    // par de vértices que delimita cada tramo de la curva, solo repartido entre sus
+    // subdivisiones visuales). Con la curva corregida, el vértice i está en i*segmentsPerSpan.
+    const curveDepthM: number[] = [rawFixes[0].depthM];
+    if (!smooth) {
+      for (let i = 1; i < rawFixes.length; i++) curveDepthM.push(rawFixes[i].depthM);
     } else {
-      curveDepthM.push(rawFixes[0].depthM);
       for (let i = 0; i < rawFixes.length - 1; i++) {
         const d0 = rawFixes[i].depthM, d1 = rawFixes[i + 1].depthM;
         for (let s = 1; s <= segmentsPerSpan; s++) curveDepthM.push(Math.round(d0 + (d1 - d0) * (s / segmentsPerSpan)));
@@ -137,13 +209,30 @@ export function buildFluidCorridor(individual: MultispeciesIndividual, project: 
     }
     const cumulativeKm: number[] = [0];
     for (let i = 1; i < curve.length; i++) cumulativeKm.push(cumulativeKm[i - 1] + Math.hypot(curve[i][0] - curve[i - 1][0], curve[i][1] - curve[i - 1][1]) / 1000);
-    return { curve, curveDepthM, rawFixes, cumulativeKm, totalKm: cumulativeKm[cumulativeKm.length - 1] ?? 0 };
+    // Tiempo por vértice y luego por punto de curva, repartido por distancia dentro de cada tramo.
+    const days = vertexDays(rawFixes.map(f => f.dateIso), rawFixes.map(f => !f.densified), points, originDay);
+    const step = smooth ? segmentsPerSpan : 1;
+    const curveDays: number[] = Array.from({ length: curve.length }, () => 0);
+    for (let v = 0; v < points.length - 1; v++) {
+      const i0 = v * step, i1 = (v + 1) * step;
+      const span = cumulativeKm[i1] - cumulativeKm[i0];
+      for (let i = i0; i <= i1; i++) {
+        const f = span > 0 ? (cumulativeKm[i] - cumulativeKm[i0]) / span : (i - i0) / Math.max(1, i1 - i0);
+        curveDays[i] = days[v] + (days[v + 1] - days[v]) * f;
+      }
+    }
+    if (points.length === 1) curveDays[0] = days[0];
+    return {
+      curve, curveDepthM, rawFixes, cumulativeKm, totalKm: cumulativeKm[cumulativeKm.length - 1] ?? 0,
+      curveDays, startDays: curveDays[0] ?? 0, endDays: curveDays[curveDays.length - 1] ?? 0,
+    };
   });
 
   return {
     id: individual.individual, speciesCode: individual.species_code, speciesCommonEs: individual.species_common_es,
     guild: individual.guild, color: individual.color, confidenceLow: individual.confidence === 'baja',
     confidenceNote: individual.confidence_note, segments,
+    startDayOfYear: isoDayOfYear(firstDate), durationDays: isoDayNumber(lastDate) - originDay,
   };
 }
 
@@ -218,7 +307,7 @@ export function projectIndexed(nav: Int16Array, n: number, half: number, lon: nu
   return [x, y];
 }
 
-// --- Animación: visibilidad fenológica suave + tren de partículas con estela de decaimiento ---
+// --- Animación: visibilidad fenológica suave ---
 
 function smoothstep(edge0: number, edge1: number, x: number): number {
   const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
@@ -237,28 +326,109 @@ export function seasonalVisibility(julianDay: number, currentDay: number, window
   return Math.max(0, Math.min(fadeIn, fadeOut));
 }
 
-export function easeInOutCubic(t: number): number {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+// --- Física «Mapped Earth» (https://mapped.earth/migrations) ---
+//
+// Reimplementación propia del modelo de movimiento de las migraciones de Mapped Earth,
+// aplicada a fijos reales RAATD en vez de recorridos simulados:
+//  1. Un único reloj anual (día del año, fraccional) avanza a `días por segundo`, con el
+//     paso de cada fotograma acotado a 0,1 s para que volver a la pestaña no dé saltos.
+//  2. Cada individuo está donde dicen sus fechas: posición = interpolación en el tiempo
+//     entre puntos de su curva (no un porcentaje de la longitud con easing). Las fases de
+//     forrajeo se ven lentas y los tránsitos rápidos porque así ocurrieron.
+//  3. La estela no es geométrica: son `samples` posiciones pasadas del mismo individuo,
+//     tomadas cada `tailDays/samples` días hacia atrás, con opacidad (1−v)^fade·alpha y
+//     color que se aclara hacia la cola (v = 0 cabeza, 1 final de la estela).
+// Recorridos de años distintos se pliegan en un mismo ciclo anual (día del año), como el
+// control de día del panel; no se interpola entre tramos separados por ≥1.000 km.
+
+export const MAPPED_EARTH_STREAK = {
+  samples: 6,
+  maxTailDays: 6,
+  tailDaysPerDps: 0.75,
+  tailAlpha: 0.45,
+  tailFade: 2.5,
+  paleAt: 0.3,
+  headAlpha: 0.7,
+  maxFrameSeconds: 0.1,
+} as const;
+
+/** Avanza el reloj anual `deltaMs` a `daysPerSecond`, con el paso acotado como Mapped Earth. */
+export function advanceAnnualClock(day: number, deltaMs: number, daysPerSecond: number): number {
+  const seconds = Math.min(MAPPED_EARTH_STREAK.maxFrameSeconds, Math.max(0, deltaMs) / 1000);
+  return (((day + seconds * daysPerSecond) % 365) + 365) % 365;
 }
 
-// data.currents viene de one_ocean_canvas.json como [x, y, endX, endY, etiqueta, velocidad]:
-// (x,y)->(endX,endY) es el segmento real dibujado por el flujo de corrientes existente
-// (`flow` en OneOceanCanvas), no un vector (dx,dy) -- de ahí dirX/dirY calculados aquí.
+/** Longitud de la estela en días para una velocidad de reloj dada. */
+export function streakTailDays(daysPerSecond: number): number {
+  return Math.min(MAPPED_EARTH_STREAK.maxTailDays, daysPerSecond * MAPPED_EARTH_STREAK.tailDaysPerDps);
+}
 
-export interface FluidParticle { xy: XY; alpha: number; depthM: number }
+/** Opacidad de la estela en v∈[0,1] (0 = cabeza). */
+export function streakAlpha(v: number): number {
+  return Math.pow(1 - Math.max(0, Math.min(1, v)), MAPPED_EARTH_STREAK.tailFade) * MAPPED_EARTH_STREAK.tailAlpha;
+}
 
-/** Estela visual sobre el recorrido, independiente del campo de corrientes. */
-export function fluidTrainPositions(segment: FluidSegment, headFraction: number, trainLength: number): FluidParticle[] {
-  const n = segment.curve.length;
-  if (n < 2) return [];
-  const headIndex = Math.round(easeInOutCubic(Math.max(0, Math.min(1, headFraction))) * (n - 1));
-  const out: FluidParticle[] = [];
-  for (let step = 0; step < trainLength; step++) {
-    const i = headIndex - step;
-    if (i < 0) break;
-    out.push({ xy: segment.curve[i], alpha: Math.exp(-step / (trainLength * 0.42)), depthM: segment.curveDepthM[i] ?? 0 });
-  }
+/** Mezcla hacia el color pálido según v (smoothstep hasta `paleAt`). */
+export function streakPaleMix(v: number): number {
+  return smoothstep(0, MAPPED_EARTH_STREAK.paleAt, v);
+}
+
+/** Días transcurridos en el recorrido para el día del año del reloj, o null si el
+ *  individuo no tiene fijos en esa fecha del ciclo. */
+export function trackDayAt(corridor: FluidCorridor, clockDayOfYear: number): number | null {
+  const end = corridor.segments.reduce((m, s) => Math.max(m, s.endDays), 0);
+  const tau = (((clockDayOfYear - corridor.startDayOfYear) % 365) + 365) % 365;
+  return tau <= end ? tau : null;
+}
+
+/** Posición en la curva del tramo en el instante `t` (días desde el inicio del individuo). */
+export function positionAtTrackDay(segment: FluidSegment, t: number): XY | null {
+  const days = segment.curveDays, curve = segment.curve;
+  if (!curve.length || t < segment.startDays || t > segment.endDays) return null;
+  let lo = 0, hi = days.length - 1;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (days[mid] < t) lo = mid + 1; else hi = mid; }
+  if (lo === 0) return curve[0];
+  const d0 = days[lo - 1], d1 = days[lo];
+  const f = d1 > d0 ? (t - d0) / (d1 - d0) : 1;
+  const a = curve[lo - 1], b = curve[lo];
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+}
+
+const paleCache = new Map<string, string>();
+/** `#rrggbb` mezclado hacia blanco en `amount` (0..1), redondeado a 1/20 para cachear. */
+export function paleColor(hex: string, amount: number): string {
+  const step = Math.round(Math.max(0, Math.min(1, amount)) * 20);
+  const key = hex + step;
+  const cached = paleCache.get(key);
+  if (cached) return cached;
+  const value = parseInt(hex.replace('#', ''), 16);
+  const mix = (channel: number) => Math.round(channel + (255 - channel) * 0.55 * step / 20);
+  const out = `rgb(${mix(value >> 16 & 255)},${mix(value >> 8 & 255)},${mix(value & 255)})`;
+  paleCache.set(key, out);
   return out;
+}
+
+export interface StreakSample { head: XY; tail: XY[] }
+
+/** Cabeza y estela de un individuo para el reloj anual. La estela se corta al inicio del
+ *  tramo y en cualquier salto proyectado mayor que `maxEdgeM` (borde del lienzo Spilhaus). */
+export function streakAt(corridor: FluidCorridor, clockDayOfYear: number, tailDays: number,
+  samples: number = MAPPED_EARTH_STREAK.samples, maxEdgeM = 600_000): StreakSample | null {
+  const t = trackDayAt(corridor, clockDayOfYear);
+  if (t === null) return null;
+  const segment = corridor.segments.find(s => t >= s.startDays && t <= s.endDays);
+  if (!segment) return null;
+  const head = positionAtTrackDay(segment, t);
+  if (!head) return null;
+  const tail: XY[] = [];
+  let prev = head;
+  for (let k = 1; k <= samples; k++) {
+    const p = positionAtTrackDay(segment, t - tailDays * k / samples);
+    if (!p || Math.hypot(p[0] - prev[0], p[1] - prev[1]) > maxEdgeM) break;
+    tail.push(p);
+    prev = p;
+  }
+  return { head, tail };
 }
 
 // --- Filtros de especie/gremio para la UI (Fase 3) ---

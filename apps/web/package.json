@@ -11,7 +11,8 @@
     "assets:public": "node scripts/import-pages-assets.mjs",
     "build:pages": "vite build --config vite.pages.config.ts",
     "build:pb124": "vite build --config vite.pb124.config.ts",
-    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json"
+    "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
+    "test:engine": "node --experimental-strip-types scripts/test-fluid-migration-engine.mjs"
   },
   "dependencies": {
     "@amoh/contracts": "workspace:*",

@@ -1,11 +1,11 @@
 """Re-run the real KU sediment pipeline with 2 deg x 2 deg geographic CV blocks.
 
-Wraps C:/AMOH/scripts/run_khalifa_pipeline.py unchanged except for the fold assignment:
+Wraps scripts/run_khalifa_pipeline.py unchanged except for the fold assignment:
 samples are grouped by 2 deg x 2 deg longitude/latitude cells (from their EPSG:3031 position)
 instead of square projected blocks. The 50 km exclusion buffer, models and baselines are the
 pipeline's own. 10.1594/PANGAEA.869912 must not appear among the label/feature sources.
 
-    python scripts/run_ku_block_cv_2deg.py --amoh C:/AMOH --label-units m \
+    python scripts/run_ku_block_cv_2deg.py --label-units m --data-root C:/AMOH/data/geophysics \
         --out C:/AMOH/data/derived/geophysics/khalifa-ml-cpu-2deg
 """
 import argparse
@@ -20,10 +20,10 @@ BLOCK_DEG = 2.0
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--amoh", type=Path, default=Path("C:/AMOH"))
     args, rest = parser.parse_known_args()
-    sys.path.insert(0, str(args.amoh / "scripts"))
-    sys.path.insert(0, str(args.amoh / "backend"))
+    repo = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(repo / "scripts"))
+    sys.path.insert(0, str(repo / "services" / "backend"))
     import run_khalifa_pipeline as pipeline
     from app.services import geophysics_catalog as cat
     from app.services import geophysics_ml as ml

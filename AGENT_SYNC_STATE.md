@@ -6,10 +6,38 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 
 ## Rama activa
 
-- Rama de trabajo: `feat/fluid-multispecies-migrations`
-- Base: `main` @ `7e262fed` (PR #54 fusionado).
+- Rama de trabajo: `fix/olea-audit-mapped-earth-physics` (PR a `main`).
+- Base: `main` @ `8d854f0c` (PR #59 fusionado: gemelo polar + corredores multiespecie).
 - Producción: https://juanshuertas.github.io/antarctic-maritime-observation-hub/olea/observatory/?z=1.63&c=-74.992%2C29.709
-- Misión actual: revisar tráfico polar y desbloquear el próximo despliegue de Pages. Última rama de Pages observada: `ae34b6fd`. Los despliegues #53 y #54 fallaron en la importación de `pyproj`.
+- Misión actual: auditoría + física de Mapped Earth en los corredores multiespecie + pipeline KU versionado (ver bloque del 9 dic).
+
+## Auditoría y física Mapped Earth (9 dic 2026)
+
+- **Física Mapped Earth** (`fluid-migration-engine.ts`, `OneOceanCanvas.tsx`): reimplementación propia del modelo de
+  https://mapped.earth/migrations sobre fijos reales RAATD. Reloj anual fraccional (2·velocidad días/s, paso ≤0,1 s,
+  sincronizado con el control de día y detenido en pausa); cada individuo se mueve por las fechas de sus fijos
+  (interpolación en el tiempo sobre la curva; velocidad constante entre fijos diarios, y los fijos del mismo día se
+  reparten por distancia porque RAATD solo trae fecha); estela = 6 posiciones pasadas (longitud min(6 d, 0,75·días/s)),
+  opacidad (1−v)^2,5·0,45, aclarado hasta v=0,3, cabeza al 70 %. Recorridos de años distintos se pliegan en un ciclo
+  anual (explicado en el panel). Capa base de recorridos atenuada (0,13 / marcadores 0,3) para que lea el movimiento.
+  Rendimiento en Chromium headless: 20→34 fps (1280×800) y 33→56 fps (390×844).
+- Bugs corregidos en el motor: `catmullRomCurve` no llegaba al último fijo y duplicaba el primero; `rawFixes`
+  mezclaba puntos de gran círculo con fechas copiadas (ahora `densified: true`, sin duplicar el destino).
+- Prueba nueva `pnpm --filter @amoh/web test:engine` (en CI): 2.299 individuos, 63.616 fijos fechados reproducidos exactamente.
+- **Pipeline KU versionado**: `run_ku_block_cv_2deg.py` importaba `app.services.geophysics_*` de `C:\AMOH\backend`
+  (fuera del repo). Ahora viven en `services/backend/app/services/` con `run_khalifa_pipeline.py`,
+  `run_ku_nasa_calibration.py`, `build_ku_derived_predictors.py`, `prithvi_antarctic_check.py`, `download_geophysics.py`
+  y `scripts/EJECUTAR_KHALIFA_NASA.bat`. Datos crudos fuera del repo: variable `OLEA_DATA` (por defecto `C:/AMOH/data`).
+  Veredicto: por debajo de la media de entrenamiento ya no dice «falla ambas compuertas» con habilidad positiva frente a
+  k-NN. Pruebas con fixtures signal/nosignal (solo test, en tmp). CI instala `requirements-geophysics.txt`.
+- `build_spilhaus_context.py` tenía texto con doble codificación UTF-8: el JSON publicado está bien, pero regenerarlo
+  habría publicado mojibake. Corregido sin tocar datos públicos.
+- `.gitignore`: ahora cubre `.env.*` (salvo `.env.example`), `.private/`, `*DO NOT SEND*`, `.mcp.json`,
+  `.claude/settings.local.json` y los registros `khalifa_*run.log` (en `C:\AMOH` había archivos de credenciales sin ignorar).
+- Repos externos candidatos: `docs/OLEA_REPOS_EXTERNOS_2026-12.md`.
+- Carpeta local `C:\AMOH`: sigue en la rama vieja `pb124-meri-deploy-20261001-181027` con cambios sin commitear;
+  no se tocó. Git allí deja `.lock` porque el puente no puede borrar archivos.
+- Ningún archivo de `apps/web/public/data/` cambió en este bloque.
 
 ## Revisión de tráfico y publicación (3 dic 2026)
 
@@ -217,3 +245,5 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 - [Codex | 2026-12-04 22:14 UTC | feat/fluid-multispecies-migrations | AGENT_SYNC_STATE.md, scientific_products.json, cesium-sat-orbital-v16.ts, world-explorer.css, world-explorer.ts, world-flight-heat.ts, check-polar-twin.local.mjs | comprobar los checks del PR #59 en GitHub.] Integración de main acb59f23 sobre 23025ab5. Conservados los controles y el fundido de main, el gemelo polar y los hashes de ambos productos binarios y sus metadatos. Validados 28 productos, 18 activos Quantarctica, 31 pruebas backend, build web, 9 mapas de calor y gemelo polar en Edge a 1280×800 y 390×844. El servidor estático local registró 404 de otros recursos.
 
 - [Codex | 2026-12-04 22:20 UTC | feat/fluid-multispecies-migrations | world-polar-twin.ts, world-explorer.ts, cesium-sat-orbital-v16.ts, build_polar_twin.py, check-polar-twin.local.mjs, AGENT_SYNC_STATE.md | comprobar el PR #59 en GitHub y verificar el gemelo polar en Pages tras la integración.] Correcciones sobre 0e00261a. Se conserva Esri cuando termina de validar con IBCSO activo y se indica el intervalo real de cada sección (Ross: 3,54 km, malla de 5 km). Regenerados ambos binarios y ambos JSON desde los datos crudos en Windows con los cuatro SHA-256 idénticos. Aprobados 28 productos, 18 activos Quantarctica, 31 pruebas backend, build web, 9 mapas de calor y gemelo polar en Edge a 1280×800 y 390×844. El servidor estático registró 404 de otros recursos.
+
+- [Claude Code | 2026-12-09 01:18 UTC | fix/olea-audit-mapped-earth-physics | fluid-migration-engine.ts, OneOceanCanvas.tsx, test-fluid-migration-engine.mjs, services/backend/app/services/*, services/backend/tests/{test_geophysics_ml.py,make_geophysics_fixtures.py}, scripts/{run_khalifa_pipeline,run_ku_nasa_calibration,build_ku_derived_predictors,prithvi_antarctic_check,download_geophysics,run_ku_block_cv_2deg,build_spilhaus_context}.py, scripts/EJECUTAR_KHALIFA_NASA.bat, ci.yml, .gitignore, .gitattributes, docs/OLEA_REPOS_EXTERNOS_2026-12.md | revisar checks del PR, fusionar y verificar la animación en producción; después, decidir si republicar science/ku_validation.json con A2 (registro SHA).] Base 8d854f0c. 35 pruebas backend, typecheck, lint sin errores, build y build:pages, 28 productos, 18 activos Quantarctica, 9 capas polares + hashes, check-fluid-migrations y check-globe-multispecies en 1280×800 y 390×844.
