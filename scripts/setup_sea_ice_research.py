@@ -50,6 +50,10 @@ def main():
             if run("git", "-C", str(checkout), "rev-parse", "HEAD") != revision:
                 raise ValueError(f"{checkout} points to a different revision")
             if name == "oceanbench" or (args.install_models and name != "SeaIceExtent"):
+                # icepyx derives its package version from the reachable Git tags.
+                if name == "icepyx" and run("git", "-C", str(checkout), "rev-parse",
+                                           "--is-shallow-repository") == "true":
+                    run("git", "-C", str(checkout), "fetch", "--unshallow", "--tags", "origin")
                 install(root / f"venv-{name}", str(checkout))
             print(f"{repo} @ {revision}", flush=True)
         except (ValueError, subprocess.CalledProcessError) as error:
