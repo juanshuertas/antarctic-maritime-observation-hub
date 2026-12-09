@@ -1,0 +1,75 @@
+name: OLEA ocean forecasts and monitors
+on:
+  schedule:
+    - cron: '27 */3 * * *'   # navigation grid + Drake windows, webcams
+    - cron: '47 */6 * * *'   # sea level (tide + learned residual), open media + FieldFly
+    - cron: '17 5 * * *'     # sea-ice extent ML (NSIDC updates daily)
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: 'Comma-separated: sea_ice,sea_level,navigation,cameras,media'
+        default: 'sea_ice,sea_level,navigation,cameras,media'
+permissions:
+  contents: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: pb124-pages
+          path: pages
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: services/backend/requirements-ocean.txt
+      - name: Choose jobs for this trigger
+        id: pick
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+          JOBS_INPUT: ${{ github.event.inputs.jobs }}
+        run: |
+          case "$SCHEDULE" in
+            '27 */3 * * *') echo "jobs=navigation,cameras" >> "$GITHUB_OUTPUT" ;;
+            '47 */6 * * *') echo "jobs=sea_level,media" >> "$GITHUB_OUTPUT" ;;
+            '17 5 * * *')   echo "jobs=sea_ice" >> "$GITHUB_OUTPUT" ;;
+            *)              echo "jobs=$(printf '%s' "${JOBS_INPUT:-sea_ice,sea_level,navigation,cameras,media}" | tr -cd 'a-z_,')" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r services/backend/requirements-ocean.txt
+          case "${{ steps.pick.outputs.jobs }}" in
+            *cameras*|*media*)
+              pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+              command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) ;;
+          esac
+      - name: Restore download and model-weight caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache/ocean
+            ~/.cache/torch/hub
+          key: ocean-cache-${{ github.run_id }}
+          restore-keys: ocean-cache-
+      - name: Run ${{ steps.pick.outputs.jobs }}
+        env:
+          FLICKR_API_KEY: ${{ secrets.FLICKR_API_KEY }}
+        run: python scripts/run_ocean_forecasts.py --out pages/olea/data/live/ocean --cache .cache/ocean --jobs "${{ steps.pick.outputs.jobs }}"
+      - name: Publish dated products
+        working-directory: pages
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A olea/data/live/ocean
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "data: OLEA ocean ${{ steps.pick.outputs.jobs }}"
+          for i in 1 2 3; do git push origin HEAD:pb124-pages && exit 0; git pull --rebase origin pb124-pages; done
+          exit 1

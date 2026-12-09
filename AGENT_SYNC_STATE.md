@@ -6,10 +6,34 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 
 ## Rama activa
 
-- Rama de trabajo: `fix/olea-audit-mapped-earth-physics` (PR a `main`).
-- Base: `main` @ `8d854f0c` (PR #59 fusionado: gemelo polar + corredores multiespecie).
+- Rama de trabajo: `feat/ocean-forecast-ml-cameras` (apilada sobre `fix/olea-audit-mapped-earth-physics`, PR #70).
+- Base: `main` @ `8d854f0c`; este PR se fusiona después de #70.
 - Producción: https://juanshuertas.github.io/antarctic-maritime-observation-hub/olea/observatory/?z=1.63&c=-74.992%2C29.709
-- Misión actual: auditoría + física de Mapped Earth en los corredores multiespecie + pipeline KU versionado (ver bloque del 9 dic).
+- Misión actual: pronóstico oceánico con ML (hielo marino, nivel del mar), navegación circumpolar, monitoreo de webcams,
+  fotos abiertas y dron, todo programado en GitHub Actions (ver bloque «Pronóstico oceánico y monitoreo»).
+
+## Pronóstico oceánico y monitoreo (9 dic 2026)
+
+- Código: `services/backend/app/ocean/` (`sea_ice`, `sea_level`, `marine`, `cameras`, `open_media`, `vision`, `common`);
+  ejecutable `scripts/run_ocean_forecasts.py`; workflow `.github/workflows/ocean-forecasts.yml` (cada 3 h navegación y
+  cámaras, cada 6 h nivel del mar y medios, diario hielo) que publica en `pb124-pages:olea/data/live/ocean/` con
+  `index.json` (SHA-256 por producto). Página `/pronostico` (`OceanForecastPage.tsx`), enlazada desde el menú.
+- Documento: `docs/OLEA_PRONOSTICO_OCEANICO_ML.md` (resultados medidos, datos que faltan, repos).
+- Hielo (NSIDC G02135 v4, prueba 2017–2026): ML (corrección sobre persistencia amortiguada) gana a +1 d en los 6
+  sectores (17–27 %) y en Weddell hasta +14 d; en el resto gana la persistencia amortiguada y es la que se publica.
+- Nivel del mar (UHSLC 2017–, ERA5, IOC, Open-Meteo; niveles y presión respecto a su mediana/media de 30 días):
+  MAE ML Faraday 3,3 cm, Ushuaia 6,8, Stanley 4,8, Deseado 8,7 (gana a la mejor referencia 2–25 %); Base Prat
+  bloqueada por calidad (38 % horas válidas, saltos de datum). Selección del método por hora de antelación.
+- Cámaras: 4/4 detecciones COCO de «barco» en la primera muestra fueron falsos positivos (icebergs en Palmer, tanque en
+  McMurdo) → se publican como candidatos sin validar y se marcan objetos fijos por persistencia. Nunca personas.
+  Webcams sin licencia de republicación verificada: solo métricas, hora, SHA-256 y enlace.
+- Medios: iNaturalist y Commons (CC0/CC BY/CC BY-SA); Flickr con secreto `FLICKR_API_KEY`. Bug corregido antes de
+  publicar: el filtro dejaba pasar CC BY-NC. Instagram/Facebook/X/TikTok excluidos (términos y privacidad).
+- `CameraWall.tsx` mostraba telemetría escrita a mano (temperatura, viento, hielo, profundidad) en 16 cámaras y
+  valores de respaldo inventados: eliminados (ahora «—»). Sus licencias declaradas y `live_webcams.geojson` /
+  `research_vessel_webcams.geojson` (activos de pb124-pages) siguen sin verificar: pendiente.
+- Dependencias: `services/backend/requirements-ocean.txt` (numpy<2 por pandas 2.2.0); torch/torchvision CPU solo en el
+  workflow. CI de backend instala requirements-ocean.
 
 ## Auditoría y física Mapped Earth (9 dic 2026)
 
@@ -247,3 +271,5 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 - [Codex | 2026-12-04 22:20 UTC | feat/fluid-multispecies-migrations | world-polar-twin.ts, world-explorer.ts, cesium-sat-orbital-v16.ts, build_polar_twin.py, check-polar-twin.local.mjs, AGENT_SYNC_STATE.md | comprobar el PR #59 en GitHub y verificar el gemelo polar en Pages tras la integración.] Correcciones sobre 0e00261a. Se conserva Esri cuando termina de validar con IBCSO activo y se indica el intervalo real de cada sección (Ross: 3,54 km, malla de 5 km). Regenerados ambos binarios y ambos JSON desde los datos crudos en Windows con los cuatro SHA-256 idénticos. Aprobados 28 productos, 18 activos Quantarctica, 31 pruebas backend, build web, 9 mapas de calor y gemelo polar en Edge a 1280×800 y 390×844. El servidor estático registró 404 de otros recursos.
 
 - [Claude Code | 2026-12-09 01:18 UTC | fix/olea-audit-mapped-earth-physics | fluid-migration-engine.ts, OneOceanCanvas.tsx, test-fluid-migration-engine.mjs, services/backend/app/services/*, services/backend/tests/{test_geophysics_ml.py,make_geophysics_fixtures.py}, scripts/{run_khalifa_pipeline,run_ku_nasa_calibration,build_ku_derived_predictors,prithvi_antarctic_check,download_geophysics,run_ku_block_cv_2deg,build_spilhaus_context}.py, scripts/EJECUTAR_KHALIFA_NASA.bat, ci.yml, .gitignore, .gitattributes, docs/OLEA_REPOS_EXTERNOS_2026-12.md | revisar checks del PR, fusionar y verificar la animación en producción; después, decidir si republicar science/ku_validation.json con A2 (registro SHA).] Base 8d854f0c. 35 pruebas backend, typecheck, lint sin errores, build y build:pages, 28 productos, 18 activos Quantarctica, 9 capas polares + hashes, check-fluid-migrations y check-globe-multispecies en 1280×800 y 390×844.
+
+- [Claude Code | 2026-12-09 | feat/ocean-forecast-ml-cameras | services/backend/app/ocean/*, scripts/run_ocean_forecasts.py, .github/workflows/ocean-forecasts.yml, ci.yml, requirements-ocean.txt, tests/test_ocean.py, OceanForecastPage.tsx, App.tsx, MenuSheet.tsx, CameraWall.tsx, check-ocean-forecast.local.mjs, docs/OLEA_PRONOSTICO_OCEANICO_ML.md | tras fusionar #70 y este PR, lanzar ocean-forecasts.yml manualmente (workflow_dispatch) para la primera publicación y revisar /pronostico en producción; luego etiquetado de candidatos de cámaras y validar licencias de CameraWall.]
