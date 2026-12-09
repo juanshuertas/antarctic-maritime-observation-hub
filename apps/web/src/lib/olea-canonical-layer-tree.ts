@@ -13,6 +13,7 @@ import {
   OLEA_SAR_META,
 } from './olea-sar-layers';
 import { polarResearchTreeItems } from './polar-research-layers';
+import { visualCoverageTreeItem } from './olea-visual-coverage';
 import { seaLevelAnomalyTreeItem } from './sea-level-anomaly-layer';
 
 export interface CanonicalLayerMeta {
@@ -461,6 +462,7 @@ const EXTRA_LAYERS: LeafLayerItem[] = [
   ...OLEA_SAR_TREE_ITEMS,
   ...polarResearchTreeItems,
   seaLevelAnomalyTreeItem,
+  visualCoverageTreeItem,
   {
     "id": "antgg_gravity_anomaly",
     "label": "AntGG2021 — Anomalía de Gravedad",
@@ -674,6 +676,12 @@ CANONICAL_LAYER_META[seaLevelAnomalyTreeItem.id] = {
   domain: seaLevelAnomalyTreeItem.domain,
   group: seaLevelAnomalyTreeItem.subdomain,
   role: 'ENVIRONMENT_STATE',
+};
+
+CANONICAL_LAYER_META[visualCoverageTreeItem.id] = {
+  domain: visualCoverageTreeItem.domain,
+  group: visualCoverageTreeItem.subdomain,
+  role: 'REMOTE_OBSERVATION',
 };
 
 export const CANONICAL_LAYER_TREE: DomainCategory[] = buildCanonicalTree();

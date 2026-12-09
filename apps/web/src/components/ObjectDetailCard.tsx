@@ -367,6 +367,13 @@ export default function ObjectDetailCard({
               </p>
             </div>
 
+            {data.layerId === 'olea_visual_coverage' && typeof data.source_url === 'string' &&
+              data.source_url.startsWith('https://') && (
+                <a href={data.source_url} target="_blank" rel="noreferrer" className="text-[#58d5e3] underline">
+                  Consultar fuente
+                </a>
+              )}
+
             {semantics && (
               <div className="p-3.5 rounded-2xl bg-[#071926] border border-[#15384d] space-y-2.5">
                 <div className="flex items-center justify-between border-b border-[#132e40] pb-1.5">
