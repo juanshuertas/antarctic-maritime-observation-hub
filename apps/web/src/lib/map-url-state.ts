@@ -37,6 +37,7 @@ const PARAM_LAYERS = 'capa';
 const PARAM_ZOOM = 'z';
 const PARAM_CENTER = 'c';
 const PARAM_TIME = 't';
+const MAP_PARAMS = [PARAM_LAYERS, PARAM_ZOOM, PARAM_CENTER, PARAM_TIME] as const;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -51,7 +52,7 @@ export function readMapUrlState(search?: string): MapUrlState {
 
   const rawLayers = params.get(PARAM_LAYERS);
   const layers = rawLayers
-    ? rawLayers.split(',').map((s) => s.trim()).filter(Boolean)
+    ? uniqueLayers(rawLayers.split(','))
     : [];
 
   let zoom: number | null = null;
@@ -79,12 +80,15 @@ export function readMapUrlState(search?: string): MapUrlState {
   return { layers, zoom, center, time };
 }
 
+function uniqueLayers(layers: string[]): string[] {
+  return [...new Set(layers.map((id) => id.trim()).filter(Boolean))];
+}
+
 /** Serializa el estado al formato de SIPSEM. */
 export function serializeMapUrlState(state: Partial<MapUrlState>): string {
   const params = new URLSearchParams();
-  if (state.layers && state.layers.length) {
-    params.set(PARAM_LAYERS, state.layers.join(','));
-  }
+  const layers = uniqueLayers(state.layers ?? []);
+  if (layers.length) params.set(PARAM_LAYERS, layers.join(','));
   if (typeof state.zoom === 'number' && Number.isFinite(state.zoom)) {
     params.set(PARAM_ZOOM, state.zoom.toFixed(2).replace(/\.?0+$/, ''));
   }
@@ -98,13 +102,27 @@ export function serializeMapUrlState(state: Partial<MapUrlState>): string {
   return params.toString();
 }
 
+/** Actualiza solo los campos del mapa que el llamador suministró. */
+export function mergeMapUrlState(search: string, state: Partial<MapUrlState>): string {
+  const params = new URLSearchParams(search);
+  const map = new URLSearchParams(serializeMapUrlState(state));
+  const fields = [state.layers, state.zoom, state.center, state.time];
+  MAP_PARAMS.forEach((key, index) => {
+    if (fields[index] === undefined) return;
+    const value = map.get(key);
+    if (value === null) params.delete(key);
+    else params.set(key, value);
+  });
+  return params.toString();
+}
+
 /**
  * Escribe el estado en la barra de direcciones sin añadir entradas al
  * historial: mover el mapa no debe llenar el botón "atrás".
  */
 export function writeMapUrlState(state: Partial<MapUrlState>): void {
   if (typeof window === 'undefined') return;
-  const query = serializeMapUrlState(state);
+  const query = mergeMapUrlState(window.location.search, state);
   const next = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`;
   if (next === `${window.location.pathname}${window.location.search}${window.location.hash}`) {
     return;
@@ -134,7 +152,7 @@ export interface MinimalMap {
 
 export interface UrlSyncOptions {
   /** Capas activas en el momento de escribir. */
-  getLayers: () => string[];
+  getLayers?: () => string[];
   /** Instante del pronóstico seleccionado, si lo hay. */
   getTime?: () => string | null;
   /** Milisegundos de espera tras el último movimiento. */
@@ -153,10 +171,10 @@ export function attachUrlSync(map: MinimalMap, options: UrlSyncOptions): () => v
     try {
       const center = map.getCenter();
       writeMapUrlState({
-        layers: options.getLayers(),
+        layers: options.getLayers?.(),
         zoom: map.getZoom(),
         center: { lat: center.lat, lon: center.lng },
-        time: options.getTime ? options.getTime() : null,
+        time: options.getTime?.(),
       });
     } catch {
       // Un fallo escribiendo la URL nunca debe romper el mapa.
@@ -169,13 +187,11 @@ export function attachUrlSync(map: MinimalMap, options: UrlSyncOptions): () => v
   };
 
   map.on('moveend', onMoveEnd);
-  map.on('zoomend', onMoveEnd);
   onMoveEnd();
 
   return () => {
     if (timer) clearTimeout(timer);
     map.off('moveend', onMoveEnd);
-    map.off('zoomend', onMoveEnd);
   };
 }
 
