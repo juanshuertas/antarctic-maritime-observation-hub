@@ -63,10 +63,18 @@ lugar en ≥4 fotogramas distintos, y nunca se cuentan personas.
   82 canales SMAP y MSL (Curiosity) etiquetados por NASA JPL. El bucket S3 original responde 403, así que los
   `.npy` vienen del espejo Hugging Face `appleparan/telemanom` fijado en `2d22e106`; cada archivo se compara con el
   SHA-256 de su puntero Git LFS y cada serie de prueba con el `num_values` de `labeled_anomalies.csv`
-  (commit `2e6c5b6c`, SHA-256 `057ce2d6…`). Primera corrida local, canal P-1 de SMAP: error normalizado a 1 paso de
-  5,8 % (el artículo informa 5,9 % de media). El resultado de los 82 canales lo produce el workflow (20 fragmentos
-  en paralelo, ~11 min por canal en CPU) y se compara con la tabla 2 del artículo (SMAP 85,5 %/85,5 %, MSL
-  92,6 %/69,4 % de precisión/recall).
+  (commit `2e6c5b6c`, SHA-256 `057ce2d6…`). Corrida del workflow en el PR #77 (run 48383418554, 20 fragmentos,
+  81 canales; P-2 figura dos veces en el archivo oficial y, como en el artículo, se puntúan las 82 filas):
+
+  | Nave | Etiquetas | VP | FP | FN | Precisión | Recall | Artículo (Tabla 2) |
+  |---|---|---|---|---|---|---|---|
+  | SMAP | 69 | 55 | 8 | 14 | 87,3 % | 79,7 % | 85,5 % / 85,5 % |
+  | MSL (Curiosity) | 36 | 16 | 7 | 20 | 69,6 % | 44,4 % | 92,6 % / 69,4 % |
+  | Total | 105 | 71 | 15 | 34 | 82,6 % | 67,6 % | 87,5 % / 80,0 % |
+
+  En SMAP el detector reproduce el artículo; en MSL queda por debajo (sobre todo en recall). Error medio a 1 paso
+  normalizado por el rango de cada canal: 8,4 % (P-1: 5,8 %; el artículo informa 5,9 % de media, quizá con otra
+  normalización). Resultado versionado en `research/telemanom_benchmark/` (`results.json` SHA-256 `e8bf11ce…`).
 - **Aplicación** (`sea_level_anomaly.py`, job `anomalies`, diario 07:37 UTC): canal = residuo no mareal de los
   5 mareógrafos del pronóstico (UHSLC − mediana de 30 días − marea UTide); impulsores = presión ERA5 respecto a su
   media de 30 días y viento u, v (el papel de los comandos de la nave). Entrenamiento 2021–2022 (2017–2022 si

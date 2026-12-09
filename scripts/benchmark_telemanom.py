@@ -112,7 +112,7 @@ def main() -> int:
             for row in labels:
                 if row["chan_id"] in done:
                     fh.write(json.dumps(done[row["chan_id"]]) + "\n")
-        return write_report(args.out, cfg, done, complete=not missing, missing=missing, runtime_s=None,
+        return write_report(args.out, cfg, done, labels, complete=not missing, missing=missing, runtime_s=None,
                             torch_version=None)
 
     import torch
@@ -165,21 +165,37 @@ def main() -> int:
         print(f"[{k}/{len(labels)}] {chan} {row['spacecraft']} TP={counts['true_positives']} "
               f"FP={counts['false_positives']} FN={counts['false_negatives']} ({rec['seconds']} s)", flush=True)
 
-    return write_report(args.out, cfg, done, complete=False, missing=None,
+    return write_report(args.out, cfg, done, labels, complete=False, missing=None,
                         runtime_s=round(time.time() - started, 1), torch_version=torch.__version__)
 
 
-def write_report(out: Path, cfg, done: dict, complete: bool, missing, runtime_s, torch_version) -> int:
+def write_report(out: Path, cfg, done: dict, labels: list[dict], complete: bool, missing, runtime_s,
+                 torch_version) -> int:
+    """Score every row of labeled_anomalies.csv against the predictions of its channel.
+
+    The official file lists P-2 twice (two overlapping labels for the same telemetry, 82 rows for
+    81 channels); the paper counts both rows (69 SMAP + 36 MSL = 105 labeled sequences), so each
+    row is scored here with the same predictions instead of keeping one per channel.
+    """
+    rows = []
+    for row in labels:
+        rec = done.get(row["chan_id"])
+        if rec is None:
+            continue
+        counts = anomaly.score_against_labels([tuple(x) for x in rec["predicted_sequences"]], row["anomaly_sequences"])
+        rows.append({"chan_id": row["chan_id"], "spacecraft": row["spacecraft"], **counts,
+                     "normalized_mae": rec["normalized_mae"]})
     summary = {}
     for group in ("SMAP", "MSL", "Total"):
-        recs = [r for r in done.values() if group == "Total" or r["spacecraft"] == group]
+        recs = [r for r in rows if group == "Total" or r["spacecraft"] == group]
         if not recs:
             continue
         tp = sum(r["true_positives"] for r in recs)
         fp = sum(r["false_positives"] for r in recs)
         fn = sum(r["false_negatives"] for r in recs)
         pr = anomaly.precision_recall(tp, fp, fn)
-        summary[group] = {"channels": len(recs), "true_positives": tp, "false_positives": fp, "false_negatives": fn,
+        summary[group] = {"label_rows": len(recs), "channels": len({r["chan_id"] for r in recs}),
+                          "true_positives": tp, "false_positives": fp, "false_negatives": fn,
                           **{k: (round(v, 4) if v is not None else None) for k, v in pr.items()},
                           "mean_normalized_mae": round(float(np.mean([r["normalized_mae"] for r in recs])), 5),
                           "paper_table2": PAPER_TABLE2.get(group)}
