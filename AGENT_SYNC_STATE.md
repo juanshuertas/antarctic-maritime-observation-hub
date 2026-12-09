@@ -6,11 +6,15 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 
 ## Rama activa
 
-- Rama de trabajo: `feat/ocean-forecast-ml-cameras` (apilada sobre `fix/olea-audit-mapped-earth-physics`, PR #70).
-- Base: `main` @ `8d854f0c`; este PR se fusiona después de #70.
+- Rama de trabajo: `codex/antarctic-sea-ice-pilot`, base `main` @ `2e41c252` (PR #73 integrado).
 - Producción: https://juanshuertas.github.io/antarctic-maritime-observation-hub/olea/observatory/?z=1.63&c=-74.992%2C29.709
-- Misión actual: pronóstico oceánico con ML (hielo marino, nivel del mar), navegación circumpolar, monitoreo de webcams,
-  fotos abiertas y dron, todo programado en GitHub Actions (ver bloque «Pronóstico oceánico y monitoreo»).
+- Misión actual: piloto espacial de hielo en Bellingshausen. El pronóstico sectorial y el monitoreo ingresaron con el PR #73.
+
+## Piloto espacial de hielo
+
+- Origen: Sentinel-1 EW GRD HH+HV (15 escenas de ASF) y OSI-438 (25 km, inicio 2025-08-01). Referencia de persistencia con 2.642 celdas por plazo y MAE de 3,98 / 5,80 / 6,73 puntos porcentuales a 1 / 3 / 7 días. El JSON local registra los SHA-256 de los insumos.
+- Entornos de investigación externos al checkout y sin cambios en productos publicados.
+- Validación: 28 productos científicos, 61 pruebas de backend, compilación web y nueve mapas de calor con hashes correctos. El chequeo de Quantarctica conserva el fallo de base asociado al archivo de costa ausente.
 
 ## Pronóstico oceánico y monitoreo (9 dic 2026)
 
@@ -214,6 +218,7 @@ El ORCID fijo `0009-0004-8842-1820` (dígito de control inválido, 404 en pub.or
 
 Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PASO EXACTO]`
 
+- [Codex | 2026-12-09 03:45 | codex/antarctic-sea-ice-pilot | scripts de instalación y piloto espacial, docs/OLEA_PRONOSTICO_OCEANICO_ML.md, AGENT_SYNC_STATE.md | comprobar preprocesamiento de las escenas ASF y comparar pronósticos Copernicus archivados contra OSI-438]
 - [Claude (Cowork) | 2026-12-01 22:10 | codex/one-ocean-verified-closure | heatmaps 10–11, claims Art. IV, KU 150 km, RAATD, live-spatial-feeds, FieldFly | subir rama (sin credenciales en la sesión)]
 - [Claude (Cowork) | 2026-12-02 01:30 | codex/one-ocean-verified-closure | KU 2°×2°, corredores RAATD en Spilhaus, alertas AIS, Sentinel-2 STAC, FLIR/NVG + roster 250 km, World ID↔ORCID↔NFC, AGENTS.md/CLAUDE.md/AGENT_SYNC_STATE.md, scripts/sync_agents.ps1 | push de la rama, PR a main, merge, vigilar deploy-pages.yml y verificar producción]
 - [Claude (Cowork) | 2026-12-02 03:40 | codex/one-ocean-verified-closure | reconciliación con sesión de Codex (sin cambios de código: ya cubierto por `main` o nunca comiteado), ORCID editable en passport-data.ts/IdentityBinding.tsx, limpieza de basura sin trackear en la raíz del repo del usuario | rama ya subida a origin; abrir PR a main, fusionar y vigilar deploy-pages.yml]
