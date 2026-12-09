@@ -1,0 +1,60 @@
+name: Telemanom benchmark (NASA SMAP / MSL)
+# Validates the LSTM anomaly detector (services/backend/app/ocean/anomaly.py) on the 82
+# expert-labeled SMAP and MSL (Curiosity) channels of Hundman et al. (2018). One LSTM per channel
+# takes ~6-11 min on a CPU runner, so the channels are split over a matrix of shards and merged.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - services/backend/app/ocean/anomaly.py
+      - scripts/benchmark_telemanom.py
+      - .github/workflows/telemanom-benchmark.yml
+permissions:
+  contents: read
+concurrency:
+  group: telemanom-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install numpy and CPU torch
+        run: |
+          python -m pip install --upgrade pip
+          pip install 'numpy>=1.24,<2'
+          pip install --index-url https://download.pytorch.org/whl/cpu torch
+      - name: Run shard ${{ matrix.shard }}/20
+        run: python scripts/benchmark_telemanom.py --cache .cache/telemanom --shard ${{ matrix.shard }}/20 --out shard
+      - uses: actions/upload-artifact@v4
+        with:
+          name: telemanom-shard-${{ matrix.shard }}
+          path: shard/channels.jsonl
+  merge:
+    needs: shard
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'numpy>=1.24,<2'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: telemanom-shard-*
+          path: shards
+      - name: Merge and score against the NASA JPL labels
+        run: python scripts/benchmark_telemanom.py --merge shards/*/channels.jsonl --out research/telemanom_benchmark
+      - uses: actions/upload-artifact@v4
+        with:
+          name: telemanom-benchmark
+          path: research/telemanom_benchmark
