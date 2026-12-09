@@ -90,7 +90,9 @@ export function advectRK2(field: CurrentField, p: XY, dt: number): boolean {
   if (!bilinear(field, p[0], p[1], field.vx, field.vy, k1)) return false;
   const mx = p[0] + k1[0] * dt * 0.5, my = p[1] + k1[1] * dt * 0.5;
   if (!bilinear(field, mx, my, field.vx, field.vy, k2)) return false;
-  p[0] += k2[0] * dt; p[1] += k2[1] * dt;
+  const x = p[0] + k2[0] * dt, y = p[1] + k2[1] * dt;
+  if (!bilinear(field, x, y, field.vx, field.vy, k1)) return false;
+  p[0] = x; p[1] = y;
   return true;
 }
 
@@ -161,7 +163,9 @@ export class CurrentParticles {
     const p: XY = [0, 0], uv: XY = [0, 0];
     const dt = dtAnim * rate;
     const fastest = Math.max(1e-3, field.meta.speed_m_s.max) * 3;
-    const substeps = Math.min(6, Math.max(1, Math.ceil((fastest * dt) / maxStep)));
+    // Conserva todo el tiempo visible y aumenta el presupuesto para fotogramas lentos.
+    const frameSlices = Math.max(1, Math.ceil(dtAnim / 0.05));
+    const substeps = Math.min(6 * frameSlices, Math.max(frameSlices, Math.ceil((fastest * dt) / maxStep)));
     const h = dt / substeps;
     const [x0, y0, x1, y1] = bounds;
     for (let k = 0; k < this.count; k++) {

@@ -556,7 +556,7 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
               }
             }
             if(animate && particles){
-              const dtAnim=Math.min(delta,50)/1000;
+              const dtAnim=delta/1000;
               trailCtx.setTransform(1,0,0,1,0,0);
               trailCtx.globalCompositeOperation='destination-in';
               trailCtx.fillStyle=`rgba(0,0,0,${Math.pow(.9,dtAnim*60).toFixed(3)})`;

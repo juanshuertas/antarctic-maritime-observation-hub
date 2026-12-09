@@ -58,6 +58,12 @@ function analytic(fn, invalid = () => false) {
   let ok = true;
   for (let s = 0; s < 40 && ok; s++) ok = advectRK2(field, p, step / 4);
   assert.equal(ok, false, 'la partícula se detiene al llegar a la costa');
+  const edge = [-step / 10 + step / 2, 0];
+  const start = [...edge];
+  assert.ok(sampleProjected(field, edge[0] + 7500, 0), 'punto medio con cobertura');
+  assert.equal(sampleProjected(field, edge[0] + 15000, 0), null, 'extremo sin cobertura');
+  assert.equal(advectRK2(field, edge, 15000), false);
+  assert.deepEqual(edge, start, 'un paso rechazado conserva la posición');
 }
 
 // Partículas: se siembran solo en agua y se renuevan al salir.
@@ -77,6 +83,18 @@ assert.equal(speedBin(0.05), 0);
 assert.equal(speedBin(0.25), 2);
 assert.equal(speedBin(1.5), 5);
 assert.ok(Math.abs(simulatedSecondsPerSecond(1e-4, 36, 0.3) - 1.2e6) < 1);
+
+// A 10 FPS, un fotograma integra los 100 ms completos de la tasa que muestra la leyenda.
+{
+  const field = analytic(() => [0.3, 0, 0.3, 0]);
+  const particles = new CurrentParticles(1, () => 0.5);
+  const bounds = [-HALF, -HALF, HALF, HALF];
+  const scale = 1e-4;
+  const rate = simulatedSecondsPerSecond(scale);
+  particles.spawn(field, 0, bounds);
+  particles.step(field, 0.1, rate, bounds, 2 / scale);
+  assert.ok(Math.abs((particles.x[0] - particles.px[0]) * scale - 3.6) < 1e-5);
+}
 
 // Producto publicado: integridad y física conocida.
 const science = new URL('../public/data/science/', import.meta.url);
