@@ -97,6 +97,17 @@ uv run --no-project --python 3.12 python scripts/setup_sea_ice_research.py --too
 
 El instalador fija las revisiones de siete repositorios externos. Instala HyP3 SDK y Copernicus Marine Toolbox en el entorno del piloto, y OceanBench en otro entorno por su versión de Copernicus. Agregar `--install-models` para instalar CryoCast, Earth2Studio, Aurora, TerraTorch e icepyx en entornos individuales. SeaIceExtent queda disponible como código de referencia y la instalación de TerraTorch cubre la biblioteca, con los pesos de Prithvi-EO por descargar al ejecutar el modelo elegido. En Linux el intérprete de cada entorno está en `bin/python`.
 
+En este equipo, CryoCast y Earth2Studio se instalaron mediante Ubuntu en WSL. CryoCast depende de una versión de eccodeslib sin rueda para Windows, y Earth2Studio requiere compilar pygrib en ese sistema. Para instalarlos en WSL usando las revisiones obtenidas arriba:
+
+```bash
+for name in cryocast earth2studio; do
+  uv venv --python 3.12 "$HOME/olea-sea-ice-tools/venv-$name" &&
+  uv pip install --torch-backend cpu \
+    --python "$HOME/olea-sea-ice-tools/venv-$name/bin/python" \
+    "/mnt/c/AMOH.worktrees/sea-ice-tools/$name"
+done
+```
+
 El piloto conserva los NetCDF originales en `--data/sea_ice_pilot` y escribe a stdout un JSON con las huellas SAR, fechas, URL y hashes SHA-256. ASF devolvió 15 escenas GRD de Sentinel-1 en modo EW con HH+HV para el dominio 90–55° O y 73–61° S. La evaluación reutiliza la concentración inicial OSI-438 del 1 de agosto de 2025 como pronóstico y compara con las observaciones posteriores en las celdas válidas comunes. Se excluyen tierra, lagos, temperatura alta e interpolación espacial o temporal. El IoU mide el solapamiento de hielo al aplicar un umbral de concentración del 15 %.
 
 | Plazo | Celdas | MAE (puntos porcentuales) | IoU |
