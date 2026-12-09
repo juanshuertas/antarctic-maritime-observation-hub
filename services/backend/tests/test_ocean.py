@@ -1,0 +1,229 @@
+"""Offline tests for the OLEA ocean forecasting and monitoring modules.
+
+All series here are constructed inside the test (test-only, never published) so the
+machinery can be checked without network access.
+"""
+from __future__ import annotations
+
+import json
+from urllib.error import HTTPError
+from datetime import date, datetime, timedelta, timezone
+
+import numpy as np
+import pytest
+
+from app.ocean import cameras, common, marine, open_media, sea_level
+from app.ocean import sea_ice
+
+sklearn = pytest.importorskip("sklearn")
+
+
+# ----------------------------------------------------------------------------- sea ice
+
+def _seasonal_series(years=range(1989, 2027), seed=3):
+    rng = np.random.default_rng(seed)
+    out, anomaly = {}, 0.0
+    d = date(years[0], 1, 1)
+    end = date(years[-1], 6, 30)
+    while d <= end:
+        anomaly = 0.97 * anomaly + rng.normal(0, 0.05)
+        seasonal = 10 + 8 * np.cos(2 * np.pi * (sea_ice.day_of_year(d) - 260) / 365)
+        out[d] = seasonal + anomaly
+        d += timedelta(days=1)
+    return out
+
+
+def test_daily_array_fills_only_short_gaps():
+    series = {date(2000, 1, 1) + timedelta(days=i): float(i) for i in range(30)}
+    for k in (5, 6):                         # 2-day gap -> filled
+        series.pop(date(2000, 1, 1) + timedelta(days=k))
+    for k in range(12, 17):                  # 5-day gap -> left missing
+        series.pop(date(2000, 1, 1) + timedelta(days=k))
+    _, x = sea_ice.daily_array(series, start=date(2000, 1, 1))
+    assert x[5] == pytest.approx(5.0) and x[6] == pytest.approx(6.0)
+    assert np.isnan(x[12:17]).all()
+
+
+def test_day_of_year_maps_leap_day_to_feb_28():
+    assert sea_ice.day_of_year(date(2024, 2, 29)) == sea_ice.day_of_year(date(2023, 2, 28))
+    assert sea_ice.day_of_year(date(2023, 12, 31)) == 364
+
+
+def test_sector_forecast_structure_and_honest_selection():
+    result = sea_ice.forecast_sector("Weddell", _seasonal_series()).payload
+    assert [f["horizon_days"] for f in result["forecasts"]] == list(sea_ice.HORIZONS)
+    for f in result["forecasts"]:
+        assert f["p10_mkm2"] <= f["extent_mkm2"] <= f["p90_mkm2"]
+    for h, s in result["skill"].items():
+        maes = {k: v for k, v in s["mae_mkm2"].items() if v is not None}
+        assert s["selected"] == min(maes, key=maes.get)       # published method = lowest test MAE
+        assert s["mae_mkm2"]["climatology"] > s["mae_mkm2"]["damped_persistence"]
+
+
+# ----------------------------------------------------------------------------- sea level
+
+def test_parse_uhslc_drops_missing_values():
+    hours, level = sea_level.parse_uhslc_csv("2020,1,1,0,1500\n2020,1,1,1,-32767\n2020,1,1,2,1520\n")
+    assert len(hours) == 2 and hours[1] - hours[0] == 2
+    assert level.tolist() == [1.5, 1.52]
+
+
+def test_wind_components_follow_meteorological_convention():
+    met = sea_level.parse_open_meteo_hourly({"hourly": {
+        "time": ["2026-01-01T00:00", "2026-01-01T01:00"], "pressure_msl": [1000, 1001],
+        "wind_speed_10m": [10, 10], "wind_direction_10m": [0, 90]}})
+    assert met["v"][0] == pytest.approx(-10)     # from the north blows southward
+    assert met["u"][1] == pytest.approx(-10)     # from the east blows westward
+
+
+def test_ioc_parser_removes_spikes_and_picks_preferred_sensor():
+    t0 = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    rows = []
+    for i in range(240):
+        stamp = (t0 + timedelta(minutes=15 * i)).strftime("%Y-%m-%d %H:%M:%S")
+        level = 1.0 + 0.5 * np.sin(2 * np.pi * i / 49.7) + (9.0 if i == 100 else 0.0)
+        rows.append({"stime": stamp, "slevel": level, "sensor": "rad"})
+        rows.append({"stime": stamp, "slevel": 0.97, "sensor": "atm"})
+    hours, z, sensor = sea_level.parse_ioc(rows, ("pr1", "rad"))
+    assert sensor == "rad" and len(hours) == 60
+    assert z.max() < 1.6                          # the 9 m spike is gone
+
+
+def test_tide_fit_recovers_a_known_m2_constituent():
+    pytest.importorskip("utide")
+    hours = np.arange(0, 24 * 120, dtype=np.int64) + 480000
+    m2 = 12.4206012
+    level = 0.8 * np.cos(2 * np.pi * hours / m2 + 0.3) + 2.0
+    coef = sea_level.fit_tide(hours, level, lat=-65.0)
+    pred = sea_level.predict_tide(coef, hours)
+    assert np.abs(pred - level).max() < 0.02
+    # UTide reports the amplitude corrected by the M2 nodal factor (0.96-1.04), the signal has none.
+    assert coef.A[list(coef.name).index("M2")] == pytest.approx(0.8, rel=0.05)
+
+
+# ----------------------------------------------------------------------------- navigation
+
+def test_wmo_scales():
+    assert marine.sea_state(0.0) == (0, "calma")
+    assert marine.sea_state(5.0) == (6, "muy gruesa")
+    assert marine.sea_state(7.5)[0] == 7
+    assert marine.beaufort(33.9) == 7 and marine.beaufort(34) == 8 and marine.beaufort(70) == 12
+
+
+@pytest.mark.parametrize("missing_wind", [False, True])
+def test_drake_route_distance_and_windows_with_stub_api(missing_wind):
+    route = marine._great_circle(marine.USHUAIA, marine.FILDES, 12)
+    assert 500 < marine.route_distance_nm(route) < 560
+    now = datetime(2026, 12, 9, 1, 0, tzinfo=timezone.utc)
+    times = [(now.replace(minute=0) + timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M") for h in range(0, 168)]
+
+    def getter(url, params, **kw):
+        n = len(params["latitude"].split(","))
+        var = params["hourly"]
+        value = 3.0 if var == "wave_height" else 25.0
+        payload = [{"hourly": {"time": times, var: [value] * len(times)}} for _ in range(n)]
+        if missing_wind and var == "wind_speed_10m":
+            payload[0]["hourly"][var][5] = None
+        return json.dumps(payload).encode()
+
+    result = marine.drake_windows(now, getter)
+    assert result["windows"] and result["windows"][0]["depart_utc"] == "2026-12-09T06:00:00Z"
+    w = result["windows"][0]
+    assert w["complete"] is not missing_wind
+    if missing_wind:
+        assert w["max_hs_m"] is None and w["max_wind_kn"] is None
+        assert result["windows"][1]["complete"]
+    else:
+        assert w["max_hs_m"] == 3.0 and w["wmo_sea_state"] == 5 and w["beaufort"] == 6
+
+
+def test_http_failure_omits_request_query(monkeypatch):
+    def reject(request, **kwargs):
+        raise HTTPError(request.full_url, 403, request.full_url, None, None)
+
+    monkeypatch.setattr(common, "urlopen", reject)
+    with pytest.raises(RuntimeError, match=r"^GET failed: example\.org \(HTTP 403\)$"):
+        common.http_get("https://example.org/rest", {"api_key": "test-only"})
+
+
+def test_sea_level_preprocessing_is_independent_of_future_observations():
+    hours = np.arange(24 * 5)
+    level = np.sin(hours * np.pi / 6)
+    cutoff = 24 * 3 + 12
+    modified = level.copy()
+    modified[cutoff:] += 100
+    for raw in (level[:cutoff], modified):
+        clean = sea_level.despike(raw)
+        baseline = sea_level.trailing_median(hours[:len(raw)], clean, days=2, min_days=1)
+        expected = sea_level.trailing_median(hours, sea_level.despike(level), days=2, min_days=1)
+        np.testing.assert_allclose(baseline[:cutoff], expected[:cutoff])
+
+
+def test_wind_history_uses_exact_lags_and_includes_hours_before_forecast_origin():
+    hours = np.arange(100, 120)
+    wind = (hours - 100).astype(float)
+    np.testing.assert_allclose(sea_level.wind_history(np.array([110, 111, 112]), hours, wind),
+                               [5.5, 6.5, 7.5])
+
+
+# ----------------------------------------------------------------------------- cameras
+
+def test_persistent_candidates_are_flagged_as_fixed_objects():
+    box = [0.67, 0.72, 0.90, 0.91]
+    rows = [{"sha256": f"frame{i}", "boxes": [box]} for i in range(5)]
+    entry = {"sha256": "now", "analysis": {"detection": {"status": "ok", "vessel_candidates": [
+        {"score": 0.96, "box_rel": [0.68, 0.72, 0.90, 0.90]}, {"score": 0.6, "box_rel": [0.1, 0.1, 0.2, 0.2]}]}}}
+    cameras.flag_persistent(entry, rows)
+    cands = entry["analysis"]["detection"]["vessel_candidates"]
+    assert cands[0]["persistent_fixed_object"] is True
+    assert cands[1]["persistent_fixed_object"] is False
+    assert entry["analysis"]["detection"]["non_persistent_candidates"] == 1
+
+
+def test_offline_usap_camera_is_reported_not_filled():
+    cam = next(c for c in cameras.CAMERAS if c.key == "usap_southpole_aro")
+    getter = lambda url, params=None, **kw: b"camera-offline.jpg,Disabled,Seasonal Downtime"
+    entry = cameras.check_camera(cam, datetime(2026, 12, 9, tzinfo=timezone.utc), None, detect=False, getter=getter)
+    assert entry["status"] == "offline" and entry["reason"] == "Seasonal Downtime"
+    assert "analysis" not in entry and entry["stored_image"] is None
+
+
+def test_aad_page_parser_reads_utc_from_file_name():
+    cam = next(c for c in cameras.CAMERAS if c.key == "aad_casey")
+    html = b'<img src="https://images.antarctica.gov.au/webcams/casey/2026/12/09/C2612090136s.jpg">'
+    url, stamp = cameras._aad_image(cam, lambda *a, **k: html)
+    assert url.endswith("C2612090136s.jpg") and stamp == "2026-12-09T01:36:00Z"
+
+
+# ----------------------------------------------------------------------------- open media
+
+@pytest.mark.parametrize("name,ok", [("CC BY-SA 4.0", True), ("CC BY 2.0", True), ("CC0", True),
+                                     ("Public domain", True), ("CC BY-NC 4.0", False), ("CC BY-ND 2.0", False),
+                                     ("All rights reserved", False), (None, False)])
+def test_licence_filter(name, ok):
+    assert open_media.licence_ok(name) is ok
+
+
+def test_inaturalist_keeps_only_redistributable_photos():
+    payload = {"results": [
+        {"id": 1, "geojson": {"coordinates": [-58.9, -62.2]}, "taxon": {"name": "Pygoscelis papua"},
+         "photos": [{"url": "https://x/square.jpg", "license_code": "cc-by", "attribution": "(c) a, CC BY"}]},
+        {"id": 2, "geojson": {"coordinates": [-58.9, -62.2]}, "taxon": {"name": "Pygoscelis papua"},
+         "photos": [{"url": "https://x/square.jpg", "license_code": "cc-by-nc", "attribution": "(c) b"}]},
+    ]}
+    items = open_media.inaturalist_items(datetime(2026, 12, 9, tzinfo=timezone.utc), lambda *a, **k: json.dumps(payload).encode())
+    assert [i["id"] for i in items] == ["inat:1"]
+    assert items[0]["media_url"] == "https://x/medium.jpg"
+
+
+def test_vision_descriptors_on_constructed_image():
+    PIL = pytest.importorskip("PIL")
+    from PIL import Image
+
+    from app.ocean import vision
+
+    img = Image.new("RGB", (200, 100), (250, 250, 250))
+    img.paste((20, 40, 80), (0, 50, 200, 100))
+    d = vision.descriptors(img)
+    assert 0.45 < d["white_pixel_share"] < 0.55
+    assert d["dark_frame"] is False

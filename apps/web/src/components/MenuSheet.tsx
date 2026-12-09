@@ -115,6 +115,15 @@ export default function MenuSheet({
           },
         },
         {
+          label: '🌊 Pronóstico oceánico y monitoreo',
+          desc: 'Drake y océano Austral: oleaje, nivel del mar, hielo marino (ML), cámaras y fotos abiertas',
+          action: () => {
+            navigate('/pronostico');
+            onClose();
+          },
+          badge: 'ML',
+        },
+        {
           label: '📹 Cámaras Webcams en Vivo',
           desc: 'Vistas directas en Troll, Rothera, Fildes y Neumayer III',
           action: () => {

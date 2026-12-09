@@ -70,7 +70,6 @@ export const DEFAULT_OCEAN_CAMERAS: Camera[] = [
     ocean_region: 'Antártida',
     channel_num: 1,
     frequency: '142.85 MHz VHF',
-    telemetry: { waterTemp: '-1.8°C', windKnots: '28 kts SSW', iceCover: '65% Drift', depthMeters: '42m', signalDb: 96 }
   },
   {
     camera_id: 'cam_palmer_02',
@@ -91,7 +90,6 @@ export const DEFAULT_OCEAN_CAMERAS: Camera[] = [
     ocean_region: 'Antártida',
     channel_num: 2,
     frequency: '156.80 MHz Ch16',
-    telemetry: { waterTemp: '-0.9°C', windKnots: '19 kts W', iceCover: '40% Fast Ice', depthMeters: '18m', signalDb: 98 }
   },
   {
     camera_id: 'cam_nautilus_03',
@@ -112,7 +110,6 @@ export const DEFAULT_OCEAN_CAMERAS: Camera[] = [
     ocean_region: 'Abisal & ROV',
     channel_num: 3,
     frequency: '433.92 MHz UHF',
-    telemetry: { waterTemp: '2.1°C', windKnots: '12 kts NE', iceCover: '0% Open Deep', depthMeters: '2840m', signalDb: 92 }
   },
   {
     camera_id: 'cam_monterey_04',
@@ -133,7 +130,6 @@ export const DEFAULT_OCEAN_CAMERAS: Camera[] = [
     ocean_region: 'Pelágico',
     channel_num: 4,
     frequency: '161.975 MHz AIS-1',
-    telemetry: { waterTemp: '13.4°C', windKnots: '14 kts NW', iceCover: '0%', depthMeters: '120m', signalDb: 99 }
   },
   {
     camera_id: 'cam_kelp_05',
@@ -154,7 +150,6 @@ export const DEFAULT_OCEAN_CAMERAS: Camera[] = [
     ocean_region: 'Arrecifes & Kelp',
     channel_num: 5,
     frequency: '162.025 MHz AIS-2',
-    telemetry: { waterTemp: '12.8°C', windKnots: '8 kts WSW', iceCover: '0%', depthMeters: '11m', signalDb: 97 }
   },
   {
     camera_id: 'cam_lockroy_06',
@@ -175,7 +170,6 @@ export const DEFAULT_OCEAN_CAMERAS: Camera[] = [
     ocean_region: 'Antártida',
     channel_num: 6,
     frequency: '156.30 MHz Ch06',
-    telemetry: { waterTemp: '-1.2°C', windKnots: '32 kts S', iceCover: '55% Pack', depthMeters: '14m', signalDb: 94 }
   },
   {
     camera_id: 'cam_ushuaia_07',
@@ -196,7 +190,6 @@ export const DEFAULT_OCEAN_CAMERAS: Camera[] = [
     ocean_region: 'Estrechos & Puertos',
     channel_num: 7,
     frequency: '156.45 MHz Ch09',
-    telemetry: { waterTemp: '6.5°C', windKnots: '24 kts WNW', iceCover: '0%', depthMeters: '35m', signalDb: 99 }
   },
   {
     camera_id: 'cam_magellan_08',
@@ -217,7 +210,6 @@ export const DEFAULT_OCEAN_CAMERAS: Camera[] = [
     ocean_region: 'Estrechos & Puertos',
     channel_num: 8,
     frequency: '156.65 MHz Ch13',
-    telemetry: { waterTemp: '7.1°C', windKnots: '38 kts SW', iceCover: '0%', depthMeters: '180m', signalDb: 97 }
   },
   {
     camera_id: 'cam_neumayer_09',
@@ -238,7 +230,6 @@ export const DEFAULT_OCEAN_CAMERAS: Camera[] = [
     ocean_region: 'Antártida',
     channel_num: 9,
     frequency: '8.4 GHz SATCOM X-Band',
-    telemetry: { waterTemp: '-1.9°C', windKnots: '26 kts E', iceCover: '90% Shelf', depthMeters: '260m', signalDb: 93 }
   },
   {
     camera_id: 'cam_southpole_10',
@@ -259,7 +250,6 @@ export const DEFAULT_OCEAN_CAMERAS: Camera[] = [
     ocean_region: 'Antártida',
     channel_num: 10,
     frequency: '7.2 GHz TDRSS Satellite',
-    telemetry: { waterTemp: '-58.0°C Aire', windKnots: '15 kts Grid N', iceCover: '100% Continental', depthMeters: '2835m Alt', signalDb: 91 }
   },
   {
     camera_id: 'cam_explore_reef_11',
@@ -280,7 +270,6 @@ export const DEFAULT_OCEAN_CAMERAS: Camera[] = [
     ocean_region: 'Arrecifes & Kelp',
     channel_num: 11,
     frequency: '446.0 MHz Marine FM',
-    telemetry: { waterTemp: '27.5°C', windKnots: '6 kts ESE', iceCover: '0%', depthMeters: '8m', signalDb: 98 }
   },
   {
     camera_id: 'cam_polarstern_12',
@@ -301,7 +290,6 @@ export const DEFAULT_OCEAN_CAMERAS: Camera[] = [
     ocean_region: 'Océano Austral',
     channel_num: 12,
     frequency: '1.6 GHz Iridium Certus',
-    telemetry: { waterTemp: '1.4°C', windKnots: '44 kts WSW', iceCover: '15% Growlers', depthMeters: '3800m', signalDb: 89 }
   },
   {
     camera_id: 'cam_davis_13',
@@ -322,7 +310,6 @@ export const DEFAULT_OCEAN_CAMERAS: Camera[] = [
     ocean_region: 'Antártida',
     channel_num: 13,
     frequency: '148.125 MHz VHF',
-    telemetry: { waterTemp: '-1.7°C', windKnots: '21 kts NE', iceCover: '50% Fast Ice', depthMeters: '22m', signalDb: 95 }
   },
   {
     camera_id: 'cam_okeanos_14',
@@ -343,7 +330,6 @@ export const DEFAULT_OCEAN_CAMERAS: Camera[] = [
     ocean_region: 'Abisal & ROV',
     channel_num: 14,
     frequency: '2.4 GHz High-Gain Ku-Band',
-    telemetry: { waterTemp: '2.8°C', windKnots: '10 kts E', iceCover: '0%', depthMeters: '3120m', signalDb: 96 }
   },
   {
     camera_id: 'cam_svalbard_15',
@@ -364,7 +350,6 @@ export const DEFAULT_OCEAN_CAMERAS: Camera[] = [
     ocean_region: 'Ártico & Norte',
     channel_num: 15,
     frequency: '156.80 MHz Marine Ch16',
-    telemetry: { waterTemp: '1.2°C', windKnots: '17 kts N', iceCover: '35% Ice Floes', depthMeters: '65m', signalDb: 97 }
   },
   {
     camera_id: 'cam_voyager_16',
@@ -385,7 +370,6 @@ export const DEFAULT_OCEAN_CAMERAS: Camera[] = [
     ocean_region: 'Pelágico',
     channel_num: 16,
     frequency: '156.55 MHz Ch11',
-    telemetry: { waterTemp: '22.0°C', windKnots: '0 kts Enclosed', iceCover: '0%', depthMeters: '10m', signalDb: 99 }
   }
 ];
 
@@ -1908,7 +1892,7 @@ export default function CameraWall() {
                   </div>
 
                   <div className="mt-3 pt-2 border-t border-stone-800 flex justify-between items-center text-[9px] font-mono text-stone-400">
-                    <span>{cam.telemetry?.waterTemp || '-1.2°C'}</span>
+                    <span>{cam.telemetry?.waterTemp ?? '—'}</span>
                     <span className="text-cyan-400 group-hover:underline flex items-center gap-1 font-bold">
                       SINTONIZAR ▶
                     </span>
@@ -2030,19 +2014,19 @@ export default function CameraWall() {
                     <div className="grid grid-cols-2 gap-2 text-[11px]">
                       <div>
                         <span className="text-stone-500 block text-[9px]">WATER TEMP:</span>
-                        <span className="text-cyan-300 font-bold">{selectedCam.telemetry?.waterTemp || '-1.2°C'}</span>
+                        <span className="text-cyan-300 font-bold">{selectedCam.telemetry?.waterTemp ?? '—'}</span>
                       </div>
                       <div>
                         <span className="text-stone-500 block text-[9px]">WIND VECTOR:</span>
-                        <span className="text-yellow-300 font-bold">{selectedCam.telemetry?.windKnots || '24 kts W'}</span>
+                        <span className="text-yellow-300 font-bold">{selectedCam.telemetry?.windKnots ?? '—'}</span>
                       </div>
                       <div>
                         <span className="text-stone-500 block text-[9px]">ICE COVER:</span>
-                        <span className="text-stone-200 font-bold">{selectedCam.telemetry?.iceCover || '45% Pack'}</span>
+                        <span className="text-stone-200 font-bold">{selectedCam.telemetry?.iceCover ?? '—'}</span>
                       </div>
                       <div>
                         <span className="text-stone-500 block text-[9px]">SIGNAL LOCK:</span>
-                        <span className="text-green-400 font-bold">{selectedCam.telemetry?.signalDb || 98}% [LOCK]</span>
+                        <span className="text-green-400 font-bold">{selectedCam.telemetry?.signalDb ?? '—'}</span>
                       </div>
                     </div>
                   </div>
@@ -2240,7 +2224,7 @@ function CrtMonitorCard({
                 <div className="text-[8px] text-stone-300 uppercase">{camera.ocean_region || 'ANTARCTIC'}</div>
               </div>
               <div className="bg-black/70 px-2 py-0.5 rounded text-right text-[8px] text-green-400 border border-green-950">
-                <div>TEMP: {camera.telemetry?.waterTemp || '-1.2°C'}</div>
+                <div>TEMP: {camera.telemetry?.waterTemp ?? '—'}</div>
                 <div className="text-stone-300">{camera.latitude.toFixed(2)}°, {camera.longitude.toFixed(2)}°</div>
               </div>
             </div>
@@ -2281,9 +2265,9 @@ function CrtMonitorCard({
           {/* Micro Telemetry & Actions */}
           <div className="space-y-1.5">
             <div className="grid grid-cols-2 gap-1 text-[8px] font-mono bg-stone-900/90 px-2 py-0.5 rounded border border-stone-700 text-stone-300">
-              <div>🌡️ <span className="text-cyan-300 font-bold">{camera.telemetry?.waterTemp || '-1.2°C'}</span></div>
-              <div>💨 <span className="text-yellow-300 font-bold">{camera.telemetry?.windKnots || '18 kts'}</span></div>
-              <div>🧊 <span className="text-stone-200 font-bold">{camera.telemetry?.iceCover || '0%'}</span></div>
+              <div>🌡️ <span className="text-cyan-300 font-bold">{camera.telemetry?.waterTemp ?? '—'}</span></div>
+              <div>💨 <span className="text-yellow-300 font-bold">{camera.telemetry?.windKnots ?? '—'}</span></div>
+              <div>🧊 <span className="text-stone-200 font-bold">{camera.telemetry?.iceCover ?? '—'}</span></div>
               <div>📍 <span className="text-green-400 font-bold">{camera.latitude.toFixed(1)}°, {camera.longitude.toFixed(1)}°</span></div>
             </div>
 
