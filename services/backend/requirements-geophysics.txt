@@ -1,0 +1,4 @@
+# Khalifa/KU geophysics pipeline (scripts/run_khalifa_pipeline.py and its tests).
+# The FastAPI backend does not need these.
+scipy>=1.11
+scikit-learn>=1.3

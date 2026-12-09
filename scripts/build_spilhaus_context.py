@@ -105,7 +105,7 @@ def main():
         inferred.append({"id": animal, "sector": sector_of(lon), "southernmost_fix": [round(lon, 3), round(lat, 3)],
                          "endpoint_bearing_deg": round(azimuth % 360) if distance > 0 else None,
                          "fixes": len(points), "confidence": "baja",
-                         "method": "Sector de la longitud del fijo mÃ¡s austral (sin fijos â‰¤50Â° S); rumbo inicio-fin informativo."})
+                         "method": "Sector de la longitud del fijo más austral (sin fijos ≤50° S); rumbo inicio-fin informativo."})
     sector_by_track = {animal: key for animal, (key, *_rest) in assignments.items()}
     sector_by_track.update({t["id"]: t["sector"] for t in inferred})
     fixes = []
@@ -114,7 +114,7 @@ def main():
             lon, lat = inverse.transform(x, y)
             fixes.append([round(lon, 4), round(lat, 4), animal, sector_by_track.get(animal), day])
     save(SCIENCE / "raatd_corridor_fixes.json", {
-        "source": "RAATD Â· Ropert-Coudert et al. 2020 Â· posiciones diarias de ballena jorobada",
+        "source": "RAATD · Ropert-Coudert et al. 2020 · posiciones diarias de ballena jorobada",
         "reference": "https://zenodo.org/records/3722948",
         "columns": ["lon", "lat", "track", "sector", "date"], "tracks": len(tracks), "fixes": fixes,
     })
