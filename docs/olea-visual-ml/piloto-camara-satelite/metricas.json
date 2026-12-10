@@ -1,0 +1,28 @@
+{
+  "train": 40,
+  "test": 15,
+  "train_dates": [
+    "2025-02-03",
+    "2025-09-25"
+  ],
+  "test_dates": [
+    "2025-10-01",
+    "2025-12-24"
+  ],
+  "target": "NASA POWER/CERES daily CLOUD_AMT, regional context, not camera cloud ground truth",
+  "predicted_from": "camera frames only, upper 35%",
+  "numbers": {
+    "camera_ridge": {
+      "mae_pp": 12.502,
+      "spearman": 0.438
+    },
+    "calendar_ridge": {
+      "mae_pp": 9.847,
+      "spearman": -0.046
+    },
+    "train_median": {
+      "mae_pp": 11.162,
+      "spearman": null
+    }
+  }
+}
