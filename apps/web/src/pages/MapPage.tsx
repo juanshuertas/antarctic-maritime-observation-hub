@@ -323,9 +323,12 @@ import {
   applyUrlStateToMap,
   attachUrlSync,
   readMapUrlState,
+  writeMapUrlState,
   type MinimalMap,
 } from '../lib/map-url-state';
 import MarineGeophysicsPanel from '../components/MarineGeophysicsPanel';
+import PolarObservationAtlas from '../components/PolarObservationAtlas';
+import { observationLayerId } from '../lib/olea-observation-atlas';
 
 
 
@@ -597,6 +600,7 @@ export default function MapPage() {
   // pantalla, sobre todo en celular donde compite con la barra de navegacion.
   const [dockCollapsed, setDockCollapsed] = useState(false);
   const [geophysicsOpen, setGeophysicsOpen] = useState(false);
+  const [observationAtlasOpen, setObservationAtlasOpen] = useState(false);
 
 
 
@@ -5275,6 +5279,22 @@ const activeSdgCount = useMemo(() => {
             }}
           />
         )}
+        {observationAtlasOpen && !dockCollapsed && (
+          <PolarObservationAtlas
+            onClose={() => setObservationAtlasOpen(false)}
+            onLocate={(coords) => {
+              if (!workspace.activeLayers[observationLayerId]) handleToggleHierarchicalLayer(observationLayerId);
+              if (spilhaus) {
+                // The projection-switch effect restores the view from the URL.
+                // Supply the selected station before switching, not the old viewpoint.
+                writeMapUrlState({ center: { lon: coords[0], lat: coords[1] }, zoom: 5 });
+                handleSelectMapMode('MAP');
+              } else {
+                handleFlyTo(coords, 5);
+              }
+            }}
+          />
+        )}
         {/* UNIFIED RADICAL SIMPLICITY BOTTOM DOCK */}
 
 
@@ -5469,6 +5489,12 @@ const activeSdgCount = useMemo(() => {
 
 
 
+          <button type="button" aria-label="Atlas de observación polar"
+            aria-expanded={observationAtlasOpen}
+            onClick={() => { setGeophysicsOpen(false); setObservationAtlasOpen((v) => !v); }}
+            className="min-h-[34px] shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-cyan-200 hover:bg-white/10">
+            Atlas polar
+          </button>
           <button type="button" aria-label="Abrir tráfico polar y orbital"
             onClick={() => { WorkspaceStore.setControlCenterTab('NOW'); setIsControlCenterOpen(true); }}
             className="shrink-0 rounded-lg px-2 py-1 text-xs text-[#adc5d0] hover:bg-white/10 hover:text-white">

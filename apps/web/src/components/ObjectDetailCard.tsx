@@ -367,6 +367,31 @@ export default function ObjectDetailCard({
               </p>
             </div>
 
+            {data.layerId === 'olea_visual_coverage' && (
+              <section aria-label="Estado de revisión visual" className="p-3 rounded-xl bg-[#071926] border border-[#15384d] space-y-2">
+                {typeof data.audit_date === 'string' && (
+                  <p className="text-[#a6c2cd]">Corte de revisión: <time dateTime={data.audit_date}>{data.audit_date}</time></p>
+                )}
+                {typeof data.visual_reviewed_count === 'number' && (
+                  <p className="text-[#cadbe2]">
+                    Originales visuales contabilizados: {data.visual_reviewed_count}. Admitidos al entrenamiento: {data.ml_admitted_count ?? 0}.
+                  </p>
+                )}
+                {typeof data.metrics_url === 'string' && data.metrics_url.startsWith('https://github.com/') && (
+                  <a href={data.metrics_url} target="_blank" rel="noreferrer" className="text-[#58d5e3] underline">
+                    Ver método y métricas del piloto
+                  </a>
+                )}
+              </section>
+            )}
+
+            {data.layerId === 'olea_visual_coverage' && typeof data.source_url === 'string' &&
+              data.source_url.startsWith('https://') && (
+                <a href={data.source_url} target="_blank" rel="noreferrer" className="text-[#58d5e3] underline">
+                  Consultar fuente
+                </a>
+              )}
+
             {semantics && (
               <div className="p-3.5 rounded-2xl bg-[#071926] border border-[#15384d] space-y-2.5">
                 <div className="flex items-center justify-between border-b border-[#132e40] pb-1.5">
