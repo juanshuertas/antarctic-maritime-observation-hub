@@ -1,7 +1,7 @@
 import type { LeafLayerItem } from './hierarchical-layers';
 import type { LayerDefinition } from './layer-registry';
 
-const id = 'olea_visual_coverage';
+import { observationDataPath, observationLayerId as id } from './olea-observation-atlas';
 
 export const visualCoverageTreeItem: LeafLayerItem = {
   id,
@@ -36,7 +36,7 @@ export const visualCoverageRegistry: Record<string, LayerDefinition> = {
     sdgColor: '#0A97D9',
     source: {
       type: 'geojson',
-      url: `${import.meta.env.BASE_URL}data/science/olea_visual_coverage.geojson`,
+      url: `${import.meta.env.BASE_URL}${observationDataPath}`,
       attribution: visualCoverageTreeItem.provider,
     },
     paint: {
