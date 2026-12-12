@@ -1,0 +1,6 @@
+# Dependencias para regenerar localmente productos de datos (no corren en CI: deploy-pages.yml
+# solo verifica los hashes de lo comiteado con scripts/validate_public_data.py).
+# build_spilhaus_context.py transforma ESRI:54099 (Spilhaus) -> WGS84 con pyproj.
+# pyproj 3.7.x (PROJ 9.5.1) falla con "Input is not a transformation"; pyproj >= 3.8 (PROJ 9.8)
+# funciona, pero solo publica ruedas para Python >= 3.12: ejecutar ese script con Python 3.12.
+pyproj>=3.8,<4

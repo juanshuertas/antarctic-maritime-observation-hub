@@ -43,7 +43,11 @@ def build(data, public):
             points.append([round(x), round(y), value, props.get("month",0),
                            props.get("species",""), props.get("group","")])
         layers[key] = points
-    grid = data / "bathymetry/quantarctica4/TerrainModels"
+    # Quantarctica 4 vive una sola vez en quantarctica/v4/raw; bathymetry/quantarctica4 era una copia
+    # byte a byte (324 archivos, 2,38 GB) retirada en la auditoría del 3 dic 2026. Se acepta la ruta
+    # antigua solo como respaldo para equipos que aún la tengan.
+    grid = next(p for p in (data / "quantarctica/v4/raw/Quantarctica4/TerrainModels",
+                            data / "bathymetry/quantarctica4/TerrainModels") if p.is_dir())
     sources = {"mask": next(grid.glob("BedMachineV4/*V4_Mask_500m.tif")),
                "bed": next(grid.glob("BedMachineV4/*BedElevation_500m.tif")),
                "ice": next(grid.glob("BedMachineV4/*IceThickness_500m.tif")),

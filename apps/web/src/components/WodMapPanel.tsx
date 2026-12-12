@@ -26,7 +26,6 @@ import { fetchOpenAircraft, TRAFFIC_LAYERS, updateTraffic, type TrafficFeed } fr
 
 import { fetchSubmarineCables } from '../lib/osiris-live-feeds';
 
-import { buildAntarcticOzoneData } from '../lib/ozone-data';
 
 
 
@@ -1807,21 +1806,25 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
         // Live fleets are loaded only from provider endpoints below. No static
         // positions are rendered as current telemetry.
 
-        // Antarctic Ozone Layer (Sentinel-5P TROPOMI & NASA OMPS)
-
-        try {
-
-          const ozoneData = buildAntarcticOzoneData();
-
-          engine.addOzoneLayer('ozone_layer', ozoneData, false);
-
-          engine.setLayerGroupVisible('ozone_layer', !!activeLayersRef.current?.['ozone_layer']);
-
-        } catch (e) {
-
-          console.warn('[AMOH] addOzoneLayer error:', e);
-
-        }
+        // Agujero de ozono real: celdas OMPS NOAA-20 < 220 DU, límite de 220 DU y mínimo diario
+        // (scripts/build_verified_replacements.py · NASA Ozone Watch). Sin contornos sintéticos.
+        fetch('/data/web/geojson/antarctic_ozone.geojson')
+          .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
+          .then((collection: { features?: any[] }) => {
+            if (cancelled) return;
+            const features = collection.features ?? [];
+            const pick = (...types: string[]) => ({
+              type: 'FeatureCollection' as const,
+              features: features.filter((feature) => types.includes(feature?.geometry?.type)),
+            });
+            engine.addOzoneLayer('ozone_layer', {
+              polygons: pick('Polygon', 'MultiPolygon'),
+              thresholdLine: pick('LineString', 'MultiLineString'),
+              minPoint: pick('Point'),
+            }, false);
+            engine.setLayerGroupVisible('ozone_layer', !!activeLayersRef.current?.['ozone_layer']);
+          })
+          .catch((e) => console.warn('[AMOH] ozono OMPS no disponible:', e));
 
 
 
