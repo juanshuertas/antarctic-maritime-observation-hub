@@ -6,10 +6,12 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 
 ## Rama activa
 
-- Rama de trabajo: `feat/telemetry-anomaly-lstm` (desde `main` @ `0e2105fc`, que incluye el PR #75).
+- Rama de trabajo: `feat/olea-visual-review` (desde `72d63a78`, el último commit del PR #78; `main` @ `555fdd70`).
+  `feat/telemetry-anomaly-lstm` ya se fusionó con el PR #77: no agregar más trabajo ahí.
 - Producción: https://juanshuertas.github.io/antarctic-maritime-observation-hub/olea/observatory/?z=1.63&c=-74.992%2C29.709
-- Misión actual: detector LSTM de anomalías (telemanom, NASA JPL) validado con SMAP/MSL y aplicado al nivel del mar
-  de los 5 mareógrafos, con capa en el mapa. Siguen vigentes el pronóstico oceánico y la física del agua.
+- Misión actual: revisión visual antártica (capa de 118 puntos COMNAP/logística/piloto, auditoría en
+  `docs/olea-visual-ml/`, piloto cámara-satélite LL-CAM2 no desplegado) y Atlas polar del Observatorio.
+  Siguen vigentes el detector LSTM de nivel del mar (PR #77, fusionado), el pronóstico oceánico y la física del agua.
 
 ## Anomalías LSTM de nivel del mar (9 dic 2026)
 
@@ -355,3 +357,5 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 - [Codex | 2026-12-10 00:54 UTC | feat/telemetry-anomaly-lstm | AGENT_SYNC_STATE.md | comprobar los checks de GitHub del PR #78.] Merge de main 555fdd70 sobre 8313406a. Conservadas las entradas de ambas ramas y los hashes de datos. Verificados 42 productos científicos, 3 pruebas de cobertura visual, 4 pruebas de URL, 68 pruebas backend (1 omitida), build web y 9 capas polares con sus hashes en Edge local. Quantarctica sigue informando que falta el activo coastline.
 
 - [Codex | 2026-12-10 UTC | feat/telemetry-anomaly-lstm | MapPage, PolarObservationAtlas, olea-observation-atlas, olea-visual-coverage, pruebas web | comprobar el Atlas polar en Pages después de integrar el PR existente.] Base 26b19eb1. Atlas dentro del Observatorio con búsqueda, fichas, favoritos locales, centrado y acceso a cuatro webcams institucionales. Reutiliza el catálogo existente de 118 puntos, no atribuye las coordenadas a las cámaras y no retransmite medios ni declara un feed vivo. Referencia UX: https://argosatlas.com/map/. Typecheck, build, test:engine y 42 entradas de datos públicos verificados, además del flujo de navegador a 1280 y 390 px (cámara, favoritos, búsqueda y centrado real). Sin cambios a datos, hashes o producción. Quantarctica informa falta de coastline en el checkout y pytest no está instalado en este ejecutor.
+
+- [Claude Code | 2026-12-13 17:45 UTC | feat/olea-visual-review | AGENT_SYNC_STATE.md | revisar y fusionar el PR nuevo de revisión visual; confirmar antes que los enlaces de Instagram (incluido el espejo imginn.com) y la revisión con sesión iniciada encajan con las condiciones de Meta.] Trabajo del PR #78 movido de `feat/telemetry-anomaly-lstm` (fusionada en el PR #77) a `feat/olea-visual-review` desde `72d63a78`, sin cambios de código ni datos. El GeoJSON vigente es `olea_visual_coverage.geojson` SHA-256 1ecd9f47baf01eaf6389614ffd8f2f0af7811128c1e0b84cdbe979cb35f5eedc (68.524 bytes, 118 puntos); el hash 66e328cd… del traspaso de Codex del 2026-12-09 23:20 quedó desactualizado. Verificados 42 productos científicos, 3 pruebas de cobertura visual, pytest 32 aprobadas / 9 omitidas (Python 3.13, sin torch), build web, test:engine (7) y check-polar-heatmaps (9 capas y hashes) contra vite preview local con Chromium. Quantarctica --check conserva el fallo del activo coastline ausente.
