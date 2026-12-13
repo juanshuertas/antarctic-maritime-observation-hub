@@ -5441,7 +5441,7 @@ const activeSdgCount = useMemo(() => {
               type="button"
               aria-expanded={geophysicsOpen}
               aria-controls="marine-geophysics-panel"
-              onClick={() => setGeophysicsOpen((open) => !open)}
+              onClick={() => { setObservationAtlasOpen(false); setGeophysicsOpen((open) => !open); }}
               className={`min-h-[34px] shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 font-mono text-xs font-semibold transition-colors ${geophysicsOpen ? 'bg-cyan-300/20 text-cyan-100' : 'text-[#8faab5] hover:bg-white/5 hover:text-white'}`}
             >
               Geofísica

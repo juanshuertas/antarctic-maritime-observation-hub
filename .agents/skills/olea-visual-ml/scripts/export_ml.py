@@ -33,18 +33,20 @@ def main():
         reader = csv.DictReader(source)
         fields = list(dict.fromkeys([*(reader.fieldnames or []), *REQUIRED]))
         rows = list(reader)
-    selected = {}
+    reviews = {}
     for row in rows:
-        if not eligible(row, args.source.resolve().parent):
+        key = tuple((row.get(field) or "").strip() for field in ("url", "medio_id"))
+        if not all(key):
             continue
-        key = (row["url"], row["medio_id"])
-        if key in selected and selected[key] != row:
+        if key in reviews and reviews[key] != row:
             parser.error(f"Revisiones incompatibles para {key}.")
-        selected[key] = row
+        reviews[key] = row
+    source_dir = args.source.resolve().parent
+    selected = [row for row in reviews.values() if eligible(row, source_dir)]
     with args.output.open("w", encoding="utf-8-sig", newline="") as output:
         writer = csv.DictWriter(output, fieldnames=fields)
         writer.writeheader()
-        writer.writerows(selected.values())
+        writer.writerows(selected)
     print(f"{len(rows)} filas evaluadas, {len(selected)} medios exportados.")
 
 

@@ -7,7 +7,7 @@ Corte del 9 de diciembre de 2026. El inventario de trabajo abarca referencias de
 | [Inventario COMNAP](olea_cobertura_comnap_2021_2026.csv) | 114 instalaciones, incluidas 83 estaciones. La búsqueda de publicaciones por instalación sigue pendiente. |
 | [Transporte](olea_rutas_2021_2026.csv) | 13 referencias, incluidos White Desert, Hi Fly y cruceros. La columna de evidencia distingue operaciones reportadas de itinerarios y horarios. |
 | [Candidatos](olea_candidatos_verano_austral.csv) | 15 referencias de fauna, costa, hielo e infraestructura pendientes de revisión por medio y verificación de derechos. |
-| [Instagram](olea_instagram_referencias.csv) | Cuatro medios revisados y dos aprobados por evidencia visual de témpanos. La geolocalización disponible es regional. Se registraron además referencias indexadas a publicaciones cuyo original no se pudo abrir. Sus fechas son las reportadas por el índice y quedan pendientes de confirmación. Cero medios aptos para ML al corte. |
+| [Instagram](olea_instagram_referencias.csv) | Seis revisiones parciales o completas y un original inaccesible. Una foto muestra un témpano sin sitio ni fecha exactos. No constan aprobaciones explícitas ni medios aptos para ML. |
 
 ## Mapa
 
