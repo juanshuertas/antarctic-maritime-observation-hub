@@ -35,6 +35,11 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
   C-2 que depende de la etiqueta). El benchmark puntúa ambos umbrales, guarda `predictions/<canal>.npz` (y_true,
   y_hat) y acepta `--variant/--threshold/--spacecraft`. Ablación MSL: `.github/workflows/telemanom-ablation.yml`
   (4 variantes × 9 fragmentos). Cambiar defaults solo cuando la ablación lo justifique.
+- Resultado ablación MSL (run 49141594952, 27 canales; precisión/recall): baseline+window 69,6/44,4 (reproduce la corrida
+  anterior exacta); baseline+reference 81,0/47,2; shuffle 81,8/50,0 · 90,0/50,0; npred10 77,3/47,2 · 76,9/55,6;
+  reference+window 91,3/58,3; **reference+reference 91,7/61,1** (artículo 92,6/69,4). Anomalías largas MSL 4/8 (antes 0/8).
+  Run 49141594887 (defaults) reproduce SMAP 87,3/79,7 y MSL 69,6/44,4. Ojo: `n_predictions>1` como default rompería
+  `sea_level_anomaly._train_on_windows` (y 1-D); fijar su CONFIG explícitamente antes de cambiar defaults.
 - Primera corrida de nivel del mar (UHSLC hasta 2026-10-31; misma salida en dos corridas): Faraday 11 candidatos,
   Prat 4 (salto de 1,22 m el 2026-06-09), Ushuaia 4, Stanley 1, Deseado 15. LSTM supera a la persistencia a 1 h en
   Faraday (+3 %), Ushuaia (+20 %) y Deseado (+9 %); no en Prat (−33 %) ni Stanley (−9 %), y la ficha lo dice.
@@ -280,6 +285,7 @@ El ORCID fijo `0009-0004-8842-1820` (dígito de control inválido, 404 en pub.or
 
 Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PASO EXACTO]`
 
+- [Claude Code | 2026-12-13 18:40 | claude/project-thread-dsag5n | AGENT_SYNC_STATE.md | ablación MSL lista: falta correr variante reference en SMAP antes de cambiar defaults (esperando decisión de Sebastian)]
 - [Claude Code | 2026-12-13 18:10 | claude/project-thread-dsag5n | services/backend/app/ocean/anomaly.py, services/backend/tests/test_anomaly.py, scripts/benchmark_telemanom.py, .github/workflows/telemanom-ablation.yml, AGENT_SYNC_STATE.md | leer la tabla de la ablación MSL (artefacto telemanom-ablation) y fijar como default la combinación entrenamiento/umbral que mejore recall sin perder precisión; luego correr telemanom-benchmark completo]
 
 - [Codex | 2026-12-09 03:45 | codex/antarctic-sea-ice-pilot | scripts de instalación y piloto espacial, docs/OLEA_PRONOSTICO_OCEANICO_ML.md, AGENT_SYNC_STATE.md | comprobar preprocesamiento de las escenas ASF y comparar pronósticos Copernicus archivados contra OSI-438]
