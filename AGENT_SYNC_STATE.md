@@ -23,7 +23,18 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
   (81 canales, 82 filas de etiquetas porque P-2 aparece dos veces): SMAP precisión 87,3 % / recall 79,7 % (artículo
   85,5/85,5); MSL 69,6/44,4 (artículo 92,6/69,4); total 82,6/67,6 (artículo 87,5/80,0). Resultado en
   `research/telemanom_benchmark/results.json`, SHA-256 `e8bf11cee5e1fb7c9304c7d3ede9ed9cd4ceed353ab0ea9a0b385b1919d8e363`.
-  Pendiente: entender por qué MSL rinde menos que en el artículo.
+  Pendiente: entender por qué MSL rinde menos que en el artículo (diagnóstico y ablación abajo).
+- Diagnóstico MSL (13 dic 2026, Claude, rama `claude/project-thread-dsag5n`): con los resultados por canal, las anomalías
+  largas (≥250 pasos) de MSL se detectan 0/8 frente a 28/29 en SMAP (series MSL cortas: 1 ventana, la anomalía ocupa
+  13–56 % de ella); los 12 canales MSL que entrenan las 35 épocas tienen recall 19 % (65 % el resto); la etiqueta
+  290–390 de C-2 cae en la zona ignorada. Diferencias con el código de referencia: validación cronológica (ref. baraja
+  antes de separar), l_p=1 (ref. `n_predictions=10`, que acorta y_test en 10), poda sobre toda la ventana (ref. solo
+  el lote nuevo y excluye anomalías previas del máximo normal), sin aplanar `e_s[:l_s]`, restaura mejores pesos.
+- Cambios (defaults intactos, producción no cambia): `TelemanomConfig` gana `n_predictions`, `shuffle_before_split`,
+  `keras_init`, `restore_best`, `threshold_mode` ("window" | "reference" = port de `errors.py`, sin la excepción
+  C-2 que depende de la etiqueta). El benchmark puntúa ambos umbrales, guarda `predictions/<canal>.npz` (y_true,
+  y_hat) y acepta `--variant/--threshold/--spacecraft`. Ablación MSL: `.github/workflows/telemanom-ablation.yml`
+  (4 variantes × 9 fragmentos). Cambiar defaults solo cuando la ablación lo justifique.
 - Primera corrida de nivel del mar (UHSLC hasta 2026-10-31; misma salida en dos corridas): Faraday 11 candidatos,
   Prat 4 (salto de 1,22 m el 2026-06-09), Ushuaia 4, Stanley 1, Deseado 15. LSTM supera a la persistencia a 1 h en
   Faraday (+3 %), Ushuaia (+20 %) y Deseado (+9 %); no en Prat (−33 %) ni Stanley (−9 %), y la ficha lo dice.
@@ -268,6 +279,8 @@ El ORCID fijo `0009-0004-8842-1820` (dígito de control inválido, 404 en pub.or
 ## HANDOFF LOG
 
 Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PASO EXACTO]`
+
+- [Claude Code | 2026-12-13 18:10 | claude/project-thread-dsag5n | services/backend/app/ocean/anomaly.py, services/backend/tests/test_anomaly.py, scripts/benchmark_telemanom.py, .github/workflows/telemanom-ablation.yml, AGENT_SYNC_STATE.md | leer la tabla de la ablación MSL (artefacto telemanom-ablation) y fijar como default la combinación entrenamiento/umbral que mejore recall sin perder precisión; luego correr telemanom-benchmark completo]
 
 - [Codex | 2026-12-09 03:45 | codex/antarctic-sea-ice-pilot | scripts de instalación y piloto espacial, docs/OLEA_PRONOSTICO_OCEANICO_ML.md, AGENT_SYNC_STATE.md | comprobar preprocesamiento de las escenas ASF y comparar pronósticos Copernicus archivados contra OSI-438]
 - [Claude (Cowork) | 2026-12-01 22:10 | codex/one-ocean-verified-closure | heatmaps 10–11, claims Art. IV, KU 150 km, RAATD, live-spatial-feeds, FieldFly | subir rama (sin credenciales en la sesión)]

@@ -5,6 +5,13 @@
     python scripts/benchmark_telemanom.py --channels P-1,S-1 --out /tmp/telemanom   # quick look
     python scripts/benchmark_telemanom.py --shard 3/16 --out shard3                    # CI matrix job
     python scripts/benchmark_telemanom.py --merge shard*/channels.jsonl --out research/telemanom_benchmark
+    python scripts/benchmark_telemanom.py --spacecraft MSL --variant reference --shard 0/10 --out abl  # ablation
+    python scripts/benchmark_telemanom.py --merge abl*/channels.jsonl --threshold reference --out msl_ref
+
+Every channel is scored with both threshold modes (``window``: OLEA, ``reference``: the authors'
+errors.py) from the same predictions, and y_true / y_hat are saved in ``<out>/predictions/<chan>.npz``
+so that thresholds can be studied again without retraining. ``--variant`` selects the training
+options of ``TelemanomConfig`` (see ``VARIANTS``) for the ablation against the reference code.
 
 Data: the expert-labeled SMAP/MSL set of Hundman et al. (2018). The authors' S3 bucket now
 answers HTTP 403, so the per-channel .npy files are taken from a pinned Hugging Face mirror
@@ -28,6 +35,7 @@ import io
 import json
 import sys
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -45,6 +53,14 @@ MIRROR_TREE = f"https://huggingface.co/api/datasets/{MIRROR}/tree/{MIRROR_REVISI
 LABELS_COMMIT = "2e6c5b6c3558e7835601519b7bdef37c649bdbdc"
 LABELS_URL = f"https://raw.githubusercontent.com/khundman/telemanom/{LABELS_COMMIT}/labeled_anomalies.csv"
 LABELS_SHA256 = "057ce2d6c8875982bf4e5404aefea14efdcbce413d80826d2b737c95b59b7539"
+THRESHOLD_MODES = ("window", "reference")
+# Training options of the reference code (khundman/telemanom: channel.py, modeling.py, config.yaml).
+VARIANTS = {
+    "baseline": {},
+    "shuffle": {"shuffle_before_split": True},
+    "npred10": {"n_predictions": 10},
+    "reference": {"shuffle_before_split": True, "n_predictions": 10, "keras_init": True, "restore_best": False},
+}
 PAPER_TABLE2 = {
     "SMAP": {"precision": 0.855, "recall": 0.855},
     "MSL": {"precision": 0.926, "recall": 0.694},
@@ -97,9 +113,16 @@ def main() -> int:
     ap.add_argument("--shard", default="", help="i/n: run only channels whose position modulo n equals i")
     ap.add_argument("--merge", nargs="*", type=Path, default=None,
                     help="channels.jsonl files from shard runs: only summarise, train nothing")
+    ap.add_argument("--variant", choices=sorted(VARIANTS), default="baseline",
+                    help="training options (default: OLEA's current configuration)")
+    ap.add_argument("--threshold", choices=THRESHOLD_MODES, default="window",
+                    help="with --merge: which threshold mode to score")
+    ap.add_argument("--spacecraft", choices=("SMAP", "MSL"), default=None, help="only this spacecraft's channels")
     args = ap.parse_args()
-    cfg = anomaly.TelemanomConfig()
+    cfg = replace(anomaly.TelemanomConfig(), **VARIANTS[args.variant])
     labels = load_labels(args.cache)
+    if args.spacecraft:
+        labels = [r for r in labels if r["spacecraft"] == args.spacecraft]
     if args.merge is not None:
         done = {}
         for path in args.merge:
@@ -112,8 +135,13 @@ def main() -> int:
             for row in labels:
                 if row["chan_id"] in done:
                     fh.write(json.dumps(done[row["chan_id"]]) + "\n")
+        variants = sorted({rec.get("variant", "baseline") for rec in done.values()})
+        if len(variants) > 1:
+            raise SystemExit(f"--merge mixes training variants {variants}")
+        cfg = replace(anomaly.TelemanomConfig(), **VARIANTS[variants[0] if variants else "baseline"],
+                      threshold_mode=args.threshold)
         return write_report(args.out, cfg, done, labels, complete=not missing, missing=missing, runtime_s=None,
-                            torch_version=None)
+                            torch_version=None, variant=variants[0] if variants else "baseline")
 
     import torch
 
@@ -149,28 +177,40 @@ def main() -> int:
             raise SystemExit(f"{chan}: test has {len(test)} values, labeled_anomalies.csv says {row['num_values']}")
         model, log = anomaly.train_lstm(train, cfg)
         y_true, y_hat = anomaly.predict_lstm(model, test, cfg)
-        result = anomaly.detect(y_true, y_hat, cfg)
-        # Predictions start at index l_s of the test array; labels are indices of the test array.
-        predicted = [(a + cfg.l_s, b + cfg.l_s) for a, b in result["sequences"]]
-        counts = anomaly.score_against_labels(predicted, row["anomaly_sequences"])
+        pred_dir = args.out / "predictions"
+        pred_dir.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(pred_dir / f"{chan}.npz", y_true=y_true.astype(np.float32), y_hat=y_hat.astype(np.float32))
+        detections = {}
+        for mode in THRESHOLD_MODES:
+            result = anomaly.detect(y_true, y_hat, replace(cfg, threshold_mode=mode))
+            # Predictions start at index l_s of the test array; labels are indices of the test array.
+            predicted = [(a + cfg.l_s, b + cfg.l_s) for a, b in result["sequences"]]
+            detections[mode] = {"predicted_sequences": predicted, "scores": result["scores"],
+                                **anomaly.score_against_labels(predicted, row["anomaly_sequences"])}
+        counts = {k: detections["window"][k] for k in ("true_positives", "false_positives", "false_negatives")}
+        predicted = detections["window"]["predicted_sequences"]
         value_range = float(np.ptp(test[:, 0])) or 1.0
-        rec = {"chan_id": chan, "spacecraft": row["spacecraft"], **counts,
+        rec = {"chan_id": chan, "spacecraft": row["spacecraft"], "variant": args.variant, **counts,
                "predicted_sequences": predicted, "labeled_sequences": row["anomaly_sequences"],
-               "scores": result["scores"], "epochs_run": log["epochs_run"],
+               "scores": detections["window"]["scores"], "detections": detections,
+               "best_val_mse": log["best_val_mse"], "epochs_run": log["epochs_run"],
                "normalized_mae": round(float(np.mean(np.abs(y_true - y_hat))) / value_range, 5),
                "n_train": int(len(train)), "n_test": int(len(test)), "seconds": round(time.time() - t0, 1)}
         with partial.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps(rec) + "\n")
         done[chan] = rec
-        print(f"[{k}/{len(labels)}] {chan} {row['spacecraft']} TP={counts['true_positives']} "
-              f"FP={counts['false_positives']} FN={counts['false_negatives']} ({rec['seconds']} s)", flush=True)
+        ref = detections["reference"]
+        print(f"[{k}/{len(labels)}] {chan} {row['spacecraft']} {args.variant} window TP={counts['true_positives']} "
+              f"FP={counts['false_positives']} FN={counts['false_negatives']} | reference TP={ref['true_positives']} "
+              f"FP={ref['false_positives']} FN={ref['false_negatives']} ({rec['seconds']} s)", flush=True)
 
     return write_report(args.out, cfg, done, labels, complete=False, missing=None,
-                        runtime_s=round(time.time() - started, 1), torch_version=torch.__version__)
+                        runtime_s=round(time.time() - started, 1), torch_version=torch.__version__,
+                        variant=args.variant)
 
 
 def write_report(out: Path, cfg, done: dict, labels: list[dict], complete: bool, missing, runtime_s,
-                 torch_version) -> int:
+                 torch_version, variant: str = "baseline") -> int:
     """Score every row of labeled_anomalies.csv against the predictions of its channel.
 
     The official file lists P-2 twice (two overlapping labels for the same telemetry, 82 rows for
@@ -182,7 +222,12 @@ def write_report(out: Path, cfg, done: dict, labels: list[dict], complete: bool,
         rec = done.get(row["chan_id"])
         if rec is None:
             continue
-        counts = anomaly.score_against_labels([tuple(x) for x in rec["predicted_sequences"]], row["anomaly_sequences"])
+        predicted = rec.get("detections", {}).get(cfg.threshold_mode, {}).get("predicted_sequences")
+        if predicted is None:
+            if cfg.threshold_mode != "window":
+                raise SystemExit(f"{row['chan_id']}: no {cfg.threshold_mode} detections in channels.jsonl")
+            predicted = rec["predicted_sequences"]
+        counts = anomaly.score_against_labels([tuple(x) for x in predicted], row["anomaly_sequences"])
         rows.append({"chan_id": row["chan_id"], "spacecraft": row["spacecraft"], **counts,
                      "normalized_mae": rec["normalized_mae"]})
     summary = {}
@@ -206,6 +251,7 @@ def write_report(out: Path, cfg, done: dict, labels: list[dict], complete: bool,
         "data": {"mirror": f"https://huggingface.co/datasets/{MIRROR}", "mirror_revision": MIRROR_REVISION,
                  "labels": LABELS_URL, "labels_sha256": LABELS_SHA256,
                  "integrity": "each .npy matched its Git LFS SHA-256; each test length matched labeled_anomalies.csv"},
+        "variant": variant,
         "config": cfg.as_dict(),
         "complete": complete,
         "missing_channels": missing,
