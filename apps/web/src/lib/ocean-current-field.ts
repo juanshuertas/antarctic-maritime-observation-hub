@@ -1,5 +1,7 @@
 // Campo de corrientes superficiales en la proyección Spilhaus (ESRI:54099) y trazadores
-// advectados por él. El campo lo construye scripts/build_spilhaus_currents.py a partir de
+// advectados por él. El campo lo construye services/backend/app/ocean/spilhaus_currents.py
+// (a diario el job «currents» de ocean-forecasts.yml en data/live/ocean/; copia estática de
+// respaldo con scripts/build_spilhaus_currents.py en data/science/) a partir de
 // Open-Meteo Marine (MeteoFrance SMOC 0,08°, corriente total: euleriana + oleaje + marea)
 // para UNA hora válida. Aquí solo se integra ese campo congelado: las partículas siguen las
 // líneas de corriente de esa hora, no son un pronóstico de deriva.
@@ -14,6 +16,8 @@ export interface CurrentFieldMeta {
   model: string;
   sample_count: number;
   speed_m_s: { median: number; p95: number; max: number };
+  /** SHA-256 del .bin que acompaña a este JSON. */
+  bin_sha256?: string;
 }
 
 export interface CurrentField {
@@ -28,6 +32,47 @@ export interface CurrentField {
   u: Float32Array;
   v: Float32Array;
   valid: Uint8Array;
+}
+
+async function sha256Hex(buffer: ArrayBuffer): Promise<string | null> {
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) return null;
+  const digest = new Uint8Array(await subtle.digest('SHA-256', buffer));
+  return Array.from(digest, b => b.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * Carga el primer campo válido de la lista de carpetas, en orden de preferencia (la copia
+ * diaria de data/live/ocean/ antes que la estática de data/science/). Una carpeta sin el
+ * archivo, o cuyo .bin no coincide con el SHA-256 que declara su JSON (p. ej. una
+ * publicación a medias), se descarta y se prueba la siguiente.
+ */
+export async function loadCurrentField(
+  sources: { base: string; init?: RequestInit }[], signal?: AbortSignal,
+): Promise<{ meta: CurrentFieldMeta; field: CurrentField; base: string }> {
+  let last: unknown = new Error('spilhaus_currents: sin fuentes');
+  for (const { base, init } of sources) {
+    try {
+      const get = async (name: string) => {
+        const r = await fetch(base + name, { ...init, signal });
+        if (!r.ok) throw new Error(`${base}${name}: HTTP ${r.status}`);
+        return r;
+      };
+      const [meta, buffer] = await Promise.all([
+        get('spilhaus_currents.json').then(r => r.json() as Promise<CurrentFieldMeta>),
+        get('spilhaus_currents.bin').then(r => r.arrayBuffer()),
+      ]);
+      if (meta.bin_sha256) {
+        const digest = await sha256Hex(buffer);
+        if (digest && digest !== meta.bin_sha256) throw new Error(`${base}spilhaus_currents.bin: SHA-256 distinto`);
+      }
+      return { meta, field: parseCurrentField(meta, buffer), base };
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      last = error;
+    }
+  }
+  throw last;
 }
 
 export function parseCurrentField(meta: CurrentFieldMeta, buffer: ArrayBuffer): CurrentField {

@@ -6,7 +6,7 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 
 ## Rama activa
 
-- Rama de trabajo: `feat/telemetry-anomaly-lstm` (desde `main` @ `0e2105fc`, que incluye el PR #75).
+- Rama de trabajo: `claude/project-thread-az0oac` (desde `main` @ `555fdd70`, que incluye los PR #76 y #77): refresco diario de corrientes SMOC.
 - Producción: https://juanshuertas.github.io/antarctic-maritime-observation-hub/olea/observatory/?z=1.63&c=-74.992%2C29.709
 - Misión actual: detector LSTM de anomalías (telemanom, NASA JPL) validado con SMAP/MSL y aplicado al nivel del mar
   de los 5 mareógrafos, con capa en el mapa. Siguen vigentes el pronóstico oceánico y la física del agua.
@@ -56,7 +56,13 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 - Comprobación física: en el paso Drake (50–60° S, 70–55° O) el flujo medio de las muestras va al este (u = 0,19 m/s,
   Corriente Circumpolar); al clic en el Pacífico sur ecuatorial da 0,30 m/s hacia 278° (Corriente Ecuatorial del Sur).
 - Rendimiento (Chromium headless sin GPU): 1280×800 sin corrientes 43 fps, con trazadores 25 fps; 390×844 con trazadores 52 fps.
-- Pendiente: refrescar el campo (diario) desde `ocean-forecasts.yml` publicando en `live/` y que la web lo prefiera.
+- Refresco diario (13 dic 2026, rama `claude/project-thread-az0oac`): job `currents` en `ocean-forecasts.yml`
+  (cron 10:07 UTC, Python 3.12 solo para ese job por pyproj ≥3.8) que publica `live/ocean/spilhaus_currents.{json,bin}`
+  con SHA-256 en `index.json`. Lógica movida a `services/backend/app/ocean/spilhaus_currents.py`; el script queda como
+  envoltorio para la copia estática. La web prefiere la copia diaria y cae a `data/science/` si falta o si el `.bin` no
+  coincide con `bin_sha256`. Pendiente tras fusionar: lanzar el workflow con `jobs=currents` y comprobar en Pages que el
+  canvas marca `data-current-field-source="live"`. Riesgo: ~5.000 llamadas diarias a Open-Meteo que se suman a
+  `navigation` (cada 3 h) en el límite gratuito por IP; si falla con HTTP 429, queda el error en `index.json`.
 
 ## Piloto espacial de hielo
 
@@ -349,3 +355,5 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 - [Claude Code | 2026-12-09 19:20 UTC | feat/telemetry-anomaly-lstm | services/backend/app/ocean/{anomaly,sea_level_anomaly}.py, services/backend/tests/test_anomaly.py, scripts/{benchmark_telemanom,run_ocean_forecasts}.py, .github/workflows/{ocean-forecasts,telemanom-benchmark}.yml, apps/web/src/lib/{sea-level-anomaly-layer,olea-research-layer-registry,olea-canonical-layer-tree}.ts, apps/web/src/hooks/useMapLayers.ts, apps/web/scripts/check-sea-level-anomalies.mjs, docs/OLEA_PRONOSTICO_OCEANICO_ML.md, AGENT_SYNC_STATE.md | fusionar el PR #77; lanzar ocean-forecasts.yml con jobs=anomalies y correr check-sea-level-anomalies.mjs contra Pages.] Verificados validate_public_data (41 productos), pytest 63 ok / 6 skip, typecheck + build web, test:engine, check-polar-heatmaps (9 capas + hashes) y check-sea-level-anomalies en 1280×800 y 390×844 con los productos generados localmente. Quantarctica --check conserva el fallo previo de la costa ausente en el checkout. Ningún archivo de apps/web/public/data/ cambió.
 
 - [Codex | 2026-12-09 21:16:27 UTC | codex/olea-map-cleanup | AGENT_SYNC_STATE.md | comprobar CI del PR #76 y verificar el enlace compartido en Pages tras integrarlo.] Merge de main acef8744 sobre 4c073e55. Conservadas ambas entradas del historial. Sin cambios en los datos del PR. Manifiesto SHA-256 2bda51b830a4cc8aad794d49b4d49d09f7c657592c1d5d9f7313362bbb18ea9f. Verificados 41 productos científicos, 18 activos Quantarctica tras importar Pages, 9 capas polares y sus hashes en Edge, build web, lint sin errores, test:engine y backend en Python 3.11 (68 aprobadas, 1 omitida).
+
+- [Claude Code | 2026-12-13 UTC | claude/project-thread-az0oac | .github/workflows/ocean-forecasts.yml, scripts/{run_ocean_forecasts,build_spilhaus_currents}.py, services/backend/app/ocean/spilhaus_currents.py, services/backend/tests/test_spilhaus_currents.py, services/backend/requirements-ocean.txt, apps/web/src/lib/ocean-current-field.ts, apps/web/src/components/OneOceanCanvas.tsx, docs/OLEA_PRONOSTICO_OCEANICO_ML.md, AGENT_SYNC_STATE.md | fusionar el PR; lanzar ocean-forecasts.yml con jobs=currents y comprobar en Pages data-current-field-source="live".] Base main 555fdd70. Verificados validate_public_data (41 productos), pytest en 3.11 (68 ok / 2 skip) y en 3.12 con pyproj 3.8 (test_spilhaus_currents 5 ok + test_ocean), build web, test:engine, check-polar-heatmaps local (9 capas + hashes) y en Chromium: sin copia diaria usa science (4.865 muestras), con copia diaria usa live, con bin_sha256 distinto vuelve a science. Quantarctica --check conserva el fallo previo de la costa ausente. Ningún archivo de apps/web/public/data/ cambió; manifiesto SHA-256 2bda51b830a4cc8aad794d49b4d49d09f7c657592c1d5d9f7313362bbb18ea9f.

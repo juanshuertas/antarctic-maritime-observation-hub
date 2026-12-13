@@ -11,6 +11,7 @@ Jobs:
   cameras     public station/ship webcams -> image metrics and vessel candidates
   media       Commons / iNaturalist / Flickr (CC) + FieldFly drone shots -> metrics
   anomalies   UHSLC + ERA5 -> LSTM sea-level anomaly candidates (telemanom), needs torch
+  currents    Open-Meteo Marine (MeteoFrance SMOC) -> Spilhaus surface-current field, needs pyproj>=3.8
 
 Every product is written with its SHA-256 into ``index.json``. A job that fails keeps the
 previous product untouched and records the error; nothing is filled in.
@@ -20,6 +21,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import tempfile
 import traceback
 from pathlib import Path
 
@@ -29,7 +31,8 @@ sys.path.insert(0, str(REPO / "services" / "backend"))
 from app.ocean import cameras, marine, open_media, sea_ice, sea_level, sea_level_anomaly  # noqa: E402
 from app.ocean.common import cached_download, iso, sha256_bytes, utc_now, write_json  # noqa: E402
 
-JOBS = ("sea_ice", "sea_level", "navigation", "cameras", "media", "anomalies")
+JOBS = ("sea_ice", "sea_level", "navigation", "cameras", "media", "anomalies", "currents")
+LAND_MASK = REPO / "apps/web/public/data/science/one_ocean_land.png"
 
 
 def read_json(path: Path):
@@ -61,6 +64,12 @@ def main() -> int:
                           "bytes": (out / name).stat().st_size, "status": "ok"}
         print(f"[ok] {name} {digest[:12]}")
 
+    def publish_bytes(job: str, name: str, data: bytes, generated: str) -> None:
+        (out / name).write_bytes(data)
+        products[name] = {"job": job, "generated_utc": generated, "sha256": sha256_bytes(data),
+                          "bytes": len(data), "status": "ok"}
+        print(f"[ok] {name} {products[name]['sha256'][:12]}")
+
     failures = 0
     for job in jobs:
         try:
@@ -82,6 +91,17 @@ def main() -> int:
                 detail, geojson = sea_level_anomaly.run(args.cache, now)
                 publish(job, "sea_level_anomalies.json", detail)
                 publish(job, "sea_level_anomalies.geojson", geojson)
+            elif job == "currents":
+                # Imported here: pyproj>=3.8 (ESRI:54099) needs Python 3.12 and only this job uses it.
+                from app.ocean import spilhaus_currents
+                # Never under --out: that folder is committed to Pages as is.
+                root = (args.cache or Path(tempfile.mkdtemp(prefix="olea-currents-"))) / "spilhaus_currents"
+                cache, hour = spilhaus_currents.snapshot_dir(root, refresh=True, now=now)
+                meta, field = spilhaus_currents.build(LAND_MASK, cache, hour, log=lambda m: print(m, flush=True))
+                spilhaus_currents.prune(root, keep=2)
+                # The field first, then the JSON that names its SHA-256: the web checks they match.
+                publish_bytes(job, "spilhaus_currents.bin", field, iso(now))
+                publish(job, "spilhaus_currents.json", {"generated_utc": iso(now), **meta})
             elif job == "media":
                 publish(job, "open_media.json", open_media.run(now, REPO, out, read_json(out / "open_media.json"),
                                                                detect=not args.no_detect))
