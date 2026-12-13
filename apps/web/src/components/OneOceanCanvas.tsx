@@ -8,7 +8,7 @@ import {
   streakPaleMix, advanceAnnualClock, paleColor, MAPPED_EARTH_STREAK, countByGuild, countBySpecies, type MultispeciesDoc, type FluidCorridor, type GuildCount, type SpeciesCount,
 } from '../lib/fluid-migration-engine';
 import {
-  parseCurrentField, sampleReal, simulatedSecondsPerSecond, CurrentParticles, CURRENT_SPEED_BINS, CURRENT_SPEED_COLORS,
+  loadCurrentField, sampleReal, simulatedSecondsPerSecond, CurrentParticles, CURRENT_SPEED_BINS, CURRENT_SPEED_COLORS,
   type CurrentField, type CurrentFieldMeta,
 } from '../lib/ocean-current-field';
 
@@ -20,6 +20,7 @@ interface Data {
 }
 interface Atlas { layers: Record<string, XY[][]>; terrain: { samples: number[][] } }
 const base = import.meta.env.BASE_URL + 'data/science/';
+const liveOcean = import.meta.env.BASE_URL + 'data/live/ocean/';
 const pole: XY = [-166880,-3341388];
 const colors: Record<string,string> = { A:'#38BDF8', G:'#2DD4BF', C:'#F59E0B', D:'#FB7185', 'E/F':'#A78BFA' };
 const regions: [string,number,number][] = [
@@ -207,16 +208,15 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       }).catch(()=>{});
       const labels=regions.map(([name,lon,lat])=>({name,point:project(nav,nodes,half,lon,lat)}));
       const oceanLabels=oceanNames.map(([es,en,lon,lat])=>({name:english?en:es,point:project(nav,nodes,half,lon,lat)}));
-      // Campo de corrientes SMOC (scripts/build_spilhaus_currents.py). Opcional: si falta, la
-      // capa vuelve a las 93 muestras de one_ocean_canvas.json.
+      // Campo de corrientes SMOC: primero la copia diaria (job «currents» de ocean-forecasts.yml),
+      // luego la estática de data/science/. Opcional: si faltan ambas, la capa vuelve a las 93
+      // muestras de one_ocean_canvas.json.
       let currentField:CurrentField|null=null;
-      Promise.all([
-        get('spilhaus_currents.json').then(r=>r.json() as Promise<CurrentFieldMeta>),
-        get('spilhaus_currents.bin').then(r=>r.arrayBuffer()),
-      ]).then(([meta,buffer])=>{
+      loadCurrentField([{base:liveOcean,init:{cache:'no-cache'}},{base}],abort.signal).then(({meta,field,base:from})=>{
         if(abort.signal.aborted)return;
-        currentField=parseCurrentField(meta,buffer);setCurrentMeta(meta);
-        el.dataset.currentField=String(meta.sample_count);dirty=true;
+        currentField=field;setCurrentMeta(meta);
+        el.dataset.currentField=String(meta.sample_count);
+        el.dataset.currentFieldSource=from===liveOcean?'live':'science';dirty=true;
       }).catch(()=>{});
       const trail=document.createElement('canvas');
       const trailCtx=trail.getContext('2d')!;
