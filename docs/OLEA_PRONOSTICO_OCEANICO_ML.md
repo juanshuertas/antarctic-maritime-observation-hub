@@ -16,6 +16,7 @@ para que cada modelo aprenda más. Todo es CPU (GitHub Actions y el portátil, s
 | `navigation` | cada 3 h | Open-Meteo Marine (ECMWF WAM / MFWAM / GFS-Wave) y forecast (viento) | salida de modelos físicos, sin ML; escalas Douglas (OMM) y Beaufort | `navigation_forecast.json`, `navigation_grid.json` |
 | `cameras` | cada 3 h | webcams AAD (Casey, Davis, Mawson, RSV Nuyina) y USAP (Palmer, McMurdo, Polo Sur) | descriptores de imagen + candidatos de embarcación (Faster R-CNN COCO) | `cameras.json`, `cameras_history.json` |
 | `media` | cada 6 h | iNaturalist y Wikimedia Commons (CC0/CC BY/CC BY-SA); Flickr si existe `FLICKR_API_KEY`; FieldFly (dron OLEA) | mismos descriptores y candidatos | `open_media.json`, `media/thumbs/` |
+| `currents` | diario 10:07 UTC (Python 3.12) | Open-Meteo Marine: MeteoFrance SMOC 0,08° (corriente superficial total), ~4.990 puntos para una sola hora | sin ML; IDW a la malla Spilhaus 181×181 (ver «Corrientes en el mapa Spilhaus») | `spilhaus_currents.json`, `spilhaus_currents.bin` |
 
 ## Resultados medidos (9 dic 2026)
 
@@ -112,6 +113,14 @@ lugar en ≥4 fotogramas distintos, y nunca se cuentan personas.
   líneas de corriente de esa hora, no un pronóstico de deriva. Muestreo cada 2,5–3°: no resuelve remolinos.
 - Comprobación: flujo medio hacia el este en el paso Drake (Corriente Circumpolar), hacia el oeste en el Pacífico
   ecuatorial sur. Pruebas en `apps/web/scripts/test-ocean-current-field.mjs` (incluidas en `test:engine`).
+- Refresco diario: el job `currents` de `ocean-forecasts.yml` (10:07 UTC) reconstruye el campo con la hora en curso
+  usando `services/backend/app/ocean/spilhaus_currents.py` (la misma lógica que el script) y lo publica en
+  `live/ocean/` con SHA-256 en `index.json`; si vuelve menos del 80 % de los puntos no publica y anota el error.
+  La web pide primero `data/live/ocean/spilhaus_currents.{json,bin}` (sin caché, comprobando que el `.bin` coincide
+  con el `bin_sha256` del JSON) y si falta o no cuadra usa la copia estática de `data/science/`. Necesita pyproj ≥3.8,
+  que exige Python 3.12: el workflow sube a 3.12 solo cuando corre `currents`. Lanzar a mano con `jobs=currents`.
+  Pruebas: `services/backend/tests/test_spilhaus_currents.py` (reproduce el campo publicado desde sus muestras y
+  ejecuta el job sin red; se omiten donde pyproj no trae ESRI:54099, como el job de CI en 3.11).
 
 ## Qué datos faltan para que el ML aprenda
 

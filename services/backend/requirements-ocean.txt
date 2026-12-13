@@ -7,3 +7,6 @@ scikit-learn>=1.3
 openpyxl>=3.1
 utide>=0.3
 pillow>=10
+# Spilhaus currents job: ESRI:54099 needs PROJ >= 9.6 (pyproj >= 3.8, which needs Python >= 3.12).
+# On older Pythons the job is not installable and run_ocean_forecasts.py records it as failed.
+pyproj>=3.8; python_version >= "3.12"

@@ -6,7 +6,7 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 
 ## Rama activa
 
-- Rama de trabajo: `feat/olea-visual-review` (desde `72d63a78`, el último commit del PR #78; `main` @ `555fdd70`).
+- Rama de trabajo: `feat/olea-visual-review` (desde `72d63a78`, el último commit del PR #78, con `main` @ `0d3f592d`).
   `feat/telemetry-anomaly-lstm` ya se fusionó con el PR #77: no agregar más trabajo ahí.
 - Producción: https://juanshuertas.github.io/antarctic-maritime-observation-hub/olea/observatory/?z=1.63&c=-74.992%2C29.709
 - Misión actual: revisión visual antártica (capa de 118 puntos COMNAP/logística/piloto, auditoría en
@@ -58,7 +58,13 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 - Comprobación física: en el paso Drake (50–60° S, 70–55° O) el flujo medio de las muestras va al este (u = 0,19 m/s,
   Corriente Circumpolar); al clic en el Pacífico sur ecuatorial da 0,30 m/s hacia 278° (Corriente Ecuatorial del Sur).
 - Rendimiento (Chromium headless sin GPU): 1280×800 sin corrientes 43 fps, con trazadores 25 fps; 390×844 con trazadores 52 fps.
-- Pendiente: refrescar el campo (diario) desde `ocean-forecasts.yml` publicando en `live/` y que la web lo prefiera.
+- Refresco diario (13 dic 2026, rama `claude/project-thread-az0oac`): job `currents` en `ocean-forecasts.yml`
+  (cron 10:07 UTC, Python 3.12 solo para ese job por pyproj ≥3.8) que publica `live/ocean/spilhaus_currents.{json,bin}`
+  con SHA-256 en `index.json`. Lógica movida a `services/backend/app/ocean/spilhaus_currents.py`; el script queda como
+  envoltorio para la copia estática. La web prefiere la copia diaria y cae a `data/science/` si falta o si el `.bin` no
+  coincide con `bin_sha256`. Pendiente tras fusionar: lanzar el workflow con `jobs=currents` y comprobar en Pages que el
+  canvas marca `data-current-field-source="live"`. Riesgo: ~5.000 llamadas diarias a Open-Meteo que se suman a
+  `navigation` (cada 3 h) en el límite gratuito por IP; si falla con HTTP 429, queda el error en `index.json`.
 
 ## Piloto espacial de hielo
 
@@ -361,3 +367,7 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 - [Claude Code | 2026-12-13 17:45 UTC | feat/olea-visual-review | AGENT_SYNC_STATE.md | revisar y fusionar el PR nuevo de revisión visual; confirmar antes que los enlaces de Instagram (incluido el espejo imginn.com) y la revisión con sesión iniciada encajan con las condiciones de Meta.] Trabajo del PR #78 movido de `feat/telemetry-anomaly-lstm` (fusionada en el PR #77) a `feat/olea-visual-review` desde `72d63a78`, sin cambios de código ni datos. El GeoJSON vigente es `olea_visual_coverage.geojson` SHA-256 1ecd9f47baf01eaf6389614ffd8f2f0af7811128c1e0b84cdbe979cb35f5eedc (68.524 bytes, 118 puntos); el hash 66e328cd… del traspaso de Codex del 2026-12-09 23:20 quedó desactualizado. Verificados 42 productos científicos, 3 pruebas de cobertura visual, pytest 32 aprobadas / 9 omitidas (Python 3.13, sin torch), build web, test:engine (7) y check-polar-heatmaps (9 capas y hashes) contra vite preview local con Chromium. Quantarctica --check conserva el fallo del activo coastline ausente.
 
 - [Codex | 2026-12-13 20:19 UTC | feat/olea-visual-review | export_ml.py, extraer.py, MapPage.tsx, docs/olea-visual-ml/README.md, test_olea_visual_integrity.py, AGENT_SYNC_STATE.md | verificar CI del PR #79 y repetir la extracción completa desde Zenodo.] Sobre 7594165d. Bloqueo de revisiones contradictorias, 55 referencias SHA-256 de solo lectura, paneles excluyentes y recuento de Instagram conciliado. GeoJSON sin cambios (118 puntos, 1ecd9f47baf01eaf6389614ffd8f2f0af7811128c1e0b84cdbe979cb35f5eedc). Pasaron 5 pruebas visuales Python, 3 de Atlas, 42 backend (2 omitidas), 42 productos, build, 9 capas y hashes, GeoJSON y alternancia en Edge a 390 y 1280 px sin API local. Quantarctica sigue sin coastline.
+
+- [Claude Code | 2026-12-13 UTC | claude/project-thread-az0oac | .github/workflows/ocean-forecasts.yml, scripts/{run_ocean_forecasts,build_spilhaus_currents}.py, services/backend/app/ocean/spilhaus_currents.py, services/backend/tests/test_spilhaus_currents.py, services/backend/requirements-ocean.txt, apps/web/src/lib/ocean-current-field.ts, apps/web/src/components/OneOceanCanvas.tsx, docs/OLEA_PRONOSTICO_OCEANICO_ML.md, AGENT_SYNC_STATE.md | fusionar el PR; lanzar ocean-forecasts.yml con jobs=currents y comprobar en Pages data-current-field-source="live".] Base main 555fdd70. Verificados validate_public_data (41 productos), pytest en 3.11 (68 ok / 2 skip) y en 3.12 con pyproj 3.8 (test_spilhaus_currents 5 ok + test_ocean), build web, test:engine, check-polar-heatmaps local (9 capas + hashes) y en Chromium: sin copia diaria usa science (4.865 muestras), con copia diaria usa live, con bin_sha256 distinto vuelve a science. Quantarctica --check conserva el fallo previo de la costa ausente. Ningún archivo de apps/web/public/data/ cambió; manifiesto SHA-256 2bda51b830a4cc8aad794d49b4d49d09f7c657592c1d5d9f7313362bbb18ea9f.
+
+- [Codex | 2026-12-13 20:24 UTC | feat/olea-visual-review | AGENT_SYNC_STATE.md | comprobar la integración del PR #79 en GitHub.] Integrado main 0d3f592d sobre 3c89912f. Conservados ambos historiales. Cinco pruebas de cobertura e integridad visual aprobadas y git diff --check limpio.
