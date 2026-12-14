@@ -1,0 +1,4 @@
+frames/
+__pycache__/
+modelo_nubosidad.joblib
+features_auditables.npz

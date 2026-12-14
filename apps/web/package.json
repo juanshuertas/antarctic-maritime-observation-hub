@@ -12,7 +12,7 @@
     "build:pages": "vite build --config vite.pages.config.ts",
     "build:pb124": "vite build --config vite.pb124.config.ts",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
-    "test:engine": "node --experimental-strip-types scripts/test-fluid-migration-engine.mjs && node --experimental-strip-types scripts/test-ocean-current-field.mjs && node --test scripts/test-map-url-state.mjs"
+    "test:engine": "node --experimental-strip-types scripts/test-fluid-migration-engine.mjs && node --experimental-strip-types scripts/test-ocean-current-field.mjs && node --test scripts/test-map-url-state.mjs scripts/test-observation-atlas.mjs"
   },
   "dependencies": {
     "@amoh/contracts": "workspace:*",

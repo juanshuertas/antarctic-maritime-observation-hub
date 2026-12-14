@@ -1,0 +1,14 @@
+tipo,fecha_o_periodo,actor,lugar_o_tramo,estado_evidencia,fuente
+vuelo,2021-11-02,Hi Fly 801/802,Ciudad del Cabo ↔ Wolf’s Fang,vuelo documentado por operador,https://hifly.aero/media-center/hi-fly-lands-first-ever-airbus-a340-in-antarctica/
+vuelo,2024,Hi Fly Airbus A340-300 para White Desert,Ciudad del Cabo ↔ Wolf’s Fang,inicio de temporada documentado por operador,https://hifly.aero/media-center/successful-first-flight-of-the-season-in-antarctica/
+vuelo,2025-11-02,Hi Fly 801/802 Airbus A340-300 9H-SUN,Ciudad del Cabo ↔ Wolf’s Fang,vuelo documentado por operador,https://hifly.aero/media-center/hi-fly-celebrates-five-years-of-antarctica-operations/
+ruta_aerea,2025,White Desert,Wolf’s Fang y destinos del programa Whichaway Echo Atka Bay y Polo Sur,programa publicado sin confirmar cada tramo,https://white-desert.com/wp-content/uploads/2025/05/White-Desert-South-Pole-Emperors-Brochure-1.pdf#page=16
+vuelo,2025-11 a 2026-02,Australian Antarctic Program Airbus A319 y C-17,Hobart ↔ Wilkins,horario oficial requiere confirmar ejecución individual,https://www.antarctica.gov.au/antarctic-operations/travel-and-logistics/shipping-and-air-schedules/2526/
+vuelo,semana informada el 2026-12-04,Australian Antarctic Program Airbus A319,Hobart → Wilkins cerca de Casey,serie de vuelos reportada por estación,https://www.antarctica.gov.au/news/stations/casey/2026/4-december/
+ruta_aerea,servicio regular,British Antarctic Survey Dash-7,Punta Arenas y Malvinas ↔ Rothera,ruta de servicio publicada,https://www.bas.ac.uk/polar-operations/sites-and-facilities/facility/rothera/rothera-air-facility/
+vuelo,2026-2027 inicio de temporada,British Antarctic Survey,Rothera,primeras llegadas reportadas por programa,https://www.bas.ac.uk/news/a-new-antarctic-science-season-begins-for-2026-27/
+crucero,2021-12-17 a 2022-01-08,Bitácora de Expedición Travelfoss,Ushuaia → Drake → Península Antártica,relato primario de viajero sin traza continua,https://www.travelfoss.com/trips/antarctica-2021/
+crucero,2022-01-16,Swan Hellenic Minerva,Charlotte Bay y Portal Point,recogida documentada por expedición,https://www.antarcticquest21.com/the-final-situation-report/
+crucero,2024-12,Oceanwide Hondius,Drake y Península Antártica,bitácora de operador con posiciones discretas,https://oceanwide-expeditions.com/trip-log/hds24-24-trip-log-antarctica-basecamp-free-camping-kayaking-snowshoe-hiking-photo-workshop-mountaineering
+crucero,2025-12-29 a 2026-01-10,Oceanwide Basecamp,Península Antártica e islas Shetland del Sur,bitácora con mapa evitar inferir visitas por nombres del mapa,https://cdn.oceanwide-expeditions.com/v2-file_media/media6967b0e134fb9213061614.pdf
+crucero,2026-02,Oceanwide Plancius,Drake → Two Hummock → Isla Decepción,bitácora de operador con escalas documentadas,https://oceanwide-expeditions.com/trip-log/pla28-26-trip-log-antarctica-discovery-and-learning-voyage

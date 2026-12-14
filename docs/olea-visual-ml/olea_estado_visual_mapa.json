@@ -1,0 +1,49 @@
+{
+  "cutoff": "2026-12-09",
+  "location_candidate_station_ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    8,
+    10,
+    13,
+    19,
+    20,
+    21,
+    24,
+    28,
+    29,
+    30,
+    34,
+    39,
+    42,
+    47,
+    48,
+    55,
+    60,
+    61,
+    65,
+    68,
+    76,
+    80,
+    86,
+    90,
+    93,
+    105
+  ],
+  "recognized_location_ids": [
+    10,
+    47
+  ],
+  "station_observations": {
+    "10": "Instagram reconoce la etiqueta Marambio pero no carga su galería. El reel con cartel no tenía esa etiqueta. Los clips etiquetados como Marambio que el autor sitúa en Melchior se excluyeron por contradicción.",
+    "47": "Instagram reconoce la etiqueta Neumayer III pero no carga su galería. La etiqueta de Georg von Neumayer corresponde a una estación histórica distinta.",
+    "86": "Dos fotos de Facebook revisadas con etiqueta Vernadsky: escena nocturna y foca sobre hielo flotante. Falta comprobar fecha de toma y licencia. No son observaciones satelitales ni ejemplos admitidos para entrenamiento.",
+    "91": "El carrusel BAS tiene etiqueta regional de Península Antártica y el autor sitúa las tomas en Bigourdan. No se atribuye evidencia visual a Rothera."
+  },
+  "public_visual_evidence_counts": {
+    "86": 2
+  }
+}
