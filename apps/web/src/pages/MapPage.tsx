@@ -13,7 +13,7 @@ import OneOceanCanvas from '../components/OneOceanCanvas';
 
 
 
-import { useState, useEffect, useRef, useMemo, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useState, useEffect, useRef, useMemo, useSyncExternalStore } from 'react';
 import { fetchOpenVessels } from '../lib/open-vessel-feed';
 import { detectWhaleVesselRisk, loadRaatdCorridors, WHALE_VESSEL_RISK_KM } from '../lib/live-spatial-feeds';
 import { getTrafficSnapshot, subscribeTraffic } from '../lib/observatory-traffic';
@@ -392,6 +392,8 @@ const POLAR_ZONES = [
 
 
 
+const FallbackProjection = lazy(() => import('../components/FallbackProjection'));
+
 export default function MapPage() {
   const [taxon, setTaxon] = useState('');
   const [migrationMonth, setMigrationMonth] = useState(0);
@@ -432,7 +434,8 @@ export default function MapPage() {
   // 2) La URL conserva el encuadre del mapa.
   const [preferSpilhaus, setSpilhaus] = useState(true);
   const [mapUnavailable, setMapUnavailable] = useState(false);
-  const spilhaus = preferSpilhaus || mapUnavailable;
+  const [fallbackMode, setFallbackMode] = useState<'globe' | 'classic' | 'one-ocean'>('one-ocean');
+  const spilhaus = mapUnavailable ? fallbackMode === 'one-ocean' : preferSpilhaus;
   const previousLayers=useRef(workspace.activeLayers);
   useEffect(()=>{
     const current=workspace.activeLayers;
@@ -3063,7 +3066,14 @@ const activeSdgCount = useMemo(() => {
 
   const hasOpenedTrafficGlobe = useRef(false);
   const handleSelectMapMode = (mode: MapMode) => {
-    if (mapUnavailable) return;
+    if (mapUnavailable) {
+      if (mode === 'MAP' || mode === 'GLOBE') {
+        setFallbackMode(mode === 'GLOBE' ? 'globe' : 'classic');
+        setActiveMapMode(mode);
+        setOceanPoint(null);
+      }
+      return;
+    }
     setSpilhaus(false);
     if ((mode === 'GLOBE' || mode === 'SAT') && !hasOpenedTrafficGlobe.current) {
       hasOpenedTrafficGlobe.current = true;
@@ -4527,16 +4537,25 @@ const activeSdgCount = useMemo(() => {
         />
         </div>}
         {spilhaus && <OneOceanCanvas english={englishCanvas} active={Object.keys(workspace.activeLayers).filter(k=>workspace.activeLayers[k])} month={migrationMonth} taxon={taxon}/>}
-        {mapUnavailable ? <p role="status" className="absolute top-2 right-3 z-[230] rounded-full border border-cyan-800 bg-[#071923f5] px-3 py-1.5 text-xs text-white">{englishCanvas ? '2D map · WebGL unavailable' : 'Mapa 2D · WebGL no disponible'}</p> : <label className="absolute top-2 right-3 z-[230] rounded-full border border-cyan-800 bg-[#071923f5] px-3 py-1.5 text-xs text-white">
+        {mapUnavailable && fallbackMode !== 'one-ocean' && (
+          <Suspense fallback={<p role="status" className="absolute inset-x-0 top-24 text-center text-white">{englishCanvas ? 'Loading basemap…' : 'Cargando mapa base…'}</p>}>
+            <FallbackProjection key={fallbackMode} mode={fallbackMode} english={englishCanvas} />
+          </Suspense>
+        )}
+        <label className="absolute top-2 right-3 z-[230] rounded-full border border-cyan-800 bg-[#071923f5] px-3 py-1.5 text-xs text-white">
           <select aria-label={englishCanvas ? 'Projection' : 'Proyección'} className="bg-[#071923] text-white" value={spilhaus ? 'one-ocean' : activeMapMode==='GLOBE' ? 'globe' : 'classic'} onChange={e=>{
-            if(e.target.value==='one-ocean'){setSpilhaus(true);setOceanPoint(null);}
-            else handleSelectMapMode(e.target.value==='globe'?'GLOBE':'MAP');
+            if(e.target.value==='one-ocean'){
+              setSpilhaus(true);setFallbackMode('one-ocean');setOceanPoint(null);
+            } else handleSelectMapMode(e.target.value==='globe'?'GLOBE':'MAP');
           }}>
             <option value="one-ocean">Spilhaus One-Ocean</option>
             <option value="globe">{englishCanvas?'3D Globe':'Globo 3D'}</option>
             <option value="classic">{englishCanvas?'Classic Mercator':'Mercator clásico'}</option>
           </select>
-        </label>}
+        </label>
+        {mapUnavailable && fallbackMode !== 'one-ocean' && <p role="status" className="absolute top-11 right-3 z-[230] rounded-full border border-cyan-800 bg-[#071923f5] px-3 py-1 text-xs text-white">
+          {englishCanvas ? 'Basemap only · WebGL unavailable' : 'Solo mapa base · WebGL no disponible'}
+        </p>}
 
 
 
@@ -4553,7 +4572,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-        {!spilhaus && activeMapMode !== 'BATHYMETRY' && (
+        {!mapUnavailable && !spilhaus && activeMapMode !== 'BATHYMETRY' && (
           <div className="absolute top-20 left-1/2 -translate-x-1/2 z-[220] flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#051119ee] border border-[#35c3c8]/40 shadow-xl backdrop-blur-md text-[10px] font-mono text-[#caf9f7]">
             {activeMapMode === 'MAP' && (
               <>
@@ -5253,7 +5272,7 @@ const activeSdgCount = useMemo(() => {
           </button>
         )}
 
-        {!spilhaus && activeMapMode === 'BATHYMETRY' && (
+        {!mapUnavailable && !spilhaus && activeMapMode === 'BATHYMETRY' && (
           <aside aria-label="Leyenda de batimetría antártica" className="absolute right-3 bottom-[132px] md:bottom-[82px] z-[220] max-w-[calc(100vw-1.5rem)] rounded-lg border border-[#1e4258] bg-[#061522f2] px-3 py-2 text-xs text-[#edf5f5]">
             <div className="flex items-center gap-2 font-semibold">
               <Waves aria-hidden="true" className="h-4 w-4 text-cyan-300" />
@@ -5364,7 +5383,8 @@ const activeSdgCount = useMemo(() => {
 
 
                 onClick={() => handleSelectMapMode(mode)}
-                aria-pressed={activeMapMode === mode}
+                disabled={mapUnavailable && mode !== 'MAP' && mode !== 'GLOBE'}
+                aria-pressed={!spilhaus && activeMapMode === mode}
 
 
 

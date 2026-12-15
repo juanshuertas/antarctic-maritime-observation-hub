@@ -43,6 +43,9 @@ importers:
       cesium:
         specifier: 1.146.0
         version: 1.146.0
+      d3-geo:
+        specifier: 2.0.2
+        version: 2.0.2
       exifr:
         specifier: ^7.1.3
         version: 7.1.3
@@ -92,6 +95,9 @@ importers:
       '@tailwindcss/vite':
         specifier: ^4.3.3
         version: 4.3.5(vite@8.3.8(@types/node@24.19.2)(jiti@2.7.0))
+      '@types/d3-geo':
+        specifier: ^2.0.7
+        version: 2.0.7
       '@types/geojson':
         specifier: ^7946.0.16
         version: 7946.0.16
@@ -1013,6 +1019,9 @@ packages:
 
   '@tybys/wasm-util@0.10.5':
     resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
+
+  '@types/d3-geo@2.0.7':
+    resolution: {integrity: sha512-RIXlxPdxvX+LAZFv+t78CuYpxYag4zuw9mZc+AwfB8tZpKU90rMEn2il2ADncmeZlb7nER9dDsJpRisA3lRvjA==}
 
   '@types/d3-voronoi@1.1.12':
     resolution: {integrity: sha512-DauBl25PKZZ0WVJr42a6CNvI6efsdzofl9sajqZr2Gf5Gu733WkDdUGiPkUHXiUvYGzNNlFQde2wdZdfQPG+yw==}
@@ -3369,6 +3378,10 @@ snapshots:
     dependencies:
       tslib: 2.9.1
     optional: true
+
+  '@types/d3-geo@2.0.7':
+    dependencies:
+      '@types/geojson': 7946.0.16
 
   '@types/d3-voronoi@1.1.12': {}
 
