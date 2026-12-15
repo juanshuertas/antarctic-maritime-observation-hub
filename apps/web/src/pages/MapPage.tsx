@@ -430,7 +430,9 @@ export default function MapPage() {
   // ---- OLEA · practicas tomadas del SIPSEM de DIMAR ----------------------
   // 1) Un clic en el mapa abre la tarjeta del punto ("PUNTO DEL MAPA").
   // 2) La URL conserva el encuadre del mapa.
-  const [spilhaus, setSpilhaus] = useState(true);
+  const [preferSpilhaus, setSpilhaus] = useState(true);
+  const [mapUnavailable, setMapUnavailable] = useState(false);
+  const spilhaus = preferSpilhaus || mapUnavailable;
   const previousLayers=useRef(workspace.activeLayers);
   useEffect(()=>{
     const current=workspace.activeLayers;
@@ -3061,6 +3063,7 @@ const activeSdgCount = useMemo(() => {
 
   const hasOpenedTrafficGlobe = useRef(false);
   const handleSelectMapMode = (mode: MapMode) => {
+    if (mapUnavailable) return;
     setSpilhaus(false);
     if ((mode === 'GLOBE' || mode === 'SAT') && !hasOpenedTrafficGlobe.current) {
       hasOpenedTrafficGlobe.current = true;
@@ -4479,7 +4482,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-        <div className="absolute inset-0" style={{visibility: spilhaus ? 'hidden' : 'visible'}} aria-hidden={spilhaus}>
+        {!mapUnavailable && <div className="absolute inset-0" style={{visibility: spilhaus ? 'hidden' : 'visible'}} aria-hidden={spilhaus}>
         <WodMapPanel
 
 
@@ -4489,6 +4492,7 @@ const activeSdgCount = useMemo(() => {
 
 
           ref={mapHandleRef}
+          onMapUnavailable={() => setMapUnavailable(true)}
 
 
 
@@ -4521,9 +4525,9 @@ const activeSdgCount = useMemo(() => {
 
 
         />
-        </div>
+        </div>}
         {spilhaus && <OneOceanCanvas english={englishCanvas} active={Object.keys(workspace.activeLayers).filter(k=>workspace.activeLayers[k])} month={migrationMonth} taxon={taxon}/>}
-        <label className="absolute top-2 right-3 z-[230] rounded-full border border-cyan-800 bg-[#071923f5] px-3 py-1.5 text-xs text-white">
+        {mapUnavailable ? <p role="status" className="absolute top-2 right-3 z-[230] rounded-full border border-cyan-800 bg-[#071923f5] px-3 py-1.5 text-xs text-white">{englishCanvas ? '2D map · WebGL unavailable' : 'Mapa 2D · WebGL no disponible'}</p> : <label className="absolute top-2 right-3 z-[230] rounded-full border border-cyan-800 bg-[#071923f5] px-3 py-1.5 text-xs text-white">
           <select aria-label={englishCanvas ? 'Projection' : 'Proyección'} className="bg-[#071923] text-white" value={spilhaus ? 'one-ocean' : activeMapMode==='GLOBE' ? 'globe' : 'classic'} onChange={e=>{
             if(e.target.value==='one-ocean'){setSpilhaus(true);setOceanPoint(null);}
             else handleSelectMapMode(e.target.value==='globe'?'GLOBE':'MAP');
@@ -4532,7 +4536,7 @@ const activeSdgCount = useMemo(() => {
             <option value="globe">{englishCanvas?'3D Globe':'Globo 3D'}</option>
             <option value="classic">{englishCanvas?'Classic Mercator':'Mercator clásico'}</option>
           </select>
-        </label>
+        </label>}
 
 
 

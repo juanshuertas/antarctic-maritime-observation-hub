@@ -115,6 +115,7 @@ interface WodMapPanelProps {
 
   onSelectObject?: (obj: any) => void;
 
+  onMapUnavailable?: () => void;
   activeLayers?: Record<string, boolean>;
 
 }
@@ -185,7 +186,7 @@ const ALL_THEMATIC_LAYERS = [
 
 const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function WodMapPanel(
 
-  { className = '', height, fullBleed: _fullBleed, onSelectCoords, onSelectObject, activeLayers },
+  { className = '', height, fullBleed: _fullBleed, onSelectCoords, onSelectObject, onMapUnavailable, activeLayers },
 
   ref
 
@@ -466,7 +467,9 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
 
     // Initialize with OSIRIS basemap centered on Whole Antarctica
 
-    const engine = new WodMapEngine({
+    let engine: WodMapEngine;
+    try {
+      engine = new WodMapEngine({
 
       container: containerRef.current,
 
@@ -482,7 +485,13 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
 
       terrain: false,
 
-    });
+      });
+    } catch (error) {
+      if (!onMapUnavailable) throw error;
+      console.warn('[OLEA] MapLibre unavailable; retaining the 2D map.', error);
+      onMapUnavailable();
+      return;
+    }
 
     engineRef.current = engine;
 
