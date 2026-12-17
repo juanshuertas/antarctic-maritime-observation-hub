@@ -13,9 +13,9 @@ def ejecutar(root, offline=None):
     folder, config, manifest, results = obtener(root, offline)
     summary = diagnostico(config, results)
     guardar_json(folder / "diagnostico.json", summary)
-    (folder / "semanas.svg").write_text(figura(summary["veranos"]), encoding="utf-8")
+    (folder / "semanas.svg").write_text(figura(summary["veranos"]), encoding="utf-8", newline="\n")
     report = folder / "informe.html"
-    report.write_text(informe(config, manifest, summary), encoding="utf-8")
+    report.write_text(informe(config, manifest, summary), encoding="utf-8", newline="\n")
     return report
 
 
