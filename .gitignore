@@ -52,3 +52,13 @@ Thumbs.db
 
 # Registros de los lanzadores locales (scripts/EJECUTAR_KHALIFA_NASA.bat)
 khalifa_*run.log
+
+# Publicar únicamente las instrucciones y plantillas vacías.
+/evidencias/*
+!/evidencias/README.md
+!/evidencias/*/
+/evidencias/*/*
+!/evidencias/*/plantilla.md
+!/evidencias/uso_documentado/protocolo.md
+!/evidencias/uso_documentado/prueba.md
+olea_livingston/
