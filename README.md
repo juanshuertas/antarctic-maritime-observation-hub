@@ -1,5 +1,37 @@
 # OBSERVATORY FOR LINKED EVIDENCE IN ANTARCTICA — OLEA
 
+## Isla Livingston · Estudio de cobertura
+
+**¿En qué celdas y semanas queda incompleto el mapa de tráfico AIS y cuánto añadiría el radar de apertura sintética (SAR)?** [McCarthy y colegas (2022)](https://pmc.ncbi.nlm.nih.gov/articles/PMC8784123/) cartografiaron el tráfico antártico con datos del sistema de identificación automática (AIS). O.L.E.A. busca medir la presencia observada de buques alrededor de Livingston. No mide daño ambiental.
+
+**La comparación está detenida.** Consultamos únicamente los metadatos de Sentinel-1 en los catálogos ASF y CDSE. Ninguna escena cumplió el criterio histórico de modo IW y polarización VV+VH durante el verano de desarrollo (noviembre de 2023 a marzo de 2024) ni durante el reservado (noviembre de 2024 a marzo de 2025). La cobertura conjunta de los productos AIS y SAR vigentes de Global Fishing Watch sigue sin determinarse. No se puede inferir ausencia de tráfico. Quedan pendientes la comparación, la validación y la prueba con un equipo usuario.
+
+## Livingston Island · Coverage study
+
+**Where and when does an AIS traffic map miss vessel presence, and how much would synthetic aperture radar (SAR) add?** Building on [McCarthy et al. (2022)](https://pmc.ncbi.nlm.nih.gov/articles/PMC8784123/), O.L.E.A. aims to measure observed vessel presence by cell and week around Livingston Island. It does not measure environmental damage.
+
+**The comparison is on hold.** We checked only Sentinel-1 metadata in the ASF and CDSE catalogues. No scene met the historical IW mode and VV+VH polarisation criterion in either November 2023–March 2024 (development) or November 2024–March 2025 (reserved). Joint coverage of the current Global Fishing Watch AIS and SAR products remains unknown. This result cannot establish an absence of traffic. Comparison, validation and user testing are pending.
+
+### Reproducir la comprobación previa · Reproduce the preliminary check
+
+1. Con `uv` instalado, ejecute desde la raíz del repositorio. Abra el informe HTML generado y conserve el nombre de la ejecución.
+   With `uv` installed, run from the repository root. Open the generated HTML report and keep the run name.
+
+   ```powershell
+   uv run --no-project --no-env-file --python 3.11.16 python research/livingston/cobertura.py --data C:\AMOH\data
+   ```
+
+2. Para regenerar el informe con las respuestas guardadas, sustituya `<nombre-de-ejecución>` por ese nombre, sin los signos angulares.
+   To rebuild the report from the saved responses, replace `<nombre-de-ejecución>` with the run name, omitting the angle brackets.
+
+   ```powershell
+   uv run --no-project --no-env-file --python 3.11.16 python research/livingston/cobertura.py --data C:\AMOH\data --offline <nombre-de-ejecución>
+   ```
+
+[Método y fuentes · Method and sources](research/livingston/README.md) · [Soportes y prueba de uso · Evidence and user testing](evidencias/README.md)
+
+---
+
 **OLEA** (*Observatory for Linked Evidence in Antarctica*), evolved from the **Antarctic Maritime Observation Hub (AMOH)**, is an open-source, offline-first geospatial research platform and data integration engine for Antarctica and the Southern Ocean. It brings together Automatic Identification System (AIS) vessel tracking, Copernicus Earth Observation imagery, Antarctic geophysical compilations, expedition telemetry, and georeferenced field observations on an interactive 2D map and 3D globe.
 
 [Live Observatory (OLEA)](https://juanshuertas.github.io/antarctic-maritime-observation-hub/olea/) · [World Oceans Day & Month Colombia 2027](https://github.com/juanshuertas/world-oceans-day-colombia-2027) · [PB124 Voyage Edition](https://juanshuertas.github.io/antarctic-maritime-observation-hub/peaceboat/) · [Video Demo](Antarctic_Maritime_Hub_compressed.mp4) · [SCAR 2026 Poster (Abstract 1820)](https://virtual.oxfordabstracts.com/event/75327/poster-gallery/grid?sort=titles&current=1820)
@@ -25,7 +57,7 @@ Every module in OLEA is governed by six operational and scientific control rules
 
 ## Research Context & Institutional Milestones
 
-* **12th SCAR Open Science Conference (Oslo, August 2026):** Methodology and platform architecture presented as digital poster *"AI-enabled satellite and AIS monitoring of Antarctic shipping pressure"* (Abstract 1820).
+* **SCAR 2026, abstract 1820.** The [poster reference](https://virtual.oxfordabstracts.com/event/75327/poster-gallery/grid?sort=titles&current=1820) concerns dissemination. It does not establish funding, a contract or adoption. A National Geographic proposal acknowledgement would establish receipt only.
 * **Geophysical ML & Marine Sediment Thickness (Khalifa University & Emirates Polar Program, Jan–Apr 2027):** Extending OLEA with a reproducible geophysical workflow in collaboration with the Department of Earth Science at Khalifa University (Abu Dhabi) to evaluate whether integrating `ADMAP-2B/2S` magnetic anomalies and `AntGG2021` gravity/Bouguer anomalies with `IBCSO v2` bathymetry reduces prediction error against independent marine reflection seismic profiles under spatially blocked cross-validation.
 * **SCAR AGATA Working Group 3:** Metadata interoperability and observation-model comparison crosswalks supporting polar atmospheric and geospace research (*Coupling to Geospace — Modelling and Data Assimilation*).
 * **National & Regional Polar Alignment:** Designed as low-footprint, reproducible research infrastructure aligned with Colombia's *Agenda Científica Antártica 2025–2035*, the Colombian Ocean Commission (CCO) / ARC *Simón Bolívar* campaigns, bilateral science diplomacy with the Chilean Antarctic Institute (INACH), and proposed 2027–2028 Western Antarctic Peninsula field validation.
@@ -177,14 +209,14 @@ Each observation record enforces standardized metadata fields: `observation_id`,
 
 ### 🌊 Oceanopolitical Friction Engine — Strategic Analysis
 
-**Source:** `apps/web/src/lib/oceanopolitical-friction-engine.ts` + `apps/web/src/lib/olea-sar-layers.ts`
+**Historical design.** The following weights describe an unvalidated proposal. The Livingston study excludes this index and all sample fishing records.
 
 **Six-Dimensional Interaction Index (AMOH-CODENAL-CIDENAL-OCEANOPOLITICS-V5.2):**
 
 | Dimension | Weight | Data Sources | What It Measures |
 |-----------|--------|--------------|------------------|
 | **Strategic** | 0.25 | `grey_zones_defense.geojson` (base layer) | Baseline geopolitical friction |
-| **Maritime** | 0.22 | GFW fishing effort + IAATO tourism | Vessel pressure (fishing + tourism) |
+| **Maritime** | 0.22 | Proposed fishing and tourism inputs | No verified GFW input for this index |
 | **Governance** | 0.18 | ASPA + CCAMLR MPA boundaries | Regulatory sensitivity |
 | **Ecosystem** | 0.15 | Krill + Penguin + Whale density | Ecological vulnerability |
 | **Use Diversity** | 0.10 | Multi-source overlap count | Multi-use competition |
@@ -203,7 +235,7 @@ Each observation record enforces standardized metadata fields: `observation_id`,
 
 ### 🛰 SAR (Synthetic Aperture Radar) Coverage — All-Weather Observation
 
-**Source:** `apps/web/src/lib/olea-sar-layers.ts` (Harvested 2026-11-14 from NASA ASF DAAC Search API)
+**Scope.** [The legacy SAR layers](apps/web/src/lib/olea-sar-layers.ts) describe acquisition metadata across a larger region and multiple missions. The inventory below cannot establish usable radar coverage or vessel detections at Livingston.
 
 | Mission | Band | Product | Scenes | Period | Coverage Box |
 |---------|------|---------|--------|--------|--------------|
@@ -218,24 +250,9 @@ Each observation record enforces standardized metadata fields: `observation_id`,
 
 ---
 
-### ⚓ Fisheries Intelligence — GFW + CCAMLR Registry
+### ⚓ Fisheries data and CCAMLR records
 
-**Source:** `apps/web/src/lib/fisheries-service.ts` (SEED_FISHING_INTEL)
-
-| Vessel | Flag | Gear | Target | CCAMLR Area | Status | SAR Match |
-|--------|------|------|--------|-------------|--------|-----------|
-| SHEN LAN (深蓝) | CN | TRAWL | Krill | 48.1 Bransfield | AUTHORIZED (CHN-001) | ✓ |
-| HAI FENG 68 | CN | TRAWL | Krill | 48.2 South Orkneys | AUTHORIZED (CHN-008) | ✓ |
-| FU RONG HAI | CN | TRAWL | Krill | 48.2 Scotia Sea | AUTHORIZED (CHN-012) | ✓ |
-| LONG TENG | CN | TRAWL | Krill | 58.4.2 Prydz Bay | AUTHORIZED (CHN-015) | ✓ |
-| ZHOU SHANG 928 | CN | POTS | Illex squid | SW Atlantic (Blue Hole) | VERIFICATION_IN_PROGRESS | ✓ |
-| YONG SHENG 2 (REEFER) | CN | CARRIER | Transshipment | Drake / 48.1 edge | VERIFICATION_IN_PROGRESS | ✓ |
-| CHANG TAI 888 | CN | POTS | Dosidicus gigas | SE Pacific (SPRFMO) | VERIFICATION_IN_PROGRESS | ✗ |
-| ANTARCTIC ENDEAVOUR | NO | TRAWL | Krill | 48.1 Bransfield | AUTHORIZED (NOR-019) | ✓ |
-| CABO DE HORNOS IV | CL | LONGLINE | Toothfish | 48.3 South Georgia | AUTHORIZED (CHL-003) | ✗ |
-| DARK CONTACT #481-B | UNKNOWN | CARRIER | Unclassified | 48.1 edge | NO_AUTHORIZATION_MATCH_FOUND | ✓ |
-
-**Key Capability:** SAR detection (Sentinel-1) cross-matched with AIS — "dark contact" detection for vessels without AIS transmission.
+[`SEED_FISHING_INTEL`](apps/web/src/lib/fisheries-service.ts) contains interface examples with preset `sarMatch` and `ccamlrStatus` values. These entries cannot verify a vessel sighting, transshipment, authorisation or violation. They are excluded from the Livingston study.
 
 ---
 
@@ -268,7 +285,7 @@ Each observation record enforces standardized metadata fields: `observation_id`,
 | **Deep-Sea Mining (Seabed)** | Banned south of 60°S | **Polymetallic nodules** (Pacific sector, not in Antarctic Treaty area), **Cobalt-rich crusts** (seamounts, not surveyed), **Seafloor massive sulfides** (hydrothermal vents, e.g., Kemp Caldera, East Scotia Ridge — scientific study only). |
 | **CCAMLR / ISA Jurisdiction** | Separate regimes | **ISA** governs Area (seabed beyond national jurisdiction) — Antarctic Treaty area excluded from ISA mining code. **CCAMLR** manages living resources; VME closures protect benthic habitats from any bottom disturbance. |
 | **Geological Survey (Quantarctica Geology Theme)** | 11 layers, 520 MB | SCAR GeoMAP outcrops, exposed rock, moraines, volcanic centers, ADMAP-2 aeromagnetics, Bouguer gravity, geothermal heat flux — all EPSG:3031, scientific use only. |
-| **Monitoring & Compliance** | Satellite + SAR | SAR change detection (Sentinel-1, NISAR) for any unauthorized ground disturbance; AIS dark vessel detection in gateway margins; VME closure enforcement via CCAMLR VMS. |
+| **Monitoring limits** | Satellite and AIS | These sources alone cannot establish whether a vessel or ground activity is authorised. |
 
 **Key Point:** OLEA renders **zero commercial extraction infrastructure south of 60°S**. The `GATEWAY_OFFSHORE_ENERGY` layer shows only **gateway-margin** oil/gas platforms (Austral, Bass Strait, Taranaki, Bredasdorp — all north of 60°S) for contextual logistics awareness. Mineral occurrences are mapped in Quantarctica geology/geophysics themes **exclusively for scientific research planning**.
 
@@ -314,7 +331,7 @@ Each observation record enforces standardized metadata fields: `observation_id`,
 | INF-FIL-10 | **Bahía Fildes / Villa Las Estrellas** | TikTok, YT, IG | Civilian town with school/bank, fly-cruise transshipment hub | **CRITICAL** | Fauna stress 8.7, BC 28.5mm, biosecurity CRITICAL | Viral daily life + tourist flight arrivals | Max human pressure; border control for Ardley penguinery (ASPA 150) |
 | INF-SCO-11 | **Scott Base / McMurdo** | TikTok, IG, YT | Frozen food challenge at -60°C, polar physics, winter life | **HIGH** | Fauna stress 4.1, BC 15mm, drone LOW | **Matty Jordan (@mattykjordan) millions followers** | ASMA 2 restricted access; positive science outreach model |
 
-**Impact Metrics:** Fauna Stress (0-10), Black Carbon Loss (mm/yr), Biosecurity Risk, Drone Hazard, Vegetation Trampling. IAATO guidelines per site enforce biosecurity, distance, trail compliance, waste evacuation, acoustic restrictions.
+**Interpretation.** These tourism examples are outside the Livingston study. Their scores cannot substantiate environmental harm from observed vessel presence.
 
 ---
 
@@ -339,23 +356,11 @@ Each observation record enforces standardized metadata fields: `observation_id`,
 | **SOCCOM / BGC-Argo / Argo GDAC** | 2014+ | Biogeochemical floats (O₂, NO₃, pH, carbon) | `open_science_sources_v3.json` (priority 1) |
 | **IAEA MARIS** | 2024+ | Radioactivity baseline (Cs-137, Pu-239,240, H-3) | `maris-service.ts` (SEED_MARIS_SAMPLES) |
 
-#### **Global Fishing Watch (GFW) v3 API — Applied in OLEA**
+#### **Global Fishing Watch (GFW) v3 and the Livingston study**
 
-| GFW Product | OLEA Layer | Implementation | Key Parameters |
-|-------------|------------|----------------|----------------|
-| **Apparent Fishing Effort** | `gfw_fishing_effort` (points + grid) | `fisheries-service.ts` (SEED_FISHING_INTEL) + `fisheries_effort` heatmap | Hours, gear type (TRAWL/LONGLINE/POTS), target species, CCAMLR area |
-| **Fishing Effort Heatmap** | `gfw_fishing_effort_heatmap` | `continuous-heatmap-runtime.ts` (CONFIGS) | `hours`, `apparent_fishing_hours`, `effort`, `value` weight keys; ramp cyan→amber→red |
-| **SAR Vessel Detections** | `gfw_sar_detections` | `osiris-live-feeds.ts` + `fisheries-service.ts` (sarMatch boolean) | Sentinel-1 GRD cross-match with AIS; dark contact detection |
-| **CCAMLR Authorization Registry** | `ccamlrStatus` enum | `fisheries-service.ts` (AUTHORIZED / VERIFICATION_IN_PROGRESS / NO_AUTHORIZATION_MATCH_FOUND) | License IDs (e.g., CCAMLR-2026-CHN-001), VMS verification |
-| **Transshipment Monitoring** | Carrier/reefer tracking | `SEED_FISHING_INTEL` (YONG SHENG 2, DARK CONTACT #481-B) | MMSI, coordinates at CCAMLR boundaries, sarMatch |
-| **API Access** | Authenticated research API | `tourism-service.ts` (gfw source) | Free non-commercial; account token required; rate-limited |
+[4Wings](https://globalfishingwatch.org/our-apis/documentation/docs/v3/4wings) is the proposed source for AIS presence and SAR vessel detections. The preliminary report uses only acquisition metadata. Apparent fishing effort cannot stand in for AIS presence.
 
-**GFW + AIS + SAR Fusion (Core MDA Capability):**
-1. AIS provides declared position/identity
-2. Sentinel-1 SAR detects **all** vessels (including AIS-off)
-3. Cross-match → `sarMatch: true/false` + `ccamlrStatus`
-4. **Dark Contact** = SAR detection + no AIS + no CCAMLR match → flagged for investigation
-5. Heatmap renders **apparent effort hours** (not catch) — avoids false causality
+A radar acquisition can miss vessels. A detection without a nearby AIS report requires review. It cannot by itself establish identity, deliberate silence or unlawful activity. The study requires independently documented observation coverage before interpreting an empty cell.
 
 ---
 
@@ -575,7 +580,7 @@ OLEA integrates a **comprehensive marine geophysics suite** built on Antarctic g
 
 ### 🔴 Grey Zones & Defense — SIGINT/Buffer Analysis
 
-**Source:** `apps/web/src/lib/continuous-heatmap-runtime.ts` (CONFIGS)
+**Status.** These legacy layer names describe unverified concepts. They provide no evidence of sensor range or military activity and are excluded from the study.
 
 | Heatmap Layer | Source Data | Weight Keys | Purpose |
 |---------------|-------------|-------------|---------|
@@ -587,19 +592,16 @@ OLEA integrates a **comprehensive marine geophysics suite** built on Antarctic g
 
 ### ⚔️ National Security, Military & Geopolitical Relevance
 
-OLEA/AMOH is designed as a **dual-use research observatory** — its open architecture and data integration directly support national security, defense, and geopolitical analysis capabilities for Antarctic and Southern Ocean domains.
+The following inventory lists possible sources of regional context. The Livingston study does not assess military activity, vessel intent or treaty compliance.
 
 #### **Maritime Domain Awareness (MDA)**
-- **AIS + SAR Fusion:** Real-time correlation of AIS transmissions with Sentinel-1 SAR detections identifies "dark vessels" (vessels without AIS but detected by radar) — critical for IUU fishing enforcement and anomaly detection
-- **Vessel Classification & Intent:** 10+ vessel types tracked (RESEARCH, ICEBREAKER, EXPEDITION_CRUISE, SUPPLY, PATROL, FISHING) with operator, flag, mission, and CCAMLR authorization status
-- **Transshipment Monitoring:** Carrier/reefer vessels (e.g., YONG SHENG 2) tracked at CCAMLR area boundaries — transshipment-at-sea is a primary IUU enabler
-- **Dark Contact Registry:** `NO_AUTHORIZATION_MATCH_FOUND` entries (e.g., DARK CONTACT #481-B) flagged for investigation
+AIS messages can locate a reported position. Radar can provide an independent observation where suitable data exist. A match in one cell and week would establish co-occurrence only. Identification of a particular vessel requires additional evidence.
 
 #### **Strategic Chokepoint Surveillance**
 | Chokepoint | Monitoring Assets | Strategic Value |
 |------------|-------------------|-----------------|
 | **Drake Passage** | SAR (S1/NISAR), AIS, Starlink polar, SWOT, Argo | Primary Atlantic-Pacific gateway, ACC transport measurement |
-| **Bransfield Strait** | SAR, AIS, GFW, CCAMLR VMS, webcams | Highest krill fishing density, tourism concentration |
+| **Bransfield Strait** | Potential sources include SAR, AIS and webcams | Monitoring coverage requires verification |
 | **Gerlache Strait** | SAR, AIS, tourist vessels, research stations | Tourism hotspot, whale feeding, multi-national presence |
 | **McMurdo Sound / Ross Sea** | SAR, ICESat-2, Starlink, NSF cable study | US/ NZ logistics hub, largest MPA, ice shelf stability |
 | **Prydz Bay / Amery** | SAR, Chinese/Russian/Australian stations, cables | East Antarctic access, resource proximity |
@@ -620,19 +622,19 @@ OLEA/AMOH is designed as a **dual-use research observatory** — its open archit
 | **Weather / Space Weather** | MetOp (ASCAT/IASI), NOAA-21 (VIIRS), GOES | Hourly | Polar low tracking, ionospheric monitoring, HF comms |
 
 #### **Geopolitical & Treaty Monitoring**
-- **Madrid Protocol Art. 7 Compliance:** Offshore energy layer renders **zero** extraction south of 60°S; gateway-margin infrastructure only (Austral, Bass Strait, Taranaki, Bredasdorp)
-- **CCAMLR Enforcement:** Vessel authorization registry + VMS + SAR match = compliance verification for 10 krill/toothfish vessels
+- **Offshore energy.** A feature missing from a layer cannot establish absence of extraction.
+- **CCAMLR.** Assessing authorisation requires independent official records. O.L.E.A. does not certify compliance.
 - **ASPA/MPA Boundaries:** 72+ ASPAs, 2 MPAs (Ross Sea, South Orkneys) — governance sensitivity layer in friction engine
 - **Territorial Claim Overlay:** 7 claimant states (Argentina, Australia, Chile, France, NZ, Norway, UK) — treaty claims layer (Art. IV freeze)
 - **Dual-Use Infrastructure:** Research stations (30+ year-round) = sovereign presence, logistics hubs, sensor platforms
 
 #### **Oceanopolitical Friction Index (6-Dimensional)**
-The **AMOH-CODENAL-CIDENAL-OCEANOPOLITICS-V5.2** engine computes a composite index used for strategic assessment:
+This historical proposal is unvalidated. Its weights and labels cannot support an operational assessment.
 
 | Dimension | Weight | Interpretation for Defense |
 |-----------|--------|---------------------------|
 | **Strategic** (0.25) | Baseline friction from `grey_zones_defense.geojson` | Geopolitical tension baseline |
-| **Maritime** (0.22) | GFW fishing + IAATO tourism | Vessel density, IUU risk, SAR search load |
+| **Maritime** (0.22) | Proposed fishing and tourism inputs | No verified estimate of maritime activity |
 | **Governance** (0.18) | ASPA + CCAMLR MPA | Regulatory complexity, inspection burden |
 | **Ecosystem** (0.15) | Krill + penguins + whales | Environmental security, resource competition |
 | **Use Diversity** (0.10) | Multi-sector overlap | Contested zones, multi-mission conflict |
@@ -664,12 +666,11 @@ The following critical datasets are **NOT currently integrated** but are identif
 | **ICEYE** | X | 20+ microsats, sub-daily revisit | Commercial (Finland) |
 | **Capella Space** | X | 10+ sats, hourly revisit | Commercial (USA) |
 
-**Impact:** Current SAR coverage grid (NISAR + S1 + ALOS) is a **lower bound** — actual radar observation density is significantly higher but unquantified in open catalogs.
+**Coverage limits.** The legacy grid summarises selected catalogues. The contribution of other sensors and the fraction of the area with useful vessel detection remain unknown.
 
-#### **2. Military / Naval AIS (Dark by Design)**
-- **Warships / Coast Guard / Patrol vessels** typically operate AIS Class B or OFF per national policy
-- **Gap:** No integration of naval vessel databases (e.g., IHS Jane's, Military Periscope) — would require classified feeds
-- **Mitigation:** SAR dark detection partially compensates (vessel detected by radar, no AIS)
+#### **2. AIS reception gaps**
+
+Missing AIS messages can reflect reception gaps. A radar observation can help investigate a gap only where the sensor and the detection method provide usable coverage. Neither source alone establishes why a report is missing.
 
 #### **3. Underwater Domain Awareness (UDA)**
 | Missing Capability | Current State | Requirement |
@@ -719,6 +720,8 @@ The **AMOH Scientific Passport** is a prototype digital credential for polar res
 
 ### **Core Data Model**
 
+The prototype entries below illustrate interface fields. They cannot document participation, third-party use, payments or funding. See the [evidence register](evidencias/README.md) for the support needed for each claim.
+
 | Component | Description | Example Fields |
 |-----------|-------------|----------------|
 | **Profile** | Identity, role, credentials, XP/gamification | `displayName`, `credentialId` (AMOH-ASP-2026-08842), `passportType`, `role` (Scientific Observer), `specialization`, `orcid`, `worldIdStatus`, `smartCardStatus` (EMULATED_NFC_ISO7816), `amohXp` (720), `nextMilestoneXp` (750) |
@@ -726,7 +729,7 @@ The **AMOH Scientific Passport** is a prototype digital credential for polar res
 | **Observations** | Evidence-linked scientific records | 5 observations: thermal anomaly (CTD), krill aggregation (EK80), glacial calving (DJI+Sentinel-2), AIS vessel verification, catabatic wind event (Vaisala) — each with `evidenceId`, `qcStatus=verified`, `sensor`, `method`, `accuracy` |
 | **Expeditions** | Campaign participation | AMOH-SUR-XXVI (BIO Hespérides), OSIRIS-POLAR-26 (Laurence M. Gould), PB124-OLEA-2026 (Pacific World) |
 | **Datasets** | Published data with DOIs | 3 Zenodo datasets (CTD casts, acoustic backscatter, UAV thermal) — CC-BY-4.0, 1.42GB/840MB/4.8GB |
-| **Grants & Rewards** | Funding + optional WLD rewards | SCAR Grant ($25k), CCAMLR Fund ($18.5k under review), World Protocol Fellowship (1,500 WLD disbursed) |
+| **Grants & Rewards** | Prototype fields only | No documented award or payment in this register |
 | **Achievements** | Milestone badges | Drake Crossing, Below Antarctic Circle, Treaty Sentinel (50 verified obs), Bio-Telemetry Master |
 
 ### **Technical Features**
@@ -736,12 +739,11 @@ The **AMOH Scientific Passport** is a prototype digital credential for polar res
 - **Gamification:** XP system (720 current), milestones, category badges
 - **Privacy:** `status: PROTOTYPE`, `validityNote: "Prototipo de pasaporte científico. Sin validez migratoria."`
 
-### **Use Cases**
-- Base access control (digital stamp replaces paper logbooks)
-- Expedition credentialing (verified participation)
-- Data provenance (link observations → datasets → publications)
-- Reputation & funding (grants, WLD rewards, peer recognition)
-- Treaty compliance (Art. VII inspection readiness)
+### **Potential uses**
+
+- Organise expedition logs and proposed visits.
+- Connect observations to datasets and publications.
+- Record milestones for later verification. A prototype badge carries no financial or official standing.
 
 ---
 
@@ -752,7 +754,7 @@ The **AMOH Scientific Passport** is a prototype digital credential for polar res
 OLEA provides **three complementary field observation interfaces** for different user profiles:
 
 ### **1. MobileContribute (`/mobile-contribute`) — PB124 Peace Boat Pilot**
-- **Target:** Single observer (Meri Joyce) on Peace Boat 124th Global Voyage
+- **Intended use.** A single observer aboard a vessel. A planned pilot does not establish third-party use or payment.
 - **Authentication:** Private token in URL or `VITE_PB124_PUBLIC_MODE=1`
 - **Method:** "Real-vessel methodological pilot" — **no ship systems access** (no NMEA, internal AIS, bridge telemetry, hardware installation)
 - **Flow:** Join → Consent → Field Mode ON → GNSS capture → 8 visual fields → **3 mandatory guided photos** (HORIZON, SEA_SURFACE, CONTEXT) → Notes → Save offline → Auto-sync
@@ -803,7 +805,7 @@ OLEA provides **three complementary field observation interfaces** for different
 | **Fauna Density (Krill)** | `fauna_krill_swarms.geojson`, `fauna_krill.geojson` | biomass_density_g_m2, school_biomass_tons | 14 |
 | **Penguin Colonies** | `penguin_colonies.geojson`, Quantarctica API | population, individuals, count | 14 |
 | **Cetaceans/Whales** | `whales.geojson`, `fauna_cetaceans.geojson` | individuals, pod_size, count | 14 |
-| **GFW Fishing Effort** | `/api/gfw/fishing-effort-heatmap` | hours, apparent_fishing_hours | 14 |
+| **GFW Fishing Effort** | Sample feed excluded from scientific use | No verified estimate | 14 |
 | **Nuclear Contamination** | `nuclear_sites.geojson` | activity_bq_m3, cesium_137, tritium | 14 |
 | **Seismic Concentration** | `seismic_events.geojson`, `/api/seismic/events` | magnitude, intensity | 14 |
 
@@ -939,7 +941,7 @@ See [Monorepo Guide](docs/MONOREPO.md) for full architecture diagrams and deploy
 ## Authorship, Software Registration & Licensing
 
 * **Principal Investigator & Author:** Juan Sebastián Huertas Olea (Independent Researcher, Colombia)
-* **Official Software Registration:** Registered as Logical Support / Software (*Registro de Soporte Lógico – Software*) with Colombia's National Copyright Directorate (**DNDA**), Filing No. **`1-2026-209733`** (October 27, 2026).
+* **Software registration.** DNDA filing reference `1-2026-209733` (27 October 2026). A filing alone does not establish a paid licence, transfer of rights or royalty income. See the [intellectual property template](evidencias/propiedad_intelectual/plantilla.md).
 * **License:** The source code in this repository is licensed under the **[MIT License](LICENSE)**. Third-party satellite, maritime, and geophysical datasets integrated or referenced by the observatory (including Copernicus Sentinel, IBCSO v2, AntGG2021, ADMAP-2, AISStream, IAEA MARIS, and OBIS) remain governed by their respective upstream licenses and attribution terms.
 
 Further reading: [Monorepo Architecture](docs/MONOREPO.md) · [Documentation Index](docs/README.md)

@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Si usa este software, cite O.L.E.A. e indique el commit y las fuentes de datos consultadas."
+title: "Observatory for Linked Evidence in Antarctica (O.L.E.A.)"
+type: software
+authors:
+  - given-names: Juan Sebastián
+    family-names: Huertas Olea
+repository-code: "https://github.com/juanshuertas/antarctic-maritime-observation-hub"
+license: MIT
+abstract: "Observatorio antártico. El estudio de Livingston se centra en la presencia observada de buques. No mide daño ambiental."
