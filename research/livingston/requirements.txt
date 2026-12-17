@@ -1,0 +1,2 @@
+# CPython 3.11.16, fijado en .python-version. Solo biblioteca estándar.
+# No hay paquetes externos que instalar.
