@@ -27,6 +27,7 @@ const StoriesPage = lazy(() => import('./pages/StoriesPage'));
 const DeviceTestPage = lazy(() => import('./pages/DeviceTestPage'));
 const CameraWall = lazy(() => import('./pages/CameraWall'));
 const OceanForecastPage = lazy(() => import('./pages/OceanForecastPage'));
+const CoberturaAisRadarPage = lazy(() => import('./pages/CoberturaAisRadarPage'));
 const FieldAtlas = lazy(() => import('./pages/FieldAtlas'));
 const ScenarioLab = lazy(() => import('./pages/ScenarioLab'));
 const IntelligencePortal = lazy(() => import('./pages/IntelligencePortal'));
@@ -147,6 +148,7 @@ export default function App() {
           <Route path="/cameras" element={<CameraWall />} />
           <Route path="/pronostico" element={<OceanForecastPage />} />
           <Route path="/forecast" element={<Navigate to="/pronostico" replace />} />
+          <Route path="/cobertura-ais-radar" element={<CoberturaAisRadarPage />} />
           <Route path="/atlas" element={<FieldAtlas />} />
           <Route path="/field/atlas" element={<FieldAtlas />} />
           <Route path="/scenarios" element={<ScenarioLab />} />

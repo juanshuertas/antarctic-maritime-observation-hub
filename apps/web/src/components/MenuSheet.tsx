@@ -124,6 +124,15 @@ export default function MenuSheet({
           badge: 'ML',
         },
         {
+          label: '📡 Cobertura AIS y radar (Livingston)',
+          desc: 'Carga la salida del cuaderno de Colab: tráfico observado, sin tráfico con cobertura y sin observación',
+          action: () => {
+            navigate('/cobertura-ais-radar');
+            onClose();
+          },
+          badge: 'RUST',
+        },
+        {
           label: '📹 Cámaras Webcams en Vivo',
           desc: 'Vistas directas en Troll, Rothera, Fildes y Neumayer III',
           action: () => {
