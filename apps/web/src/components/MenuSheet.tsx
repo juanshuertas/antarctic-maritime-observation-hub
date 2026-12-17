@@ -124,13 +124,13 @@ export default function MenuSheet({
           badge: 'ML',
         },
         {
-          label: '🐧 Inmersión 3D bajo el hielo',
-          desc: 'Escena artística con kril, pingüinos y ballenas; no muestra datos. Para Chrome o Edge de escritorio',
+          label: '🐧 Bajo el hielo antártico',
+          desc: 'Desciende desde la banquisa hasta el talud y conoce 39 especies antárticas; las del mapa enlazan a sus recorridos',
           action: () => {
             onClose();
             window.location.assign(`${import.meta.env.BASE_URL}inmersion/`);
           },
-          badge: '3D',
+          badge: 'ESPECIES',
         },
         {
           label: '📹 Cámaras Webcams en Vivo',
