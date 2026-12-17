@@ -3,6 +3,7 @@
   "ignorePatterns": [
     "dist/**",
     "public/**",
+    "scenes/**",
     "node_modules/**"
   ],
   "categories": {

@@ -124,6 +124,15 @@ export default function MenuSheet({
           badge: 'ML',
         },
         {
+          label: '🐧 Inmersión 3D bajo el hielo',
+          desc: 'Escena artística con kril, pingüinos y ballenas; no muestra datos. Para Chrome o Edge de escritorio',
+          action: () => {
+            onClose();
+            window.location.assign(`${import.meta.env.BASE_URL}inmersion/`);
+          },
+          badge: '3D',
+        },
+        {
           label: '📹 Cámaras Webcams en Vivo',
           desc: 'Vistas directas en Troll, Rothera, Fildes y Neumayer III',
           action: () => {
