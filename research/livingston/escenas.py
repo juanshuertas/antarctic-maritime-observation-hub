@@ -29,7 +29,8 @@ def seleccion_historica(scene):
 
 def inventario(rows, source, start, end):
     names = (row["properties"]["sceneName"] if source == "ASF" else row["Name"] for row in rows)
-    scenes = {key for name in names if start <= fecha(key := clave(name)) < end}
+    keys = (clave(name) for name in names)
+    scenes = {key for key in keys if start <= fecha(key) < end}
     if not scenes:
         raise ValueError(f"{source} sin escenas dentro del intervalo. Revisar la consulta.")
     return scenes
