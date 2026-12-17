@@ -57,6 +57,12 @@ class Cobertura(unittest.TestCase):
             ElementTree.parse(carpeta / "semanas.svg")
             self.assertEqual(informe.read_bytes(), cobertura.ejecutar(Path(tmp), carpeta.name).read_bytes())
             self.assertEqual(abrir.call_count, 4)
+            original = (carpeta / "manifiesto.json").read_bytes()
+            manifiesto["fuentes"]["extra"] = {}
+            catalogos.guardar_json(carpeta / "manifiesto.json", manifiesto)
+            with self.assertRaisesRegex(ValueError, "manifiesto"):
+                cobertura.ejecutar(Path(tmp), carpeta.name)
+            (carpeta / "manifiesto.json").write_bytes(original)
             with (carpeta / "desarrollo-ASF.json").open("ab") as archivo:
                 archivo.write(b"\n")
             with self.assertRaisesRegex(ValueError, "desarrollo-ASF"):

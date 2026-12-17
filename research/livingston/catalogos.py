@@ -70,6 +70,9 @@ def obtener(root, offline=None):
     """Descarga sin sobrescribir. En modo local exige el mismo protocolo y verifica los bytes."""
     config_bytes = CONFIG.read_bytes()
     config = json.loads(config_bytes)
+    if set(config["veranos_utc"]) != {"desarrollo", "reserva"}:
+        raise ValueError("Se requieren los periodos de desarrollo y reserva.")
+    queries = list(consultas(config))
     name = ahora() if offline is None else offline
     if not re.fullmatch(r"[0-9]{8}T[0-9]{12}Z", name):
         raise ValueError("Indique el nombre UTC de la ejecución.")
@@ -84,8 +87,10 @@ def obtener(root, offline=None):
         if (manifest["ejecucion_utc"] != name or manifest["config_sha256"] != sha256(config_bytes)
                 or (folder / CONFIG.name).read_bytes() != config_bytes):
             raise ValueError("La configuración o el identificador no corresponden a la ejecución.")
+        if set(manifest["fuentes"]) != {f"{s}-{src}.json" for s, src, _ in queries}:
+            raise ValueError("El manifiesto debe contener solo los cuatro catálogos esperados.")
     results = {}
-    for season, source, url in consultas(config):
+    for season, source, url in queries:
         filename = f"{season}-{source}.json"
         file = folder / filename
         if offline is None:
