@@ -124,6 +124,15 @@ export default function MenuSheet({
           badge: 'ML',
         },
         {
+          label: '🐧 Bajo el hielo antártico',
+          desc: 'Desciende desde la banquisa hasta el talud y conoce 39 especies antárticas; las del mapa enlazan a sus recorridos',
+          action: () => {
+            onClose();
+            window.location.assign(`${import.meta.env.BASE_URL}inmersion/`);
+          },
+          badge: 'ESPECIES',
+        },
+        {
           label: '📹 Cámaras Webcams en Vivo',
           desc: 'Vistas directas en Troll, Rothera, Fildes y Neumayer III',
           action: () => {

@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bajo el hielo antártico · O.L.E.A.</title>
+<meta name="description" content="Descenso ilustrado desde la banquisa hasta el fondo del océano Austral, con las especies que sigue el mapa de O.L.E.A. y otras especies antárticas.">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;800&family=Red+Hat+Text:wght@400;600&display=swap">
+<style>
+:root{--ink:#eef6fb;--dim:#a9c3d4;--deep:#04101c;--acc:#ffb347}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif}
+body{overflow-x:clip}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block}
+#track{position:relative;pointer-events:none}
+header{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:12px 16px;z-index:5;pointer-events:none}
+header>*{pointer-events:auto}
+header a{color:#04101c;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:999px;background:#ffffffd9;box-shadow:0 2px 10px #0003}
+header a:hover,header a:focus-visible{background:#fff;outline:2px solid #04101c}
+#intro{position:fixed;left:0;right:0;top:15vh;text-align:center;padding:0 20px;z-index:3;pointer-events:none}
+#intro h1{font:800 clamp(36px,7vw,64px)/1.02 "Red Hat Display",sans-serif;margin:0 0 14px;color:#06223a}
+#intro p{margin:0 auto;max-width:34em;color:#0b3150;font-weight:600}
+#intro .hint{margin-top:18px;font-size:14px;color:#123d60}
+#gauge{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:4;display:flex;flex-direction:column;gap:4px;
+  font:500 13px/1.2 "Red Hat Display",sans-serif;color:var(--ink);pointer-events:none;text-shadow:0 1px 4px #000c}
+#gauge b{font:800 clamp(26px,4vw,38px)/1 "Red Hat Display",sans-serif}
+#gauge .zone{max-width:11em;color:var(--dim)}
+#gauge.sky{color:#06223a;text-shadow:none}#gauge.sky .zone{color:#0b3150}
+#here{position:fixed;right:12px;bottom:12px;z-index:4;max-width:min(340px,calc(100vw - 24px));display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+#here button{font:600 13px/1.2 "Red Hat Text",sans-serif;color:var(--ink);background:#06192bd9;border:1px solid #ffffff2a;border-radius:999px;
+  padding:8px 12px;min-height:38px;cursor:pointer;display:flex;align-items:center;gap:6px}
+#here button:hover,#here button:focus-visible{border-color:#fff9;outline:none}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block;box-shadow:0 0 0 1px #0006}
+#card{position:fixed;z-index:6;left:50%;bottom:16px;transform:translateX(-50%);width:min(440px,calc(100vw - 24px));background:#071a2cf5;
+  border:1px solid #ffffff26;border-radius:16px;padding:18px 18px 16px;box-shadow:0 18px 50px #0009;display:none}
+#card.on{display:block}
+#card h2{font:800 22px/1.1 "Red Hat Display",sans-serif;margin:0 40px 2px 0}
+#card .sci{font-style:italic;color:var(--dim);margin:0 0 10px}
+#card .guild{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 8px;color:var(--dim)}
+#card p{margin:0 0 10px}
+#card .map{display:inline-block;margin-top:2px;color:#04101c;background:var(--acc);font-weight:700;text-decoration:none;border-radius:999px;padding:10px 16px}
+#card .map:focus-visible{outline:3px solid #fff}
+#card .how{font-size:13px;color:var(--dim);margin:8px 0 0}
+#card .x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:26px;cursor:pointer;border-radius:50%}
+#card .x:focus-visible{outline:2px solid #fff}
+#index{position:relative;z-index:4;background:#020a12;padding:48px 16px 60px}
+#index .in{max-width:1100px;margin:0 auto}
+#index h2{font:800 clamp(26px,4vw,38px)/1.05 "Red Hat Display",sans-serif;margin:0 0 8px}
+#index .lead{color:var(--dim);max-width:46em;margin:0 0 8px}
+#index h3{font:800 20px/1.1 "Red Hat Display",sans-serif;margin:28px 0 10px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;padding:0;margin:0;list-style:none}
+.list button{width:100%;text-align:left;background:#0a2034;color:var(--ink);border:1px solid #ffffff1c;border-radius:12px;padding:12px 14px;cursor:pointer;min-height:44px;font:inherit;display:flex;flex-direction:column;gap:2px}
+.list button:hover,.list button:focus-visible{border-color:#fff8;outline:none}
+.list .n{font-weight:600;display:flex;gap:8px;align-items:center}
+.list .s{font-size:13px;color:var(--dim);font-style:italic}
+.list .d{font-size:13px;color:var(--dim)}
+#credits{font-size:13px;color:var(--dim);max-width:60em;margin-top:30px}
+#credits a{color:var(--ink)}
+@media (max-width:600px){#gauge{left:10px;top:auto;bottom:76px;transform:none}#gauge .zone{display:none}#here{left:12px;justify-content:flex-start}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<header><a href="../observatory">← Mapa de O.L.E.A.</a></header>
+<div id="intro">
+  <h1>Bajo el hielo antártico</h1>
+  <p>Baja desde la banquisa hasta el fondo del océano Austral. Las ballenas, focas, pingüinos y aves marcados con un punto de color son las mismas especies que sigue el mapa de O.L.E.A.</p>
+  <p class="hint">Desplázate hacia abajo para descender. Toca un animal para ver su ficha.</p>
+</div>
+<div id="gauge" class="sky"><span>Profundidad</span><b id="depth">Superficie</b><span class="zone" id="zone"></span></div>
+<div id="here" aria-label="Especies a esta profundidad"></div>
+<div id="card" role="dialog" aria-labelledby="cardTitle">
+  <button class="x" type="button" aria-label="Cerrar ficha">×</button>
+  <h2 id="cardTitle"></h2>
+  <p class="sci"></p>
+  <p class="guild"></p>
+  <p class="note"></p>
+  <div class="mapbox"></div>
+</div>
+<div id="track"></div>
+<section id="index">
+  <div class="in">
+    <h2>Todas las especies del descenso</h2>
+    <p class="lead">Las que llevan un punto de color son las que sigue el mapa de O.L.E.A., con el mismo color y el número de recorridos que muestra el mapa. Las demás son especies antárticas que completan la escena.</p>
+    <h3>Especies que sigue el mapa</h3>
+    <ul class="list" id="listMap"></ul>
+    <h3>Otras especies antárticas de la escena</h3>
+    <ul class="list" id="listOther"></ul>
+    <p id="credits">Ilustración hecha con código para O.L.E.A. La posición y el número de animales en la escena son artísticos y no indican dónde están en la realidad; las proporciones entre especies están exageradas para que se vean todas. Los nombres, colores y recorridos de las especies del mapa se leen del mismo archivo que usa el mapa, basado en <span id="src">RAATD (Retrospective Analysis of Antarctic Tracking Data), Ropert-Coudert et al., CC BY 4.0</span>.</p>
+  </div>
+</section>
+<script>
+{
+// ---------------------------------------------------------------------------
+// Especies. code = código de la especie en el mapa (multispecies_migrations.json).
+// Las que no llevan code no están entre las que sigue el mapa.
+// at = [posición horizontal 0..1, profundidad en m (negativa = sobre el agua), postura].
+// ---------------------------------------------------------------------------
+const SP = [
+  // Aves pelágicas
+  {code:'WAAL', es:'Albatros errante', sci:'Diomedea exulans', kind:'bird', look:'waal', size:150, at:[[.20,-27],[.70,-21]], note:'Tiene la mayor envergadura de cualquier ave viva y recorre miles de kilómetros planeando sobre el océano Austral.'},
+  {code:'BBAL', es:'Albatros de ceja negra', sci:'Thalassarche melanophris', kind:'bird', look:'bbal', size:112, at:[[.50,-29]], note:'Albatros de dorso oscuro, con una franja negra sobre el ojo y el pico amarillo anaranjado.'},
+  {code:'GHAL', es:'Albatros de cabeza gris', sci:'Thalassarche chrysostoma', kind:'bird', look:'ghal', size:110, at:[[.88,-28]], note:'Se reconoce por la cabeza gris y el pico negro con bordes amarillos.'},
+  {code:'LMSA', es:'Albatros de manto claro', sci:'Phoebetria palpebrata', kind:'bird', look:'lmsa', size:106, at:[[.34,-18]], note:'Albatros oscuro de lomo gris claro y un anillo blanco incompleto alrededor del ojo; llega hasta el borde del hielo.'},
+  {code:'DMSA', es:'Albatros oscuro', sci:'Phoebetria fusca', kind:'bird', look:'dmsa', size:104, at:[[.60,-14]], note:'Casi todo pardo oscuro, con la cola en cuña y una línea pálida en el pico.'},
+  {code:'ANPE', es:'Petrel antártico', sci:'Thalassoica antarctica', kind:'bird', look:'anpe', size:72, at:[[.08,-11],[.44,-9]], note:'Cría en el continente antártico y se alimenta cerca del borde del hielo marino.'},
+  {code:'WHCP', es:'Petrel de mentón blanco', sci:'Procellaria aequinoctialis', kind:'bird', look:'whcp', size:82, at:[[.94,-12]], note:'Petrel grande y oscuro con una pequeña mancha blanca en el mentón.'},
+  // Pingüinos
+  {code:'EMPE', es:'Pingüino emperador', sci:'Aptenodytes forsteri', kind:'peng', look:'empe', size:58, at:[[.075,-2.2,'stand'],[.105,-2.2,'stand'],[.135,-2.2,'stand'],[.165,-2.2,'stand'],[.30,58],[.62,300]], note:'El pingüino más grande. Cría en pleno invierno sobre el hielo pegado a la costa.'},
+  {code:'ADPE', es:'Pingüino Adelia', sci:'Pygoscelis adeliae', kind:'peng', look:'adpe', size:38, at:[[.425,-1.6,'stand'],[.45,-1.6,'stand'],[.475,-1.6,'stand'],[.18,14],[.24,22],[.70,9]], note:'Anida en la costa antártica y pasa el invierno en la banquisa.'},
+  {code:'MAPE', es:'Pingüino macaroni', sci:'Eudyptes chrysolophus', kind:'peng', look:'mape', size:38, at:[[.76,50],[.83,56]], note:'Tiene plumas amarillo anaranjado sobre los ojos; es de los pingüinos más numerosos.'},
+  {code:'ROPE', es:'Pingüino real', sci:'Eudyptes schlegeli', kind:'peng', look:'rope', size:38, at:[[.42,76]], note:'Parecido al macaroni, pero con la cara blanca. Cría solo en la isla Macquarie.'},
+  {code:'KIPE', es:'Pingüino rey', sci:'Aptenodytes patagonicus', kind:'peng', look:'kipe', size:50, at:[[.30,160],[.37,176]], note:'El segundo pingüino más grande. Cría en islas subantárticas y bucea tras peces linterna.'},
+  // Focas
+  {code:'WESE', es:'Foca de Weddell', sci:'Leptonychotes weddellii', kind:'seal', look:'wese', size:150, at:[[.575,-2.0,'rest'],[.80,340]], note:'Vive más al sur que cualquier otro mamífero y mantiene abiertos agujeros en el hielo raspándolo con los dientes.'},
+  {code:'CRAS', es:'Foca cangrejera', sci:'Lobodon carcinophaga', kind:'seal', look:'cras', size:140, at:[[.31,-1.8,'rest'],[.48,24]], note:'A pesar del nombre, come casi solo kril, que filtra con dientes lobulados.'},
+  {es:'Foca leopardo', sci:'Hydrurga leptonyx', kind:'seal', look:'leop', size:175, at:[[.36,11]], note:'Gran depredador de cabeza enorme; caza pingüinos en el borde del hielo.'},
+  {code:'ANFS', es:'Lobo fino antártico', sci:'Arctocephalus gazella', kind:'seal', look:'anfs', size:110, at:[[.12,46],[.66,70]], note:'Se reproduce sobre todo en Georgia del Sur y come kril y peces.'},
+  {code:'SOES', es:'Elefante marino del sur', sci:'Mirounga leonina', kind:'seal', look:'soes', size:240, at:[[.40,260],[.74,820]], note:'Es el pinnípedo que bucea más hondo y pasa meses en el mar entre una temporada en tierra y otra.'},
+  // Ballenas
+  {code:'HUWH', es:'Ballena jorobada', sci:'Megaptera novaeangliae', kind:'whale', look:'huwh', size:300, at:[[.56,40]], note:'Llega al océano Austral en verano para comer kril. En el mapa hay rutas que vienen desde Colombia y Costa Rica.'},
+  {es:'Ballena minke antártica', sci:'Balaenoptera bonaerensis', kind:'whale', look:'mink', size:250, at:[[.22,32]], note:'La ballena barbada que más se ve entre el hielo marino.'},
+  {es:'Orca', sci:'Orcinus orca', kind:'whale', look:'orca', size:220, at:[[.82,17],[.93,25]], note:'Hay varios tipos de orca en la Antártida; algunos cazan focas que descansan sobre los témpanos.'},
+  // Columna de agua
+  {es:'Kril antártico', sci:'Euphausia superba', kind:'krill', look:'kril', size:6, at:[[.30,19],[.62,33],[.86,57],[.18,82],[.50,110]], note:'Crustáceo de unos 6 cm que forma enjambres enormes. Es el alimento de ballenas, focas, pingüinos y aves.'},
+  {es:'Pez plateado antártico', sci:'Pleuragramma antarctica', kind:'shoal', look:'silv', size:24, at:[[.72,120],[.24,205],[.62,360]], note:'El pez más común en la columna de agua de la plataforma; sus huevos se desarrollan bajo el hielo marino.'},
+  {es:'Salpas', sci:'Salpa thompsoni', kind:'salp', look:'salp', size:120, at:[[.80,95],[.30,250]], note:'Animales gelatinosos que forman cadenas transparentes; compiten con el kril por el mismo alimento.'},
+  {es:'Mariposa de mar', sci:'Limacina helicina antarctica', kind:'shoal', look:'limc', size:7, at:[[.45,62],[.74,135]], note:'Caracol diminuto que nada aleteando con dos lóbulos del pie. Su concha fina es sensible a la acidificación del océano.'},
+  {es:'Pez linterna antártico', sci:'Electrona antarctica', kind:'shoal', look:'lant', size:18, at:[[.56,280],[.30,400],[.82,720]], note:'Pez pequeño con órganos que dan luz. Sube de noche a comer kril y baja de día a la zona crepuscular.'},
+  {es:'Medusa antártica', sci:'Desmonema glaciale', kind:'jelly', look:'jell', size:72, at:[[.12,140],[.88,240],[.50,330],[.22,430]], note:'Medusa grande del océano Austral, de campana rojiza y tentáculos largos.'},
+  {es:'Merluza negra antártica', sci:'Dissostichus mawsoni', kind:'fish', look:'toot', size:160, at:[[.86,640],[.70,980],[.84,1440]], note:'Tiene proteínas anticongelantes en la sangre y puede medir cerca de 2 m.'},
+  {es:'Calamar colosal', sci:'Mesonychoteuthis hamiltoni', kind:'squid', look:'squi', size:260, at:[[.78,1330]], note:'El invertebrado más pesado que se conoce, con los ojos más grandes del reino animal.'},
+  // Fondo de la plataforma (~500 m)
+  {es:'Pez hielo de aleta negra', sci:'Chaenocephalus aceratus', kind:'fish', look:'icef', size:110, at:[[.36,474],[.16,484]], note:'Su sangre no tiene hemoglobina y por eso es casi transparente.'},
+  {es:'Granadero antártico', sci:'Macrourus whitsoni', kind:'fish', look:'macr', size:110, at:[[.62,1470]], note:'Pez de cola larga y fina que vive cerca del fondo en el talud antártico.'},
+  {es:'Esponja de vidrio', sci:'Anoxycalyx joubini', kind:'sponge', look:'spon', size:90, at:[[.08,500],[.27,500],[.40,500]], note:'Esponja de esqueleto de sílice que crece muy despacio; algunas viven siglos.'},
+  {es:'Estrella de mar antártica', sci:'Odontaster validus', kind:'star', look:'star', size:34, at:[[.20,500],[.35,500],[.44,500]], note:'Una de las estrellas de mar más comunes en los fondos antárticos.'},
+  {es:'Erizo antártico', sci:'Sterechinus neumayeri', kind:'urchin', look:'urch', size:26, at:[[.13,500],[.31,500],[.42,500]], note:'Erizo común de los fondos de la plataforma antártica.'},
+  {es:'Anémona antártica', sci:'Urticinopsis antarctica', kind:'sponge', look:'anem', size:46, at:[[.17,500],[.45,500]], note:'Anémona grande del fondo antártico; atrapa medusas y otros animales que caen sobre sus tentáculos.'},
+  {es:'Araña de mar gigante', sci:'Colossendeis megalonyx', kind:'spider', look:'spid', size:80, at:[[.37,500]], note:'Ejemplo de gigantismo polar: sus patas pueden abarcar más de medio metro.'},
+  // Costa rocosa somera
+  {es:'Alga parda gigante antártica', sci:'Himantothallus grandifolius', kind:'algae', look:'hima', size:150, at:[[.112,42],[.12,47]], note:'Alga parda que solo crece en la Antártida; sus láminas pueden medir varios metros.'},
+  {es:'Desmarestia antártica', sci:'Desmarestia menziesii', kind:'algae', look:'desm', size:90, at:[[.088,30],[.126,51]], note:'Alga parda que forma bosques en las costas rocosas de la península Antártica.'},
+  {es:'Vieira antártica', sci:'Adamussium colbecki', kind:'scallop', look:'scal', size:20, at:[[.142,55],[.15,57.5]], note:'De concha muy fina; puede nadar abriendo y cerrando las valvas.'},
+  {es:'Algas de hielo', sci:'Diatomeas del hielo marino', kind:'icealgae', look:'ialg', size:0, at:[[.33,3.3],[.11,3.2]], note:'Diatomeas que crecen dentro y debajo del hielo marino y lo tiñen de marrón. El kril las come en invierno.'},
+];
+const STILL = new Set(['algae','sponge','star','urchin','scallop','spider','icealgae']);
+const ZONES = [[-1e9,0,'Sobre la banquisa'],[0,200,'Zona iluminada bajo el hielo'],[200,470,'Zona crepuscular'],[470,520,'Fondo de la plataforma continental'],[520,1e9,'Talud continental, sin luz del sol']];
+
+// ---------------------------------------------------------------------------
+// Datos del mapa: se lee solo la cabecera de multispecies_migrations.json
+// (especies, colores y recuentos), sin descargar los recorridos.
+// ---------------------------------------------------------------------------
+let mapDoc = null;
+const meta = c => mapDoc?.species?.[c];
+async function headJSON(url){
+  const r = await fetch(url); if (!r.ok) throw Error(url);
+  if (!r.body || !r.body.getReader) return r.json();
+  const rd = r.body.getReader(), dec = new TextDecoder(); let s = '';
+  for (;;){
+    const {done, value} = await rd.read(); if (done) break;
+    s += dec.decode(value, {stream:true});
+    const i = s.indexOf('"individuals"');
+    if (i > 0){ rd.cancel(); return JSON.parse(s.slice(0, s.lastIndexOf(',', i)) + '}'); }
+    if (s.length > 400000){ rd.cancel(); break; }
+  }
+  return JSON.parse(s);
+}
+async function loadMap(){
+  for (const url of ['../data/science/multispecies_migrations.json', 'species.json']){
+    try { mapDoc = await headJSON(url); if (mapDoc?.species) break; } catch (e) { mapDoc = null; }
+  }
+  if (!mapDoc?.species) return;
+  for (const s of SP){ const m = s.code && meta(s.code); if (m){ s.es = m.common_es || s.es; s.sci = m.scientific || s.sci; } }
+  const src = mapDoc.source; if (src?.dataset) $('src').textContent = src.dataset + (src.distribution ? ' (' + src.distribution + ')' : '');
+  buildList(); refreshHere(true);
+}
+
+// ---------------------------------------------------------------------------
+// Lienzo y eje de profundidad. SEG: [profundidad inicial, final, pantallas].
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const cv = $('scene'), cx = cv.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const SEG = [[-40,0,.72],[0,90,2.4],[90,470,2.0],[470,1500,2.0]];
+let W = 0, H = 0, dpr = 1, U = 1, segPx = [], cam0 = 0, maxScroll = 0;
+function ySeg(d){
+  let y = 0;
+  for (let i = 0; i < SEG.length; i++){
+    const [a, b] = SEG[i], h = segPx[i];
+    if ((i === 0 && d < a) || d <= b || i === SEG.length - 1) return y + (d - a) / (b - a) * h;
+    y += h;
+  }
+  return y;
+}
+function dSeg(y){
+  let acc = 0;
+  for (let i = 0; i < SEG.length; i++){
+    const [a, b] = SEG[i], h = segPx[i];
+    if ((i === 0 && y < 0) || y <= acc + h || i === SEG.length - 1) return a + (y - acc) / h * (b - a);
+    acc += h;
+  }
+  return SEG[SEG.length - 1][1];
+}
+function resize(){
+  dpr = Math.min(2, devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight; U = Math.min(W, H * 1.4) / 1000;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  segPx = SEG.map(s => s[2] * H);
+  cam0 = ySeg(0) - H * 0.16;              // al empezar, la superficie queda al 66 % de la altura
+  maxScroll = ySeg(1450) - cam0;
+  $('track').style.height = (maxScroll + H) + 'px';
+}
+const camY = () => cam0 + Math.min(scrollY, maxScroll);
+const sy = d => ySeg(d) - camY() + H * 0.5;
+const currentDepth = () => dSeg(camY());
+
+function rnd(n){ const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+let things = [];
+function seed(){
+  let k = 0;
+  things = [];
+  for (const s of SP) for (const a of s.at){
+    const r = rnd(++k * 7.31), pose = a[2] || 'swim', still = pose !== 'swim' || STILL.has(s.kind);
+    things.push({s, x0:a[0], d:a[1], pose, still, ph:r * 6.28, dir: still ? 1 : (r > .5 ? 1 : -1),
+      sp: {whale:.006, bird:.022, peng:.03, seal:.018, krill:.004, shoal:.012, fish:.006}[s.kind] || .003,
+      parts: s.kind === 'krill' ? Array.from({length:240}, (_, i) => [rnd(k*13+i)*2-1, rnd(k*17+i*3)*2-1, rnd(i*5+k)*6.28])
+           : s.kind === 'shoal' ? Array.from({length:60}, (_, i) => [rnd(k*11+i)*2-1, rnd(k*19+i)*2-1, rnd(i+k)*6.28]) : null});
+  }
+}
+const snow = Array.from({length:150}, (_, i) => [rnd(i*3.1), rnd(i*7.7), .4 + rnd(i*1.3)*1.4]);
+
+// ---------------------------------------------------------------------------
+// Escenario: cielo, cordillera, plataforma de hielo, iceberg, banquisa, agua, fondo
+// ---------------------------------------------------------------------------
+function waterColor(d){
+  const st = [[0,[40,124,164]],[40,[16,80,122]],[150,[8,44,80]],[450,[5,26,48]],[1000,[4,16,32]],[1600,[3,11,24]]];
+  if (d <= 0) return st[0][1];
+  for (let i = 1; i < st.length; i++) if (d <= st[i][0]){ const [a, ca] = st[i-1], [b, cb] = st[i], t = (d - a) / (b - a); return ca.map((v, j) => Math.round(v + (cb[j] - v) * t)); }
+  return st[st.length - 1][1];
+}
+const rgb = c => `rgb(${c[0]},${c[1]},${c[2]})`;
+function poly(p, f){ cx.beginPath(); p.forEach((q, i) => i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1])); cx.closePath(); cx.fillStyle = f; cx.fill(); }
+function ell(x, y, rx, ry, rot, f){ cx.beginPath(); cx.ellipse(x, y, Math.abs(rx), Math.abs(ry), rot || 0, 0, 6.2832); cx.fillStyle = f; cx.fill(); }
+
+function drawSkyAndWater(t){
+  const yS = sy(0);
+  if (yS > 0){
+    const h = Math.min(yS, H);
+    const g = cx.createLinearGradient(0, 0, 0, yS);
+    g.addColorStop(0, '#7fb8de'); g.addColorStop(.75, '#cfe6f4'); g.addColorStop(1, '#f2f8fb');
+    cx.fillStyle = g; cx.fillRect(0, 0, W, h);
+    const sx = W * .78, sun = sy(-33);
+    const sg = cx.createRadialGradient(sx, sun, 0, sx, sun, H * .32);
+    sg.addColorStop(0, '#fffbe8'); sg.addColorStop(.1, 'rgba(255,243,196,.7)'); sg.addColorStop(1, 'rgba(255,243,196,0)');
+    cx.fillStyle = sg; cx.fillRect(0, 0, W, h);
+    // cordillera nevada lejana
+    cx.fillStyle = '#a9c6d9';
+    cx.beginPath(); cx.moveTo(0, yS);
+    for (let x = 0; x <= W + 20; x += W / 26) cx.lineTo(x, yS - (24 + 40 * Math.abs(Math.sin(x * .009 + 1.2)) + 22 * Math.abs(Math.sin(x * .031))) * U * 1.6);
+    cx.lineTo(W, yS); cx.fill();
+    cx.fillStyle = '#e4f0f7';
+    cx.beginPath(); cx.moveTo(0, yS);
+    for (let x = 0; x <= W + 20; x += W / 34) cx.lineTo(x, yS - (12 + 10 * Math.abs(Math.sin(x * .02 + .4))) * U * 1.6);
+    cx.lineTo(W, yS); cx.fill();
+  }
+  const top = Math.max(0, yS);
+  if (top < H){
+    const dBot = dSeg(camY() + H * .5);
+    const dA = Math.max(0, dSeg(camY() - H * .5 + top));
+    const g = cx.createLinearGradient(0, top, 0, H);
+    for (let i = 0; i <= 6; i++){ const f = i / 6; g.addColorStop(f, rgb(waterColor(dA + (dBot - dA) * f))); }
+    cx.fillStyle = g; cx.fillRect(0, top, W, H - top);
+    // rayos de sol por los canales abiertos entre témpanos
+    if (dA < 170){
+      cx.save(); cx.globalCompositeOperation = 'lighter';
+      for (const lx of [.225, .395, .52, .64, .76]){
+        const x = lx * W + Math.sin(t * .0003 + lx * 9) * W * .008, y2 = sy(150);
+        const rg = cx.createLinearGradient(0, yS, 0, y2);
+        rg.addColorStop(0, 'rgba(190,235,255,.05)'); rg.addColorStop(1, 'rgba(190,235,255,0)');
+        cx.fillStyle = rg;
+        for (const w of [W * .03, W * .018, W * .008]){ cx.beginPath(); cx.moveTo(x - w * .5, yS); cx.lineTo(x + w * .5, yS); cx.lineTo(x + w * 2.2, y2); cx.lineTo(x - w * .2, y2); cx.fill(); }
+      }
+      cx.restore();
+    }
+  }
+}
+
+// Témpanos: [centro, ancho (fracción de W), espesor bajo el agua (m), alto sobre el agua (m)]
+const FLOES = [[.12,.20,3.4,2.2],[.31,.15,3.2,1.8],[.455,.10,2.8,1.6],[.575,.12,3.0,2.0],[.70,.07,2.4,1.3]];
+function drawIce(t){
+  const yS = sy(0);
+  if (yS < -H || yS > H * 3.2) return;
+  const edge = d => W * (.05 + d / 62 * .11);
+  // costa rocosa sumergida
+  cx.fillStyle = '#1c262d';
+  cx.beginPath(); cx.moveTo(0, sy(-1)); cx.lineTo(W * .05, sy(0));
+  for (let d = 0; d <= 62; d += 3) cx.lineTo(edge(d) + Math.sin(d * .7) * W * .007, sy(d));
+  cx.lineTo(W * .17, sy(66)); cx.lineTo(W * .19, sy(90)); cx.lineTo(0, sy(95)); cx.closePath(); cx.fill();
+  cx.fillStyle = '#2a3740';
+  for (let d = 5; d < 62; d += 8) ell(edge(d) - W * .02, sy(d), W * .022, 6 * U + 2, .3, '#2a3740');
+  // frente de la plataforma de hielo, a la izquierda
+  const g = cx.createLinearGradient(0, sy(-15), 0, sy(0));
+  g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#b4d8ec');
+  poly([[0, sy(-15)], [W * .05, sy(-14.4)], [W * .058, sy(-6)], [W * .05, sy(0)], [0, sy(0)]], g);
+  cx.strokeStyle = '#9ec9e0'; cx.lineWidth = 1;
+  for (let i = 1; i < 4; i++){ cx.beginPath(); cx.moveTo(W * .013 * i, sy(-14.6)); cx.lineTo(W * .013 * i + 2, sy(0)); cx.stroke(); }
+  // iceberg tabular a la derecha: lo que se ve y lo que queda bajo el agua
+  const bx0 = W * .80, bx1 = W * 1.02;
+  const ug = cx.createLinearGradient(0, sy(0), 0, sy(135));
+  ug.addColorStop(0, 'rgba(160,220,242,.62)'); ug.addColorStop(.35, 'rgba(90,165,205,.38)'); ug.addColorStop(1, 'rgba(40,100,150,0)');
+  poly([[bx0, sy(0)], [bx1, sy(0)], [bx1, sy(135)], [W * .87, sy(118)], [W * .795, sy(70)], [W * .77, sy(22)]], ug);
+  const bg = cx.createLinearGradient(0, sy(-17), 0, sy(0));
+  bg.addColorStop(0, '#ffffff'); bg.addColorStop(1, '#c6e5f4');
+  poly([[bx0 + W * .012, sy(-16)], [bx1, sy(-17)], [bx1, sy(0)], [bx0, sy(0)]], bg);
+  cx.fillStyle = 'rgba(120,180,215,.45)'; cx.fillRect(bx0 + 2, sy(-4), bx1 - bx0, sy(0) - sy(-4));
+  // banquisa
+  for (const [fx, fw, th, hi] of FLOES){
+    const x0 = (fx - fw / 2) * W, x1 = (fx + fw / 2) * W;
+    const under = f => sy(th * (.8 + .2 * Math.sin(f * 9 + fx * 20)));
+    const ig = cx.createLinearGradient(0, sy(0), 0, sy(th));
+    ig.addColorStop(0, '#d9effa'); ig.addColorStop(.7, '#a6d3ea'); ig.addColorStop(1, '#8a7440');
+    cx.beginPath(); cx.moveTo(x0, sy(0));
+    for (let i = 0; i <= 12; i++){ const f = i / 12; cx.lineTo(x0 + (x1 - x0) * f, under(f)); }
+    cx.lineTo(x1, sy(0)); cx.closePath(); cx.fillStyle = ig; cx.fill();
+    // algas de hielo: franja parda en la cara inferior
+    cx.strokeStyle = 'rgba(118,92,42,.9)'; cx.lineWidth = 3 * U + 1.5;
+    cx.beginPath(); for (let i = 0; i <= 12; i++){ const f = i / 12; i ? cx.lineTo(x0 + (x1 - x0) * f, under(f)) : cx.moveTo(x0, under(0)); } cx.stroke();
+    // parte emergida con nieve
+    poly([[x0 + 3, sy(0)], [x0 + W * .008, sy(-hi)], [x1 - W * .01, sy(-hi * 1.04)], [x1 - 3, sy(0)]], '#ffffff');
+    cx.fillStyle = '#c4e2f1'; cx.fillRect(x0 + 4, sy(-hi * .4), x1 - x0 - 8, sy(0) - sy(-hi * .4));
+  }
+  // línea de la superficie
+  cx.strokeStyle = 'rgba(235,250,255,.9)'; cx.lineWidth = 2;
+  cx.beginPath(); for (let x = 0; x <= W; x += 8){ const y = yS + Math.sin(x * .03 + t * .002) * 1.4; x ? cx.lineTo(x, y) : cx.moveTo(x, y); } cx.stroke();
+}
+
+const slopeX = d => .46 + .1 * Math.sqrt(Math.min(1, Math.max(0, (d - 500) / 1000)));
+function drawFloor(){
+  const yF = sy(500);
+  if (yF > H + 60) return;
+  const g = cx.createLinearGradient(0, Math.max(yF - 20, -H), 0, Math.max(yF, 0) + H);
+  g.addColorStop(0, '#34414c'); g.addColorStop(1, '#1a232c');
+  cx.fillStyle = g;
+  cx.beginPath(); cx.moveTo(0, yF);
+  for (let x = 0; x <= W * .46; x += 12) cx.lineTo(x, yF + Math.sin(x * .05) * 3 + Math.sin(x * .013) * 5);
+  for (let d = 500; d <= 1700; d += 20) cx.lineTo(W * slopeX(d) + Math.sin(d * .05) * 8 * U + Math.sin(d * .013) * 14 * U, sy(d));
+  cx.lineTo(W, sy(1700)); cx.lineTo(0, sy(1700)); cx.closePath(); cx.fill();
+  // piedras que dejó el hielo al derretirse (dropstones)
+  for (let i = 0; i < 26; i++){ const x = rnd(i * 4.1) * W * .44, r = (3 + rnd(i * 2.3) * 9) * U * 1.4; cx.beginPath(); cx.ellipse(x, yF + 3 + rnd(i) * 5, r * 1.5, r, 0, Math.PI, 6.2832); cx.fillStyle = '#3a4650'; cx.fill(); }
+}
+
+function drawSnow(t){
+  const top = Math.max(0, sy(0) + 6);
+  if (top >= H) return;
+  cx.fillStyle = 'rgba(220,240,255,.5)';
+  const span = H * 1.3;
+  for (const [x, y, r] of snow){
+    const yy = ((y * span - (reduce ? 0 : t * .012 * r) - scrollY * .25) % span + span) % span - H * .15;
+    if (yy < top) continue;
+    cx.beginPath(); cx.arc(x * W + Math.sin(t * .0005 + y * 20) * 6, yy, r * U * 1.6 + .3, 0, 6.2832); cx.fill();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Ilustraciones: todas miran a la derecha, centradas en el origen, de largo L.
+// ---------------------------------------------------------------------------
+function body(L, h, back, belly, snout){
+  cx.beginPath();
+  cx.moveTo(L * .5, 0);
+  cx.bezierCurveTo(L * .45, -h * snout, L * .2, -h, -L * .05, -h * .95);
+  cx.bezierCurveTo(-L * .3, -h * .85, -L * .42, -h * .3, -L * .48, -h * .08);
+  cx.lineTo(-L * .48, h * .08);
+  cx.bezierCurveTo(-L * .42, h * .3, -L * .3, h * .85, -L * .05, h * .95);
+  cx.bezierCurveTo(L * .2, h, L * .45, h * snout, L * .5, 0);
+  cx.closePath();
+  const g = cx.createLinearGradient(0, -h, 0, h);
+  g.addColorStop(0, back); g.addColorStop(.5, back); g.addColorStop(.6, belly); g.addColorStop(1, belly);
+  cx.fillStyle = g; cx.fill();
+}
+function tail(L, c, flap){
+  cx.save(); cx.translate(-L * .47, 0); cx.rotate(flap * .5);
+  poly([[0, 0], [-L * .08, -L * .11], [-L * .14, -L * .1], [-L * .06, 0], [-L * .14, L * .1], [-L * .08, L * .11]], c);
+  cx.restore();
+}
+function seal(L, t, pose, back, belly, o){
+  const rest = pose === 'rest', f = Math.sin(t * .003) * .35;
+  cx.save(); if (rest) cx.scale(1, .8);
+  body(L, L * (o.nose ? .17 : .13), back, belly, .7);
+  if (o.spots) for (let i = 0; i < 18; i++) ell(L * (.32 - rnd(i * 3 + 1) * .7), -L * .02 - rnd(i * 7) * L * .08, L * (.012 + rnd(i) * .012), L * .008, rnd(i * 2) * 3, o.dark);
+  const hr = o.big ? .12 : .085;
+  ell(L * .42, -L * .01, L * hr, L * hr * .75, 0, back);
+  if (o.nose) ell(L * .53, L * .01, L * .05, L * .045, 0, o.dark);
+  if (o.ears) ell(L * .39, -L * .07, L * .01, L * .018, .3, o.dark);
+  ell(L * .47, -L * .035, L * .012, L * .01, 0, '#0b0d0f');
+  ell(L * .54, 0, L * .01, L * .008, 0, '#0b0d0f');
+  cx.save(); cx.translate(L * .2, L * .06); cx.rotate(rest ? .2 : .7 + f * .3); poly([[0, 0], [-L * (o.ears ? .2 : .13), L * .02], [-L * (o.ears ? .18 : .12), L * .06], [0, L * .03]], o.dark); cx.restore();
+  cx.save(); cx.translate(-L * .46, 0); cx.rotate(f); poly([[0, 0], [-L * .12, -L * .07], [-L * .1, 0], [-L * .12, L * .07]], o.dark); cx.restore();
+  cx.restore();
+}
+function peng(L, t, pose, back, belly, o){
+  const bill = o.ear ? '#d86a2a' : o.crest ? '#c4562a' : '#2a2a2a';
+  if (pose === 'stand'){
+    const h = L, w = L * (o.big ? .36 : .32);
+    cx.beginPath(); cx.moveTo(0, -h); cx.bezierCurveTo(w * .9, -h * .95, w * 1.05, -h * .35, w * .6, 0); cx.lineTo(-w * .6, 0); cx.bezierCurveTo(-w * 1.05, -h * .35, -w * .9, -h * .95, 0, -h); cx.fillStyle = back; cx.fill();
+    cx.beginPath(); cx.moveTo(w * .15, -h * .8); cx.bezierCurveTo(w * .75, -h * .7, w * .75, -h * .2, w * .35, -h * .02); cx.lineTo(-w * .1, -h * .02); cx.bezierCurveTo(w * .05, -h * .3, -w * .1, -h * .7, w * .15, -h * .8); cx.fillStyle = belly; cx.fill();
+    if (o.chest) ell(w * .32, -h * .72, w * .22, h * .07, .2, o.chest);
+    if (o.ear) ell(w * .16, -h * .86, w * .13, h * .05, .5, o.ear);
+    if (o.ring){ cx.strokeStyle = '#fff'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(w * .28, -h * .9, w * .07, 0, 6.28); cx.stroke(); }
+    poly([[w * .45, -h * .9], [w * .85, -h * .86], [w * .45, -h * .84]], bill);
+    poly([[-w * .5, -h * .62], [-w * .85, -h * .3], [-w * .55, -h * .32]], back);
+    ell(w * .05, 0, w * .3, h * .03, 0, '#e09050');
+    return;
+  }
+  const f = Math.sin(t * .008) * .5;
+  body(L, L * .2, back, belly, .5);
+  ell(L * .34, -L * .06, L * .12, L * .11, 0, back);
+  if (o.chest) ell(L * .25, L * .08, L * .12, L * .06, 0, o.chest);
+  if (o.ear) ell(L * .33, -L * .02, L * .07, L * .04, -.3, o.ear);
+  if (o.ring){ cx.strokeStyle = '#fff'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(L * .39, -L * .09, L * .025, 0, 6.28); cx.stroke(); }
+  if (o.white) ell(L * .37, -L * .03, L * .075, L * .055, 0, '#f6f6f4');
+  if (o.crest){ cx.strokeStyle = o.crest; cx.lineWidth = 2.4; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(L * .42, -L * .12); cx.quadraticCurveTo(L * .3, -L * .23, L * .1, -L * .2); cx.stroke(); }
+  ell(L * .4, -L * .09, L * .016, L * .016, 0, '#0a0a0a');
+  poly([[L * .44, -L * .08], [L * .62, -L * .05], [L * .45, -L * .02]], bill);
+  cx.save(); cx.translate(L * .1, 0); cx.rotate(.4 + f); poly([[0, -L * .02], [-L * .3, L * .06], [-L * .28, L * .1], [0, L * .04]], back); cx.restore();
+  ell(-L * .47, L * .02, L * .06, L * .025, .2, '#e09050');
+}
+function bird(L, t, o){
+  const flap = Math.sin(t * .002) * .06, span = o.short ? .85 : 1;
+  const wing = s => {
+    cx.save(); cx.scale(1, s * .55); cx.rotate(flap * s);
+    cx.beginPath(); cx.moveTo(L * .08, -L * .02); cx.bezierCurveTo(L * 0, -L * .25 * span, -L * .08, -L * .45 * span, -L * .12, -L * .62 * span);
+    cx.bezierCurveTo(-L * .18, -L * .5 * span, -L * .2, -L * .25 * span, -L * .12, -L * .02); cx.closePath(); cx.fillStyle = o.up; cx.fill();
+    cx.beginPath(); cx.moveTo(-L * .06, -L * .3 * span); cx.bezierCurveTo(-L * .09, -L * .42 * span, -L * .11, -L * .55 * span, -L * .12, -L * .62 * span);
+    cx.bezierCurveTo(-L * .15, -L * .52 * span, -L * .16, -L * .4 * span, -L * .15, -L * .3 * span); cx.closePath(); cx.fillStyle = o.tip; cx.fill();
+    if (o.panel) ell(-L * .1, -L * .33 * span, L * .03, L * .09, 0, o.panel);
+    cx.restore();
+  };
+  wing(1); wing(-1);
+  ell(-L * .02, 0, L * .2, L * .055, 0, o.body);
+  if (o.mantle) ell(-L * .02, 0, L * .13, L * .035, 0, o.mantle);
+  poly([[-L * .2, -L * .03], [-L * .32, 0], [-L * .2, L * .03]], o.head || o.body);
+  ell(L * .17, 0, L * .065, L * .048, 0, o.head || o.body);
+  if (o.brow) ell(L * .18, -L * .02, L * .035, L * .008, 0, '#22262b');
+  if (o.ring){ cx.strokeStyle = '#e9eef0'; cx.lineWidth = 1; cx.beginPath(); cx.arc(L * .19, -L * .01, L * .015, -1, 2); cx.stroke(); }
+  if (o.chin) ell(L * .2, L * .03, L * .012, L * .008, 0, '#ffffff');
+  poly([[L * .22, -L * .012], [L * .34, L * .004], [L * .22, L * .02]], o.bill);
+  if (o.stripe){ cx.strokeStyle = o.stripe; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(L * .22, -L * .012); cx.lineTo(L * .33, L * .002); cx.stroke(); }
+}
+function fish(L, back, belly, h, w){
+  cx.save(); cx.rotate(w * .2);
+  body(L, L * h, back, belly, .7);
+  cx.save(); cx.translate(-L * .46, 0); cx.rotate(w * 2); poly([[0, 0], [-L * .14, -L * .1], [-L * .1, 0], [-L * .14, L * .1]], back); cx.restore();
+  cx.restore();
+}
+const DRAW = {
+  huwh(L, t){
+    body(L, L * .12, '#2a3a4a', '#c9d3db', .45); tail(L, '#2a3a4a', Math.sin(t * .0015) * .4);
+    cx.strokeStyle = 'rgba(60,80,95,.55)'; cx.lineWidth = 1;
+    for (let i = 0; i < 6; i++){ cx.beginPath(); cx.moveTo(L * .42, L * .02 + i * L * .012); cx.lineTo(L * .05, L * .05 + i * L * .013); cx.stroke(); }
+    cx.save(); cx.translate(L * .18, L * .06); cx.rotate(-.5 + Math.sin(t * .001) * .08); poly([[0, -L * .02], [-L * .33, L * .01], [-L * .36, L * .035], [0, L * .025]], '#dfe6ea'); cx.restore();
+    for (let i = 0; i < 5; i++) ell(L * (.43 - i * .035), -L * (.035 + i * .012), L * .006, L * .006, 0, '#1c2934');
+    poly([[-L * .14, -L * .1], [-L * .2, -L * .135], [-L * .22, -L * .095]], '#2a3a4a');
+    ell(L * .33, L * .01, L * .008, L * .006, 0, '#0d1318');
+  },
+  mink(L, t){
+    body(L, L * .09, '#3b4652', '#dfe5ea', .35); tail(L, '#3b4652', Math.sin(t * .002) * .4);
+    poly([[L * .15, L * .04], [-L * .02, L * .12], [L * .03, L * .05]], '#3b4652');
+    ell(L * .07, L * .075, L * .025, L * .01, -.9, '#f1f4f6');
+    poly([[-L * .14, -L * .085], [-L * .21, -L * .13], [-L * .22, -L * .08]], '#3b4652');
+    ell(L * .37, 0, L * .006, L * .005, 0, '#0d1318');
+  },
+  orca(L, t){
+    body(L, L * .13, '#0c0f13', '#f2f4f5', .6); tail(L, '#0c0f13', Math.sin(t * .0025) * .4);
+    ell(L * .3, -L * .045, L * .06, L * .022, -.15, '#f2f4f5');
+    ell(-L * .05, -L * .1, L * .07, L * .02, 0, '#7d858c');
+    poly([[-L * .02, -L * .12], [-L * .05, -L * .34], [-L * .11, -L * .12]], '#0c0f13');
+    poly([[L * .18, L * .06], [L * .05, L * .17], [L * .1, L * .07]], '#0c0f13');
+  },
+  wese:(L, t, p) => seal(L, t, p, '#4b5663', '#8b97a3', {spots:true, dark:'#6f7b87'}),
+  cras:(L, t, p) => seal(L, t, p, '#b8ad9c', '#e3dccf', {dark:'#9d917f'}),
+  leop:(L, t, p) => seal(L, t, p, '#5b6670', '#c9ced3', {spots:true, big:true, dark:'#2a3137'}),
+  anfs:(L, t, p) => seal(L, t, p, '#5a4636', '#8a6f56', {ears:true, dark:'#3f3126'}),
+  soes:(L, t, p) => seal(L, t, p, '#6a5848', '#8f7a65', {nose:true, dark:'#4a3c30'}),
+  empe:(L, t, p) => peng(L, t, p, '#121820', '#ffffff', {ear:'#ffb84a', chest:'#ffe7a8', big:true}),
+  kipe:(L, t, p) => peng(L, t, p, '#151b22', '#ffffff', {ear:'#ff8a1f', chest:'#ffc37a', big:true}),
+  adpe:(L, t, p) => peng(L, t, p, '#0f1418', '#ffffff', {ring:true}),
+  mape:(L, t, p) => peng(L, t, p, '#10151a', '#ffffff', {crest:'#ffb11f'}),
+  rope:(L, t, p) => peng(L, t, p, '#1a2026', '#ffffff', {crest:'#ffc02e', white:true}),
+  waal:(L, t) => bird(L, t, {body:'#f4f4f2', up:'#efefec', tip:'#1f2328', bill:'#f3b8a7'}),
+  bbal:(L, t) => bird(L, t, {body:'#f6f6f4', up:'#2a2f35', tip:'#2a2f35', bill:'#ffb21f', brow:true}),
+  ghal:(L, t) => bird(L, t, {body:'#f3f3f1', up:'#2c3238', tip:'#2c3238', bill:'#2b2b2b', head:'#9aa4ad', stripe:'#ffd34a'}),
+  lmsa:(L, t) => bird(L, t, {body:'#9aa3a9', up:'#4a4f54', tip:'#2b2f33', bill:'#1d1f21', head:'#3c4247', mantle:'#c2cace', ring:true}),
+  dmsa:(L, t) => bird(L, t, {body:'#3b3530', up:'#2f2a26', tip:'#211d1a', bill:'#141414', head:'#2b2622', stripe:'#e8d08a'}),
+  anpe:(L, t) => bird(L, t, {body:'#f2efe8', up:'#5a4434', tip:'#5a4434', bill:'#222', head:'#5a4434', panel:'#f4f1ea', short:true}),
+  whcp:(L, t) => bird(L, t, {body:'#2a2420', up:'#241f1b', tip:'#1a1613', bill:'#d8d1a0', head:'#231e1a', chin:true, short:true}),
+  salp(L, t){
+    cx.save(); cx.globalAlpha = .6;
+    for (let i = 0; i < 9; i++){ const x = -L * .5 + i * L * .12, y = Math.sin(i * .8 + t * .0008) * L * .05; ell(x, y, L * .055, L * .035, 0, 'rgba(200,235,255,.35)'); ell(x + L * .01, y, L * .012, L * .01, 0, 'rgba(255,170,110,.9)'); }
+    cx.restore();
+  },
+  jell(L, t){
+    const p = Math.sin(t * .002) * .08;
+    cx.save(); cx.rotate(-Math.PI / 2);
+    cx.strokeStyle = 'rgba(200,120,95,.55)'; cx.lineWidth = 1.4;
+    for (let i = 0; i < 10; i++){ cx.beginPath(); cx.moveTo(-L * .05, -L * .18 + i * L * .04); for (let k = 1; k <= 12; k++) cx.lineTo(-L * .05 - k * L * .11, -L * .18 + i * L * .04 + Math.sin(k * .6 + t * .002 + i) * L * .04); cx.stroke(); }
+    cx.beginPath(); cx.ellipse(0, 0, L * (.16 + p * .4), L * (.28 - p * .3), 0, -Math.PI / 2, Math.PI / 2); cx.closePath();
+    const g = cx.createRadialGradient(L * .05, 0, 0, 0, 0, L * .3); g.addColorStop(0, 'rgba(225,145,110,.95)'); g.addColorStop(1, 'rgba(150,60,50,.75)'); cx.fillStyle = g; cx.fill();
+    cx.restore();
+  },
+  toot(L, t){
+    fish(L, '#4b4f4a', '#8d918a', .17, Math.sin(t * .002) * .08);
+    poly([[L * .05, -L * .15], [-L * .25, -L * .13], [-L * .2, -L * .08], [L * .05, -L * .1]], '#3c403b');
+    ell(L * .3, -L * .03, L * .03, L * .03, 0, '#c9d0c2'); ell(L * .31, -L * .03, L * .015, L * .015, 0, '#101211');
+  },
+  icef(L, t){
+    cx.save(); cx.globalAlpha = .88;
+    fish(L, '#cfd6d2', '#eef2ef', .12, Math.sin(t * .002) * .08);
+    poly([[L * .48, -L * .012], [L * .68, -L * .005], [L * .68, L * .02], [L * .48, L * .03]], '#dfe5e2');
+    poly([[L * .05, -L * .1], [-L * .05, -L * .3], [-L * .12, -L * .1]], 'rgba(30,30,30,.8)');
+    poly([[-L * .05, -L * .1], [-L * .38, -L * .16], [-L * .36, -L * .09]], 'rgba(60,60,60,.6)');
+    poly([[L * .15, L * .05], [-L * .05, L * .25], [-L * .02, L * .06]], 'rgba(40,40,40,.7)');
+    ell(L * .33, -L * .035, L * .035, L * .03, 0, '#e8eae4'); ell(L * .335, -L * .035, L * .018, L * .018, 0, '#101211');
+    cx.restore();
+  },
+  squi(L, t){
+    const w = Math.sin(t * .0015);
+    cx.save(); cx.scale(-1, 1);
+    const g = cx.createLinearGradient(0, -L * .1, 0, L * .1); g.addColorStop(0, '#8e2b2b'); g.addColorStop(1, '#c45a4a');
+    cx.beginPath(); cx.moveTo(-L * .55, 0); cx.bezierCurveTo(-L * .45, -L * .12, -L * .05, -L * .12, 0, -L * .08); cx.lineTo(0, L * .08); cx.bezierCurveTo(-L * .05, L * .12, -L * .45, L * .12, -L * .55, 0); cx.fillStyle = g; cx.fill();
+    poly([[-L * .5, 0], [-L * .62, -L * .12], [-L * .56, 0], [-L * .62, L * .12]], '#7d2424');
+    ell(L * .04, 0, L * .05, L * .07, 0, '#a63e36'); ell(L * .05, -L * .01, L * .04, L * .04, 0, '#e9e2c9'); ell(L * .055, -L * .01, L * .022, L * .022, 0, '#0a0a0a');
+    cx.strokeStyle = '#a2443a'; cx.lineCap = 'round';
+    for (let i = 0; i < 8; i++){ cx.lineWidth = L * (.018 - i * .0012); cx.beginPath(); cx.moveTo(L * .08, (i - 3.5) * L * .012); cx.bezierCurveTo(L * .25, (i - 3.5) * L * .03 + w * L * .03, L * .32, (i - 3.5) * L * .04, L * (.4 + (i % 3) * .04), (i - 3.5) * L * .05 + Math.sin(t * .002 + i) * L * .03); cx.stroke(); }
+    cx.restore();
+  },
+  spon(L){
+    const g = cx.createLinearGradient(-L * .3, 0, L * .3, 0); g.addColorStop(0, '#b9ae92'); g.addColorStop(.5, '#f3ecd8'); g.addColorStop(1, '#a3987d');
+    cx.beginPath(); cx.moveTo(-L * .07, 0); cx.bezierCurveTo(-L * .1, -L * .25, -L * .3, -L * .45, -L * .32, -L * .9); cx.quadraticCurveTo(0, -L * .8, L * .32, -L * .92);
+    cx.bezierCurveTo(L * .3, -L * .45, L * .1, -L * .25, L * .07, 0); cx.closePath(); cx.fillStyle = g; cx.fill();
+    ell(0, -L * .88, L * .31, L * .06, 0, '#5a5444');
+    cx.strokeStyle = 'rgba(255,255,255,.3)'; cx.lineWidth = 1;
+    for (let i = -3; i <= 3; i++){ cx.beginPath(); cx.moveTo(i * L * .02, -L * .02); cx.quadraticCurveTo(i * L * .07, -L * .5, i * L * .1, -L * .86); cx.stroke(); }
+    cx.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 14; i++) cx.fillRect((rnd(i) - .5) * L * .5, -L * (.3 + rnd(i * 3) * .55), 1.2, 1.2);
+  },
+  anem(L, t){
+    cx.strokeStyle = '#f3d9e4'; cx.lineCap = 'round';
+    for (let i = 0; i < 18; i++){ const a = -Math.PI * (.1 + .8 * i / 17), s = Math.sin(t * .0012 + i) * .12; cx.lineWidth = L * .05;
+      cx.beginPath(); cx.moveTo(Math.cos(a) * L * .2, -L * .42); cx.quadraticCurveTo(Math.cos(a + s) * L * .45, -L * .5 + Math.sin(a) * L * .25, Math.cos(a + s) * L * .55, -L * .45 + Math.sin(a + s) * L * .4); cx.stroke(); }
+    const g = cx.createLinearGradient(0, 0, 0, -L * .45); g.addColorStop(0, '#9c2b38'); g.addColorStop(1, '#d4566a');
+    cx.beginPath(); cx.moveTo(-L * .22, 0); cx.lineTo(-L * .25, -L * .42); cx.quadraticCurveTo(0, -L * .5, L * .25, -L * .42); cx.lineTo(L * .22, 0); cx.closePath(); cx.fillStyle = g; cx.fill();
+  },
+  macr(L, t){
+    const w = Math.sin(t * .002) * .15;
+    cx.beginPath(); cx.moveTo(L * .5, 0); cx.quadraticCurveTo(L * .4, -L * .14, L * .15, -L * .12); cx.quadraticCurveTo(-L * .2, -L * .06, -L * .5, w * L * .1);
+    cx.quadraticCurveTo(-L * .2, L * .03, L * .15, L * .1); cx.quadraticCurveTo(L * .4, L * .12, L * .5, 0); cx.fillStyle = '#7c7f86'; cx.fill();
+    poly([[L * .18, -L * .12], [L * .1, -L * .26], [L * .04, -L * .1]], '#5d6066');
+    ell(L * .36, -L * .03, L * .045, L * .045, 0, '#d9dde0'); ell(L * .37, -L * .03, L * .025, L * .025, 0, '#101214');
+    cx.strokeStyle = '#5d6066'; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(L * .38, L * .08); cx.lineTo(L * .4, L * .14); cx.stroke();
+  },
+  star(L){
+    cx.beginPath(); for (let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? L * .17 : L * .5; cx.lineTo(Math.cos(a) * r, Math.sin(a) * r * .45 - L * .08); } cx.closePath(); cx.fillStyle = '#e0532f'; cx.fill();
+    ell(0, -L * .08, L * .08, L * .035, 0, '#f08a5a');
+  },
+  urch(L){
+    cx.strokeStyle = '#6a5a7a'; cx.lineWidth = 1.2;
+    for (let i = 0; i < 22; i++){ const a = Math.PI + i / 21 * Math.PI; cx.beginPath(); cx.moveTo(0, -L * .3); cx.lineTo(Math.cos(a) * L * .8, -L * .3 + Math.sin(a) * L * .8); cx.stroke(); }
+    ell(0, -L * .3, L * .5, L * .35, 0, '#7b6a5a'); ell(-L * .12, -L * .42, L * .18, L * .08, 0, 'rgba(255,255,255,.18)');
+  },
+  spid(L){
+    cx.strokeStyle = '#c4553a'; cx.lineWidth = 2; cx.lineCap = 'round';
+    for (let i = 0; i < 8; i++){ const s = i < 4 ? -1 : 1, k = i % 4, a = (.25 + k * .28) * s; cx.beginPath(); cx.moveTo(0, -L * .18); cx.quadraticCurveTo(Math.sin(a) * L * .55, -L * (.55 - k * .05), Math.sin(a) * L * (.65 + k * .06), 0); cx.stroke(); }
+    ell(0, -L * .18, L * .05, L * .12, 0, '#b4462f');
+  },
+  scal(L){
+    cx.beginPath(); cx.moveTo(0, 0); cx.arc(0, 0, L * .5, Math.PI * 1.1, Math.PI * 1.9); cx.closePath(); cx.fillStyle = '#e9e1cf'; cx.fill();
+    cx.strokeStyle = 'rgba(150,120,90,.6)'; cx.lineWidth = 1;
+    for (let i = 0; i < 7; i++){ const a = Math.PI * (1.15 + i * .11); cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(Math.cos(a) * L * .5, Math.sin(a) * L * .5); cx.stroke(); }
+  },
+  hima(L, t){
+    for (let i = 0; i < 3; i++){
+      const s = Math.sin(t * .0007 + i) * L * .08;
+      cx.beginPath(); cx.moveTo(i * 4, 0);
+      cx.bezierCurveTo(L * .12 + s + i * 6, -L * .35, -L * .1 + s, -L * .7, L * .06 + s * 1.5 + i * 5, -L * (1 - i * .12));
+      cx.lineTo(L * .16 + s * 1.5 + i * 5, -L * (.98 - i * .12));
+      cx.bezierCurveTo(L * .02 + s, -L * .68, L * .22 + s + i * 6, -L * .33, L * .06 + i * 4, 0);
+      cx.closePath(); cx.fillStyle = ['#5b4521', '#6c5428', '#4d3a1c'][i]; cx.fill();
+    }
+  },
+  desm(L, t){
+    cx.strokeStyle = '#6b4e22'; cx.lineCap = 'round';
+    const br = (x, y, a, len, w, dp) => { if (dp > 4 || len < 2) return; const s = Math.sin(t * .0008 + dp) * .08, x2 = x + Math.cos(a + s) * len, y2 = y + Math.sin(a + s) * len;
+      cx.lineWidth = w; cx.beginPath(); cx.moveTo(x, y); cx.lineTo(x2, y2); cx.stroke(); br(x2, y2, a - .45, len * .7, w * .7, dp + 1); br(x2, y2, a + .4, len * .68, w * .7, dp + 1); };
+    br(0, 0, -Math.PI / 2, L * .36, 4, 0);
+  },
+};
+
+function drawSwarm(it, x, y, L, t){
+  const R = L * 7;
+  for (const p of it.parts){
+    if (p[0] * p[0] + p[1] * p[1] > 1) continue;
+    const a = p[2] + (reduce ? 0 : t * .0004);
+    const px = x + p[0] * R + Math.cos(a) * R * .15, py = y + p[1] * R * .45 + Math.sin(a * 1.3) * R * .08;
+    cx.save(); cx.translate(px, py); cx.rotate(a * .3 + (it.dir > 0 ? 0 : Math.PI));
+    cx.beginPath(); cx.moveTo(L * .5, 0); cx.quadraticCurveTo(L * .1, -L * .26, -L * .45, -L * .04); cx.lineTo(-L * .55, L * .08); cx.quadraticCurveTo(L * .05, L * .02, L * .5, 0);
+    cx.fillStyle = 'rgba(244,120,80,.85)'; cx.fill();
+    cx.strokeStyle = 'rgba(244,140,100,.6)'; cx.lineWidth = .6; cx.beginPath(); cx.moveTo(L * .5, 0); cx.lineTo(L * .95, -L * .18); cx.stroke();
+    cx.fillStyle = 'rgba(20,6,0,.9)'; cx.fillRect(L * .32, -L * .1, L * .1, L * .1);
+    cx.restore();
+  }
+}
+function limc(L, a){
+  const f = Math.sin(a * 6) * .5;
+  ell(0, 0, L * .26, L * .3, 0, 'rgba(230,220,200,.85)'); ell(L * .05, -L * .05, L * .1, L * .12, 0, 'rgba(120,90,70,.7)');
+  for (const k of [-1, 1]){ cx.save(); cx.rotate(k * (.9 + f)); ell(0, -L * .45, L * .14, L * .3, 0, 'rgba(200,215,230,.55)'); cx.restore(); }
+}
+function lant(L, a){
+  fish(L, '#2b3442', '#566273', .16, Math.sin(a * 3) * .3);
+  ell(L * .33, -L * .02, L * .05, L * .05, 0, '#c9d6e0');
+  cx.save(); cx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 6; i++){ const px = L * (.25 - i * .1), py = L * .05; ell(px, py, L * .05, L * .05, 0, 'rgba(90,220,255,.35)'); ell(px, py, L * .02, L * .02, 0, 'rgba(170,245,255,.95)'); }
+  cx.restore();
+}
+function drawShoal(it, x, y, L, t){
+  const R = L * 4;
+  for (const p of it.parts){
+    const a = p[2] + (reduce ? 0 : t * .0006);
+    cx.save(); cx.translate(x + (p[0] * R + Math.sin(a) * L * .3) * it.dir, y + p[1] * R * .35 + Math.cos(a * 1.4) * L * .2);
+    if (it.dir < 0) cx.scale(-1, 1);
+    if (it.s.look === 'limc') limc(L, a);
+    else if (it.s.look === 'lant') lant(L, a);
+    else fish(L, '#9fb4c2', '#e8f0f4', .11, Math.sin(a * 3) * .4);
+    cx.restore();
+  }
+}
+
+let hits = [];
+function frame(now){
+  const t = reduce ? 0 : now;
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx.filter = 'none';
+  drawSkyAndWater(t);
+  drawFloor();
+  drawIce(t);
+  drawSnow(t);
+  hits = [];
+  for (const it of things){
+    const s = it.s, L = s.size * U * 1.6 * (s.kind === 'bird' ? .72 : 1), y0 = sy(it.d);
+    const reach = (s.kind === 'krill' ? L * 8 : L) + 60;
+    if (y0 < -reach || y0 > H + reach) continue;
+    if (s.kind === 'icealgae'){ hits.push({x:it.x0 * W, y:y0, r:W * .06, s}); continue; }
+    let x = it.x0 * W;
+    if (!it.still && !reduce){ const x0 = it.d > 500 ? W * slopeX(it.d) + L * .55 + 20 : -W * .2, span = W * 1.2 - x0; x = x0 + ((it.x0 * W - x0 + it.dir * t * it.sp * U * 1.6 + it.ph * 120) % span + span) % span; }
+    const y = y0 + (it.still ? 0 : Math.sin(t * .001 + it.ph) * 6 * U) - (it.pose === 'rest' ? L * .1 : 0);
+    const dark = Math.min(.42, Math.max(0, (it.d - 40) / 1000));
+    cx.filter = dark > 0 ? `brightness(${(1 - dark).toFixed(2)})` : 'none';
+    if (s.kind === 'krill'){ drawSwarm(it, x, y, L, t); hits.push({x, y, r:L * 7, s}); continue; }
+    if (s.kind === 'shoal'){ drawShoal(it, x, y, L, t); hits.push({x, y, r:L * 4, s}); continue; }
+    cx.save(); cx.translate(x, y);
+    if (it.dir < 0) cx.scale(-1, 1);
+    if (!it.still) cx.rotate(Math.sin(t * .0009 + it.ph) * (s.kind === 'bird' ? .06 : .05) + (s.kind === 'peng' && it.d > 20 ? .15 : 0));
+    DRAW[s.look](L, t + it.ph * 1000, it.pose);
+    cx.restore();
+    const up = it.pose === 'stand' || ['sponge', 'algae', 'spider', 'urchin', 'star'].includes(s.kind);
+    hits.push({x, y: up ? y - L * .45 : y, r: Math.max(s.kind === 'bird' ? L * .4 : L * .45, 22), s});
+  }
+  cx.filter = 'none';
+  const d = currentDepth();
+  if (d > 400){
+    const a = Math.min(.38, (d - 400) / 1400);
+    const g = cx.createRadialGradient(W * .5, H * .5, H * .12, W * .5, H * .5, Math.max(W, H) * .7);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,3,8,${a})`);
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---------------------------------------------------------------------------
+// Interfaz
+// ---------------------------------------------------------------------------
+let lastHere = '';
+function refreshHere(force){
+  const d = currentDepth();
+  $('depth').textContent = d < 0.5 ? 'Superficie' : Math.round(d).toLocaleString('es') + ' m';
+  $('zone').textContent = (ZONES.find(z => d >= z[0] && d < z[1]) || ZONES[0])[2];
+  $('gauge').classList.toggle('sky', sy(0) > H * .5);
+  $('intro').style.opacity = Math.max(0, 1 - scrollY / (H * .3));
+  const vis = [];
+  for (const it of things){ const y = sy(it.d); if (y > H * .06 && y < H * .94 && !vis.includes(it.s)) vis.push(it.s); }
+  const key = vis.map(s => s.sci).join('|');
+  if (key === lastHere && !force) return;
+  lastHere = key;
+  const box = $('here'); box.textContent = '';
+  for (const s of vis.slice(0, 8)) box.append(chip(s));
+}
+function dot(s){ const m = s.code && meta(s.code); if (!m) return null; const e = document.createElement('span'); e.className = 'dot'; e.style.background = m.color; return e; }
+function chip(s){
+  const b = document.createElement('button'); b.type = 'button';
+  const d = dot(s); if (d) b.append(d);
+  b.append(document.createTextNode(s.es));
+  b.addEventListener('click', () => openCard(s));
+  return b;
+}
+function openCard(s){
+  const c = $('card');
+  $('cardTitle').textContent = s.es;
+  c.querySelector('.sci').textContent = s.sci;
+  const g = c.querySelector('.guild'); g.textContent = '';
+  const box = c.querySelector('.mapbox'); box.textContent = '';
+  if (s.code){
+    const m = meta(s.code), d = dot(s);
+    if (d) g.append(d);
+    g.append(document.createTextNode((m ? m.guild_label_es + ' · ' : '') + 'en el mapa de O.L.E.A.'));
+    const n = mapDoc?.counts?.by_species?.[s.code];
+    if (n){ const p = document.createElement('p'); p.textContent = `El mapa muestra ${n.toLocaleString('es')} recorridos de esta especie, registrados con marcas de seguimiento.`; box.append(p); }
+    const a = document.createElement('a'); a.className = 'map'; a.href = '../observatory'; a.textContent = 'Ver sus recorridos en el mapa';
+    const how = document.createElement('p'); how.className = 'how';
+    how.textContent = `En el mapa, activa «Corredores de fluidos multiespecie» y en «Especie / gremio» elige ${s.es}.`;
+    box.append(a, how);
+  } else {
+    g.append(document.createTextNode('Especie antártica que no está entre las que sigue el mapa.'));
+  }
+  c.querySelector('.note').textContent = s.note;
+  c.classList.add('on');
+  c.querySelector('.x').focus({preventScroll:true});
+}
+function buildList(){
+  for (const [id, arr] of [['listMap', SP.filter(s => s.code)], ['listOther', SP.filter(s => !s.code)]]){
+    const ul = $(id); ul.textContent = '';
+    for (const s of arr){
+      const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
+      const n = document.createElement('span'); n.className = 'n';
+      const d = dot(s); if (d) n.append(d);
+      n.append(document.createTextNode(s.es));
+      const sc = document.createElement('span'); sc.className = 's'; sc.textContent = s.sci;
+      const dd = document.createElement('span'); dd.className = 'd';
+      const deps = s.at.map(a => a[1]), lo = Math.min(...deps), hi = Math.max(...deps);
+      dd.textContent = hi < 0 ? 'Sobre el agua' : lo < 0 ? 'Sobre el hielo y bajo el agua' : `En la escena: ${Math.round(lo)}${hi > lo ? '–' + Math.round(hi) : ''} m`;
+      b.append(n, sc, dd); b.addEventListener('click', () => openCard(s));
+      li.append(b); ul.append(li);
+    }
+  }
+}
+$('card').querySelector('.x').addEventListener('click', () => $('card').classList.remove('on'));
+addEventListener('keydown', e => { if (e.key === 'Escape') $('card').classList.remove('on'); });
+cv.addEventListener('click', e => {
+  let best = null, bd = 1e9;
+  for (const h of hits){ const d = Math.hypot(e.clientX - h.x, e.clientY - h.y); if (d < h.r && d < bd){ bd = d; best = h; } }
+  if (best) openCard(best.s); else $('card').classList.remove('on');
+});
+cv.addEventListener('mousemove', e => { cv.style.cursor = hits.some(h => Math.hypot(e.clientX - h.x, e.clientY - h.y) < h.r) ? 'pointer' : 'default'; });
+
+addEventListener('resize', () => { resize(); refreshHere(true); });
+addEventListener('scroll', () => refreshHere(false), {passive:true});
+resize(); seed(); buildList(); refreshHere(true);
+requestAnimationFrame(frame);
+loadMap();
+}
+</script>
+</body>
+</html>

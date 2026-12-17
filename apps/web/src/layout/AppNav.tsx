@@ -53,6 +53,14 @@ export default function AppNav({ online }: { online: boolean }): ReactNode {
       <nav className="flex-1 py-2">
         {MODULES.map((m) => <NavItem key={m.to} {...m} />)}
         <a
+          href={`${import.meta.env.BASE_URL}inmersion/`}
+          className="block px-4 py-2.5 text-sm border-l-2 border-transparent transition-colors"
+          style={{ color: 'var(--text-primary)' }}
+          title="Descenso ilustrado bajo el hielo antártico, con las especies del mapa"
+        >
+          Bajo el hielo antártico
+        </a>
+        <a
           href="https://github.com/juanshuertas/world-oceans-day-colombia-2027"
           target="_blank"
           rel="noopener noreferrer"
