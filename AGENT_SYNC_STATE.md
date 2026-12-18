@@ -6,6 +6,22 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 
 ## Rama activa
 
+- `mejora-radar-inn` desde `origin/main` en `f3353bae`. Último cambio de código `32baa0c9`. Licencia MIT conservada.
+- Livingston, comprobación previa detenida. Se estudia presencia observada de buques. No mide daño ambiental.
+  Los metadatos de Sentinel-1 dan 103 y 109 escenas únicas en 22 bloques UTC por verano y ninguna IW VV+VH.
+  La cobertura de los productos vigentes sigue indeterminada. No abrir la reserva ni calcular tráfico.
+  Faltan las huellas útiles de GFW y evidencia de recepción AIS. Ver [método y fuentes](research/livingston/README.md).
+- Ejecución `20261217T213008063802Z`. SHA-256 de `estudio.json` `65a71f14a347b3ae2d93bcebd410d0ebc664049be0e4397a63dff0f8dd226937`.
+  SHA-256 de `diagnostico.json` `31863261c343d01b4e7494ce88bab54af9d8ec78994d1587f037af0b03782fdb` en dos descargas.
+  [Manifiesto de las cuatro consultas](research/livingston/fuentes.json). Sin cambios en datos públicos.
+- Pasaron cinco pruebas de Livingston, recuento independiente en Rust, validación CFF 1.2.0,
+  42 productos científicos, 74 pruebas de backend en tres ejecuciones con las dependencias opcionales,
+  motor, build web y nueve capas polares con hashes en Edge. Quantarctica falla en la copia limpia por `coastline`.
+  Se verificaron 18 activos en un directorio temporal con los 16 archivos faltantes de Pages.
+  [Protocolo de uso](evidencias/uso_documentado/protocolo.md) preparado. Sin pruebas externas ni ingresos acreditados.
+
+## Contexto de ramas anteriores
+
 - Rama de trabajo: `feat/olea-visual-review` (desde `72d63a78`, el último commit del PR #78, con `main` @ `0d3f592d`).
   `feat/telemetry-anomaly-lstm` ya se fusionó con el PR #77: no agregar más trabajo ahí.
 - Producción: https://juanshuertas.github.io/antarctic-maritime-observation-hub/olea/observatory/?z=1.63&c=-74.992%2C29.709
@@ -371,3 +387,5 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 - [Claude Code | 2026-12-13 UTC | claude/project-thread-az0oac | .github/workflows/ocean-forecasts.yml, scripts/{run_ocean_forecasts,build_spilhaus_currents}.py, services/backend/app/ocean/spilhaus_currents.py, services/backend/tests/test_spilhaus_currents.py, services/backend/requirements-ocean.txt, apps/web/src/lib/ocean-current-field.ts, apps/web/src/components/OneOceanCanvas.tsx, docs/OLEA_PRONOSTICO_OCEANICO_ML.md, AGENT_SYNC_STATE.md | fusionar el PR; lanzar ocean-forecasts.yml con jobs=currents y comprobar en Pages data-current-field-source="live".] Base main 555fdd70. Verificados validate_public_data (41 productos), pytest en 3.11 (68 ok / 2 skip) y en 3.12 con pyproj 3.8 (test_spilhaus_currents 5 ok + test_ocean), build web, test:engine, check-polar-heatmaps local (9 capas + hashes) y en Chromium: sin copia diaria usa science (4.865 muestras), con copia diaria usa live, con bin_sha256 distinto vuelve a science. Quantarctica --check conserva el fallo previo de la costa ausente. Ningún archivo de apps/web/public/data/ cambió; manifiesto SHA-256 2bda51b830a4cc8aad794d49b4d49d09f7c657592c1d5d9f7313362bbb18ea9f.
 
 - [Codex | 2026-12-13 20:24 UTC | feat/olea-visual-review | AGENT_SYNC_STATE.md | comprobar la integración del PR #79 en GitHub.] Integrado main 0d3f592d sobre 3c89912f. Conservados ambos historiales. Cinco pruebas de cobertura e integridad visual aprobadas y git diff --check limpio.
+
+- [Codex | 2026-12-17 21:39 UTC | mejora-radar-inn | research/livingston/, evidencias/, README.md, CITATION.cff, .github/workflows/ci.yml, .gitignore, .gitattributes, AGENT_SYNC_STATE.md | Comprobar huellas útiles de GFW y recepción AIS antes de elegir si se amplía el polígono o se estudian los vacíos de observación.]
