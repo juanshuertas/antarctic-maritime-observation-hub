@@ -1,10 +1,28 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { Play, Pause, RotateCcw, RotateCw, Radio, ChevronDown, ChevronUp, Clock } from 'lucide-react';
 import { SpatialCameraStore, type SpatialCameraState } from '../lib/spatial-camera-store';
+
+import { getTrafficSnapshot, subscribeTraffic } from '../lib/observatory-traffic';
+import { describeAis, describeOrbits } from '../lib/pythia-analyst';
 
 export default function OsirisTimeline4D() {
   const [cameraState, setCameraState] = useState<SpatialCameraState>(() => SpatialCameraStore.getState());
   const [isCollapsed, setIsCollapsed] = useState(true);
+
+  const traffic = useSyncExternalStore(subscribeTraffic, getTrafficSnapshot);
+  const [feedClock, setFeedClock] = useState(Date.now);
+  const ais = describeAis(traffic.vessels, feedClock);
+  const orbitDetail = (traffic.satellites.count ?? 0) > 0 ? traffic.satellites.detail : undefined;
+
+  useEffect(() => {
+    if (isCollapsed) return;
+    const now = Date.now();
+    setFeedClock(now);
+    const { expiresAt } = describeAis(traffic.vessels, now);
+    if (expiresAt === undefined) return;
+    const timer = window.setTimeout(() => setFeedClock(Date.now()), Math.max(0, expiresAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [isCollapsed, traffic.vessels]);
 
   useEffect(() => {
     return SpatialCameraStore.subscribe((state) => {
@@ -154,6 +172,31 @@ export default function OsirisTimeline4D() {
               <ChevronDown className="w-4 h-4" />
             </button>
           </div>
+
+          {/* Separate source time from the playback clock. */}
+          <details className="rounded-md border border-white/10 bg-black/25 px-2.5 py-1.5 text-[11px] text-slate-200">
+            <summary className="cursor-pointer font-semibold text-cyan-200">Fuente y fecha de los datos</summary>
+            <dl className="mt-2 grid max-h-[26vh] gap-2 overflow-y-auto pr-2 md:grid-cols-3">
+              <div>
+                <dt className="font-semibold text-white">Buques · observación AIS</dt>
+                <dd className="mt-0.5">Open Waters AIS · {ais.message}.</dd>
+                {ais.observedAt && (
+                  <dd>Último informe: <time dateTime={ais.observedAt}>{ais.observedAt.slice(0, 10)} {ais.observedAt.slice(11, 19)} UTC</time></dd>
+                )}
+                <dd>Sin señal no significa sin tráfico. Cobertura conjunta AIS–radar aún sin verificar.</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-white">Satélites · posición calculada</dt>
+                <dd className="mt-0.5">{orbitDetail ?? describeOrbits(traffic.satellites)}.</dd>
+                <dd>Una órbita calculada no confirma una captura de radar ni su cobertura.</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-white">Corrientes · media anual</dt>
+                <dd className="mt-0.5">La capa de partículas usa la climatología de derivadores NOAA GDP vía NatGeo MapMaker, con una aproximación ilustrativa donde faltan datos. No corresponde a la hora del mapa.</dd>
+                <dd>En One Ocean, la leyenda indica la fuente y la hora de validez del modelo que se está mostrando.</dd>
+              </div>
+            </dl>
+          </details>
 
           {/* Scrubber Slider Row */}
           <div className="flex flex-col gap-1 px-1">
