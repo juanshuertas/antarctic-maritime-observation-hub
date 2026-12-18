@@ -103,6 +103,11 @@ function ibcsoSampler(grid: Grid) {
   };
 }
 
+/** Muestreador IBCSO v2 (metros, SHA-256 verificado) para otros visores, como el visor 3D de OLEA. */
+export async function loadIbcsoElevation() {
+  return ibcsoSampler(await loadGrid('polar_twin_ibcso_surface'));
+}
+
 /** Nearest BedMachine column for a WGS84 position (EPSG:3031, standard parallel 71° S). */
 function bedmachineSampler(grid: Grid) {
   const { x0_m, y0_m, dx_m, dy_m } = grid.meta.grid as Record<string, number>;
