@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from simulacion import TOKEN_PRUEBA, Simulacion  # noqa: E402
 
 CARPETA = Path(__file__).resolve().parents[1]
-ESTUDIO = CARPETA.parent / "estudio.json"
+ESTUDIO = next(p for p in (CARPETA.parent / "estudio.json", CARPETA / "estudio.json") if p.exists())
 
 
 def celdas_de_codigo():
