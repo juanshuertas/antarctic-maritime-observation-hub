@@ -3,6 +3,7 @@
 //! `rustc --edition=2021 -O scripts/olea_colab_build.rs -o olea-colab`
 //! `./olea-colab build TEMPLATE ASSETS_JSON DESTINO_HTML`
 //! `./olea-colab verify ARCHIVO_HTML`
+//! `./olea-colab verify-noaa ARCHIVO_GFS [LONGITUD LATITUD]`
 //! `./olea-colab currents SMOC_BIN SEMILLAS_TSV DESTINO_TSV`
 //! `./olea-colab orbits ARCHIVO_SGP4 DESTINO_GEOJSON`
 //! `rustc --edition=2021 --test scripts/olea_colab_build.rs -o olea-colab-test`
@@ -108,10 +109,16 @@ fn run() -> io::Result<()> {
         [mode, archive, output] if mode == OsStr::new("orbits") => {
             orbit_archive::run(Path::new(archive), Path::new(output))?;
         }
+        [mode, path] if mode == OsStr::new("verify-noaa") => {
+            noaa_audit::run(Path::new(path), None)?;
+        }
+        [mode, path, lon, lat] if mode == OsStr::new("verify-noaa") => {
+            noaa_audit::run(Path::new(path), Some(noaa_audit::parse_point(lon, lat)?))?;
+        }
         _ => {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
-                "uso: olea-colab build TEMPLATE ASSETS_JSON DESTINO_HTML | olea-colab verify ARCHIVO_HTML | olea-colab currents SMOC_BIN SEMILLAS_TSV DESTINO_TSV | olea-colab orbits ARCHIVO_SGP4 DESTINO_GEOJSON",
+                "uso: olea-colab build TEMPLATE ASSETS_JSON DESTINO_HTML | olea-colab verify ARCHIVO_HTML | olea-colab verify-noaa ARCHIVO_GFS [LONGITUD LATITUD] | olea-colab currents SMOC_BIN SEMILLAS_TSV DESTINO_TSV | olea-colab orbits ARCHIVO_SGP4 DESTINO_GEOJSON",
             ));
         }
     }
@@ -484,23 +491,23 @@ mod orbit_archive {
     type Pair = [f64; 2];
 
     #[derive(Debug)]
-    enum Json<'a> {
-        Text(&'a str), Number(f64), Array(Vec<Json<'a>>), Object(Vec<(&'a str, Json<'a>)>), Literal,
+    pub(super) enum Json<'a> {
+        Text(&'a str), Number(f64), Array(Vec<Json<'a>>), Object(Vec<(&'a str, Json<'a>)>), Null, Literal,
     }
     impl<'a> Json<'a> {
-        fn array(&self) -> io::Result<&[Self]> {
+        pub(super) fn array(&self) -> io::Result<&[Self]> {
             if let Self::Array(v) = self { Ok(v) } else { Err(invalid("se esperaba una lista")) }
         }
-        fn field(&self, key: &str) -> io::Result<&Self> {
+        pub(super) fn field(&self, key: &str) -> io::Result<&Self> {
             if let Self::Object(v) = self {
                 if let Some((_, x)) = v.iter().find(|(k, _)| *k == key) { return Ok(x); }
             }
-            Err(invalid(format!("campo orbital ausente: {key}")))
+            Err(invalid(format!("campo JSON ausente: {key}")))
         }
-        fn number(&self) -> io::Result<f64> {
+        pub(super) fn number(&self) -> io::Result<f64> {
             if let Self::Number(x) = self { Ok(*x) } else { Err(invalid("se esperaba un número")) }
         }
-        fn text(&self) -> io::Result<&'a str> {
+        pub(super) fn text(&self) -> io::Result<&'a str> {
             if let Self::Text(x) = self { Ok(x) } else { Err(invalid("se esperaba texto")) }
         }
     }
@@ -580,13 +587,23 @@ mod orbit_archive {
                     for token in ["true", "false", "null"] {
                         if self.s[self.i..].starts_with(token) {
                             self.i += token.len();
-                            return Ok(Json::Literal);
+                            return Ok(if token == "null" { Json::Null } else { Json::Literal });
                         }
                     }
-                    Err(invalid("valor JSON orbital inesperado"))
+                    Err(invalid("valor JSON inesperado"))
                 }
             }
         }
+    }
+
+    pub(super) fn parse(s: &str) -> io::Result<Json<'_>> {
+        let mut parser = Parser { s, i: 0 };
+        let result = parser.value(0)?;
+        parser.ws();
+        if parser.i != s.len() {
+            return Err(invalid("contenido adicional después del objeto JSON"));
+        }
+        Ok(result)
     }
 
     fn seconds(t: &str) -> io::Result<u32> {
@@ -637,10 +654,8 @@ mod orbit_archive {
     fn convert(source: &[u8]) -> io::Result<(String, usize)> {
         if sha256(source) != SOURCE_SHA { return Err(invalid("archivo SGP4 no coincide con la huella fijada")); }
         let s = std::str::from_utf8(source).map_err(|_| invalid("archivo orbital no UTF-8"))?;
-        let mut parser = Parser { s, i: 0 };
-        let root = parser.value(0)?;
-        parser.ws();
-        if parser.i != s.len() || root.field("schema")?.text()? != "olea-orbital-output-1"
+        let root = parse(s)?;
+        if root.field("schema")?.text()? != "olea-orbital-output-1"
             || root.field("start_utc")?.text()? != START_UTC || root.field("stop_utc")?.text()? != STOP_UTC
             || root.field("step_seconds")?.number()? != 30.0 || root.field("edge")?.number()? != -48.0 {
             return Err(invalid("esquema, periodo o alcance orbital inesperado"));
@@ -711,6 +726,164 @@ mod orbit_archive {
             assert_eq!(seconds("2026-12-18T06:00:00Z").unwrap(), 21_600);
             assert!(seconds("2026-12-18T05:59:59Z").is_err());
             assert!(seconds("2026-12-18T11:60:00Z").is_err());
+        }
+    }
+}
+
+/// Audita exactamente el campo usado por el observatorio: análisis NOAA, no pronóstico en vivo.
+mod noaa_audit {
+    use super::{invalid, orbit_archive::{parse, Json}, read_exact_size, verify_bytes};
+    use std::{ffi::OsStr, io, path::Path};
+
+    const SHA: &str = "cb6b4c5db7be84e7611e6d0338aa3d79df6ef6d9df1ea9bf0864151ccd454b41";
+    const BYTES: usize = 262_491;
+    const TIME: &str = "2026-12-18T12:00:00Z";
+    const SOURCE_INDEX: &str = "https://noaa-gfs-bdp-pds.s3.amazonaws.com/gfs.20261218/12/atmos/gfs.t12z.pgrb2.1p00.f000.idx";
+    const W: usize = 360;
+    const H: usize = 40;
+    const SOUTH_AXIS: f64 = -89.0;
+    const VISIBLE_SOUTH: f64 = -88.0;
+    const VISIBLE_NORTH: f64 = -60.0;
+    type Band = Vec<Option<f64>>;
+
+    struct Grid { u: Band, v: Band, p: Band }
+    #[derive(Debug, PartialEq)]
+    struct Sample { u: f64, v: f64, mslp_hpa: Option<f64> }
+
+    fn axis(obj: &Json<'_>, n: usize, start: f64) -> io::Result<()> {
+        let a = obj.array()?;
+        if a.len() != n || a.iter().enumerate().any(|(i, v)| v.number().ok() != Some(start + i as f64)) {
+            return Err(invalid("eje NOAA GFS no coincide con el recorte de 1°"));
+        }
+        Ok(())
+    }
+
+    fn band(field: &Json<'_>, n: usize, label: &str, low: f64, high: f64) -> io::Result<Band> {
+        let a = field.array()?;
+        if a.len() != n {
+            return Err(invalid(format!("{label}: se requerían {n} celdas")));
+        }
+        a.iter().map(|x| match x {
+            Json::Null => Ok(None),
+            Json::Number(v) if (low..=high).contains(v) => Ok(Some(*v)),
+            _ => Err(invalid(format!("{label}: valor no numérico o fuera de límites de coherencia"))),
+        }).collect()
+    }
+
+    fn load(bytes: &[u8]) -> io::Result<Grid> {
+        verify_bytes("la instantánea NOAA GFS", bytes, SHA)?;
+        let s = std::str::from_utf8(bytes).map_err(|_| invalid("NOAA GFS: JSON no UTF-8"))?;
+        let doc = parse(s)?;
+        let provenance = doc.field("provenance")?;
+        let units = provenance.field("units")?;
+        if doc.field("schema")?.text()? != "olea.gfs.atmosphere.v1"
+            || doc.field("timestamp_utc")?.text()? != TIME
+            || provenance.field("analysis_utc")?.text()? != TIME
+            || provenance.field("valid_utc")?.text()? != TIME
+            || provenance.field("lead_hours")?.number()? != 0.0
+            || provenance.field("source_index_url")?.text()? != SOURCE_INDEX
+            || units.field("u10")?.text()? != "m/s eastward"
+            || units.field("v10")?.text()? != "m/s northward"
+            || units.field("mslp")?.text()? != "hPa"
+        {
+            return Err(invalid("NOAA GFS no coincide con la fecha, procedencia, análisis f000 o unidades esperadas"));
+        }
+        axis(doc.field("lat")?, H, SOUTH_AXIS)?;
+        axis(doc.field("lon")?, W, 0.0)?;
+        Ok(Grid {
+            u: band(doc.field("u10")?, W * H, "U viento 10 m", -150.0, 150.0)?,
+            v: band(doc.field("v10")?, W * H, "V viento 10 m", -150.0, 150.0)?,
+            p: band(doc.field("mslp")?, W * H, "presión media reducida al nivel del mar", 800.0, 1150.0)?,
+        })
+    }
+
+    fn sample(g: &Grid, lon: f64, lat: f64) -> Option<Sample> {
+        if !lon.is_finite() || !lat.is_finite() || !(VISIBLE_SOUTH..=VISIBLE_NORTH).contains(&lat) {
+            return None;
+        }
+        let normalized = ((lon % 360.0) + 360.0) % 360.0;
+        let i = normalized.floor() as usize;
+        let j = (lat.floor() - SOUTH_AXIS) as usize;
+        let i1 = (i + 1) % W;
+        let x = normalized - normalized.floor();
+        let y = lat - lat.floor();
+        let interp = |band: &Band| -> Option<f64> {
+            let a = band[j * W + i]?;
+            let b = band[j * W + i1]?;
+            let c = band[(j + 1) * W + i]?;
+            let d = band[(j + 1) * W + i1]?;
+            Some((1.0 - y) * ((1.0 - x) * a + x * b) + y * ((1.0 - x) * c + x * d))
+        };
+        // JS Math.round usa empate hacia +∞, incluso para latitudes negativas.
+        let nearest_j = ((lat + 0.5).floor() - SOUTH_AXIS) as usize;
+        let nearest_i = (normalized + 0.5).floor() as usize % W;
+        Some(Sample { u: interp(&g.u)?, v: interp(&g.v)?, mslp_hpa: g.p[nearest_j * W + nearest_i] })
+    }
+
+    pub(super) fn parse_point(lon: &OsStr, lat: &OsStr) -> io::Result<(f64, f64)> {
+        let num = |s: &OsStr| {
+            s.to_str().and_then(|t| t.parse::<f64>().ok()).filter(|x| x.is_finite())
+                .ok_or_else(|| invalid("indica LONGITUD LATITUD como dos números finitos"))
+        };
+        Ok((num(lon)?, num(lat)?))
+    }
+
+    pub(super) fn run(path: &Path, point: Option<(f64, f64)>) -> io::Result<()> {
+        let bytes = read_exact_size(path, BYTES)?;
+        let g = load(&bytes)?;
+        let n = |band: &Band| band.iter().flatten().count();
+        println!("NOAA NCEP GFS 1° · análisis f000 {TIME} · modelo archivado, no en vivo");
+        println!("SHA-256 {SHA}; {W}×{H} nodos; celdas válidas U/V/PRMSL: {}/{}/{}", n(&g.u), n(&g.v), n(&g.p));
+        println!("Fuente: {SOURCE_INDEX}");
+        if let Some((lon, lat)) = point {
+            print!("Consulta lon={lon:.6}, lat={lat:.6}: ");
+            if let Some(s) = sample(&g, lon, lat) {
+                let speed = s.u.hypot(s.v);
+                println!("viento a 10 m (E/N) {:.2}/{:.2} m/s · módulo {speed:.2} m/s", s.u, s.v);
+                match s.mslp_hpa {
+                    Some(p) => println!("Presión atmosférica reducida al nivel del mar: {p:.2} hPa (celda más próxima)."),
+                    None => println!("Presión reducida al nivel del mar: sin dato en la celda."),
+                }
+            } else {
+                println!("sin dato utilizable (fuera de cobertura o vecinos incompletos); no equivale a valor cero.");
+            }
+        }
+        Ok(())
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        #[test]
+        fn checks_sanity_and_treats_only_null_as_no_data() {
+            assert_eq!(band(&parse("[1,null,-1]").unwrap(), 3, "U", -150.0, 150.0).unwrap(), vec![Some(1.0), None, Some(-1.0)]);
+            for bad in ["[true]", "[151]", "[]", "[\"2\"]"] {
+                assert!(band(&parse(bad).unwrap(), 1, "U", -150.0, 150.0).is_err());
+            }
+        }
+        #[test]
+        fn wrap_and_nearest_tie_match_browser() {
+            let mut g = Grid { u: vec![Some(3.0); W*H], v: vec![Some(4.0); W*H], p: vec![None; W*H] };
+            g.p[14*W+180] = Some(993.78);
+            g.p[13*W+180] = Some(1000.0);
+            let near = sample(&g, -180.0, -75.5).unwrap();
+            assert_eq!(near.mslp_hpa, Some(993.78));
+            assert_eq!(Some(near), sample(&g, 180.0, -75.5));
+        }
+        #[test]
+        fn refuses_extrapolation_and_incomplete_wind_neighbors() {
+            let mut g = Grid { u: vec![Some(1.0); W*H], v: vec![Some(2.0); W*H], p: vec![None; W*H] };
+            assert!(sample(&g, 0.0, -59.999).is_none());
+            assert!(sample(&g, 0.0, -88.001).is_none());
+            assert!(sample(&g, f64::NAN, -75.0).is_none());
+            assert_eq!(sample(&g, 0.0, -75.0).unwrap().mslp_hpa, None);
+            g.u[14 * W + 1] = None;
+            assert!(sample(&g, 0.0, -75.0).is_none()); // mismo criterio conservador del visor
+        }
+        #[test]
+        fn rejects_unknown_file_before_authorizing_its_values() {
+            assert!(load(b"{}").is_err());
+            assert!(axis(&parse("[0,2]").unwrap(), 2, 0.0).is_err());
         }
     }
 }
