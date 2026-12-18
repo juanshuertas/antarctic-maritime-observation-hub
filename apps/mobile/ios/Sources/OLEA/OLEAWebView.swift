@@ -26,7 +26,7 @@ final class OLEABrowser: NSObject, ObservableObject {
         Bundle.module.url(forResource: "index", withExtension: "html", subdirectory: "www")
     }
 
-    override init() {
+    init(startAtHome: Bool = true) {
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         config.websiteDataStore = .default()
@@ -41,7 +41,7 @@ final class OLEABrowser: NSObject, ObservableObject {
         super.init()
         webView.navigationDelegate = self
         webView.uiDelegate = self
-        goHome()
+        if startAtHome { goHome() }
     }
 
     func goHome(offlineRetry failedURL: URL? = nil) {
@@ -76,7 +76,7 @@ extension OLEABrowser: WKNavigationDelegate {
 
         // Todo lo demás (otras webs, correo, teléfono) sale de la app.
         if ["http", "https", "mailto", "tel"].contains(url.scheme ?? "") {
-            UIApplication.shared.open(url)
+            UIApplication.shared.open(url, options: [:], completionHandler: nil)
         }
         return .cancel
     }
@@ -94,7 +94,7 @@ extension OLEABrowser: WKNavigationDelegate {
         refreshState()
     }
 
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: any Error) {
         isLoading = false
         refreshState()
     }
@@ -102,7 +102,7 @@ extension OLEABrowser: WKNavigationDelegate {
     func webView(
         _ webView: WKWebView,
         didFailProvisionalNavigation navigation: WKNavigation!,
-        withError error: Error
+        withError error: any Error
     ) {
         isLoading = false
         let nsError = error as NSError
@@ -129,7 +129,7 @@ extension OLEABrowser: WKUIDelegate {
             if OLEASite.isInside(url) {
                 webView.load(URLRequest(url: url))
             } else if url.scheme == "https" || url.scheme == "http" {
-                UIApplication.shared.open(url)
+                UIApplication.shared.open(url, options: [:], completionHandler: nil)
             }
         }
         return nil
