@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">O.L.E.A.</string>
+    <string name="home">Volver al inicio de O.L.E.A.</string>
+    <string name="choose_file">Elegir archivo</string>
+</resources>

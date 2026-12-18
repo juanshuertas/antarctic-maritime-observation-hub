@@ -1,0 +1,12 @@
+# Compilaciones locales de la app móvil
+ios/.build/
+ios/xtool/
+ios/*.ipa
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.iml
+*.keystore
+*.jks
