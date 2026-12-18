@@ -3,6 +3,7 @@
 //! `rustc --edition=2021 -O scripts/olea_colab_build.rs -o olea-colab`
 //! `./olea-colab build TEMPLATE ASSETS_JSON DESTINO_HTML`
 //! `./olea-colab verify ARCHIVO_HTML`
+//! `./olea-colab currents SMOC_BIN SEMILLAS_TSV DESTINO_TSV`
 //! `rustc --edition=2021 --test scripts/olea_colab_build.rs -o olea-colab-test`
 //!
 //! TEMPLATE y ASSETS_JSON se preparan en Colab a partir de dos celdas de
@@ -100,10 +101,13 @@ fn run() -> io::Result<()> {
             verify_bytes("el globo", &output, MAP_SHA)?;
             println!("Globo verificado: {MAP_SHA}");
         }
+        [mode, grid_path, seeds_path, output_path] if mode == OsStr::new("currents") => {
+            currents::run(Path::new(grid_path), Path::new(seeds_path), Path::new(output_path))?;
+        }
         _ => {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
-                "uso: olea-colab build TEMPLATE ASSETS_JSON DESTINO_HTML | olea-colab verify ARCHIVO_HTML",
+                "uso: olea-colab build TEMPLATE ASSETS_JSON DESTINO_HTML | olea-colab verify ARCHIVO_HTML | olea-colab currents SMOC_BIN SEMILLAS_TSV DESTINO_TSV",
             ));
         }
     }
@@ -236,5 +240,227 @@ mod tests {
         assert!(read_exact_size(&path, 7).is_err());
         assert!(read_exact_size(&path, 9).is_err());
         fs::remove_file(&path).unwrap();
+    }
+}
+
+// Campo congelado del producto público OLEA: ESRI:54099, metros proyectados.
+mod currents {
+    use super::{invalid, read_exact_size, sha256, write_new};
+    use std::{fmt::Write as _, fs::File, io::{self, Read}, path::Path};
+
+    const N: usize = 181;
+    const HALF: f64 = 15_000_000.0;
+    const DELTA: f64 = 2.0 * HALF / (N - 1) as f64;
+    const NO_DATA: i16 = -32_768;
+    const BYTES: usize = 4 * N * N * 2;
+    const GRID_SHA: &str = "005d03ef0a077a02eeb1eabced5cd7fcb2318af6a8478eb861a441d42179eaa2";
+    const VALID_UTC: &str = "2026-12-09T15:00:00Z";
+    const STEP_M: f64 = 20_000.0; // Parámetro de longitud geométrica, no tiempo.
+    const MAX_STEPS_PER_DIRECTION: usize = 50;
+    const MAX_SEEDS: usize = 512;
+    const MAX_SEED_BYTES: u64 = 64 * 1024;
+    const MIN_SPEED: f64 = 0.001;
+    type Point = [f64; 2];
+
+    struct Grid<'a> {
+        n: usize,
+        min: f64,
+        delta: f64,
+        bytes: &'a [u8],
+    }
+
+    impl Grid<'_> {
+        fn velocity(&self, i: usize, j: usize) -> Option<Point> {
+            let node = j * self.n + i;
+            // El archivo tiene cuatro planos LE [vx,vy,u,v]. Para la geometría
+            // se usan los dos ejes proyectados, no u/v este y norte.
+            let mut vector = [0.0; 2];
+            for (k, value) in vector.iter_mut().enumerate() {
+                let pos = 2 * (k * self.n * self.n + node);
+                let raw = i16::from_le_bytes([self.bytes[pos], self.bytes[pos + 1]]);
+                if raw == NO_DATA {
+                    return None;
+                }
+                *value = f64::from(raw) * 0.001;
+            }
+            Some(vector)
+        }
+
+        fn fraction(&self, p: Point) -> Option<(usize, usize, f64, f64)> {
+            let [x, y] = p.map(|a| (a - self.min) / self.delta);
+            let max = (self.n - 1) as f64;
+            if !x.is_finite() || !y.is_finite() || x < 0.0 || y < 0.0 || x >= max || y >= max {
+                return None;
+            }
+            let (i, j) = (x.floor() as usize, y.floor() as usize);
+            Some((i, j, x - i as f64, y - j as f64))
+        }
+
+        fn sample(&self, p: Point) -> Option<Point> {
+            let (i, j, x, y) = self.fraction(p)?;
+            let a = self.velocity(i, j)?;
+            let b = self.velocity(i + 1, j)?;
+            let c = self.velocity(i, j + 1)?;
+            let d = self.velocity(i + 1, j + 1)?;
+            Some(std::array::from_fn(|k| {
+                (1.0 - y) * ((1.0 - x) * a[k] + x * b[k]) + y * ((1.0 - x) * c[k] + x * d[k])
+            }))
+        }
+
+        fn direction(&self, p: Point) -> Option<Point> {
+            let [vx, vy] = self.sample(p)?;
+            let speed = vx.hypot(vy);
+            (speed >= MIN_SPEED).then_some([vx / speed, vy / speed])
+        }
+
+        // Comprobación conservadora de todos los nodos de la caja que contiene
+        // el segmento; así no se atraviesa una celda sin los cuatro vecinos.
+        fn segment_wet(&self, a: Point, b: Point) -> Option<()> {
+            let (ia, ja, _, _) = self.fraction(a)?;
+            let (ib, jb, _, _) = self.fraction(b)?;
+            for j in ja.min(jb)..=ja.max(jb) + 1 {
+                for i in ia.min(ib)..=ia.max(ib) + 1 {
+                    self.velocity(i, j)?;
+                }
+            }
+            Some(())
+        }
+
+        fn rk2(&self, p: Point, ds: f64) -> Option<Point> {
+            let [ux, uy] = self.direction(p)?;
+            let half = [p[0] + 0.5 * ds * ux, p[1] + 0.5 * ds * uy];
+            self.segment_wet(p, half)?;
+            let [mx, my] = self.direction(half)?;
+            let next = [p[0] + ds * mx, p[1] + ds * my];
+            self.segment_wet(p, next)?;
+            self.direction(next)?;
+            Some(next)
+        }
+
+        fn propagate(&self, start: Point, ds: f64, steps: usize) -> Vec<Point> {
+            let mut points = Vec::with_capacity(steps);
+            let mut p = start;
+            for _ in 0..steps {
+                let Some(next) = self.rk2(p, ds) else { break };
+                points.push(next);
+                p = next;
+            }
+            points
+        }
+    }
+
+    fn read_seeds(path: &Path) -> io::Result<Vec<Point>> {
+        let file = File::open(path)?;
+        if !file.metadata()?.is_file() {
+            return Err(invalid("semillas: se requiere un archivo regular"));
+        }
+        let mut text = String::new();
+        file.take(MAX_SEED_BYTES + 1).read_to_string(&mut text)?;
+        if text.len() as u64 > MAX_SEED_BYTES {
+            return Err(invalid("archivo de semillas demasiado grande"));
+        }
+        let mut lines = text.lines();
+        if lines.next() != Some("x_m\ty_m") {
+            return Err(invalid("encabezado TSV requerido: x_m\ty_m, coordenadas ESRI:54099"));
+        }
+        let mut points = Vec::new();
+        for (i, raw) in lines.enumerate() {
+            if points.len() == MAX_SEEDS {
+                return Err(invalid(format!("máximo {MAX_SEEDS} semillas")));
+            }
+            let err = || invalid(format!("semilla inválida en línea {}", i + 2));
+            let (a, b) = raw.split_once('\t').ok_or_else(err)?;
+            let x = a.parse::<f64>().map_err(|_| err())?;
+            let y = b.parse::<f64>().map_err(|_| err())?;
+            if !x.is_finite() || !y.is_finite() {
+                return Err(err());
+            }
+            points.push([x, y]);
+        }
+        if points.is_empty() {
+            return Err(invalid("archivo de semillas vacío"));
+        }
+        Ok(points)
+    }
+
+    pub(super) fn run(grid_path: &Path, seeds_path: &Path, output_path: &Path) -> io::Result<()> {
+        let bytes = read_exact_size(grid_path, BYTES)?;
+        if sha256(&bytes) != GRID_SHA {
+            return Err(invalid("huella no coincide con el SMOC de OLEA válido el 9 de diciembre a las 15:00 UTC"));
+        }
+        let seeds = read_seeds(seeds_path)?;
+        let grid = Grid { n: N, min: -HALF, delta: DELTA, bytes: &bytes };
+        let mut out = format!(
+            "# CRS=ESRI:54099\n# model_valid_utc={VALID_UTC}\n# grid_sha256={GRID_SHA}\n# output=streamlines_static_model_not_trajectories\n# method=bilinear_four_valid_neighbors_RK2_normalized\n# step_projected_m={STEP_M}\nline_id\tvertex\tx_m\ty_m\n"
+        );
+        let mut accepted = 0;
+        for (id, seed) in seeds.iter().copied().enumerate() {
+            let mut backward = grid.propagate(seed, -STEP_M, MAX_STEPS_PER_DIRECTION);
+            let forward = grid.propagate(seed, STEP_M, MAX_STEPS_PER_DIRECTION);
+            if backward.is_empty() && forward.is_empty() {
+                continue;
+            }
+            accepted += 1;
+            backward.reverse();
+            for (j, [x, y]) in backward.into_iter().chain([seed]).chain(forward).enumerate() {
+                writeln!(out, "{}\t{}\t{:.3}\t{:.3}", id + 1, j, x, y).expect("String");
+            }
+        }
+        if accepted == 0 {
+            return Err(invalid("ninguna semilla produjo una línea dentro de la cobertura válida"));
+        }
+        write_new(output_path, out.as_bytes())?;
+        println!("SMOC: {accepted}/{} semillas con curvas; validez {VALID_UTC}; no son trayectorias.", seeds.len());
+        Ok(())
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        fn fixture(n: usize, vx: impl Fn(usize, usize) -> i16) -> Vec<u8> {
+            let mut data = Vec::new();
+            for k in 0..2 {
+                for j in 0..n {
+                    for i in 0..n {
+                        data.extend_from_slice(&(if k == 0 { vx(i, j) } else { 0 }).to_le_bytes());
+                    }
+                }
+            }
+            data
+        }
+
+        #[test]
+        fn bilinear_grid_and_out_of_bounds() {
+            let data = fixture(3, |i, j| (1_000 * i + 100 * j) as i16);
+            let grid = Grid { n: 3, min: 0.0, delta: 1.0, bytes: &data };
+            assert_eq!(grid.sample([0.5, 0.5]), Some([0.55, 0.0]));
+            assert!(grid.sample([2.0, 1.0]).is_none());
+            assert!(grid.sample([f64::NAN, 1.0]).is_none());
+        }
+
+        #[test]
+        fn rk2_preserves_geometry_in_uniform_field() {
+            let data = fixture(4, |_, _| 500);
+            let grid = Grid { n: 4, min: 0.0, delta: 1.0, bytes: &data };
+            assert_eq!(grid.propagate([1.25, 1.5], 0.25, 3), vec![[1.5, 1.5], [1.75, 1.5], [2.0, 1.5]]);
+            assert_eq!(grid.propagate([1.25, 1.5], -0.25, 2), vec![[1.0, 1.5], [0.75, 1.5]]);
+        }
+
+        #[test]
+        fn rk2_refuses_crossing_invalid_neighbors() {
+            let data = fixture(4, |i, _| if i == 2 { NO_DATA } else { 500 });
+            let grid = Grid { n: 4, min: 0.0, delta: 1.0, bytes: &data };
+            assert!(grid.sample([0.99, 0.25]).is_some());
+            assert!(grid.sample([1.0, 0.25]).is_none());
+            assert_eq!(grid.propagate([0.75, 0.25], 0.2, 4), vec![[0.95, 0.25]]);
+        }
+
+        #[test]
+        fn stalled_field_does_not_generate_geometry() {
+            let data = fixture(3, |_, _| 0);
+            let grid = Grid { n: 3, min: 0.0, delta: 1.0, bytes: &data };
+            assert!(grid.propagate([0.5, 0.5], 0.2, 10).is_empty());
+        }
     }
 }
