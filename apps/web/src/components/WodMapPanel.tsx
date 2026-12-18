@@ -2531,6 +2531,20 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
       updateTraffic(feed, count, detail, observedAt);
       if (count === null) throw new Error('Fuente de tráfico no disponible');
     };
+    // Satélites en movimiento continuo entre consultas (cada 2 s, solo con la capa visible
+    // y la pestaña a la vista). Estima orbital adaptada de gods-eye-view (MIT).
+    const satelliteMotion = setInterval(() => {
+      if (cancelled || document.hidden) return;
+      const layer = TRAFFIC_LAYERS.satellites;
+      if (!activeLayersRef.current?.[layer]) return;
+      void import('../lib/observatory-orbits').then(({ reckonedSatellitePositions }) => {
+        if (cancelled) return;
+        const points = reckonedSatellitePositions();
+        if (!points) return;
+        engine.setGeoJSONSource(`${layer}_points`, points);
+        engine.setGeoJSONSource(`${layer}_elevated`, points);
+      }).catch(() => {});
+    }, 2000);
     const trafficFeeds: TrafficFeed[] = ['vessels', 'aircraft', 'satellites'];
     const trafficPollers = trafficFeeds.map(feed => createPoller(
       () => pollTraffic(feed), 60000,
@@ -2569,6 +2583,7 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
 
       trafficPollers.forEach(poller => poller.stop());
       drakeVessels.stop();
+      clearInterval(satelliteMotion);
       gfwPoller.stop();
 
       clearInterval(terminatorInterval);

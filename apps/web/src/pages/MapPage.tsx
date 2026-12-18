@@ -393,6 +393,7 @@ const POLAR_ZONES = [
 
 
 const FallbackProjection = lazy(() => import('../components/FallbackProjection'));
+const OleaVisor3D = lazy(() => import('../components/OleaVisor3D'));
 
 export default function MapPage() {
   const [taxon, setTaxon] = useState('');
@@ -444,6 +445,7 @@ export default function MapPage() {
   },[workspace.activeLayers]);
 
   const englishCanvas = document.documentElement.lang.toLowerCase().startsWith('en');
+  const [visor3d, setVisor3d] = useState(false);
   const [oceanPoint, setOceanPoint] = useState<{ lat: number; lon: number } | null>(null);
 
   useEffect(() => {
@@ -4553,6 +4555,14 @@ const activeSdgCount = useMemo(() => {
             <option value="classic">{englishCanvas?'Classic Mercator':'Mercator clásico'}</option>
           </select>
         </label>
+        {!mapUnavailable && <button type="button" className="absolute top-11 right-3 z-[230] rounded-full border border-cyan-800 bg-[#071923f5] px-3 py-1.5 text-xs text-white" onClick={() => setVisor3d(true)}>
+          {englishCanvas ? '3D viewer · relief, satellites, ROV' : 'Visor 3D · relieve, satélites, ROV'}
+        </button>}
+        {visor3d && (
+          <Suspense fallback={<p role="status" className="fixed inset-x-0 top-24 z-[400] text-center text-white">{englishCanvas ? 'Loading 3D viewer…' : 'Cargando visor 3D…'}</p>}>
+            <OleaVisor3D english={englishCanvas} onClose={() => setVisor3d(false)} />
+          </Suspense>
+        )}
         {mapUnavailable && fallbackMode !== 'one-ocean' && <p role="status" className="absolute top-11 right-3 z-[230] rounded-full border border-cyan-800 bg-[#071923f5] px-3 py-1 text-xs text-white">
           {englishCanvas ? 'Basemap only · WebGL unavailable' : 'Solo mapa base · WebGL no disponible'}
         </p>}
