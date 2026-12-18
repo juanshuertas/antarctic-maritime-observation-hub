@@ -40,6 +40,10 @@ Antes de seguir, verificar las dos coberturas y acordar un umbral de suficiencia
    cargo run --locked --manifest-path research/livingston/verificar/Cargo.toml -- "C:\AMOH\data\olea_livingston\$run"
    ```
 
+## Cuaderno de Colab
+
+El [cuaderno de Colab](colab/) aplica este diseño con datos de 4Wings cuando hay cobertura y, si no la hay, se detiene en el paso 9 y escribe el informe del estudio de vacíos con cada hallazgo enlazado a su dato. Usa esta misma [configuración](estudio.json) y mantiene cerrado el verano reservado hasta congelar el método. No cambia el resultado de arriba.
+
 ## Definiciones y límites
 
 - **Ubicación.** [Configuración](estudio.json) en longitud y latitud WGS84. El rectángulo incluye la [isla Livingston](https://data.aad.gov.au/aadc/gaz/display_name.cfm?gaz_id=109867) y aguas contiguas. Incluye tierra. La intersección de una escena con el polígono no equivale a cubrir el área marina.
