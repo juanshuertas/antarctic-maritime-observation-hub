@@ -815,7 +815,7 @@ export default function ControlCenter({
 
 
 
-        { id: 'wind_particles', label: 'Viento Polar Superficial', desc: 'Campo vectorial y rachas catabáticas', color: '#58d5e3' },
+        { id: 'wind_particles', label: 'Viento Polar Superficial', desc: 'Análisis NOAA GFS a 10 m · 18 dic 2026 12:00 UTC', color: '#58d5e3' },
 
 
 

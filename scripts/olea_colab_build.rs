@@ -4,6 +4,7 @@
 //! `./olea-colab build TEMPLATE ASSETS_JSON DESTINO_HTML`
 //! `./olea-colab verify ARCHIVO_HTML`
 //! `./olea-colab currents SMOC_BIN SEMILLAS_TSV DESTINO_TSV`
+//! `./olea-colab orbits ARCHIVO_SGP4 DESTINO_GEOJSON`
 //! `rustc --edition=2021 --test scripts/olea_colab_build.rs -o olea-colab-test`
 //!
 //! TEMPLATE y ASSETS_JSON se preparan en Colab a partir de dos celdas de
@@ -104,10 +105,13 @@ fn run() -> io::Result<()> {
         [mode, grid_path, seeds_path, output_path] if mode == OsStr::new("currents") => {
             currents::run(Path::new(grid_path), Path::new(seeds_path), Path::new(output_path))?;
         }
+        [mode, archive, output] if mode == OsStr::new("orbits") => {
+            orbit_archive::run(Path::new(archive), Path::new(output))?;
+        }
         _ => {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidInput,
-                "uso: olea-colab build TEMPLATE ASSETS_JSON DESTINO_HTML | olea-colab verify ARCHIVO_HTML | olea-colab currents SMOC_BIN SEMILLAS_TSV DESTINO_TSV",
+                "uso: olea-colab build TEMPLATE ASSETS_JSON DESTINO_HTML | olea-colab verify ARCHIVO_HTML | olea-colab currents SMOC_BIN SEMILLAS_TSV DESTINO_TSV | olea-colab orbits ARCHIVO_SGP4 DESTINO_GEOJSON",
             ));
         }
     }
@@ -461,6 +465,252 @@ mod currents {
             let data = fixture(3, |_, _| 0);
             let grid = Grid { n: 3, min: 0.0, delta: 1.0, bytes: &data };
             assert!(grid.propagate([0.5, 0.5], 0.2, 10).is_empty());
+        }
+    }
+}
+
+/// Produce una capa de líneas de archivo separada de /api/satellites/current.
+mod orbit_archive {
+    use super::{invalid, read_exact_size, sha256, write_new};
+    use std::{fmt::Write as _, io, path::Path};
+
+    const SOURCE_BYTES: usize = 35_842;
+    const SOURCE_SHA: &str = "bb9342befed2be4b3cf74e1b820a97e20ef261938614bed0f93cef2d7fbadb11";
+    const START_UTC: &str = "2026-12-18T06:00:00Z";
+    const STOP_UTC: &str = "2026-12-18T12:00:00Z";
+    const ALLOWED: [(u32, &str); 5] = [
+        (25544, "ISS"), (43613, "ICESat-2"), (53687, "STARLINK-4569"), (27424, "Aqua"), (25994, "Terra"),
+    ];
+    type Pair = [f64; 2];
+
+    #[derive(Debug)]
+    enum Json<'a> {
+        Text(&'a str), Number(f64), Array(Vec<Json<'a>>), Object(Vec<(&'a str, Json<'a>)>), Literal,
+    }
+    impl<'a> Json<'a> {
+        fn array(&self) -> io::Result<&[Self]> {
+            if let Self::Array(v) = self { Ok(v) } else { Err(invalid("se esperaba una lista")) }
+        }
+        fn field(&self, key: &str) -> io::Result<&Self> {
+            if let Self::Object(v) = self {
+                if let Some((_, x)) = v.iter().find(|(k, _)| *k == key) { return Ok(x); }
+            }
+            Err(invalid(format!("campo orbital ausente: {key}")))
+        }
+        fn number(&self) -> io::Result<f64> {
+            if let Self::Number(x) = self { Ok(*x) } else { Err(invalid("se esperaba un número")) }
+        }
+        fn text(&self) -> io::Result<&'a str> {
+            if let Self::Text(x) = self { Ok(x) } else { Err(invalid("se esperaba texto")) }
+        }
+    }
+
+    // Lector acotado específico del archivo fijado. Se valida SHA antes de analizar.
+    struct Parser<'a> { s: &'a str, i: usize }
+    impl<'a> Parser<'a> {
+        fn peek(&self) -> Option<u8> { self.s.as_bytes().get(self.i).copied() }
+        fn ws(&mut self) {
+            while matches!(self.peek(), Some(b' ' | b'\r' | b'\n' | b'\t')) { self.i += 1; }
+        }
+        fn take(&mut self, b: u8) -> bool {
+            self.ws();
+            if self.peek() == Some(b) { self.i += 1; true } else { false }
+        }
+        fn need(&mut self, b: u8) -> io::Result<()> {
+            if self.take(b) { Ok(()) } else { Err(invalid("estructura JSON del archivo orbital inesperada")) }
+        }
+        fn quoted(&mut self) -> io::Result<&'a str> {
+            self.need(b'"')?;
+            let start = self.i;
+            while let Some(b) = self.peek() {
+                self.i += 1;
+                match b {
+                    b'"' => return Ok(&self.s[start..self.i - 1]),
+                    b'\\' => {
+                        if self.peek().is_none() { break; }
+                        self.i += 1;
+                    }
+                    0..=31 => break,
+                    _ => (),
+                }
+            }
+            Err(invalid("cadena JSON orbital incompleta"))
+        }
+        fn value(&mut self, depth: usize) -> io::Result<Json<'a>> {
+            if depth > 12 { return Err(invalid("archivo orbital demasiado anidado")); }
+            self.ws();
+            match self.peek() {
+                Some(b'"') => Ok(Json::Text(self.quoted()?)),
+                Some(b'[') => {
+                    self.need(b'[')?;
+                    let mut values = Vec::new();
+                    if !self.take(b']') {
+                        loop {
+                            values.push(self.value(depth + 1)?);
+                            if self.take(b']') { break; }
+                            self.need(b',')?;
+                        }
+                    }
+                    Ok(Json::Array(values))
+                }
+                Some(b'{') => {
+                    self.need(b'{')?;
+                    let mut values = Vec::new();
+                    if !self.take(b'}') {
+                        loop {
+                            let key = self.quoted()?;
+                            self.need(b':')?;
+                            values.push((key, self.value(depth + 1)?));
+                            if self.take(b'}') { break; }
+                            self.need(b',')?;
+                        }
+                    }
+                    Ok(Json::Object(values))
+                }
+                Some(b'-' | b'0'..=b'9') => {
+                    let start = self.i;
+                    while matches!(self.peek(), Some(b'-' | b'+' | b'.' | b'e' | b'E' | b'0'..=b'9')) {
+                        self.i += 1;
+                    }
+                    let x = self.s[start..self.i].parse::<f64>().map_err(|_| invalid("número inválido"))?;
+                    if !x.is_finite() { return Err(invalid("número no finito")); }
+                    Ok(Json::Number(x))
+                }
+                _ => {
+                    for token in ["true", "false", "null"] {
+                        if self.s[self.i..].starts_with(token) {
+                            self.i += token.len();
+                            return Ok(Json::Literal);
+                        }
+                    }
+                    Err(invalid("valor JSON orbital inesperado"))
+                }
+            }
+        }
+    }
+
+    fn seconds(t: &str) -> io::Result<u32> {
+        let b = t.as_bytes();
+        if b.len() != 20 || &b[..11] != b"2026-12-18T" || b[13] != b':' || b[16] != b':' || b[19] != b'Z' {
+            return Err(invalid("fecha orbital inválida"));
+        }
+        let digit_pair = |i: usize| -> io::Result<u32> {
+            if !b[i].is_ascii_digit() || !b[i + 1].is_ascii_digit() { return Err(invalid("hora inválida")); }
+            Ok(u32::from(b[i] - b'0') * 10 + u32::from(b[i + 1] - b'0'))
+        };
+        let (h, m, s) = (digit_pair(11)?, digit_pair(14)?, digit_pair(17)?);
+        if h >= 24 || m >= 60 || s >= 60 || !(START_UTC..=STOP_UTC).contains(&t) {
+            return Err(invalid("hora fuera de ventana orbital"));
+        }
+        Ok(h * 3600 + m * 60 + s)
+    }
+
+    fn split_wrap(points: &[Pair]) -> Vec<Vec<Pair>> {
+        let mut runs = Vec::new();
+        let Some(&first) = points.first() else { return runs; };
+        let mut run = vec![first];
+        for pair in points.windows(2) {
+            let [a, b] = [pair[0], pair[1]];
+            let delta = b[0] - a[0];
+            if delta.abs() > 180.0 {
+                let east = delta < 0.0;
+                let edge = if east { 180.0 } else { -180.0 };
+                let shifted = b[0] + if east { 360.0 } else { -360.0 };
+                let denom = shifted - a[0];
+                if denom.abs() > 1.0e-12 {
+                    let fraction = (edge - a[0]) / denom;
+                    let y = a[1] + fraction * (b[1] - a[1]);
+                    if run.last() != Some(&[edge, y]) { run.push([edge, y]); }
+                    if run.len() > 1 { runs.push(run); }
+                    run = vec![[-edge, y]];
+                } else {
+                    if run.len() > 1 { runs.push(run); }
+                    run = Vec::new();
+                }
+            }
+            if run.last() != Some(&b) { run.push(b); }
+        }
+        if run.len() > 1 { runs.push(run); }
+        runs
+    }
+
+    fn convert(source: &[u8]) -> io::Result<(String, usize)> {
+        if sha256(source) != SOURCE_SHA { return Err(invalid("archivo SGP4 no coincide con la huella fijada")); }
+        let s = std::str::from_utf8(source).map_err(|_| invalid("archivo orbital no UTF-8"))?;
+        let mut parser = Parser { s, i: 0 };
+        let root = parser.value(0)?;
+        parser.ws();
+        if parser.i != s.len() || root.field("schema")?.text()? != "olea-orbital-output-1"
+            || root.field("start_utc")?.text()? != START_UTC || root.field("stop_utc")?.text()? != STOP_UTC
+            || root.field("step_seconds")?.number()? != 30.0 || root.field("edge")?.number()? != -48.0 {
+            return Err(invalid("esquema, periodo o alcance orbital inesperado"));
+        }
+        let sats = root.field("satellites")?.array()?;
+        if sats.len() != ALLOWED.len() { return Err(invalid("se requieren las cinco trazas civiles verificadas")); }
+        let mut features = Vec::new();
+        for ((catalog, label), obj) in ALLOWED.into_iter().zip(sats) {
+            if obj.field("catalog_id")?.number()? != f64::from(catalog) || obj.field("label")?.text()? != label {
+                return Err(invalid("catálogo orbital no autorizado para este archivo"));
+            }
+            for (i, segment) in obj.field("segments")?.array()?.iter().enumerate() {
+                let mut prior = None;
+                let mut points = Vec::new();
+                let mut times = Vec::new();
+                for p in segment.array()? {
+                    let a = p.array()?;
+                    let [x, y, timestamp] = a else { return Err(invalid("vértice orbital inesperado")); };
+                    let (x, y) = (x.number()?, y.number()?);
+                    let timestamp = timestamp.text()?;
+                    let t = seconds(timestamp)?;
+                    if !(-180.0..=180.0).contains(&x) || !(-90.0..=-48.0).contains(&y) || prior.is_some_and(|last| last + 30 != t) {
+                        return Err(invalid("posición o cadencia orbital fuera de alcance"));
+                    }
+                    prior = Some(t);
+                    points.push([x, y]);
+                    times.push(timestamp);
+                }
+                let (Some(t0), Some(t1)) = (times.first(), times.last()) else { continue; };
+                for (j, line) in split_wrap(&points).iter().enumerate() {
+                    let mut f = format!(r#"{{"type":"Feature","id":"{catalog}-{i}-{j}","properties":{{"name":"{label}","catalog_id":{catalog},"status":"histórico modelado","method":"SGP4","archive_start_utc":"{START_UTC}","archive_stop_utc":"{STOP_UTC}","segment_start_utc":"{t0}","segment_stop_utc":"{t1}"}},"geometry":{{"type":"LineString","coordinates":["#);
+                    for (k, [x, y]) in line.iter().enumerate() {
+                        if k != 0 { f.push(','); }
+                        write!(f, "[{x:.6},{y:.6}]").expect("String");
+                    }
+                    f.push_str("]}}");
+                    features.push(f);
+                }
+            }
+        }
+        if features.is_empty() { return Err(invalid("no hay geometría orbital válida")); }
+        let out = format!(
+            "{{\"type\":\"FeatureCollection\",\"description\":\"Subpuntos SGP4 históricos, no posición actual ni cobertura de sensores.\",\"source_sha256\":\"{SOURCE_SHA}\",\"features\":[{}]}}\n", features.join(",")
+        );
+        Ok((out, features.len()))
+    }
+
+    pub(super) fn run(input: &Path, output: &Path) -> io::Result<()> {
+        let bytes = read_exact_size(input, SOURCE_BYTES)?;
+        let (json, n) = convert(&bytes)?;
+        write_new(output, json.as_bytes())?;
+        println!("{n} tramos civiles de archivo: {START_UTC} → {STOP_UTC}; no son posiciones actuales.");
+        Ok(())
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+        #[test] fn rejects_unpinned_source() { assert!(convert(b"{}").is_err()); }
+        #[test] fn dateline_east_and_west_without_long_way() {
+            assert_eq!(split_wrap(&[[179.0, -72.0], [-179.0, -70.0]]), vec![vec![[179.0, -72.0],[180.0, -71.0]],vec![[-180.0, -71.0],[-179.0, -70.0]]]);
+            assert_eq!(split_wrap(&[[-179.0, -72.0], [179.0, -70.0]]), vec![vec![[-179.0, -72.0],[-180.0, -71.0]],vec![[180.0, -71.0],[179.0, -70.0]]]);
+        }
+        #[test] fn cid_boundary_is_contiguous_and_has_no_duplicate() {
+            assert_eq!(split_wrap(&[[179.0, -70.0], [180.0, -70.0], [-179.0, -70.0]]), vec![vec![[179.0,-70.0],[180.0,-70.0]],vec![[-180.0,-70.0],[-179.0,-70.0]]]);
+        }
+        #[test] fn date_window_is_checked() {
+            assert_eq!(seconds("2026-12-18T06:00:00Z").unwrap(), 21_600);
+            assert!(seconds("2026-12-18T05:59:59Z").is_err());
+            assert!(seconds("2026-12-18T11:60:00Z").is_err());
         }
     }
 }

@@ -1565,6 +1565,24 @@ export const LAYER_REGISTRY: Record<string, LayerDefinition> = {
       'circle-stroke-color': '#ffffff',
     },
   },
+  olea_orbits_archive_20261218: {
+    id: 'olea_orbits_archive_20261218',
+    name: 'Órbitas civiles · archivo 18 dic 2026',
+    category: 'GEOFÍSICA & ESPACIO',
+    sdg: 9,
+    sdgColor: SDG_COLORS[9],
+    type: 'geojson',
+    source: {
+      type: 'geojson',
+      url: '/data/science/olea_orbits_archive_20261218.geojson',
+      attribution: 'CelesTrak / AFSPC vía N2YO; subpuntos calculados con SGP4 para el archivo OLEA',
+    },
+    paint: {
+      'line-color': '#d8a9ff',
+      'line-width': 2.2,
+      'line-dasharray': [2, 1.5],
+    },
+  },
   nasa_icesat2_tracks: {
     id: 'nasa_icesat2_tracks',
     name: 'NASA ICESat-2 — Altimetría Láser & Francobordo ATL07',
