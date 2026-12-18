@@ -942,6 +942,7 @@ See [Monorepo Guide](docs/MONOREPO.md) for full architecture diagrams and deploy
 
 * **Principal Investigator & Author:** Juan Sebastián Huertas Olea (Independent Researcher, Colombia)
 * **Software registration.** DNDA filing reference `1-2026-209733` (27 October 2026). A filing alone does not establish a paid licence, transfer of rights or royalty income. See the [intellectual property template](evidencias/propiedad_intelectual/plantilla.md).
-* **License:** The source code in this repository is licensed under the **[MIT License](LICENSE)**. Third-party satellite, maritime, and geophysical datasets integrated or referenced by the observatory (including Copernicus Sentinel, IBCSO v2, AntGG2021, ADMAP-2, AISStream, IAEA MARIS, and OBIS) remain governed by their respective upstream licenses and attribution terms.
+* **License:** The source code in this repository is dual-licensed under the **[MIT License](LICENSE-MIT)** or the **[Apache License 2.0](LICENSE-APACHE)**, at your option (`SPDX: MIT OR Apache-2.0`). Data, figures and reports produced by O.L.E.A. are licensed under **[CC BY 4.0](LICENSE-DATA.md)**. Third-party satellite, maritime, and geophysical datasets integrated or referenced by the observatory (including Copernicus Sentinel, IBCSO v2, AntGG2021, ADMAP-2, AISStream, IAEA MARIS, Global Fishing Watch, and OBIS) remain governed by their respective upstream licenses and attribution terms.
+* **Licencia:** el código se distribuye bajo **MIT o Apache 2.0**, a elección de quien lo use. Los datos, figuras e informes propios de O.L.E.A. se publican bajo **CC BY 4.0**. Los datos de terceros conservan sus licencias. Ver [LICENSE](LICENSE).
 
 Further reading: [Monorepo Architecture](docs/MONOREPO.md) · [Documentation Index](docs/README.md)
