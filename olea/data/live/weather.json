@@ -1,31 +1,31 @@
 {
   "type": "weather_model",
   "source": "https://api.open-meteo.com/v1/forecast?latitude=-67.57,-77.85,-62.238&longitude=-68.13,166.67,-58.667&current=temperature_2m,wind_speed_10m&wind_speed_unit=kn&timezone=UTC",
-  "fetched_at": "2026-12-24T08:49:58.552043Z",
+  "fetched_at": "2026-12-24T16:28:33.698040Z",
   "points": [
     {
       "station": "Rothera",
       "latitude": -67.521965,
       "longitude": -68.33331,
-      "temperatureC": 1.4,
-      "windKts": 1.5,
-      "validAt": "2026-12-24T08:45:00Z"
+      "temperatureC": 2.2,
+      "windKts": 1.7,
+      "validAt": "2026-12-24T16:15:00Z"
     },
     {
       "station": "McMurdo",
       "latitude": -77.926186,
       "longitude": 166.70454,
-      "temperatureC": -4.3,
-      "windKts": 8.5,
-      "validAt": "2026-12-24T08:45:00Z"
+      "temperatureC": -3.8,
+      "windKts": 9.6,
+      "validAt": "2026-12-24T16:15:00Z"
     },
     {
       "station": "Carlini",
       "latitude": -62.17926,
       "longitude": -58.725006,
-      "temperatureC": 2.4,
-      "windKts": 2.3,
-      "validAt": "2026-12-24T08:45:00Z"
+      "temperatureC": 3.1,
+      "windKts": 4.7,
+      "validAt": "2026-12-24T16:15:00Z"
     }
   ]
 }
