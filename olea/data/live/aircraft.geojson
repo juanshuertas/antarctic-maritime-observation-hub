@@ -1,1 +1,1 @@
-{"type": "FeatureCollection", "features": [], "metadata": {"generated_at": "2026-12-23T21:42:58.492020+00:00", "sectors_available": 3, "sectors": [[-56, -67], [-63, -60], [-77, 167]], "license": "ODbL-1.0", "provider": "adsb.lol", "mode": "scheduled_snapshot", "interval_minutes": 10}}
+{"type": "FeatureCollection", "features": [], "metadata": {"generated_at": "2026-12-24T08:07:59.028564+00:00", "sectors_available": 3, "sectors": [[-56, -67], [-63, -60], [-77, 167]], "license": "ODbL-1.0", "provider": "adsb.lol", "mode": "scheduled_snapshot", "interval_minutes": 10}}
