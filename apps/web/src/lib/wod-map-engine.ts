@@ -1385,7 +1385,7 @@ export class WodMapEngine {
     });
   }
 
-  /** Antarctic Ozone Layer & Polar Vortex Monitoring (Copernicus Sentinel-5P / CAMS Total Column Ozone in DU). */
+  /** Agujero de ozono real (OMPS NOAA-20 vía NASA Ozone Watch, verified_layers/antarctic_ozone.geojson). */
   addOzoneLayer(
     id: string,
     data: {
@@ -1461,7 +1461,7 @@ export class WodMapEngine {
       layout: {
         visibility,
         'symbol-placement': 'line',
-        'text-field': 'LÍMITE CIENTÍFICO AGUJERO DE OZONO (220 DU) · Sentinel-5P TROPOMI',
+        'text-field': 'LÍMITE DEL AGUJERO DE OZONO (220 DU) · OMPS NOAA-20',
         'text-size': 10,
         'text-letter-spacing': 0.12,
         'text-font': ['Roboto Regular'],
@@ -1517,7 +1517,7 @@ export class WodMapEngine {
             ['get', 'name'],
             ' · ',
             ['to-string', ['get', 'du']],
-            ' DU\n[Sentinel-5P · Vórtice Polar]'
+            ' DU\n[OMPS NOAA-20 · NASA Ozone Watch]'
           ],
           'text-size': 10,
           'text-offset': [0, 1.8],
