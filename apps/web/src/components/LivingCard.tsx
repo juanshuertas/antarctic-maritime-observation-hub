@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import { useState } from 'react';
+import { KIND_EN, formatTime, type CatalogLayer } from '../lib/living/catalog';
+import { showKey, showValue, type Props } from '../lib/living/store';
+import { ago } from '../lib/living/bases';
+import LivingNearby from './LivingNearby';
+
+export interface Photo { img: string; by: string; lic: string; url: string }
+export interface Hit { layer: CatalogLayer; title: string; props: Props; photo?: Photo; follow?: string; at?: [number, number] }
+export interface Picked { lon: number; lat: number; lines: [string, string, string][]; hits: Hit[]; sea?: boolean }
+
+const link = (hit: Hit) => {
+  const direct = [hit.props.source_url, hit.props.url, hit.props.page].find(v => typeof v === 'string' && v.startsWith('https://'));
+  return String(direct ?? (hit.layer.link?.replace('{i}', String(hit.props.i))) ?? (hit.layer.reference?.startsWith('https://') ? hit.layer.reference : '') ?? '');
+};
+
+function Body({ hit, english, times, following, follow }: { hit: Hit; english: boolean; times: Record<string, string>; following: string | null; follow: (id: string | null) => void }) {
+  const { layer, props, photo } = hit, url = link(hit);
+  const rows = Object.entries(props).filter(([k, v]) => !/^_|thumb_url|media_url|^url$|source_url|^page$|^webcam_url$/.test(k) && v !== null && v !== '' && v !== undefined);
+  return <>
+    {photo && <figure><img key={photo.img} src={photo.img} alt={hit.title} referrerPolicy="no-referrer" onError={e => { e.currentTarget.parentElement!.hidden = true; }} />
+      <figcaption>{photo.url.startsWith('https://') ? <a href={photo.url} target="_blank" rel="noreferrer">{photo.by || (english ? 'Author' : 'Autor')}</a> : photo.by} · {photo.lic}{layer.photo && !layer.photo.startsWith('@') || layer.id === 'migrations' ? (english ? ' · photo of the species' : ' · foto de la especie') : ''}</figcaption></figure>}
+    <dl>{rows.map(([k, v]) => <div key={k}><dt>{showKey(k)}</dt><dd>{showValue(k, v)}{/timestamp|observed_at/.test(k) ? ` (${ago(v, english)})` : ''}{k === layer.value && layer.unit ? ` ${layer.unit}` : ''}</dd></div>)}
+      {hit.at && <div><dt>WGS84</dt><dd>{hit.at[1].toFixed(4)}, {hit.at[0].toFixed(4)}</dd></div>}</dl>
+    <p className="living-source"><em>{english ? KIND_EN[layer.kind] : layer.kind}</em> · {[layer.source, formatTime(times[layer.id] ?? layer.time), layer.license].filter(Boolean).join(' · ')}</p>
+    {layer.note && <p className="living-source">{layer.note}</p>}
+    {hit.follow && <button type="button" className="living-follow" aria-pressed={following === hit.follow} onClick={() => follow(following === hit.follow ? null : hit.follow!)}>
+      {following === hit.follow ? (english ? 'Stop following' : 'Dejar de seguir') : (english ? 'Follow' : 'Seguir')}</button>}
+    {url && <a href={url} target="_blank" rel="noreferrer">{english ? 'See source' : 'Ver fuente'}</a>}
+  </>;
+}
+
+export default function LivingCard({ picked, english, times, following, follow, close, openSea }: {
+  picked: Picked; openSea?: () => void; english: boolean; times: Record<string, string>; following: string | null; follow: (id: string | null) => void; close: () => void;
+}) {
+  const [first, ...rest] = picked.hits, [limit, setLimit] = useState(12);
+  const place = `${Math.abs(picked.lat).toFixed(3)}° S, ${Math.abs(picked.lon).toFixed(3)}° ${picked.lon < 0 ? (english ? 'W' : 'O') : 'E'}`;
+  const station = first?.layer.id === 'bases';
+  const nearby = <LivingNearby lon={first?.at?.[0] ?? picked.lon} lat={first?.at?.[1] ?? picked.lat} base={station ? first.props : undefined} english={english} />;
+  return <aside className="living-card ocean-glass" aria-live="polite">
+    <button type="button" className="living-close" onClick={close} aria-label={english ? 'Close' : 'Cerrar'}>×</button>
+    <h2>{first ? first.title : place}</h2>
+    {first && <p className="living-layer">{english ? first.layer.en : first.layer.es}</p>}
+    {station && nearby}
+    {first && <Body key={first.title + JSON.stringify(first.props).length} hit={first} english={english} times={times} following={following} follow={follow} />}
+    {!station && nearby}
+    <h3>{english ? 'At this point' : 'En este punto'}</h3>
+    <dl><div><dt>WGS84</dt><dd>{place}</dd></div>{picked.lines.map(([k, v, s]) => <div key={k}><dt>{k}</dt><dd>{v}<small>{s}</small></dd></div>)}</dl>
+    {picked.sea && openSea && <button type="button" className="living-follow" onClick={openSea}>{english ? 'See the waves here' : 'Ver el oleaje aquí'}</button>}
+    {rest.length > 0 && <><h3>{english ? `Also here (${rest.length})` : `También aquí (${rest.length})`}</h3>
+      {rest.slice(0, limit).map((hit, i) => <details key={i} className="living-more"><summary><b>{hit.title}</b> <small>{english ? hit.layer.en : hit.layer.es}</small></summary>
+        <Body hit={hit} english={english} times={times} following={following} follow={follow} /></details>)}
+      {rest.length > limit && <button type="button" className="living-all" onClick={() => setLimit(limit + 24)}>{english ? 'Show more' : 'Mostrar más'}</button>}</>}
+  </aside>;
+}

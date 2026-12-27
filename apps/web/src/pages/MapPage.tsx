@@ -395,6 +395,7 @@ const POLAR_ZONES = [
 const FallbackProjection = lazy(() => import('../components/FallbackProjection'));
 const OleaVisor3D = lazy(() => import('../components/OleaVisor3D'));
 const LivingMap = lazy(() => import('../components/LivingMap'));
+const OceanWaves = lazy(() => import('../components/OceanWaves'));
 
 export default function MapPage() {
   const [taxon, setTaxon] = useState('');
@@ -450,6 +451,9 @@ export default function MapPage() {
 
   const englishCanvas = document.documentElement.lang.toLowerCase().startsWith('en');
   const [visor3d, setVisor3d] = useState(false);
+  const [oceanWaves, setOceanWaves] = useState(false);
+  // Último punto de mar tocado en el Ojo Polar; al abrir sin punto, el Paso Drake (61° S).
+  const seaPoint = useRef<[number, number]>([-62, -61]);
   const showArchiveOrbits = Boolean(workspace.activeLayers.polar_satellites) && !mapUnavailable && !spilhaus;
   const mapLayersWithArchive = useMemo(
     () => showArchiveOrbits ? { ...workspace.activeLayers, olea_orbits_archive_20261218: true } : workspace.activeLayers,
@@ -4549,7 +4553,7 @@ const activeSdgCount = useMemo(() => {
         </div>}
         {living && (
           <Suspense fallback={<p role="status" className="absolute inset-x-0 top-24 text-center text-white">{englishCanvas ? 'Loading map…' : 'Cargando mapa…'}</p>}>
-            <LivingMap english={englishCanvas} />
+            <LivingMap english={englishCanvas} onSea={(lon, lat, open) => { seaPoint.current = [lon, lat]; if (open) setOceanWaves(true); }} />
           </Suspense>
         )}
         {spilhaus && !living && <OneOceanCanvas english={englishCanvas} active={Object.keys(workspace.activeLayers).filter(k=>workspace.activeLayers[k])} month={migrationMonth} taxon={taxon}/>}
@@ -4573,6 +4577,9 @@ const activeSdgCount = useMemo(() => {
         {!mapUnavailable && <button type="button" className="absolute top-11 right-3 z-[230] rounded-full border border-cyan-800 bg-[#071923f5] px-3 py-1.5 text-xs text-white" onClick={() => setVisor3d(true)}>
           {englishCanvas ? '3D viewer · relief, satellites, ROV' : 'Visor 3D · relieve, satélites, ROV'}
         </button>}
+        {oceanWaves && (
+          <Suspense fallback={null}><OceanWaves english={englishCanvas} lon={seaPoint.current[0]} lat={seaPoint.current[1]} onClose={() => setOceanWaves(false)} /></Suspense>
+        )}
         {visor3d && (
           <Suspense fallback={<p role="status" className="fixed inset-x-0 top-24 z-[400] text-center text-white">{englishCanvas ? 'Loading 3D viewer…' : 'Cargando visor 3D…'}</p>}>
             <OleaVisor3D english={englishCanvas} onClose={() => setVisor3d(false)} />
@@ -5500,17 +5507,13 @@ const activeSdgCount = useMemo(() => {
             >
               Geofísica
             </button>
-            <a
-              href="https://build.nvidia.com/skills"
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Catálogo NVIDIA Skills"
-              title="Catálogo NVIDIA Skills"
-              className="flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full px-1.5 text-xs font-medium text-[#d9edf2] hover:bg-white/10"
+            <button
+              type="button"
+              onClick={() => setOceanWaves(true)}
+              className="min-h-[34px] shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 font-mono text-xs font-semibold text-[#8faab5] transition-colors hover:bg-white/5 hover:text-white"
             >
-              <img src="/brand/nvidia-skills.png" alt="" width={28} height={28} className="rounded-md bg-white" />
-              <span className="hidden whitespace-nowrap lg:inline">NVIDIA Skills</span>
-            </a>
+              {englishCanvas ? 'Waves' : 'Oleaje'}
+            </button>
           </div>
 
 

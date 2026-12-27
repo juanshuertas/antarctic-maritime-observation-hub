@@ -8,6 +8,7 @@ on:
       - 'research/olea_catalog/field_ground_truth/**'
       - 'scripts/ingest_field_observations.py'
       - 'scripts/validate_public_data.py'
+      - 'scripts/build_living_catalog.py'
       - 'scripts/sync_quantarctica_online.py'
       - 'packages/contracts/**'
       - 'services/backend/app/**'
@@ -53,6 +54,10 @@ jobs:
         run: python scripts/sync_quantarctica_online.py --check
       - name: Verify heatmaps and reviewed scientific products
         run: python scripts/validate_public_data.py
+      - name: Verify that the Polar Eye catalogue matches the published files
+        run: |
+          python scripts/build_living_catalog.py > /dev/null
+          git diff --exit-code -- apps/web/public/data/science/living_catalog.json
       - name: Export static API snapshots from backend
         run: |
           pip install -r services/backend/requirements.txt
