@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useMemo } from 'react';
 import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl';
 import { Wind, Waves, Compass, Play, Pause, Zap, Gauge, ChevronDown, ChevronUp, Layers } from 'lucide-react';
 import { WorkspaceStore } from '../lib/workspace-store';
+import { loadFrozenWind, sampleFrozenWind, WIND_LABEL } from '../lib/olea-frozen-gfs-preview';
 import {
   checkNatGeoDrifterPhysics,
   isNatGeoDrifterReady,
@@ -25,8 +26,7 @@ export interface FlowVector {
   regime: string;
   provider: string;
   valid_time: string;
-  gust_ms?: number;
-  gust_kn?: number;
+  pressure_hpa?: number;
   beaufort?: number;
   beaufort_name?: string;
   depth_m?: number;
@@ -124,73 +124,6 @@ function getFastOcean(nLng: number, lat: number): { u: number; v: number; speed_
   return { u, v, speed_ms };
 }
 
-function getFastWind(nLng: number, lat: number): { u: number; v: number; speed_ms: number } {
-  let u = 0;
-  let v = 0;
-
-  // 1. Zonal Westerlies
-  if (lat >= -66 && lat <= -38) {
-    const latNorm = (lat + 66) / 28;
-    const westerliesEnvelope = Math.sin(latNorm * Math.PI);
-    u = 15.0 + 11.0 * westerliesEnvelope;
-    const wave3 = Math.sin((nLng * 3 * Math.PI) / 180);
-    const wave4 = Math.cos((nLng * 4 * Math.PI) / 180);
-    v = 4.2 * wave3 + 2.8 * wave4;
-    u += 3.5 * Math.cos((nLng * 3 * Math.PI) / 180);
-  } else if (lat < -66) {
-    u = -5.0 + 3.0 * Math.sin((nLng * Math.PI) / 60);
-    v = -2.0;
-  } else {
-    u = 8.0;
-    v = 1.5;
-  }
-
-  // 2. Synoptic Cyclones
-  const aslDx = nLng - -115;
-  const aslDy = lat - -68;
-  const aslDist = Math.sqrt(aslDx * aslDx + aslDy * aslDy);
-  if (aslDist < 18) {
-    const strength = 14.0 * (1 - aslDist / 18);
-    u += strength * (aslDy / (aslDist + 1));
-    v -= strength * (aslDx / (aslDist + 1));
-  }
-
-  const wedDx = nLng - -42;
-  const wedDy = lat - -64;
-  const wedDist = Math.sqrt(wedDx * wedDx + wedDy * wedDy);
-  if (wedDist < 16) {
-    const strength = 11.0 * (1 - wedDist / 16);
-    u += strength * (wedDy / (wedDist + 1));
-    v -= strength * (wedDx / (wedDist + 1));
-  }
-
-  // 3. Katabatic Winds
-  if (nLng >= 135 && nLng <= 147 && lat >= -68.5 && lat <= -64.5) {
-    const factor = Math.cos(((nLng - 141) * Math.PI) / 12);
-    u = -21.0 - 7.0 * factor;
-    v = 24.0 + 8.0 * factor;
-  } else if (nLng >= 67 && nLng <= 79 && lat >= -74 && lat <= -67) {
-    u = -13.0;
-    v = 17.5;
-  } else if ((nLng >= 162 || nLng <= -170) && lat >= -82 && lat <= -74) {
-    u = -7.5;
-    v = 18.0;
-  } else if (nLng >= -60 && nLng <= -35 && lat >= -82 && lat <= -74) {
-    u = -9.0;
-    v = 15.0;
-  } else if (lat < -78) {
-    u = -5.0;
-    v = 7.0;
-  }
-
-  const speed_ms = Math.sqrt(u * u + v * v);
-  return { u, v, speed_ms };
-}
-
-// --------------------------------------------------------------------------
-// 2. FULL METADATA SAMPLERS (Invoked on Cursor Hover at 8Hz, not in 60 FPS loop)
-// --------------------------------------------------------------------------
-
 export function sampleOceanCurrents(lng: number, lat: number): FlowVector {
   const nLng = ((((lng + 180) % 360) + 360) % 360) - 180;
   const { u, v, speed_ms, real } = getOceanVector(nLng, lat);
@@ -235,65 +168,25 @@ export function sampleOceanCurrents(lng: number, lat: number): FlowVector {
   };
 }
 
-export function sampleWind(lng: number, lat: number): FlowVector {
-  const nLng = ((((lng + 180) % 360) + 360) % 360) - 180;
-  const { u, v, speed_ms } = getFastWind(nLng, lat);
-
-  let regime = 'Westerlies Circumpolares (Vientos del Oeste)';
-  let katabaticFactor = 0;
-
-  if (lat >= -66 && lat <= -38) {
-    regime = lat < -55 ? 'Vientos Aullantes del Sesenta (Screaming Sixties)' : 'Furiosos Cincuenta (Furious Fifties)';
-  } else if (lat < -66) {
-    regime = 'Vientos del Este Costeros (Polar Easterlies)';
-  }
-
-  const aslDist = Math.sqrt((nLng - -115) ** 2 + (lat - -68) ** 2);
-  if (aslDist < 18) regime = 'Baja Ciclónica del Mar de Amundsen (ASL)';
-
-  if (nLng >= 135 && nLng <= 147 && lat >= -68.5 && lat <= -64.5) {
-    katabaticFactor = 0.95;
-    regime = 'Viento Catabático Extremo de Costa Adelia (Cape Denison)';
-  } else if (nLng >= 67 && nLng <= 79 && lat >= -74 && lat <= -67) {
-    katabaticFactor = 0.8;
-    regime = 'Drenaje Catabático Glaciar Lambert / Bahía Prydz';
-  } else if ((nLng >= 162 || nLng <= -170) && lat >= -82 && lat <= -74) {
-    katabaticFactor = 0.75;
-    regime = 'Vientos de Barrera Plataforma de Hielo de Ross';
-  } else if (nLng >= -60 && nLng <= -35 && lat >= -82 && lat <= -74) {
-    katabaticFactor = 0.7;
-    regime = 'Drenaje Glaciar Barrera Filchner-Ronne';
-  } else if (lat < -78) {
-    katabaticFactor = 0.5;
-    regime = 'Drenaje Catabático Meseta Interior (Polo Sur)';
-  }
-
-  const speed_kn = speed_ms * 1.94384;
-  const speed_kmh = speed_ms * 3.6;
-  const gustMultiplier = 1.35 + 0.25 * katabaticFactor;
-  const gust_ms = speed_ms * gustMultiplier;
-  const gust_kn = speed_kn * gustMultiplier;
+export function sampleWind(lng: number, lat: number): FlowVector | null {
+  const flow = sampleFrozenWind(lng, lat);
+  if (!flow) return null;
+  const { u, v, speed_ms, hpa } = flow;
+  const direction_deg = (Math.atan2(u, v) * 180 / Math.PI + 360) % 360;
   const bft = getBeaufort(speed_ms);
-
-  let direction_deg = (Math.atan2(u, v) * 180) / Math.PI;
-  if (direction_deg < 0) direction_deg += 360;
-
   return {
-    type: 'wind',
-    u: Number(u.toFixed(2)),
-    v: Number(v.toFixed(2)),
+    type: 'wind', u, v,
     speed_ms: Number(speed_ms.toFixed(1)),
-    speed_kn: Number(speed_kn.toFixed(1)),
-    speed_kmh: Number(speed_kmh.toFixed(1)),
-    gust_ms: Number(gust_ms.toFixed(1)),
-    gust_kn: Number(gust_kn.toFixed(1)),
-    direction_deg: Math.round(direction_deg),
+    speed_kn: Number((speed_ms * 1.94384).toFixed(1)),
+    speed_kmh: Number((speed_ms * 3.6).toFixed(1)),
+    direction_deg: Math.round(direction_deg) % 360,
     cardinal: degToCardinal(direction_deg),
-    regime,
-    provider: 'ECMWF IFS-HRES 0.1° / GFS Polar',
+    regime: 'Viento modelado a 10 m, no observación',
+    provider: 'NOAA NCEP GFS 1° · análisis f000',
+    valid_time: WIND_LABEL,
     beaufort: bft.scale,
     beaufort_name: bft.name,
-    valid_time: 'En vivo / Operacional',
+    ...(hpa === null ? {} : { pressure_hpa: hpa }),
   };
 }
 
@@ -362,6 +255,17 @@ export default function CircumpolarFlowCanvas({ map, enabled, activeLayers }: Ci
     if (activeMode === 'wind') setActiveHudTab('wind');
     else if (activeMode === 'ocean') setActiveHudTab('ocean');
   }, [activeMode]);
+
+  const [windStatus, setWindStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading');
+  useEffect(() => {
+    if (!enabled || !isWindActive) return;
+    let alive = true;
+    setWindStatus('loading');
+    loadFrozenWind()
+      .then(() => { if (alive) setWindStatus('ready'); })
+      .catch(() => { if (alive) setWindStatus('unavailable'); });
+    return () => { alive = false; };
+  }, [enabled, isWindActive]);
 
   // Campo real de "Ocean Currents in Motion" (NatGeo MapMaker / NOAA GDP).
   // 18 teselas LERC, ~1.25 MB, una sola vez por sesión y solo si se enciende
@@ -468,16 +372,17 @@ export default function CircumpolarFlowCanvas({ map, enabled, activeLayers }: Ci
     };
 
     map.on('mousemove', onMouseMove);
+    map.on('click', onMouseMove);
     map.on('mouseout', onMouseLeave);
 
     const spawnParticle = (particleType: FlowType, randomAge = true): Particle => {
       const bounds = map.getBounds();
       const minLng = Math.max(-180, bounds.getWest());
       const maxLng = Math.min(180, bounds.getEast());
-      const minLat = Math.max(-85, bounds.getSouth());
-      const maxLat = Math.min(-34, bounds.getNorth());
+      const minLat = Math.max(particleType === 'wind' ? -88 : -85, bounds.getSouth());
+      const maxLat = Math.min(particleType === 'wind' ? -60 : -34, bounds.getNorth());
 
-      const lat = minLat + Math.random() * (maxLat - minLat);
+      const lat = minLat <= maxLat ? minLat + Math.random() * (maxLat - minLat) : -74;
       const lng = minLng + Math.random() * (maxLng - minLng);
       const maxAge = 50 + Math.floor(Math.random() * 60);
 
@@ -596,7 +501,11 @@ export default function CircumpolarFlowCanvas({ map, enabled, activeLayers }: Ci
 
           // Fast numerical vector lookup without string allocations
           const nLng = ((((p.lng + 180) % 360) + 360) % 360) - 180;
-          const flow = isWind ? getFastWind(nLng, p.lat) : getOceanVector(nLng, p.lat);
+          const flow = isWind ? sampleFrozenWind(nLng, p.lat) : getOceanVector(nLng, p.lat);
+          if (!flow) {
+            if (windStatus === 'ready') particles[i] = spawnParticle('wind', false);
+            continue;
+          }
 
           const speedFactor = isWind ? 0.038 : 0.052;
           const dlng = ((flow.u * (isWind ? 0.22 : 0.28)) / Math.max(0.2, Math.cos((p.lat * Math.PI) / 180))) * speedFactor;
@@ -616,6 +525,10 @@ export default function CircumpolarFlowCanvas({ map, enabled, activeLayers }: Ci
             continue;
           }
 
+          if (isWind && !sampleFrozenWind(p.lng, p.lat)) {
+            particles[i] = spawnParticle('wind', false);
+            continue;
+          }
           const ptEnd = map.project([p.lng, p.lat]);
 
           if (
@@ -674,12 +587,13 @@ export default function CircumpolarFlowCanvas({ map, enabled, activeLayers }: Ci
       map.off('movestart', onMoveStart);
       map.off('moveend', onMoveEnd);
       map.off('mousemove', onMouseMove);
+      map.off('click', onMouseMove);
       map.off('mouseout', onMouseLeave);
       if (canvasRef.current && ctx) {
         ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
       }
     };
-  }, [map, enabled, activeMode, particleCount, isPlaying, selectedQuality, activeHudTab]);
+  }, [map, enabled, activeMode, particleCount, isPlaying, selectedQuality, activeHudTab, windStatus]);
 
   if (!enabled) return null;
 
@@ -706,7 +620,7 @@ export default function CircumpolarFlowCanvas({ map, enabled, activeLayers }: Ci
                 ? 'bg-[#38bdf8]/20 text-[#38bdf8] border border-[#38bdf8]/50 shadow-md font-bold'
                 : 'text-[#8faab5] hover:text-white hover:bg-[#0f2838]'
             }`}
-            title="Activar campo de Viento Polar Superficial (ECMWF/GFS)"
+            title="Activar viento polar del archivo NOAA GFS"
           >
             <Wind className="w-3.5 h-3.5" />
             <span>VIENTO</span>
@@ -764,6 +678,11 @@ export default function CircumpolarFlowCanvas({ map, enabled, activeLayers }: Ci
       </div>
 
       {/* Real-Time Cursor Flow Probe HUD (Top Right, Windy Style Inspection Pill) */}
+      {probeCoords && activeHudTab === 'wind' && !probeVector && (
+        <p className="absolute top-4 right-6 z-[260] rounded-xl border border-[#1d4358] bg-[#06141fd9] px-3 py-2 font-mono text-[11px] text-[#edf5f5]">
+          Sin dato NOAA GFS utilizable en este punto.
+        </p>
+      )}
       {probeVector && probeCoords && (
         <div className="absolute top-4 right-6 z-[260] pointer-events-auto bg-[#06141fd9] border border-[#1d4358] rounded-2xl p-3.5 shadow-2xl backdrop-blur-xl text-[#edf5f5] font-mono text-[11px] w-72 animate-in fade-in duration-150 select-none">
           <div className="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-[#142d3c]">
@@ -857,12 +776,13 @@ export default function CircumpolarFlowCanvas({ map, enabled, activeLayers }: Ci
 
             {probeVector.type === 'wind' && (
               <>
-                <div className="flex justify-between">
-                  <span className="text-[#8faab5]">Racha estimada:</span>
-                  <span className="text-[#facc15] font-bold">
-                    {probeVector.gust_kn} kn ({probeVector.gust_ms} m/s)
-                  </span>
-                </div>
+                {probeVector.pressure_hpa != null && (
+                  <div className="flex justify-between gap-2">
+                    <span className="text-[#8faab5]">Presión al nivel del mar:</span>
+                    <span className="text-[#facc15] font-bold">{probeVector.pressure_hpa.toFixed(1)} hPa</span>
+                  </div>
+                )}
+                <div className="text-[#8faab5]">NOAA GFS · 18 dic 2026, 12:00 UTC · no en vivo</div>
                 <div className="flex justify-between">
                   <span className="text-[#8faab5]">Escala Beaufort:</span>
                   <span className="text-[#72e0b5] font-bold">
@@ -923,6 +843,14 @@ export default function CircumpolarFlowCanvas({ map, enabled, activeLayers }: Ci
               <ChevronDown className="w-3 h-3" />
             </button>
           </div>
+
+          {isWindActive && (
+            <p className="mb-1 max-w-72 text-[9px] text-[#8faab5]">
+              {windStatus === 'ready' ? WIND_LABEL
+                : windStatus === 'loading' ? 'Cargando archivo NOAA GFS…'
+                : 'Archivo NOAA GFS no disponible. No se dibuja viento.'}
+            </p>
+          )}
 
           {/* Procedencia del campo de corrientes: dato real vs. aproximación. */}
           {(activeMode === 'ocean' || activeMode === 'both') && (

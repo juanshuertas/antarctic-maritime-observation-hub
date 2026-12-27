@@ -99,8 +99,8 @@ const LEGEND_REGISTRY: Record<string, LegendEntry> = {
   },
   wind_particles: {
     id: 'wind_particles',
-    label: 'Viento Polar Superficial (ECMWF/GFS)',
-    description: 'Vientos del Oeste y rachas catabáticas costeras',
+    label: 'Viento Polar Superficial · NOAA GFS',
+    description: 'Archivo modelado del 18 dic 2026, 12:00 UTC. No en vivo.',
     color: '#38BDF8',
     symbolType: 'line',
   },

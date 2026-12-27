@@ -109,6 +109,7 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
   const [faunaRiskCount,setFaunaRiskCount]=useState<number|null>(null);
   const [currentMeta,setCurrentMeta]=useState<CurrentFieldMeta|null>(null);
   const [flowDays,setFlowDays]=useState<number|null>(null);
+  const [archiveState,setArchiveState]=useState<'idle'|'ready'|'unavailable'>('idle');
   const breedingStocks=useRef<NonNullable<PolarScience["breeding_stocks"]>>({});
   const candidates=useRef<PolarScience["hypotheses"]>({});
   const observedDays=useRef<Record<string,Set<number>>>({});
@@ -253,6 +254,34 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       // es matemáticamente idéntico a project(), solo más rápido de calcular en lote.
       const navIndex=buildNavIndex(nav);
       const projectFn=(lon:number,lat:number):XY=>projectIndexed(nav,nodes,half,lon,lat,navIndex,(x,y)=>geography(nav,nodes,half,x,y));
+      const archivePaths:Path2D[]=[];
+      let archiveRequested=false;
+      type OrbitFeature={geometry?:{type?:string;coordinates?:unknown};properties?:{status?:string}};
+      function loadArchive(){
+        archiveRequested=true;
+        get('olea_orbits_archive_20261218.geojson').then(r=>r.json()).then((doc:{features?:OrbitFeature[]})=>{
+          if(abort.signal.aborted)return;
+          if(!Array.isArray(doc.features)||doc.features.length>50)throw new Error('Archived orbit features');
+          for(const f of doc.features){
+            if(f.geometry?.type!=='LineString'||!Array.isArray(f.geometry.coordinates))continue;
+            if(f.geometry.coordinates.length>800)continue;
+            const path=new Path2D();
+            let last:XY|null=null, drawn=false;
+            for(const pair of f.geometry.coordinates){
+              if(!Array.isArray(pair)||pair.length!==2||!pair.every(Number.isFinite)||Math.abs(pair[0])>180||pair[1]<-90||pair[1]>-48){last=null;continue;}
+              const point=projectFn(pair[0],pair[1]);
+              if(!point.every(Number.isFinite)){last=null;continue;}
+              // Do not bridge a discontinuity of the Spilhaus projection.
+              if(last&&Math.hypot(point[0]-last[0],point[1]-last[1])<=2000000){path.lineTo(...point);drawn=true;}
+              else path.moveTo(...point);
+              last=point;
+            }
+            if(drawn)archivePaths.push(path);
+          }
+          setArchiveState(archivePaths.length?'ready':'unavailable');
+          dirty=true;
+        }).catch(()=>{if(!abort.signal.aborted)setArchiveState('unavailable');});
+      }
       let fluidCorridors:{corridor:FluidCorridor;paths:Path2D[];observations:XY[]}[]=[];
       let visibleCorridors=fluidCorridors;
       let visibleFilter='';
@@ -307,6 +336,8 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
       const xy=(x:number,y:number):XY=>[w/2+(x-center[0])*scale,h/2-(y-center[1])*scale];
       function draw(frameTime:number){
         const {track,flow,z,contours,day,routes,field,active,month,taxon,corridors,multispecies,speciesFilter,fluidView,speed,playing}=opts.current;
+        const showArchive=active.includes('polar_satellites');
+        if(showArchive&&!archiveRequested)loadArchive();
         if(multispecies!==lastRiskMode){lastRiskMode=multispecies;void refreshRisk();}
         const animate=!reducedMotion.matches;
         // El control de día avanza 1 día cada 500/speed ms: el reloj fluido usa la misma tasa.
@@ -610,6 +641,13 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
             c.restore();
             el.dataset.currentSamples=String(data.currents.length);
           }
+          if(showArchive&&archivePaths.length){
+            c.save();c.translate(w/2-center[0]*scale,h/2+center[1]*scale);c.scale(scale,-scale);
+            c.lineWidth=1.2/scale;c.setLineDash([3/scale,3/scale]);c.strokeStyle='rgba(216,169,255,.77)';
+            for(const path of archivePaths)c.stroke(path);
+            c.restore();
+          }
+          el.dataset.archiveOrbitPaths=String(showArchive?archivePaths.length:0);
           // Rótulos encima de las capas animadas: océanos en cursiva espaciada, continentes en versalitas.
           c.save();
           c.textAlign='center';c.textBaseline='middle';
@@ -671,6 +709,9 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
   const stockEvidence = breedingStocks.current[track];
   return <section className="absolute inset-0 bg-[#05111b]" aria-label="Spilhaus One-Ocean">
     <canvas ref={canvas} tabIndex={0} aria-label="Spilhaus One-Ocean ESRI:54099" className="block w-full h-full touch-none cursor-grab"/>
+    {active.includes('polar_satellites') && archiveState!=='idle' && <p role="status" className="absolute top-11 right-3 z-[230] max-w-[18rem] rounded-full border border-violet-500/40 bg-[#071923f5] px-3 py-1 text-xs text-violet-100">
+      {archiveState==='ready'?(english?'SGP4 archive · 18 Dec 2026, 06:00–12:00 UTC · not live':'Archivo SGP4 · 18 dic 2026, 06:00–12:00 UTC · no en vivo'):(english?'Archived orbits unavailable':'Órbitas de archivo no disponibles')}
+    </p>}
     <div className="one-ocean-hud"><details className="ocean-glass ocean-settings">
       <summary>{english?'Ocean layers':'Capas oceánicas'}</summary>
       <label className="block py-2">RAATD · {english?'Whales':'Ballenas'} <select value={track} onChange={e=>setTrack(e.target.value)}><option value="">—</option><option value="*">{english?'All tracks':'Todos los recorridos'}</option>{names.map(n=><option key={n}>{n}</option>)}</select></label>

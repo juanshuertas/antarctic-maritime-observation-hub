@@ -446,6 +446,11 @@ export default function MapPage() {
 
   const englishCanvas = document.documentElement.lang.toLowerCase().startsWith('en');
   const [visor3d, setVisor3d] = useState(false);
+  const showArchiveOrbits = Boolean(workspace.activeLayers.polar_satellites) && !mapUnavailable && !spilhaus;
+  const mapLayersWithArchive = useMemo(
+    () => showArchiveOrbits ? { ...workspace.activeLayers, olea_orbits_archive_20261218: true } : workspace.activeLayers,
+    [showArchiveOrbits, workspace.activeLayers],
+  );
   const [oceanPoint, setOceanPoint] = useState<{ lat: number; lon: number } | null>(null);
 
   useEffect(() => {
@@ -4512,7 +4517,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-          activeLayers={workspace.activeLayers}
+          activeLayers={mapLayersWithArchive}
 
 
 
@@ -4562,6 +4567,11 @@ const activeSdgCount = useMemo(() => {
           <Suspense fallback={<p role="status" className="fixed inset-x-0 top-24 z-[400] text-center text-white">{englishCanvas ? 'Loading 3D viewer…' : 'Cargando visor 3D…'}</p>}>
             <OleaVisor3D english={englishCanvas} onClose={() => setVisor3d(false)} />
           </Suspense>
+        )}
+        {showArchiveOrbits && (
+          <p role="status" className="absolute top-20 right-3 z-[230] max-w-[18rem] rounded-full border border-violet-500/40 bg-[#071923f5] px-3 py-1 text-xs text-violet-100">
+            {englishCanvas ? 'SGP4 archive · 18 Dec 2026, 06:00–12:00 UTC · not live' : 'Archivo SGP4 · 18 dic 2026, 06:00–12:00 UTC · no en vivo'}
+          </p>
         )}
         {mapUnavailable && fallbackMode !== 'one-ocean' && <p role="status" className="absolute top-11 right-3 z-[230] rounded-full border border-cyan-800 bg-[#071923f5] px-3 py-1 text-xs text-white">
           {englishCanvas ? 'Basemap only · WebGL unavailable' : 'Solo mapa base · WebGL no disponible'}
