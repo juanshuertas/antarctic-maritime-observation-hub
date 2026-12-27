@@ -9,6 +9,7 @@ Entradas (carpeta --src):
   vents.csv                   InterRidge Vents Database v3.4 (PANGAEA.917894)
   q4.json                     extracto de los .dbf/.shp de Quantarctica 4 (ver `extraer` en docs)
 """
+import re
 import argparse, csv, datetime as dt, hashlib, json
 from pathlib import Path
 from pyproj import Transformer
@@ -25,8 +26,13 @@ def num(value):
     return round(x, 6)
 
 
+def text(value):
+    # PetroChron trae guiones de Windows-1252 leídos como caracteres de control (RG11\x9644 → RG11–44).
+    return re.sub("[\x80-\x9f]", lambda m: m.group().encode("latin1").decode("cp1252", "replace"), value) if isinstance(value, str) else value
+
+
 def clean(props):
-    return {k: v for k, v in props.items() if v not in (None, "", "NULL", "NA")}
+    return {k: text(v) for k, v in props.items() if v not in (None, "", "NULL", "NA")}
 
 
 def point(lon, lat, props):
