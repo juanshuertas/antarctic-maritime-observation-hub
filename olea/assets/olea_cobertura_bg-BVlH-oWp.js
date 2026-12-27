@@ -1,0 +1,1 @@
+var e=`/antarctic-maritime-observation-hub/olea/assets/olea_cobertura_bg-DPZRAfqZ.wasm`;export{e as default};
