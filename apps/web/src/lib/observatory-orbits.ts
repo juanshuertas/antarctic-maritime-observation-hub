@@ -1,5 +1,6 @@
 import type { FeatureCollection, LineString, Point } from 'geojson';
 import { degreesLat, degreesLong, degreesToRadians, ecfToLookAngles, eciToEcf, eciToGeodetic, gstime, json2satrec, propagate, twoline2satrec } from 'satellite.js';
+import { ecefToGeodetic, reckonEarthFixed, sampleOrbit, type Ecef } from './third-party/gods-eye-view/orbit-reckoning';
 
 type Omm = Parameters<typeof json2satrec>[0];
 type Orbit = ReturnType<typeof twoline2satrec>;
@@ -169,4 +170,41 @@ export async function nextSatellitePasses(lat: number, lon: number, options: {
     if (open) passes.push({ ...open, maxElevationDeg: Math.round(open.maxElevationDeg * 10) / 10 });
   }
   return passes.sort((a, b) => a.aos.localeCompare(b.aos)).slice(0, limit);
+}
+
+// Movimiento continuo entre consultas: SGP4 una vez cada 30 s por satélite y, entre medio,
+// estima por posición, velocidad y gravedad (técnica adaptada de gods-eye-view, MIT).
+const RESAMPLE_MS = 30_000;
+const motionSamples = new Map<number, Float64Array>();
+const scratch: Ecef = { x: 0, y: 0, z: 0 };
+
+/**
+ * Posiciones de los satélites del catálogo ya cargado, estimadas para `atMs` sin volver a
+ * propagar SGP4 en cada cuadro. Null si el catálogo aún no se cargó o venció.
+ */
+export function reckonedSatellitePositions(atMs = Date.now()): FeatureCollection<Point> | null {
+  if (!catalog || atMs >= catalog.expires) return null;
+  const at = new Date(atMs);
+  const gmst = gstime(at);
+  const features: FeatureCollection<Point>['features'] = [];
+  for (const entry of catalog.entries) {
+    let sample = motionSamples.get(entry.norad);
+    if (!sample || Math.abs(atMs - sample[0]) > RESAMPLE_MS) {
+      const fresh = sampleOrbit(entry.orbit, atMs, sample ?? undefined);
+      if (!fresh) { motionSamples.delete(entry.norad); continue; }
+      sample = fresh;
+      motionSamples.set(entry.norad, sample);
+    }
+    const geo = ecefToGeodetic(reckonEarthFixed(sample, atMs, gmst, scratch));
+    const velocity = Math.hypot(sample[4], sample[5], sample[6]);
+    if (![geo.lon, geo.lat, geo.heightKm, velocity].every(Number.isFinite)) continue;
+    features.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [geo.lon, geo.lat] },
+      properties: {
+        norad_id: entry.norad, name: entry.name, altitude_km: Math.round(geo.heightKm),
+        velocity_kms: Number(velocity.toFixed(2)), inclination_deg: entry.inclination ?? null,
+        orbit_epoch: entry.epoch, calculated_at: at.toISOString(), source: `${entry.source} · SGP4 + estima`,
+        freshness: 'PROPAGATED',
+      } });
+  }
+  return { type: 'FeatureCollection', features };
 }
