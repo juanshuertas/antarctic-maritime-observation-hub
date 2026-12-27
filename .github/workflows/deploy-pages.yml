@@ -111,6 +111,10 @@ jobs:
             mkdir -p dist-pages-olea/data/live
             cp -a pages/olea/data/live/. dist-pages-olea/data/live/
           fi
+          if test -d pages/olea/reports; then # los informes semanales se conservan entre despliegues
+            mkdir -p dist-pages-olea/reports
+            cp -a pages/olea/reports/. dist-pages-olea/reports/
+          fi
           find pages/olea -type f -name index.html -printf '%P\n' \
             | grep -v '^index\.html$' > "$RUNNER_TEMP/olea-routes.txt"
           mkdir -p pages/olea

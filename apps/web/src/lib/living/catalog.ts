@@ -8,7 +8,7 @@ export interface CatalogLayer {
   id: string; group: string; es: string; en: string; file: string; kind: Kind; how: How; status: string;
   color?: string; glyph?: GlyphName; value?: string; unit?: string; ramp?: RampName; log?: boolean; lo?: number; hi?: number;
   min?: number; max?: number; skip0?: boolean; bearing?: string; size?: string; name?: string; label?: boolean; photo?: string;
-  link?: string; month?: string; only?: Record<string, unknown>; resolution?: string; live?: boolean; cell_deg?: [number, number]; cell_km?: number;
+  link?: string; month?: string; only?: Record<string, unknown>; resolution?: string; live?: boolean; scale?: string; feed?: string; cell_deg?: [number, number]; cell_km?: number;
   time?: string; source?: string; license?: string; reference?: string; note?: string; method?: string;
   records?: number; south?: number; bytes?: number; sha256?: string; fields?: string[];
 }

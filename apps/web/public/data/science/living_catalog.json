@@ -18,7 +18,9 @@
    "bytes": 199490,
    "sha256": "d4b90f08601efd9f99ae1b393774d98e4e34bc5ecc461c3148593e4d524d2519",
    "status": "disponible",
-   "time": "2026-12-27T16:00Z"
+   "time": "2026-12-27T16:00Z",
+   "scale": "global · celda de 278 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "wind",
@@ -34,7 +36,9 @@
    "resolution": "1°",
    "bytes": 262491,
    "sha256": "cb6b4c5db7be84e7611e6d0338aa3d79df6ef6d9df1ea9bf0864151ccd454b41",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "global · celda de 111 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "wind_arrows",
@@ -50,7 +54,9 @@
    "resolution": "1°",
    "bytes": 262491,
    "sha256": "cb6b4c5db7be84e7611e6d0338aa3d79df6ef6d9df1ea9bf0864151ccd454b41",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "global · celda de 111 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "migrations",
@@ -68,7 +74,9 @@
    "sha256": "64126a3d7cdfe2320f2edfbf791e7ecf94ac51b3614141b56692a5317deb811d",
    "status": "disponible",
    "time": null,
-   "records": 2299
+   "records": 2299,
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "satellites",
@@ -83,7 +91,9 @@
    "live": true,
    "source": "CelesTrak · SGP4",
    "note": "Posición calculada, no medida.",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "en vivo"
   },
   {
    "id": "vessels",
@@ -98,7 +108,9 @@
    "live": true,
    "source": "BarentsWatch · Kystverket (NLOD 2.0) y Open Waters (ODbL 1.0)",
    "note": "Últimas 24 horas. Muy pocos receptores al sur de 60° S: que no aparezca un barco no significa que no esté.",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "en vivo"
   },
   {
    "id": "aircraft",
@@ -113,7 +125,9 @@
    "live": true,
    "source": "Colector OLEA (adsb.lol y otros)",
    "note": "Muy pocos receptores al sur de 60° S: que no aparezca un avión no significa que no esté.",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "en vivo"
   },
   {
    "id": "photos",
@@ -143,7 +157,9 @@
    ],
    "bytes": 1949801,
    "sha256": "ddae43944c5db67f1a76f771d5ae6d815c4225e7dc2255f7b8182a60a19264b0",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "radar",
@@ -167,7 +183,9 @@
    ],
    "bytes": 90886,
    "sha256": "298c189d06e44a523197d1b807d1324ee614709fccf6dec2419a779390960d77",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "osi438_20250801",
@@ -197,7 +215,9 @@
    ],
    "bytes": 292288,
    "sha256": "2dd5146e5d64658a50b93e2f3bb87ed1005cff00fa1dc1f087e5a1a7becafffb",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · celda de 26 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "osi438_20250802",
@@ -227,7 +247,9 @@
    ],
    "bytes": 292451,
    "sha256": "3865e6bdd776f63f021e68861710a0e666e5296bacb4044b0575547d2351b833",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · celda de 26 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "osi438_20250804",
@@ -257,7 +279,9 @@
    ],
    "bytes": 292565,
    "sha256": "ee816362d6bcd3f5819981de4a488f9f26eebbabd63880bb2133acc9835f8dec",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · celda de 26 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "osi438_20250808",
@@ -287,7 +311,9 @@
    ],
    "bytes": 292562,
    "sha256": "c9c780dd33168ed433f49cf6b806e4bb9b7d6c1b857ef86dadd903d86d15e458",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · celda de 26 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "ice_edge",
@@ -310,7 +336,9 @@
    ],
    "bytes": 9337,
    "sha256": "1c812f65a038bc730612fd43d9f9f1ddb70ced5bf6fd2871a797a7ed98b3f207",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "ice_median",
@@ -335,7 +363,9 @@
    ],
    "bytes": 211488,
    "sha256": "00983df70267fdab261213606187f38337785f526b214ff7ccb85a5ff1ce260a",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "ice_shelves",
@@ -358,7 +388,9 @@
    ],
    "bytes": 142237,
    "sha256": "48e30784c17307c7cbe77a51579f8fddb3edacb07807f695c94af35c12b1acfc",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "global · 1:50m",
+   "feed": "copia con fecha"
   },
   {
    "id": "grounding",
@@ -377,7 +409,9 @@
    ],
    "bytes": 530458,
    "sha256": "d3d234d3876a2b388eb71b8af3ddf12bc01969095dc224cd34590e2567c0f063",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "cm_currents",
@@ -405,7 +439,9 @@
    ],
    "bytes": 194872,
    "sha256": "6c757ae9a73186d3438eb283fa5a3b4ad3e52254c9eb85f4c4bd37d1104761b0",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "cm_sst",
@@ -435,7 +471,9 @@
    ],
    "bytes": 694866,
    "sha256": "61662afebf421355c7854b2dac94066aebd53f07cd446cf4276426a29fcd4549",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · celda de 19 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "cm_sss",
@@ -465,7 +503,9 @@
    ],
    "bytes": 698031,
    "sha256": "fddd9161a1724c876e3c8f3f945f3dcad8aaf96309e2ff2f84fbca34f6d9be12",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · celda de 19 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "fronts",
@@ -489,7 +529,9 @@
    ],
    "bytes": 73200,
    "sha256": "27c5938c2197c694b83a0d9dcb675b1e94b60eb308c187daba5a382753799869",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "natgeo",
@@ -512,7 +554,9 @@
    ],
    "bytes": 35595,
    "sha256": "deda9967a3a996fd3ff88c38e1755777409ea605dddb591870581374ea550141",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "argo",
@@ -538,7 +582,9 @@
    ],
    "bytes": 28039,
    "sha256": "7de38646462dbc1da61f21b2d5856602eb6f35a74d2578b924a975d5d48220f4",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "sealevel",
@@ -553,7 +599,9 @@
    "live": true,
    "source": "UHSLC, actualizado por el repositorio",
    "name": "name",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "en vivo"
   },
   {
    "id": "cameras",
@@ -568,7 +616,9 @@
    "live": true,
    "source": "Operadores de cada base; métricas OLEA",
    "name": "name",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "en vivo"
   },
   {
    "id": "recent_media",
@@ -583,7 +633,9 @@
    "live": true,
    "source": "iNaturalist y otras plataformas abiertas",
    "name": "title",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "en vivo"
   },
   {
    "id": "weather",
@@ -599,7 +651,9 @@
    "source": "Open-Meteo",
    "license": "CC BY 4.0",
    "name": "station",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "en vivo"
   },
   {
    "id": "wap",
@@ -634,7 +688,9 @@
    ],
    "bytes": 21836,
    "sha256": "3f490e68973c18168f1b98cf9b62d6a35be9e15ef1ed0830f0c7dea0e3b4a345",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "chla",
@@ -668,7 +724,9 @@
    ],
    "bytes": 697711,
    "sha256": "c46488c8cd0e3902783bcc4cc672bf8fed726b43b3607aae4c736d2110594912",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "global · celda de 100 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "era5_t2m",
@@ -699,7 +757,9 @@
    ],
    "bytes": 450097,
    "sha256": "010de833a15d8def477bddefc145e2c0f58b9aafff40e374fcb8026c63e6aa25",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "global · celda de 333 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "era5_msl",
@@ -730,7 +790,9 @@
    ],
    "bytes": 453686,
    "sha256": "7c24be85e8804ab997561b00fb81563c0514db94649753a3e89f6eee5de6582f",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "global · celda de 333 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "era5_wind10m",
@@ -761,7 +823,9 @@
    ],
    "bytes": 446378,
    "sha256": "8297241bb5198c099edc4ee06bfd6d8194cf61ecda3813887fc9a60b30f8f8c9",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "global · celda de 333 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "era5_swh",
@@ -792,7 +856,9 @@
    ],
    "bytes": 174896,
    "sha256": "5c22888683ae45d3c9c12208b9f4111bafb23ba818ac7b47dd2c3030d0dd7c6d",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "global · celda de 333 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "era5_sst",
@@ -823,7 +889,9 @@
    ],
    "bytes": 271809,
    "sha256": "eaac3befa31f854372f7b2ad3ef35110176dc7bc75da4216e308687a16dd5d90",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "global · celda de 333 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "era5_sic",
@@ -855,7 +923,9 @@
    ],
    "bytes": 269884,
    "sha256": "ea53bb57498df1567ba13a2511aaf104522a6aec664ea40c3a2dd7a7d27fc1b4",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "global · celda de 333 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "gistemp",
@@ -888,7 +958,9 @@
    ],
    "bytes": 423742,
    "sha256": "64b2c01d7e1189bef99d69e2c456def052bd1da88250134a7eeaa613fd660ed5",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "global · celda de 222 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "ozone",
@@ -921,7 +993,9 @@
    ],
    "bytes": 9930,
    "sha256": "4e2dd5766d8632091295d7f29a207a2f570adaab5c27ace8f8d43eb226faa6cf",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "gpsjam",
@@ -952,7 +1026,9 @@
    ],
    "bytes": 5449,
    "sha256": "f2d9fef6853e9fe134a92e6c399030ccf229b9c19d50186957b860ab5ca0e735",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "penguins",
@@ -990,7 +1066,9 @@
    ],
    "bytes": 468054,
    "sha256": "19e59c589b4bf49e3e010280e448c8a642af75f7c4365fb36d6b75fd425717be",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "emperor",
@@ -1023,7 +1101,9 @@
    ],
    "bytes": 18217,
    "sha256": "ac0c8d17e8c3f458e5daed6907c8ea33e5623aa5ac5da35e3bc4a387af1ca4ee",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "obis_cetaceans",
@@ -1063,7 +1143,9 @@
    ],
    "bytes": 25245,
    "sha256": "f087ee379a7286fe1bcf8fb8740384e08c21077caf8c4124e79dfd8973f4dd81",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "obis_whale_pods",
@@ -1101,7 +1183,9 @@
    ],
    "bytes": 666838,
    "sha256": "7e40c680de6a3a271f3c475e02a02c32b855613e43e755b94d58de62bd50a8b6",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "obis_pinnipeds",
@@ -1141,7 +1225,9 @@
    ],
    "bytes": 191590,
    "sha256": "ea179f7205cdb98de036b6efc8b15969ed5c9f2bd4a59741b00a0e2fe2978396",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "obis_seabirds",
@@ -1181,7 +1267,9 @@
    ],
    "bytes": 96193,
    "sha256": "b943f915cd9e2aff4c1a3b01521dff3cf4f0953fb6068d62069d16c46a7a716c",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "obis_fish",
@@ -1221,7 +1309,9 @@
    ],
    "bytes": 62922,
    "sha256": "590bf162dfe4b1187e167ae78aa40df345214b4639a9d84387511df0fdce8865",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "obis_schools_fish",
@@ -1259,7 +1349,9 @@
    ],
    "bytes": 210253,
    "sha256": "c6496af337543a8a140ba904e39317cd741ca220889f4b853be20a36d77b14f7",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "obis_krill",
@@ -1298,7 +1390,9 @@
    ],
    "bytes": 45911,
    "sha256": "364f3e5eabbfe3af07feba1ed02820ec4a5c85a7f7c4e031415ae37dc0561608",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "obis_krill_swarms",
@@ -1333,7 +1427,9 @@
    ],
    "bytes": 269180,
    "sha256": "a15b08425c3b4b676ee5398c659a628515c7b6284c2d0828e6e6960d778e7cb8",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "obis_benthos",
@@ -1373,7 +1469,9 @@
    ],
    "bytes": 3930,
    "sha256": "6eaef9b4ede02b1e657658cd4e3bdf51e5e5540454414de812c63e8d0ac1c7aa",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "hexacorals",
@@ -1407,7 +1505,9 @@
    ],
    "bytes": 167053,
    "sha256": "3c972859d0c245cac44a1b2a9b980390179a1f9704193fa3620968819236c0a3",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "stylasterids",
@@ -1440,7 +1540,9 @@
    ],
    "bytes": 710318,
    "sha256": "85de56500b16ae6d3879482b4f549c81cd26274a844f73d5010b81174099c81e",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "seals_meop",
@@ -1475,7 +1577,9 @@
    ],
    "bytes": 6170996,
    "sha256": "e79425497807807535a1d28067360153e4e4e4683a0314904337de629af6e9a1",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "icefree",
@@ -1511,7 +1615,9 @@
    ],
    "bytes": 217235,
    "sha256": "c4f655413ee64c36b3f770fe55611c0fb496e46c98a4a9cfcf9f079ef0ff9f22",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "global · celda de 56 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "iba",
@@ -1543,7 +1649,9 @@
    ],
    "bytes": 89728,
    "sha256": "85df7832b1d99fc3ee7577c05b14de5c3210da8164d719be0e7c2bb013548002",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "heat_all_antarctic_species",
@@ -1569,7 +1677,9 @@
    ],
    "bytes": 1147985,
    "sha256": "e56a43a9dfd79f94367218e315c6dd500ce98947568605bb59d9c7d2e0f198c8",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "heat_cetaceans",
@@ -1597,7 +1707,9 @@
    ],
    "bytes": 135379,
    "sha256": "0f62d5b467c263597b15a823fae39ecbe68b5776c9fea25c602c004d850ae724",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "heat_krill_density",
@@ -1627,7 +1739,9 @@
    ],
    "bytes": 256576,
    "sha256": "98eea29041d253d8d7ff3f09e83e4a3b9e8991710cdac580816a8614263d4372",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "heat_microplastics_southern_ocean",
@@ -1661,7 +1775,9 @@
    ],
    "bytes": 34666,
    "sha256": "794b6b1ad8324698f1fe80ebc2b4e153b9c2f947c40183daafb5f67b081de628",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "heat_penguin_colonies",
@@ -1698,7 +1814,9 @@
    ],
    "bytes": 16774,
    "sha256": "1bc3dcbe08d1b5d7698f6c100dd0d16571ec5bf5674c87674b74231eb7bda50a",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "heat_seismic_concentration",
@@ -1722,7 +1840,9 @@
    ],
    "bytes": 980383,
    "sha256": "8b6f1194259f7e8b6b62ad481fbe72adbc0d29c885762ea175a693d5958a7517",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "heat_species_migration",
@@ -1753,7 +1873,9 @@
    ],
    "bytes": 252934,
    "sha256": "4536435345b17e8f4d5921d09a57fe00e476068e32ad5389d6194095459c1423",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "heat_polar_presence_pressure",
@@ -1790,7 +1912,9 @@
    ],
    "bytes": 1031049,
    "sha256": "bba6a07b847b86fcc825e826a2683f8877565796a0ded87cf14021af8258cce0",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "global · celda de 111 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "heat_geopolitical_friction",
@@ -1828,7 +1952,9 @@
    ],
    "bytes": 1110145,
    "sha256": "fb7d2a71598ab05cf32ee3bee45dafb2d36265cec825d765169afb81ee95b9a0",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "global · celda de 111 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "isobaths",
@@ -1851,7 +1977,9 @@
    ],
    "bytes": 2079005,
    "sha256": "a6c7a180116393be0beec61e963e5ef4f17637f3183c702b7a97b65d5843a164",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "gravity",
@@ -1880,7 +2008,9 @@
    ],
    "bytes": 2178802,
    "sha256": "03c307a0c5bffa35226024b94356df84c78d60847731a39ed222dbc8b85e64e6",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "global · celda de 67 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "bouguer",
@@ -1909,7 +2039,9 @@
    ],
    "bytes": 2179365,
    "sha256": "ac13b5c1e173f2940dc141a52cacbc8258f641772820d4cf340e14afb9d04236",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "global · celda de 67 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "magnetic_b",
@@ -1937,7 +2069,9 @@
    ],
    "bytes": 1805969,
    "sha256": "412d09b035e7ccb63ee2e0c9ace963ed559d65c2e6341de73a650cff8a2067e1",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "global · celda de 64 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "magnetic_s",
@@ -1965,7 +2099,9 @@
    ],
    "bytes": 1875562,
    "sha256": "ddeba88aa0b32ee2ec8e2bc3be829d34b380c123c06e713e220be3440494f83b",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "global · celda de 67 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "sediment",
@@ -1993,7 +2129,9 @@
    ],
    "bytes": 1826746,
    "sha256": "1b2fd572b01b734a4783071e1a7a44afb89152087ed04dfd745ce1535d18c1fc",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "global · celda de 41 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "sediment_ml",
@@ -2023,7 +2161,9 @@
    ],
    "bytes": 590307,
    "sha256": "1f86ee40108850839bf52c6c1ba8b658cc61166ba4f6e3deddae9470aaaf5e3e",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · celda de 7 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "sediment_rf",
@@ -2054,7 +2194,9 @@
    ],
    "bytes": 206277,
    "sha256": "f22af8ae7082203a3f2a27fef30f879ac39cd2e5d5951368f248eddc100c40c6",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "global · celda de 52 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "quakes",
@@ -2101,7 +2243,9 @@
    ],
    "bytes": 115099,
    "sha256": "14b3d86ee1c273d8430cee22d6676997a804eaeec9731e20c1fcacb275af3659",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "names",
@@ -2135,7 +2279,9 @@
    ],
    "bytes": 219404,
    "sha256": "13a0c8d6f529f3eac91c63383ec1fd9c641ef64c58075c58f7b0decff07ae59c",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "name_lines",
@@ -2159,7 +2305,9 @@
    ],
    "bytes": 120581,
    "sha256": "e11b48093022c51038f06a9597634e35e06ac327ce85fd9c69c68c040bbd95a6",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "coast",
@@ -2178,7 +2326,9 @@
    ],
    "bytes": 940258,
    "sha256": "6994dcfde6a336e586f54a7cfd5f74ef1cda0f65bffbb2552aa06e48751912b5",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "rock",
@@ -2199,7 +2349,9 @@
    ],
    "bytes": 5365859,
    "sha256": "c777ac6ea801d8c56ebe7ff64d2bd473cbefdd361ed0448a1140a420477a0a5c",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "minerals",
@@ -2229,7 +2381,9 @@
    ],
    "bytes": 474828,
    "sha256": "207d3fb2c1cda111ac6c599cc96da1760e5dec8621bf6082a02c68967c425393",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "geochem",
@@ -2282,7 +2436,9 @@
    ],
    "bytes": 1600723,
    "sha256": "c218f9bbbc46d1a7c40b3694e12adb95ada79cc4338ba9c2e76c4eb6fd52ec56",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "vents",
@@ -2311,7 +2467,9 @@
    ],
    "bytes": 9339,
    "sha256": "ca0df09efff2ad5e0e3ba8e462c976f374bd4ac13a773c57b65bd2808b222c33",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "drilling",
@@ -2338,7 +2496,9 @@
    ],
    "bytes": 56398,
    "sha256": "0df90e0112fbbe586597537c28d741dc275b33dcc33c46472e7134540c4b204c",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "faults",
@@ -2365,7 +2525,9 @@
    ],
    "bytes": 872198,
    "sha256": "34c718e40e140d0b349dbeb26bdc19c8092d40756713bdc636b321be8b154483",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "plates",
@@ -2388,7 +2550,9 @@
    ],
    "bytes": 20166,
    "sha256": "7ef78b5018dea546551e33514251f5572984cf47d31c168d4269d0e9fdd1ae83",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "bases",
@@ -2428,7 +2592,9 @@
    ],
    "bytes": 97478,
    "sha256": "b3c718147e3fd1a7c1544d074ddf447caafec0b70bea9f8cd6e1d76ce9b8be25",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "cables",
@@ -2453,7 +2619,9 @@
    ],
    "bytes": 2968,
    "sha256": "7f892dd1eb216700021501b3761af8a0f3dd5b4630f66e5b0000a65b99bf4324",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "platforms",
@@ -2487,7 +2655,9 @@
    ],
    "bytes": 54634,
    "sha256": "630c93acfbfe9d08a58e28f13582ad117cdf831db9f813152efcf0c3c70751e9",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "coverage",
@@ -2517,7 +2687,9 @@
    ],
    "bytes": 68524,
    "sha256": "1ecd9f47baf01eaf6389614ffd8f2f0af7811128c1e0b84cdbe979cb35f5eedc",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "oldbases",
@@ -2549,7 +2721,9 @@
    ],
    "bytes": 50342,
    "sha256": "c057c41daf2b4bb65cdcf58c532d0af8f8bc442f7a71becdbbc01cab8ec449b6",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "routes",
@@ -2579,7 +2753,9 @@
    ],
    "bytes": 20577,
    "sha256": "cfddb3eea7981d066869b04ecd2a4d9bdeaed15804a95e16c440775c1f4358e8",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "s1",
@@ -2600,7 +2776,9 @@
    ],
    "bytes": 5081,
    "sha256": "884e8fd64bcb129972ea13581341ccafc63d89500a3e7880e2346e8ccab982ff",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "orbits",
@@ -2627,7 +2805,9 @@
    ],
    "bytes": 29228,
    "sha256": "a89a34473da0f17642dc0cf6cc709fe1107b3bb0105f765c8620a5e99fe6a6a7",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "aspa",
@@ -2654,7 +2834,9 @@
    ],
    "bytes": 2444056,
    "sha256": "df1666f86c6a32ed0e16e6bd45b38886cea2000afb3b2f7fbe93edc2d70f0f2b",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "asma",
@@ -2689,7 +2871,9 @@
    ],
    "bytes": 871484,
    "sha256": "e7350e8801a543b30c3ded7426cac0d6dc026bd1cb91fd13530ab4b4bb6fecdd",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "mpa",
@@ -2720,7 +2904,9 @@
    ],
    "bytes": 207220,
    "sha256": "81bc695638aaffdfcfc290c914d862067183950832d9b15f33708f2a7517d22f",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "claims",
@@ -2749,7 +2935,9 @@
    ],
    "bytes": 17961,
    "sha256": "6265d8dac22c5f2cd6554128887c948e11dea8ec27712a1e94ee9e7e3be79f6e",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "acbr",
@@ -2772,7 +2960,9 @@
    ],
    "bytes": 38316550,
    "sha256": "6befab3581ff2d67dcfcfd07ae1b8e1744f96f064dfd79a78231aa68182b21ce",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "regional · cartografía de referencia",
+   "feed": "copia con fecha"
   },
   {
    "id": "pangaea",
@@ -2799,7 +2989,9 @@
    ],
    "bytes": 9059304,
    "sha256": "c86c16c409fefab9e6693fc8d91afbad5a51ffd6f84d4450bd9c5c3d43412ea4",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   },
   {
    "id": "pangaea_n",
@@ -2828,7 +3020,9 @@
    ],
    "bytes": 2386584,
    "sha256": "aa6e85ac4de428816516526a82f0912801eb517df75ca79665d601308710b32e",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "global · celda de 156 km",
+   "feed": "copia con fecha"
   },
   {
    "id": "eonet",
@@ -2854,7 +3048,9 @@
    ],
    "bytes": 729,
    "sha256": "7b32fab66be36441f3e5e2d115a9595d16b8aaa1d79c9f0fca77abc96aeb4a8f",
-   "status": "disponible"
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "copia con fecha"
   }
  ],
  "not_drawn": [

@@ -2,7 +2,7 @@
 // «Ojo Polar»: un solo mapa polar (EPSG:3031) con todos los datos reales del repositorio. El catálogo
 // (science/living_catalog.json) se calcula de los archivos publicados; aquí solo se dibuja lo que
 // existe. El movimiento de los animales es el de mapped.earth reimplementado en fluid-migration-engine.ts.
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 import './one-ocean.css';
 import { loadPolarSmoc, toPolar, fromPolar, samplePolarSmoc, type PolarSmoc } from '../lib/polar-smoc-field';
 import { loadFrozenWind, sampleFrozenWind } from '../lib/olea-frozen-gfs-preview';
@@ -12,10 +12,12 @@ import { Tracers, advect, fibonacciCap, planeField, samplePlane, tracerAlpha, ty
 import { DATA, WORLD, cellCorners, distanceToShape, insideShape, loadLayer, rowName, showValue, type Loaded, type Props } from '../lib/living/store';
 import LivingPanel from './LivingPanel';
 import LivingCard, { type Hit, type Photo, type Picked } from './LivingCard';
+import type { Area, Condition, Track } from '../lib/reports/build';
 import LivingFeed, { type FeedItem, type TrackStatus } from './LivingFeed';
 import { ANY_BASE, baseGlyph, keepsBase, keepsTrack, type BaseFilter, type TrafficFilter } from '../lib/living/bases';
 
 const LivingData = lazy(() => import('./LivingData'));
+const ReportCenter = lazy(() => import('./ReportCenter'));
 
 type XY = [number, number];
 interface PhotoBook { species: Record<string, Photo>; satellites: Record<string, Photo>; stations: Record<string, Photo>; vessels: Record<string, Photo> }
@@ -70,6 +72,12 @@ const greatCircle = (a: XY, b: XY) => {
   return 2 * EARTH_M * Math.asin(Math.min(1, Math.sqrt(h)));
 };
 
+const FEED_STATUS: Record<string, string> = { ok: 'conectado', sin_clave: 'requiere clave en entorno', error: 'desconectado', sin_detecciones: 'conectado, sin detecciones' };
+const externalFeeds = (catalog: Catalog, tracks: TrackStatus | null) => [
+  ...(tracks ? tracks.providers.map(p => ({ name: p.provider, status: FEED_STATUS[p.status] ?? p.status })) : [{ name: 'Colector de aviones y barcos', status: 'desconectado: aún no publica datos' }]),
+  ...catalog.not_drawn.filter(d => d.status.startsWith('requiere clave')).map(d => ({ name: d.id, status: d.status })),
+];
+
 export default function LivingMap({ english, onSea }: { english: boolean; onSea?: (lon: number, lat: number, open?: boolean) => void }) {
   const sea = useRef(onSea); sea.current = onSea;
   const relief = useRef<HTMLCanvasElement>(null), flow = useRef<HTMLCanvasElement>(null), marks = useRef<HTMLCanvasElement>(null), tip = useRef<HTMLDivElement>(null);
@@ -83,14 +91,15 @@ export default function LivingMap({ english, onSea }: { english: boolean; onSea?
   const [distance, setDistance] = useState('');
   const [picked, setPicked] = useState<Picked | null>(null);
   const [failed, setFailed] = useState(false);
-  const [drawer, setDrawer] = useState(false);
+  const [drawer, setDrawer] = useState(false), [reports, setReports] = useState<Omit<ComponentProps<typeof ReportCenter>, 'drawn' | 'english' | 'conditionsAt' | 'capture' | 'close' | 'draw' | 'activate'> | null>(null), [drawing, setDrawing] = useState(false), [drawn, setDrawn] = useState<Area | null>(null), [corners, setCorners] = useState(0);
   const [following, setFollowing] = useState<string | null>(null);
   const [feed, setFeed] = useState(() => window.innerWidth >= 1200), [items, setItems] = useState<FeedItem[]>([]), [tracks, setTracks] = useState<TrackStatus | null>(null);
   const [baseFilter, setBaseFilter] = useState<BaseFilter>(ANY_BASE), [trafficFilter, setTrafficFilter] = useState<TrafficFilter>('all');
-  const live = useRef({ on, playing, english, labels, photos, measuring, following, feed, baseFilter, trafficFilter });
-  live.current = { on, playing, english, labels, photos, measuring, following, feed, baseFilter, trafficFilter };
+  const live = useRef({ on, playing, english, labels, photos, measuring, following, feed, baseFilter, trafficFilter, drawing });
+  live.current = { on, playing, english, labels, photos, measuring, following, feed, baseFilter, trafficFilter, drawing };
   const clock = useRef(day), loaded = useRef(new Map<string, Loaded>());
-  const engine = useRef({ sync: () => {}, zoom: (_f: number) => {}, go: (_x: number, _y: number, _z?: number) => {}, clearMeasure: () => {}, photo: (_l: CatalogLayer, _p: Props): Photo | undefined => undefined });
+  const engine = useRef({ sync: () => {}, zoom: (_f: number) => {}, go: (_x: number, _y: number, _z?: number) => {}, clearMeasure: () => {}, photo: (_l: CatalogLayer, _p: Props): Photo | undefined => undefined,
+    view: (): Area => ({ id: 'vista', name: 'Vista actual', ring: [] }), tracks: (): Track[] => [], conditions: (_a: Area): Condition[] => [], prepare: () => Promise.resolve(), capture: (_a: Area): string => '', corners: (): XY[] => [] });
 
   useEffect(() => {
     let gone = false;
@@ -559,7 +568,8 @@ export default function LivingMap({ english, onSea }: { english: boolean; onSea?
       if (!measure.length) return;
       const ends = measure.map(p => toPolar(...p));
       tc.strokeStyle = '#fde047'; tc.fillStyle = '#fde047'; tc.lineWidth = 2; tc.beginPath();
-      if (ends.length === 2) {
+      if (live.current.drawing) { ends.forEach(([x, y], i) => { if (i) tc.lineTo(sx(x), sy(y)); else tc.moveTo(sx(x), sy(y)); }); tc.closePath(); tc.fillStyle = 'rgba(253,224,71,.16)'; tc.fill(); tc.stroke(); tc.fillStyle = '#fde047'; }
+      else if (ends.length === 2) {
         const v = measure.map(([lo, la]) => { const a = la * Math.PI / 180, b = lo * Math.PI / 180; return [Math.cos(a) * Math.cos(b), Math.cos(a) * Math.sin(b), Math.sin(a)]; });
         for (let k = 0; k <= 48; k++) {
           const q = [0, 1, 2].map(i => v[0][i] * (1 - k / 48) + v[1][i] * k / 48), [x, y] = toPolar(Math.atan2(q[1], q[0]) * 180 / Math.PI, Math.atan2(q[2], Math.hypot(q[0], q[1])) * 180 / Math.PI);
@@ -637,6 +647,7 @@ export default function LivingMap({ english, onSea }: { english: boolean; onSea?
     const pick = ([px, py]: XY) => {
       const [x, y] = toWorld(px, py);
       if (Math.hypot(x, y) > WORLD) { setPicked(null); return; }
+      if (live.current.drawing) { const [lon, lat] = fromPolar(x, y); measure.push([lon, lat]); setCorners(measure.length); return; }
       if (live.current.measuring) {
         const [lon, lat] = fromPolar(x, y); measure = measure.length === 2 ? [[lon, lat]] : [...measure, [lon, lat]];
         const m = measure.length === 2 ? greatCircle(measure[0], measure[1]) : 0;
@@ -756,7 +767,42 @@ export default function LivingMap({ english, onSea }: { english: boolean; onSea?
       const l = active().filter(q => q.layer.id.startsWith('osi438')).pop();
       iceCells = l ? new Map(l.rows.map(r => [Math.round(r.x / 25_000) * 1000 + Math.round(r.y / 25_000), Number(r.props.value)])) : null;
     };
-    engine.current = { sync, photo: photoOf, zoom: f => zoomAt(f, [w / 2, h / 2]), clearMeasure: () => { measure = []; },
+    const view = (): Area => {
+      // El borde de la pantalla, recortado al límite del dato (50° S).
+      const ring: XY[] = [], edge = (px: number, py: number) => { let [x, y] = toWorld(px, py); const r = Math.hypot(x, y), k = r > WORLD * .999 ? WORLD * .999 / r : 1; x *= k; y *= k; const [lon, lat] = fromPolar(x, y); const back = ring[ring.length - 1]; ring.push([back ? lon + 360 * Math.round((back[0] - lon) / 360) : lon, lat]); };
+      for (let i = 0; i < 24; i++) edge(w * i / 24, 0); for (let i = 0; i < 24; i++) edge(w, h * i / 24); for (let i = 0; i < 24; i++) edge(w - w * i / 24, h); for (let i = 0; i < 24; i++) edge(0, h - h * i / 24);
+      return { id: 'vista', name: t('Vista actual', 'Current view'), ring };
+    };
+    const conditions = (area: Area): Condition[] => {
+      const pts = area.ring.map(p => toPolar(p[0], p[1])), x = area.id === 'vista' ? cx : pts.reduce((a, p) => a + p[0], 0) / pts.length, y = area.id === 'vista' ? cy : pts.reduce((a, p) => a + p[1], 0) / pts.length;
+      const place = here(x, y), out: Condition[] = [{ name: 'Centro (WGS84)', value: `${place.lat.toFixed(3)}, ${place.lon.toFixed(3)}`, source: 'Centro de la zona' }, ...place.lines.map(([name, value, source]) => ({ name, value, source }))];
+      if (smoc && !place.lines.some(l => /SMOC/.test(l[2]))) out.push({ name: 'Corriente', value: 'sin dato en el centro', source: 'SMOC: tierra, hielo o fuera de la rejilla' });
+      if (!windField) out.push({ name: 'Viento', value: 'capa no cargada', source: 'Activa «Viento» para incluirlo' });
+      const ice = active().filter(l => l.layer.id.startsWith('osi438') || l.layer.id === 'era5_sic').pop();
+      if (ice) { let best = 60_000, row: Loaded['rows'][number] | null = null; for (const r of ice.rows) { const d = Math.hypot(r.x - x, r.y - y); if (d < best) { best = d; row = r; } } out.push({ name: 'Hielo marino', value: row ? `${showValue('', row.props.value)} %` : 'sin dato en el centro', source: `${ice.layer.source} · ${formatTime(ice.layer.time)}` }); }
+      else out.push({ name: 'Hielo marino', value: 'capa no cargada', source: 'Activa una capa de hielo para incluirlo' });
+      return out;
+    };
+    /** Imagen del mapa sin fotos de terceros: el navegador no deja exportar un lienzo que las contenga. */
+    const capture = (area: Area) => {
+      const photosOn = live.current.photos, { c, g } = make(), was = { cx, cy, scale, sharp }, zone = area.ring.map(p => toPolar(p[0], p[1])), whole = area.id === 'vista';
+      live.current.photos = false;
+      if (!whole) {
+        const xs = zone.map(p => p[0]), ys = zone.map(p => p[1]), [a, b, d, e] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+        cx = (a + b) / 2; cy = (d + e) / 2; scale = Math.min(w / (b - a), h / (e - d)) * .92;
+        if (elevation) { const size = 1 / scale, [x0, y0] = toWorld(0, 0); sharp = { canvas: paintRelief(elevation, Math.ceil(w), Math.ceil(h), x0, y0, size), x0, y0, size }; }
+      }
+      still.c.width = still.c.width; top.width = top.width; // eslint-disable-line no-self-assign
+      paintStill(); paintUnder(); drawBase(); c.width = w * dpr; c.height = h * dpr;
+      g.drawImage(base, 0, 0); if (whole) g.drawImage(water, 0, 0, c.width, c.height);
+      tc.setTransform(dpr, 0, 0, dpr, 0, 0); tc.save(); placeFrozen(tc); tc.drawImage(still.c, 0, 0, w, h); tc.restore();
+      heads = []; if (shown('migrations')) drawAnimals(); if (shown('satellites')) drawSatellites(); drawVessels(); g.drawImage(top, 0, 0);
+      if (!whole) { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.beginPath(); zone.forEach(([x, y], i) => { if (i) g.lineTo(sx(x), sy(y)); else g.moveTo(sx(x), sy(y)); }); g.closePath(); g.lineWidth = 2; g.strokeStyle = '#fde047'; g.stroke(); }
+      let out = ''; try { out = c.toDataURL('image/jpeg', .88); } catch { /* sin imagen: el reporte sale con sus tablas */ }
+      ({ cx, cy, scale, sharp } = was); live.current.photos = photosOn; repaint(); return out;
+    };
+    engine.current = { sync, photo: photoOf, view, conditions, capture, prepare: () => special.wind().then(() => {}).catch(() => {}), corners: () => measure,
+      tracks: () => traffic().map(s => { const [lon, lat] = fromPolar(...s.at); return { layer: s.layer, title: s.title, props: s.props, lon, lat }; }), zoom: f => zoomAt(f, [w / 2, h / 2]), clearMeasure: () => { measure = []; },
       go: (x, y, z) => { cx = x; cy = y; if (z) scale = Math.max(scale, fit * z); moved(); } };
     const observer = new ResizeObserver(resize); observer.observe(top); resize(); sync();
     frame = requestAnimationFrame(draw);
@@ -777,6 +823,8 @@ export default function LivingMap({ english, onSea }: { english: boolean; onSea?
 
   const toggle = useCallback((ids: string[], value: boolean) => setOn(s => value ? [...s.filter(id => !ids.includes(id)), ...ids] : s.filter(id => !ids.includes(id))), []);
   // El hielo medido queda arriba: es el campo que más ayuda a leer el resto.
+  // Se congela lo que había al abrir: el reporte describe un instante, no un mapa que sigue moviéndose.
+  const openReports = async () => { await engine.current.prepare(); if (catalog) setReports({ view: engine.current.view(), base: { catalog, on, loaded: loaded.current, times, status, tracks: engine.current.tracks(), feeds: externalFeeds(catalog, tracks) } }); };
   const everything = useMemo(() => [...catalog?.layers.filter(l => (l.bytes ?? 0) < HEAVY && l.id !== 'osi438_20250808').map(l => l.id) ?? [], 'osi438_20250808'], [catalog]);
   const date = new Date(Date.UTC(2026, 0, 1 + day));
   const label = `${date.getUTCDate()} ${(english ? MONTHS_EN : MONTHS_ES)[date.getUTCMonth()]}`;
@@ -790,7 +838,7 @@ export default function LivingMap({ english, onSea }: { english: boolean; onSea?
       {catalog && <LivingPanel catalog={catalog} on={on} status={status} times={times} english={english} toggle={toggle}
         options={{ labels, photos, measuring, distance }} setLabels={setLabels} setPhotos={setPhotos} setMeasuring={setMeasuring}
         preset={kind => setOn(kind === 'balanced' ? BALANCED : kind === 'all' ? everything : kind === 'heat' ? ['currents', ...catalog.layers.filter(l => l.group === 'heat').map(l => l.id)] : [])}
-        feed={feed} setFeed={setFeed} openData={() => setDrawer(true)} heavy={HEAVY} />}
+        feed={feed} setFeed={setFeed} openReports={() => void openReports()} openData={() => setDrawer(true)} heavy={HEAVY} />}
       <div className="ocean-glass ocean-clock">
         <div className="ocean-row">
           <button type="button" onClick={() => setPlaying(p => !p)} aria-label={playing ? (english ? 'Pause' : 'Pausar') : (english ? 'Play' : 'Reproducir')}>{playing ? 'Ⅱ' : '▶'}</button>
@@ -804,6 +852,14 @@ export default function LivingMap({ english, onSea }: { english: boolean; onSea?
       <button type="button" onClick={() => engine.current.zoom(1.6)} aria-label={english ? 'Zoom in' : 'Acercar'}>+</button>
       <button type="button" onClick={() => engine.current.zoom(1 / 1.6)} aria-label={english ? 'Zoom out' : 'Alejar'}>−</button>
     </div>
+    {drawing && <div className="living-draw ocean-glass" role="status"><span>{english ? `Tap the corners of the area (${corners})` : `Toca las esquinas de la zona (${corners})`}</span>
+      <button type="button" disabled={corners < 3} onClick={() => {
+        // Longitudes continuas: una zona puede cruzar los 180°.
+        const ring: XY[] = []; for (const [lon, lat] of engine.current.corners()) { const back = ring[ring.length - 1]; ring.push([back ? lon + 360 * Math.round((back[0] - lon) / 360) : lon, lat]); }
+        setDrawn({ id: 'zona', name: english ? 'Drawn area' : 'Zona dibujada', ring }); setDrawing(false); engine.current.clearMeasure(); void openReports();
+      }}>{english ? 'Use it' : 'Usar'}</button><button type="button" onClick={() => { setDrawing(false); engine.current.clearMeasure(); }}>{english ? 'Cancel' : 'Cancelar'}</button></div>}
+    {reports && catalog && <Suspense fallback={null}><ReportCenter {...reports} drawn={drawn} english={english}
+      conditionsAt={a => engine.current.conditions(a)} capture={a => engine.current.capture(a)} close={() => setReports(null)} activate={id => toggle([id], true)} draw={() => { setReports(null); setMeasuring(false); setPicked(null); setCorners(0); engine.current.clearMeasure(); setDrawing(true); }} /></Suspense>}
     {feed && !picked && <LivingFeed items={items} bases={loaded.current.get('bases')?.rows.map(r => r.props) ?? []} base={baseFilter} traffic={trafficFilter} status={tracks} english={english} setBase={setBaseFilter} setTraffic={setTrafficFilter} close={() => setFeed(false)}
       choose={i => { engine.current.go(i.x, i.y, 6); const [lon, lat] = fromPolar(i.x, i.y); setPicked({ lon, lat, lines: [], hits: [i.hit] }); }} />}
     {picked && <LivingCard picked={picked} openSea={onSea && (() => onSea(picked.lon, picked.lat, true))} english={english} following={following} times={times} close={() => setPicked(null)}

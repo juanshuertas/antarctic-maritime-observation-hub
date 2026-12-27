@@ -171,6 +171,21 @@ def cell(points):
     return {"cell_km": round(statistics.median(min(math.dist(a, b) for b in xy if b != a) for a in probe), 1)}
 
 
+def fitness(e):
+    """Para qué escala sirve cada capa y si es en vivo o una copia con fecha. Lo usan los reportes."""
+    km = e.get("cell_km") or (max(e["cell_deg"]) * 111 if "cell_deg" in e else {"currents": 278, "wind": 111, "wind_arrows": 111}.get(e["id"]))
+    how = e["how"]
+    if km:
+        scale = f"{'regional' if km <= 30 else 'global'} · celda de {round(km)} km"
+    elif "Natural Earth" in str(e.get("source")):
+        scale = "global · 1:50m"
+    elif how in ("glyph", "dots", "heat", "animals", "vessels", "satellites"):
+        scale = "posiciones individuales"
+    else:
+        scale = "regional · cartografía de referencia"
+    return {"scale": scale, "feed": "en vivo" if e.get("live") else "copia con fecha"}
+
+
 def main():
     entries, seen = [], set()
     for e in L:
@@ -212,6 +227,8 @@ def main():
         entries.append({k: v for k, v in {**e, "records": len(feats), "south": len(south), "fields": fields, "bytes": len(payload),
                         "sha256": hashlib.sha256(payload).hexdigest(), "status": "disponible"}.items() if v is not None})
 
+    for e in entries:
+        e.update(fitness(e))
     hidden = []
     for k, (state, why) in NOT_DRAWN.items():
         path = DATA / W / f"{k}.geojson"; payload = path.read_bytes(); seen.add(W + f"{k}.geojson")
