@@ -92,8 +92,8 @@ const LEGEND_REGISTRY: Record<string, LegendEntry> = {
   },
   ocean_currents: {
     id: 'ocean_currents',
-    label: 'Corriente Circumpolar (ACC)',
-    description: 'Flujo geostrófico marino y chorro de Drake (CMEMS)',
+    label: 'Corrientes en movimiento',
+    description: 'Media anual de derivadores NOAA y, donde faltan, modelo MeteoFrance SMOC',
     color: '#58D5E3',
     symbolType: 'line',
   },

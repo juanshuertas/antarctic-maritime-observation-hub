@@ -20,6 +20,17 @@ export function toPolar(lon: number, lat: number): [number, number] {
   return [rho * Math.sin(lon * RAD), rho * Math.cos(lon * RAD)];
 }
 
+/** Inversa de toPolar: [lon, lat] en grados. */
+export function fromPolar(x: number, y: number): [number, number] {
+  const t = Math.hypot(x, y) / SCALE;
+  let phi = Math.PI / 2 - 2 * Math.atan(t);
+  for (let i = 0; i < 3; i++) {
+    const s = E * Math.sin(phi);
+    phi = Math.PI / 2 - 2 * Math.atan(t * ((1 - s) / (1 + s)) ** (E / 2));
+  }
+  return [Math.atan2(x, y) / RAD, -phi / RAD];
+}
+
 export function parsePolarSmoc(doc: Omit<PolarSmoc, 'values'> & { data: string }): PolarSmoc {
   const text = atob(doc.data);
   const bytes = Uint8Array.from(text, c => c.charCodeAt(0));

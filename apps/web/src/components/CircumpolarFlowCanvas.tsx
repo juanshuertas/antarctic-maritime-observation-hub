@@ -554,7 +554,7 @@ export default function CircumpolarFlowCanvas({ map, enabled, activeLayers }: Ci
       />
 
       {/* Floating Windy Mode & Quality Control Hub (Top Left) */}
-      <div className="absolute top-4 left-6 z-[260] flex flex-col gap-2 pointer-events-auto select-none font-mono text-[11px]">
+      <div className="absolute top-28 left-1/2 -translate-x-1/2 md:top-[6.5rem] z-[200] flex flex-col gap-2 pointer-events-auto select-none font-mono text-[11px]">
         <div className="flex items-center gap-1.5 p-1.5 bg-[#06141fee] border border-[#1d4358] rounded-2xl shadow-2xl backdrop-blur-xl">
           <button
             onClick={() => handleSetMode('wind')}

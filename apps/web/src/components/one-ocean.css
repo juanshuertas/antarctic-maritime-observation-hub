@@ -25,3 +25,28 @@
 .ocean-flow-ramp {display:flex;height:6px;border-radius:3px;overflow:hidden}
 .ocean-flow-ramp span {flex:1}
 .ocean-flow-ticks {display:flex;justify-content:space-between;font-size:10px;color:#b1cad8;font-variant-numeric:tabular-nums;margin-top:2px}
+
+.living-map {position:absolute;inset:0;background:#02070f;overflow:hidden}
+.living-map canvas {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.living-map canvas:last-of-type {pointer-events:auto;touch-action:none;cursor:grab}
+.living-map canvas:last-of-type:active {cursor:grabbing}
+.living-map canvas:focus-visible {outline:2px solid #38bdf8;outline-offset:-3px}
+.living-hud {width:min(19rem,calc(100% - 24px))}
+.living-row {display:grid;grid-template-columns:auto auto 1fr;gap:8px;align-items:start;padding:5px 0;cursor:pointer}
+.living-row input {margin-top:3px;accent-color:#2dd4bf}
+.living-row b {display:block;font-weight:600}
+.living-row small {display:block;margin:0;font-size:11px;line-height:1.35}
+.living-swatch {width:9px;height:9px;border-radius:50%;margin-top:5px}
+.living-zoom {position:absolute;right:14px;top:50%;translate:0 -50%;padding:4px;display:grid}
+.living-zoom button {width:36px;height:36px;font-size:20px;color:#e8f3fa;border-radius:8px}
+.living-zoom button:hover {background:#163248}
+.living-card {position:absolute;right:14px;top:92px;width:min(17rem,calc(100% - 28px));max-height:calc(100% - 14rem);overflow:auto;color:#d8e7f0;font:13px/1.45 system-ui,sans-serif;z-index:5}
+.living-card h2 {font-size:15px;font-weight:600;color:#fff;margin:0 28px 6px 0;overflow-wrap:anywhere}
+.living-card p {margin:3px 0}
+.living-card img {width:100%;max-height:15rem;object-fit:contain;border-radius:8px;background:#0008;margin:4px 0}
+.living-card a {color:#7dd3fc;text-decoration:underline}
+.living-close {position:absolute;right:6px;top:4px;width:32px;height:32px;font-size:20px}
+.living-alert {position:absolute;top:50%;inset-inline:0;text-align:center;color:#fff}
+@media (max-width:767px) {.living-card {top:auto;bottom:calc(240px + env(safe-area-inset-bottom));left:14px;right:14px;width:auto;max-height:45%}}
+.living-follow {margin:8px 0 4px;padding:6px 14px;border-radius:9px;background:#0e7490;color:#fff}
+.living-follow[aria-pressed=true] {background:#334155}
