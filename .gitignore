@@ -52,3 +52,4 @@ Thumbs.db
 
 # Registros de los lanzadores locales (scripts/EJECUTAR_KHALIFA_NASA.bat)
 khalifa_*run.log
+target/

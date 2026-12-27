@@ -68,3 +68,27 @@ jobs:
           pip install -r requirements.txt -r requirements-geophysics.txt -r requirements-ocean.txt pytest
       - name: Run pytest
         run: python -m pytest tests -v
+
+  rust:
+    name: Rust core (fmt, clippy, tests, wasm)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned toolchain (rust-toolchain.toml)
+        run: rustup toolchain install
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen-cli@0.2.108
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Tests (parity with the OLEA Colab notebook)
+        run: cargo test --workspace
+      - name: Rebuild WebAssembly and check the committed bindings are current
+        run: |
+          bash scripts/build_olea_cobertura_wasm.sh
+          git diff --exit-code -- apps/web/src/wasm/olea-cobertura/olea_cobertura.js apps/web/src/wasm/olea-cobertura/olea_cobertura.d.ts apps/web/src/wasm/olea-cobertura/olea_cobertura_bg.wasm.d.ts
