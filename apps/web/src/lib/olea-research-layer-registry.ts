@@ -4,12 +4,14 @@ import { polarResearchRegistry } from './polar-research-layers';
 import { visualCoverageRegistry } from './olea-visual-coverage';
 import { seaLevelAnomalyRegistry } from './sea-level-anomaly-layer';
 import { peoplePhotosRegistry } from './people-photos-layer';
+import { radarCoverageRegistry } from './radar-coverage-layer';
 
 export const OLEA_RESEARCH_LAYER_REGISTRY: Record<string, LayerDefinition> = {
   ...polarResearchRegistry,
   ...seaLevelAnomalyRegistry,
   ...visualCoverageRegistry,
   ...peoplePhotosRegistry,
+  ...radarCoverageRegistry,
   khalifa_ml_exploratory_cpu: {
     id: 'khalifa_ml_exploratory_cpu',
     name: 'Espesor sedimentario estimado · Modelo exploratorio en CPU',

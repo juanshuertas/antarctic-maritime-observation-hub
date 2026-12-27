@@ -435,6 +435,7 @@ export default function CircumpolarFlowCanvas({ map, enabled, activeLayers }: Ci
         ctx.globalCompositeOperation = 'source-over';
 
         const particles = particlesRef.current;
+        const pixelsPerDegree = (512 * 2 ** map.getZoom()) / 360;
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
           const isWind = p.type === 'wind';
@@ -447,9 +448,11 @@ export default function CircumpolarFlowCanvas({ map, enabled, activeLayers }: Ci
             continue;
           }
 
-          const speedFactor = isWind ? 0.038 : 0.052;
-          const dlng = ((flow.u * (isWind ? 0.22 : 0.28)) / Math.max(0.2, Math.cos((p.lat * Math.PI) / 180))) * speedFactor;
-          const dlat = flow.v * (isWind ? 0.12 : 0.15) * speedFactor;
+          // Mismo factor en ambos ejes para no torcer el rumbo. El agua se acelera según el zoom
+          // (1 m/s = 4 px por fotograma): a su velocidad real no se vería moverse.
+          const degPerMs = isWind ? 0.22 * 0.038 : 4 / pixelsPerDegree;
+          const dlng = (flow.u * degPerMs) / Math.max(0.05, Math.cos((p.lat * Math.PI) / 180));
+          const dlat = flow.v * degPerMs;
 
           p.lng += dlng * p.speedMultiplier;
           p.lat += dlat * p.speedMultiplier;

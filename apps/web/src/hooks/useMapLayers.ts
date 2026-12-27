@@ -11,7 +11,8 @@ import {
 import { describeSarFeature } from '../lib/olea-sar-layers';
 import { describePolarResearchFeature, polarScalarLayerIds } from '../lib/polar-research-layers';
 import { describeSeaLevelAnomalyFeature } from '../lib/sea-level-anomaly-layer';
-import { describePeoplePhoto } from '../lib/people-photos-layer';
+import { PEOPLE_PHOTOS_LAYER_ID, describePeoplePhoto } from '../lib/people-photos-layer';
+import { describeRadarCoverage } from '../lib/radar-coverage-layer';
 import { registerAmohIcons, getIconForLayer } from '../lib/map-icon-atlas';
 import { OfflineManager } from '../lib/offline-manager';
 
@@ -126,6 +127,8 @@ const DENSE_FIELD_LAYERS = new Set([
   'copernicus_currents_peninsula',
   'phytoplankton_chlorophyll',
   'climate_anomalies',
+  // Sin ícono: el de respaldo es una base y haría pasar cada foto por una estación.
+  PEOPLE_PHOTOS_LAYER_ID,
 ]);
 
 export function useMapLayers({ map, activeLayers, layerOpacities = {} }: UseMapLayersProps) {
@@ -482,7 +485,8 @@ export function useMapLayers({ map, activeLayers, layerOpacities = {} }: UseMapL
 
         const polarInfo = describePolarResearchFeature(rawLayerId, props)
           ?? describeSeaLevelAnomalyFeature(rawLayerId, props)
-          ?? describePeoplePhoto(rawLayerId, props);
+          ?? describePeoplePhoto(rawLayerId, props)
+          ?? describeRadarCoverage(rawLayerId, props);
         const payload = {
           ...props,
           ...(pangaeaInfo ?? {}),

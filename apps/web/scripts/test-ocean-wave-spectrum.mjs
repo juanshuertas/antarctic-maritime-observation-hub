@@ -102,4 +102,13 @@ function finite(x, msg) { assert.ok(Number.isFinite(x), msg + ' no es finito: ' 
   }
 }
 
-console.log('ocean-wave-spectrum: 8 bloques de pruebas OK');
+// 9. Magnitud: cerca del mar plenamente desarrollado (Pierson-Moskowitz, Hs = 0,0246 U^2) y sin
+//    crecer más allá de ese fetch.
+for (const U of [5, 10, 15]) {
+  const hs = fetch => waveSummary({ windSpeed: U, fetch, depth: 4000, iceFraction: 0 }).hs;
+  const ratio = hs(2_000_000) / (0.0246 * U * U);
+  assert.ok(ratio > 0.8 && ratio < 1.35, `Hs/PM con U=${U}: ${ratio}`);
+  assert.ok(Math.abs(hs(2_000_000) - hs(5_000_000)) < 1e-9, 'Hs crece sin límite con el fetch');
+}
+
+console.log('ocean-wave-spectrum: 9 bloques de pruebas OK');

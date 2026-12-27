@@ -70,7 +70,7 @@ export default function FluidWavePanel({ english }: { english: boolean }) {
         {REFERENCE_POINTS.map(p => <option key={p.key} value={p.key}>{english ? p.label_en : p.label_es}</option>)}
       </select>
     </label>
-    <div className="ocean-row" role="group" aria-label={english ? 'Presets' : 'Preajustes'}>
+    <div className="ocean-row" style={{ flexWrap: 'wrap' }} role="group" aria-label={english ? 'Presets' : 'Preajustes'}>
       {Object.entries(WAVE_PRESETS).map(([key, preset]) => (
         <button key={key} type="button" onClick={() => applyPreset(key)}>
           {english ? preset.label_en : preset.label_es}
@@ -117,7 +117,7 @@ export default function FluidWavePanel({ english }: { english: boolean }) {
     </small>}
     <small className="block">
       {english
-        ? 'TMA/JONSWAP spectrum with sea-ice damping, reimplemented from public equations (Hasselmann et al. 1973/1980, Bouws et al. 1985, Horvath 2015). This gives a fully developed estimate of significant wave height and peak period; it does not yet render an FFT wave surface, foam, spray or caustics on the map, and it is not coupled to the ROV simulator — see AGENT_SYNC_STATE.md.'
+        ? 'TMA/JONSWAP spectrum with sea-ice damping, reimplemented from public equations (Hasselmann et al. 1973/1980, Bouws et al. 1985, Horvath 2015). This gives a rough estimate of significant wave height and peak period; it does not yet render an FFT wave surface, foam, spray or caustics on the map, and it is not coupled to the ROV simulator — see AGENT_SYNC_STATE.md.'
         : 'Espectro TMA/JONSWAP con amortiguación por hielo marino, reimplementado a partir de ecuaciones públicas (Hasselmann et al. 1973/1980, Bouws et al. 1985, Horvath 2015). Estima la altura significativa y el periodo de pico; no es un pronóstico de oleaje; todavía no dibuja una superficie de oleaje FFT, espuma, salpicadura ni cáusticas en el mapa, ni está acoplado al simulador del ROV — ver AGENT_SYNC_STATE.md.'}
     </small>
   </div>;

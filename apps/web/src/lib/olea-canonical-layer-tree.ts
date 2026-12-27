@@ -16,6 +16,7 @@ import { polarResearchTreeItems } from './polar-research-layers';
 import { visualCoverageTreeItem } from './olea-visual-coverage';
 import { seaLevelAnomalyTreeItem } from './sea-level-anomaly-layer';
 import { peoplePhotosTreeItem } from './people-photos-layer';
+import { radarCoverageTreeItem } from './radar-coverage-layer';
 
 export interface CanonicalLayerMeta {
   domain: string;
@@ -465,6 +466,19 @@ const EXTRA_LAYERS: LeafLayerItem[] = [
   seaLevelAnomalyTreeItem,
   visualCoverageTreeItem,
   peoplePhotosTreeItem,
+  radarCoverageTreeItem,
+  {
+    id: 'ocean_currents', label: 'Corrientes en movimiento · partículas', domain: 'ENVIRONMENT', subdomain: 'ocean_circulation',
+    description: 'Partículas movidas por la media anual de derivadores NOAA y, donde no hay, por el modelo MeteoFrance SMOC de una sola hora. Pasa el cursor para leer velocidad y fuente. Sin dato no se dibuja.',
+    provider: 'NOAA GDP vía National Geographic / MeteoFrance SMOC vía Open-Meteo', dataset: 'annual_drifter_mean_v3 + polar_smoc_currents.json', variable: 'u,v',
+    enabled: false, opacity: 1, health: 'BLUE', healthLabel: 'DERIVADORES + MODELO', recordCount: 1, hasDataInView: false, unit: 'm/s', license: 'CC BY 3.0 / CC BY 4.0',
+  },
+  {
+    id: 'wind_particles', label: 'Viento en movimiento · NOAA GFS', domain: 'ENVIRONMENT', subdomain: 'ocean_circulation',
+    description: 'Partículas sobre el análisis NOAA GFS a 10 m del 18 dic 2026, 12:00 UTC. Es un modelo archivado, no viento en vivo.',
+    provider: 'NOAA NCEP GFS', dataset: 'olea_gfs_20261218T1200Z.json', variable: 'u,v',
+    enabled: false, opacity: 1, health: 'AMBER', healthLabel: 'ARCHIVO 18 DIC 2026', recordCount: 1, hasDataInView: false, unit: 'm/s', license: 'NOAA, dominio público',
+  },
   {
     "id": "antgg_gravity_anomaly",
     "label": "AntGG2021 — Anomalía de Gravedad",
@@ -678,6 +692,12 @@ CANONICAL_LAYER_META[seaLevelAnomalyTreeItem.id] = {
   domain: seaLevelAnomalyTreeItem.domain,
   group: seaLevelAnomalyTreeItem.subdomain,
   role: 'ENVIRONMENT_STATE',
+};
+
+CANONICAL_LAYER_META[radarCoverageTreeItem.id] = {
+  domain: radarCoverageTreeItem.domain,
+  group: radarCoverageTreeItem.subdomain,
+  role: 'REMOTE_OBSERVATION',
 };
 
 CANONICAL_LAYER_META[peoplePhotosTreeItem.id] = {

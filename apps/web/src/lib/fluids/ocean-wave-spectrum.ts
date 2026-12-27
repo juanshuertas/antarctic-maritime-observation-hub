@@ -39,17 +39,26 @@ function clamp(x: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, x));
 }
 
+/**
+ * El mar no crece sin límite: cuando la frecuencia de pico baja a la de Pierson-Moskowitz
+ * (0,855 g/U, mar plenamente desarrollado) más fetch ya no agrega energía.
+ */
+function effectiveFetch(windSpeed: number, fetch: number): number {
+  const U = Math.max(windSpeed, 0.1);
+  return Math.min(Math.max(fetch, 10), ((22 / 0.855) ** 3 * U * U) / G);
+}
+
 /** Frecuencia angular de pico limitada por fetch (JONSWAP/Hasselmann), rad/s. */
 export function peakAngularFrequency(windSpeed: number, fetch: number): number {
   const U = Math.max(windSpeed, 0.1);
-  const F = Math.max(fetch, 10);
+  const F = effectiveFetch(windSpeed, fetch);
   return 22 * Math.pow((G * G) / (U * F), 1 / 3);
 }
 
 /** Constante de Phillips dependiente del fetch (JONSWAP). */
 function phillipsAlpha(windSpeed: number, fetch: number): number {
   const U = Math.max(windSpeed, 0.1);
-  const F = Math.max(fetch, 10);
+  const F = effectiveFetch(windSpeed, fetch);
   return 0.076 * Math.pow((U * U) / (F * G), 0.22);
 }
 

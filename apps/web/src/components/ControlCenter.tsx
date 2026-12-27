@@ -871,7 +871,7 @@ export default function ControlCenter({
 
 
 
-        { id: 'ocean_currents', label: 'Corriente Circumpolar (ACC)', desc: 'Flujo geostrófico de 1,000 partículas', color: '#58d5e3' },
+        { id: 'ocean_currents', label: 'Corriente Circumpolar (ACC)', desc: 'Derivadores NOAA y modelo MeteoFrance SMOC', color: '#58d5e3' },
 
 
 
