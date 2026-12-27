@@ -10,6 +10,7 @@ import {
   sampleNatGeoDrifter,
   NATGEO_DRIFTER_SOURCE,
 } from '../lib/natgeo-drifter-field';
+import { loadPolarSmoc, polarSmoc, samplePolarSmoc } from '../lib/polar-smoc-field';
 
 export type FlowType = 'wind' | 'ocean';
 export type QualityTier = 'ECO' | 'BALANCED' | 'ULTRA';
@@ -60,111 +61,42 @@ function getBeaufort(speed_ms: number): { scale: number; name: string } {
 // 1. FAST NUMERICAL VECTOR FUNCTIONS (Zero Object Allocations, Zero GC in Render Loop)
 // --------------------------------------------------------------------------
 
+type OceanSource = 'drifter' | 'smoc';
+
 /**
- * Vector de corriente en un punto. Prefiere el campo real de derivadores de
- * National Geographic MapMaker / NOAA Global Drifter Program (0.25deg, ver
- * lib/natgeo-drifter-field.ts) y cae al campo analítico de abajo mientras las
- * teselas no estén cargadas o donde el climatológico no tiene dato.
- *
- * `real` permite que la ficha de lectura atribuya la fuente correcta en vez de
- * afirmar una procedencia que no corresponde.
+ * Vector de corriente en un punto, siempre de un dato con fuente: derivadores NOAA GDP
+ * (National Geographic MapMaker) y, donde no los hay, el modelo MeteoFrance SMOC de
+ * lib/polar-smoc-field.ts. Sin dato devuelve null y no se dibuja nada.
  */
-function getOceanVector(
-  nLng: number,
-  lat: number,
-): { u: number; v: number; speed_ms: number; real: boolean } {
+function getOceanVector(nLng: number, lat: number): { u: number; v: number; speed_ms: number; source: OceanSource } | null {
   const s = sampleNatGeoDrifter(nLng, lat);
-  if (s) return { u: s.u, v: s.v, speed_ms: s.speed, real: true };
-  const f = getFastOcean(nLng, lat);
-  return { u: f.u, v: f.v, speed_ms: f.speed_ms, real: false };
+  if (s) return { u: s.u, v: s.v, speed_ms: s.speed, source: 'drifter' };
+  const grid = polarSmoc();
+  const m = grid && samplePolarSmoc(grid, nLng, lat);
+  return m ? { u: m.u, v: m.v, speed_ms: m.speed, source: 'smoc' } : null;
 }
 
-function getFastOcean(nLng: number, lat: number): { u: number; v: number; speed_ms: number } {
-  let u = 0;
-  let v = 0;
-
-  if (lat > -30 || lat < -85) {
-    u = 0.02;
-    v = 0.01;
-  } else if (nLng > -70 && nLng < -52 && lat > -64 && lat < -54) {
-    u = 0.98 + 0.18 * Math.sin(((nLng + 60) * Math.PI) / 9);
-    v = 0.26 + 0.10 * Math.cos(((lat + 58) * Math.PI) / 5);
-  } else if (nLng > -62 && nLng < -20 && lat > -76 && lat < -58) {
-    if (nLng < -45) {
-      u = 0.14;
-      v = 0.36;
-    } else {
-      u = -0.20;
-      v = -0.07;
-    }
-  } else if ((nLng > 158 || nLng < -140) && lat > -78 && lat < -62) {
-    if (nLng > 170 || nLng < -170) {
-      u = 0.16;
-      v = 0.22;
-    } else {
-      u = -0.18;
-      v = -0.06;
-    }
-  } else if (lat < -71) {
-    u = -0.22 + 0.05 * Math.sin((nLng * Math.PI) / 60);
-    v = -0.04 * Math.cos((nLng * Math.PI) / 90);
-  } else if (nLng > 60 && nLng < 85 && lat > -58 && lat < -46) {
-    u = 0.58;
-    v = 0.22;
-  } else if (nLng > -50 && nLng < -30 && lat > -58 && lat < -50) {
-    u = 0.54;
-    v = 0.26;
-  } else {
-    const latFactor = Math.sin(((lat + 42) / -26) * Math.PI);
-    u = 0.42 + 0.24 * Math.max(0, latFactor);
-    v = 0.05 * Math.sin((nLng * Math.PI) / 45);
-  }
-
-  const speed_ms = Math.sqrt(u * u + v * v);
-  return { u, v, speed_ms };
-}
-
-export function sampleOceanCurrents(lng: number, lat: number): FlowVector {
+export function sampleOceanCurrents(lng: number, lat: number): FlowVector | null {
   const nLng = ((((lng + 180) % 360) + 360) % 360) - 180;
-  const { u, v, speed_ms, real } = getOceanVector(nLng, lat);
-
-  let regime = 'Corriente Circumpolar Antártica (ACC)';
-  if (lat > -30 || lat < -85) {
-    regime = 'Zona Límite Subtropical / Interior Glaciar';
-  } else if (nLng > -70 && nLng < -52 && lat > -64 && lat < -54) {
-    regime = 'Chorro Geostrófico Acelerado del Pasaje de Drake';
-  } else if (nLng > -62 && nLng < -20 && lat > -76 && lat < -58) {
-    regime = nLng < -45 ? 'Giro de Weddell: Rama Limítrofe Norte' : 'Giro de Weddell: Rama Meridional';
-  } else if ((nLng > 158 || nLng < -140) && lat > -78 && lat < -62) {
-    regime = nLng > 170 || nLng < -170 ? 'Giro del Mar de Ross: Salida Cabo Adare' : 'Giro del Mar de Ross: Flujo Interno';
-  } else if (lat < -71) {
-    regime = 'Corriente Costera Antártica (East Wind Drift)';
-  } else if (nLng > 60 && nLng < 85 && lat > -58 && lat < -46) {
-    regime = 'Deflexión Batimétrica Meseta de Kerguelen';
-  } else if (nLng > -50 && nLng < -30 && lat > -58 && lat < -50) {
-    regime = 'Frente Polar Antártico - Cuenca de Scotia';
-  }
-
-  const speed_kn = speed_ms * 1.94384;
-  const speed_kmh = speed_ms * 3.6;
-  let direction_deg = (Math.atan2(u, v) * 180) / Math.PI;
-  if (direction_deg < 0) direction_deg += 360;
-
+  const flow = getOceanVector(nLng, lat);
+  if (!flow) return null;
+  const { u, v, speed_ms, source } = flow;
+  const direction_deg = ((Math.atan2(u, v) * 180) / Math.PI + 360) % 360;
   return {
     type: 'ocean',
     u: Number(u.toFixed(3)),
     v: Number(v.toFixed(3)),
     speed_ms: Number(speed_ms.toFixed(2)),
-    speed_kn: Number(speed_kn.toFixed(1)),
-    speed_kmh: Number(speed_kmh.toFixed(1)),
-    direction_deg: Math.round(direction_deg),
+    speed_kn: Number((speed_ms * 1.94384).toFixed(1)),
+    speed_kmh: Number((speed_ms * 3.6).toFixed(1)),
+    direction_deg: Math.round(direction_deg) % 360,
     cardinal: degToCardinal(direction_deg),
-    regime,
-    provider: real
-      ? NATGEO_DRIFTER_SOURCE.provider
-      : 'Campo analítico OLEA (sin dato climatológico en este punto)',
+    regime: source === 'drifter' ? 'Media anual de derivadores' : 'Corriente modelada, no observación',
+    provider: source === 'drifter' ? NATGEO_DRIFTER_SOURCE.provider : 'MeteoFrance SMOC vía Open-Meteo (modelo)',
     depth_m: 0,
-    valid_time: real ? 'Media anual climatológica (derivadores)' : 'Aproximación analítica',
+    valid_time: source === 'drifter'
+      ? 'Media anual climatológica (derivadores)'
+      : `${polarSmoc()?.valid_time_utc.slice(0, 16).replace('T', ' ')} UTC · una sola hora`,
   };
 }
 
@@ -300,6 +232,14 @@ export default function CircumpolarFlowCanvas({ map, enabled, activeLayers }: Ci
       alive = false;
     };
   }, [activeMode]);
+
+  const [smocReady, setSmocReady] = useState(!!polarSmoc());
+  useEffect(() => {
+    if (!enabled || (activeMode !== 'ocean' && activeMode !== 'both')) return;
+    let alive = true;
+    loadPolarSmoc().then(() => { if (alive) setSmocReady(true); }).catch(() => { /* sin archivo: no se dibuja */ });
+    return () => { alive = false; };
+  }, [enabled, activeMode]);
 
   const handleSetMode = (mode: 'wind' | 'ocean' | 'both') => {
     if (mode === 'wind') {
@@ -503,7 +443,7 @@ export default function CircumpolarFlowCanvas({ map, enabled, activeLayers }: Ci
           const nLng = ((((p.lng + 180) % 360) + 360) % 360) - 180;
           const flow = isWind ? sampleFrozenWind(nLng, p.lat) : getOceanVector(nLng, p.lat);
           if (!flow) {
-            if (windStatus === 'ready') particles[i] = spawnParticle('wind', false);
+            if (isWind ? windStatus === 'ready' : drifterReady || smocReady) particles[i] = spawnParticle(p.type, false);
             continue;
           }
 
@@ -525,8 +465,8 @@ export default function CircumpolarFlowCanvas({ map, enabled, activeLayers }: Ci
             continue;
           }
 
-          if (isWind && !sampleFrozenWind(p.lng, p.lat)) {
-            particles[i] = spawnParticle('wind', false);
+          if (isWind ? !sampleFrozenWind(p.lng, p.lat) : !getOceanVector(p.lng, p.lat)) {
+            particles[i] = spawnParticle(p.type, false);
             continue;
           }
           const ptEnd = map.project([p.lng, p.lat]);
@@ -593,7 +533,7 @@ export default function CircumpolarFlowCanvas({ map, enabled, activeLayers }: Ci
         ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
       }
     };
-  }, [map, enabled, activeMode, particleCount, isPlaying, selectedQuality, activeHudTab, windStatus]);
+  }, [map, enabled, activeMode, particleCount, isPlaying, selectedQuality, activeHudTab, windStatus, drifterReady, smocReady]);
 
   if (!enabled) return null;
 
@@ -633,7 +573,7 @@ export default function CircumpolarFlowCanvas({ map, enabled, activeLayers }: Ci
                 ? 'bg-[#58d5e3]/20 text-[#58d5e3] border border-[#58d5e3]/50 shadow-md font-bold'
                 : 'text-[#8faab5] hover:text-white hover:bg-[#0f2838]'
             }`}
-            title="Activar Corriente Circumpolar Antártica (Copernicus CMEMS)"
+            title="Activar corrientes: derivadores NOAA y modelo MeteoFrance SMOC"
           >
             <Waves className="w-3.5 h-3.5" />
             <span>CORRIENTES</span>
@@ -678,9 +618,9 @@ export default function CircumpolarFlowCanvas({ map, enabled, activeLayers }: Ci
       </div>
 
       {/* Real-Time Cursor Flow Probe HUD (Top Right, Windy Style Inspection Pill) */}
-      {probeCoords && activeHudTab === 'wind' && !probeVector && (
+      {probeCoords && !probeVector && (
         <p className="absolute top-4 right-6 z-[260] rounded-xl border border-[#1d4358] bg-[#06141fd9] px-3 py-2 font-mono text-[11px] text-[#edf5f5]">
-          Sin dato NOAA GFS utilizable en este punto.
+          {activeHudTab === 'wind' ? 'Sin dato NOAA GFS utilizable en este punto.' : 'Sin dato de corriente en este punto (tierra, hielo o fuera de cobertura).'}
         </p>
       )}
       {probeVector && probeCoords && (
@@ -857,13 +797,13 @@ export default function CircumpolarFlowCanvas({ map, enabled, activeLayers }: Ci
             <div className="flex items-center gap-1.5 w-full mb-1 text-[9px]">
               <span
                 className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                  drifterReady ? 'bg-[#00ffff]' : 'bg-[#f59e0b] animate-pulse'
+                  drifterReady || smocReady ? 'bg-[#00ffff]' : 'bg-[#f59e0b] animate-pulse'
                 }`}
               />
               <span className="text-[#8faab5] truncate">
-                {drifterReady
-                  ? `NatGeo MapMaker · NOAA GDP ${NATGEO_DRIFTER_SOURCE.resolutionDeg}° (media anual)`
-                  : 'Cargando campo de derivadores… (campo analítico mientras tanto)'}
+                {[drifterReady && `NOAA GDP ${NATGEO_DRIFTER_SOURCE.resolutionDeg}° (media anual)`,
+                  smocReady && `SMOC (modelo, ${polarSmoc()?.valid_time_utc.slice(0, 10)})`].filter(Boolean).join(' + ')
+                  || 'Cargando corrientes…'}
               </span>
             </div>
           )}

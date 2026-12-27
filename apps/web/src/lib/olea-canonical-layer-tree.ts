@@ -15,6 +15,7 @@ import {
 import { polarResearchTreeItems } from './polar-research-layers';
 import { visualCoverageTreeItem } from './olea-visual-coverage';
 import { seaLevelAnomalyTreeItem } from './sea-level-anomaly-layer';
+import { peoplePhotosTreeItem } from './people-photos-layer';
 
 export interface CanonicalLayerMeta {
   domain: string;
@@ -463,6 +464,7 @@ const EXTRA_LAYERS: LeafLayerItem[] = [
   ...polarResearchTreeItems,
   seaLevelAnomalyTreeItem,
   visualCoverageTreeItem,
+  peoplePhotosTreeItem,
   {
     "id": "antgg_gravity_anomaly",
     "label": "AntGG2021 — Anomalía de Gravedad",
@@ -676,6 +678,12 @@ CANONICAL_LAYER_META[seaLevelAnomalyTreeItem.id] = {
   domain: seaLevelAnomalyTreeItem.domain,
   group: seaLevelAnomalyTreeItem.subdomain,
   role: 'ENVIRONMENT_STATE',
+};
+
+CANONICAL_LAYER_META[peoplePhotosTreeItem.id] = {
+  domain: peoplePhotosTreeItem.domain,
+  group: peoplePhotosTreeItem.subdomain,
+  role: 'REMOTE_OBSERVATION',
 };
 
 CANONICAL_LAYER_META[visualCoverageTreeItem.id] = {

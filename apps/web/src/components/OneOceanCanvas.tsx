@@ -11,6 +11,7 @@ import {
   loadCurrentField, sampleReal, simulatedSecondsPerSecond, CurrentParticles, CURRENT_SPEED_BINS, CURRENT_SPEED_COLORS,
   type CurrentField, type CurrentFieldMeta,
 } from '../lib/ocean-current-field';
+import FluidWavePanel from './FluidWavePanel';
 
 type XY = [number, number];
 type Track = [string, number, number][];
@@ -110,6 +111,7 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
   const [currentMeta,setCurrentMeta]=useState<CurrentFieldMeta|null>(null);
   const [flowDays,setFlowDays]=useState<number|null>(null);
   const [archiveState,setArchiveState]=useState<'idle'|'ready'|'unavailable'>('idle');
+  const [waveFluids,setWaveFluids]=useState(false);
   const breedingStocks=useRef<NonNullable<PolarScience["breeding_stocks"]>>({});
   const candidates=useRef<PolarScience["hypotheses"]>({});
   const observedDays=useRef<Record<string,Set<number>>>({});
@@ -749,6 +751,9 @@ export default function OneOceanCanvas({english, active, month, taxon}:{english:
         </div>
         <small className="block">{english?'Mapped Earth-style motion: each dot moves by the real dates of its RAATD fixes (constant speed between daily fixes); tracks from different years share one annual cycle. The trail shows its own last days, not drift or currents.':'Movimiento al estilo Mapped Earth: cada punto avanza según las fechas reales de sus fijos RAATD (velocidad constante entre fijos diarios); recorridos de años distintos comparten un ciclo anual. La estela muestra sus propios últimos días, no deriva ni corrientes.'}</small>
       </div>}
+      <hr className="my-2 opacity-20"/>
+      <label className="block"><input type="checkbox" checked={waveFluids} onChange={e=>setWaveFluids(e.target.checked)}/> {english?'Fluids / Waves (TMA/JONSWAP, experimental)':'Fluidos / Oleaje (TMA/JONSWAP, experimental)'}</label>
+      {waveFluids && <FluidWavePanel english={english}/>}
       <button type="button" onClick={skip}>{english?'Skip to next week with observations':'Saltar a la próxima semana con observaciones'}</button>
       <small className="block">Natural Earth · RAATD / Quantarctica · IBCSO v2{currentMeta ? ' · Open-Meteo / Copernicus Marine SMOC (CC BY 4.0)' : ''}</small>
     </details>
