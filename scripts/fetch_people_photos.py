@@ -17,6 +17,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,13 +37,18 @@ def get(url, params, tries=3):
             time.sleep(min(60, int(error.headers.get("Retry-After") or 5 * (attempt + 1))))
 
 
-def gbif(limit=3000):
+def gbif():
+    def ask(code, offset, limit=300):
+        return get("https://api.gbif.org/v1/occurrence/search", {
+            "mediaType": "StillImage", "license": code, "decimalLatitude": "-90,-60", "hasCoordinate": "true",
+            "basisOfRecord": "HUMAN_OBSERVATION", "limit": limit, "offset": offset})
+
     items = []
-    for code, name in (("CC0_1_0", "CC0 1.0"), ("CC_BY_4_0", "CC BY 4.0")):
-        for offset in range(0, limit, 300):
-            page = get("https://api.gbif.org/v1/occurrence/search", {
-                "mediaType": "StillImage", "license": code, "decimalLatitude": "-90,-60", "hasCoordinate": "true",
-                "basisOfRecord": "HUMAN_OBSERVATION", "limit": 300, "offset": offset})
+    for code in ("CC0_1_0", "CC_BY_4_0"):
+        total = min(ask(code, 0, 0)["count"], 100_000)  # tope de paginación de GBIF
+        with ThreadPoolExecutor(3) as pool:
+            pages = list(pool.map(lambda offset: ask(code, offset), range(0, total, 300)))
+        for page in pages:
             for row in page["results"]:
                 for index, media in enumerate(row.get("media", [])[:1]):
                     # La licencia de la foto puede ser más estricta que la del registro: manda la de la foto.
@@ -58,8 +64,6 @@ def gbif(limit=3000):
                                   "date": row.get("eventDate"), "media_url": media.get("identifier", ""), "license": license_name,
                                   "rights_holder": media.get("rightsHolder") or media.get("creator") or row.get("recordedBy"),
                                   "reference": media.get("references") or f"https://www.gbif.org/occurrence/{row['key']}"})
-            if page["endOfRecords"]:
-                break
     return items
 
 
@@ -71,7 +75,10 @@ def commons():
         if lat <= -60:
             cells.setdefault((round(lon * 5), round(lat * 10)), (lon, lat))
     items = {}
+    started = time.monotonic()
     for lon, lat in cells.values():
+        if time.monotonic() - started > 240:
+            raise RuntimeError("está limitando las consultas; se deja para otra corrida")
         page = get("https://commons.wikimedia.org/w/api.php", {
             "action": "query", "format": "json", "generator": "geosearch", "ggsnamespace": 6, "ggsradius": 10000,
             "ggslimit": 50, "ggscoord": f"{lat}|{lon}", "prop": "imageinfo|coordinates", "iiprop": "url|extmetadata",

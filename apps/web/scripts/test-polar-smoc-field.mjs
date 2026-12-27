@@ -13,6 +13,7 @@ assert.equal(samplePolarSmoc(f, 0, -90), null, 'polo sur: continente');
 assert.equal(samplePolarSmoc(f, 100, -75), null, 'Antártida oriental: continente');
 assert.equal(samplePolarSmoc(f, 180, -82), null, 'plataforma de hielo de Ross');
 assert.equal(samplePolarSmoc(f, 0, -20), null, 'fuera de la rejilla');
+for (const lat of [-55, -60, -65, -70]) assert.ok(samplePolarSmoc(f, 180, lat), `antimeridiano sin dato en ${lat}`);
 // La Corriente Circumpolar fluye al este: media zonal positiva entre 58 y 52 S.
 let sum = 0, count = 0;
 for (let lon = -180; lon < 180; lon += 5) for (let lat = -58; lat <= -52; lat += 2) {

@@ -39,7 +39,8 @@ def ibcso(lon, lat):
     g = meta["grid"]
     raw = np.frombuffer(gzip.decompress((SCIENCE / "polar_twin_ibcso_surface.bin").read_bytes()), dtype="<i2")
     z = np.cumsum(raw.reshape(g["rows"], g["cols"]), axis=1, dtype=np.int16)
-    col = np.floor((lon - g["origin_lon"]) / g["step_lon"]).astype(int)
+    # 180 E es el mismo meridiano que 180 W: sin esto queda una franja sin dato en el antimeridiano.
+    col = np.minimum(np.floor(((lon - g["origin_lon"]) % 360) / g["step_lon"]).astype(int), g["cols"] - 1)
     row = np.floor((lat - g["origin_lat"]) / g["step_lat"]).astype(int)
     inside = (col >= 0) & (col < g["cols"]) & (row >= 0) & (row < g["rows"])
     out = np.full(lon.shape, np.nan)

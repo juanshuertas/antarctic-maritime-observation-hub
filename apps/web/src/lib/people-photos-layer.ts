@@ -22,7 +22,7 @@ export const peoplePhotosTreeItem: LeafLayerItem = {
   opacity: 0.95,
   health: 'BLUE',
   healthLabel: 'FOTOS CON LICENCIA',
-  recordCount: 4003,
+  recordCount: 4604,
   hasDataInView: false,
   unit: 'fotos',
 };
