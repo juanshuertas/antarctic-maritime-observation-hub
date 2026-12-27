@@ -437,3 +437,5 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 - [Claude Code | 2026-12-27 19:20 UTC | feat/ojo-polar-todos-los-datos | components/ReportCenter.tsx, lib/reports/{build,geodesy}.ts, scripts/{generate_weekly_report,test_weekly_report}.py, scripts/test-reports.mjs, .github/workflows/{weekly-report,deploy-pages}.yml, public/reports/ | fusionar y lanzar «OLEA weekly report» una vez a mano; los informes viven en `olea/reports/` de la rama pb124-pages y el despliegue los conserva.]
 
   Cliente en red cerrada: `python scripts/generate_weekly_report.py --offline --live CARPETA --out SALIDA --institution "Nombre"`. El primer informe (2026-W52) no compara: no hay semana anterior.
+
+- [Claude Code | 2026-12-27 19:27 UTC | feat/studio-splats4d | art/splats4d/, apps/web/public/studio/ | fusionar después del PR de Ojo Polar; al desplegar queda en /olea/studio/. Para rehacer: bake.py → test.mjs → build.mjs → export.mjs; las exportaciones no van al repositorio. No toca observatory ni reports]

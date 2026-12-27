@@ -1,0 +1,7 @@
+[
+  { "edition_id": "olea-01-peninsula-charcoal", "seed": 6023, "week_iso": "2026-W52", "region": "peninsula", "palette": "charcoal", "anisotropy": 16, "dissolve_amount": 0.75, "splat_count": 110000 },
+  { "edition_id": "olea-02-ross-slate", "seed": 7750, "week_iso": "2026-W52", "region": "ross", "palette": "slate", "anisotropy": 20, "dissolve_amount": 0.8, "splat_count": 100000 },
+  { "edition_id": "olea-03-weddell-alabaster", "seed": 7150, "week_iso": "2026-W52", "region": "weddell", "palette": "alabaster", "anisotropy": 14, "dissolve_amount": 0.7, "splat_count": 120000 },
+  { "edition_id": "olea-04-casquete-umber", "seed": 9000, "week_iso": "2026-W52", "region": "cap", "palette": "umber", "anisotropy": 18, "dissolve_amount": 0.75, "splat_count": 140000 },
+  { "edition_id": "olea-05-peninsula-slate", "seed": 6240, "week_iso": "2026-W52", "region": "peninsula", "palette": "slate", "anisotropy": 26, "dissolve_amount": 0.95, "splat_count": 90000 }
+]
