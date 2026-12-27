@@ -393,6 +393,8 @@ const POLAR_ZONES = [
 
 
 const FallbackProjection = lazy(() => import('../components/FallbackProjection'));
+const OleaVisor3D = lazy(() => import('../components/OleaVisor3D'));
+const LivingMap = lazy(() => import('../components/LivingMap'));
 
 export default function MapPage() {
   const [taxon, setTaxon] = useState('');
@@ -436,6 +438,9 @@ export default function MapPage() {
   const [mapUnavailable, setMapUnavailable] = useState(false);
   const [fallbackMode, setFallbackMode] = useState<'globe' | 'classic' | 'one-ocean'>('one-ocean');
   const spilhaus = mapUnavailable ? fallbackMode === 'one-ocean' : preferSpilhaus;
+  // El mapa vivo reúne las capas en una sola vista polar y no necesita WebGL: es la portada.
+  const [livingChosen, setLiving] = useState(true);
+  const living = livingChosen && spilhaus;
   const previousLayers=useRef(workspace.activeLayers);
   useEffect(()=>{
     const current=workspace.activeLayers;
@@ -444,6 +449,12 @@ export default function MapPage() {
   },[workspace.activeLayers]);
 
   const englishCanvas = document.documentElement.lang.toLowerCase().startsWith('en');
+  const [visor3d, setVisor3d] = useState(false);
+  const showArchiveOrbits = Boolean(workspace.activeLayers.polar_satellites) && !mapUnavailable && !spilhaus;
+  const mapLayersWithArchive = useMemo(
+    () => showArchiveOrbits ? { ...workspace.activeLayers, olea_orbits_archive_20261218: true } : workspace.activeLayers,
+    [showArchiveOrbits, workspace.activeLayers],
+  );
   const [oceanPoint, setOceanPoint] = useState<{ lat: number; lon: number } | null>(null);
 
   useEffect(() => {
@@ -4510,7 +4521,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-          activeLayers={workspace.activeLayers}
+          activeLayers={mapLayersWithArchive}
 
 
 
@@ -4536,23 +4547,42 @@ const activeSdgCount = useMemo(() => {
 
         />
         </div>}
-        {spilhaus && <OneOceanCanvas english={englishCanvas} active={Object.keys(workspace.activeLayers).filter(k=>workspace.activeLayers[k])} month={migrationMonth} taxon={taxon}/>}
+        {living && (
+          <Suspense fallback={<p role="status" className="absolute inset-x-0 top-24 text-center text-white">{englishCanvas ? 'Loading map…' : 'Cargando mapa…'}</p>}>
+            <LivingMap english={englishCanvas} />
+          </Suspense>
+        )}
+        {spilhaus && !living && <OneOceanCanvas english={englishCanvas} active={Object.keys(workspace.activeLayers).filter(k=>workspace.activeLayers[k])} month={migrationMonth} taxon={taxon}/>}
         {mapUnavailable && fallbackMode !== 'one-ocean' && (
           <Suspense fallback={<p role="status" className="absolute inset-x-0 top-24 text-center text-white">{englishCanvas ? 'Loading basemap…' : 'Cargando mapa base…'}</p>}>
             <FallbackProjection key={fallbackMode} mode={fallbackMode} english={englishCanvas} />
           </Suspense>
         )}
         <label className="absolute top-2 right-3 z-[230] rounded-full border border-cyan-800 bg-[#071923f5] px-3 py-1.5 text-xs text-white">
-          <select aria-label={englishCanvas ? 'Projection' : 'Proyección'} className="bg-[#071923] text-white" value={spilhaus ? 'one-ocean' : activeMapMode==='GLOBE' ? 'globe' : 'classic'} onChange={e=>{
-            if(e.target.value==='one-ocean'){
-              setSpilhaus(true);setFallbackMode('one-ocean');setOceanPoint(null);
+          <select aria-label={englishCanvas ? 'Projection' : 'Proyección'} className="bg-[#071923] text-white" value={living ? 'living' : spilhaus ? 'one-ocean' : activeMapMode==='GLOBE' ? 'globe' : 'classic'} onChange={e=>{
+            if(e.target.value==='one-ocean' || e.target.value==='living'){
+              setLiving(e.target.value==='living');setSpilhaus(true);setFallbackMode('one-ocean');setOceanPoint(null);
             } else handleSelectMapMode(e.target.value==='globe'?'GLOBE':'MAP');
           }}>
+            <option value="living">{englishCanvas?'Polar Eye · all in one':'Ojo Polar · todo en uno'}</option>
             <option value="one-ocean">Spilhaus One-Ocean</option>
             <option value="globe">{englishCanvas?'3D Globe':'Globo 3D'}</option>
             <option value="classic">{englishCanvas?'Classic Mercator':'Mercator clásico'}</option>
           </select>
         </label>
+        {!mapUnavailable && <button type="button" className="absolute top-11 right-3 z-[230] rounded-full border border-cyan-800 bg-[#071923f5] px-3 py-1.5 text-xs text-white" onClick={() => setVisor3d(true)}>
+          {englishCanvas ? '3D viewer · relief, satellites, ROV' : 'Visor 3D · relieve, satélites, ROV'}
+        </button>}
+        {visor3d && (
+          <Suspense fallback={<p role="status" className="fixed inset-x-0 top-24 z-[400] text-center text-white">{englishCanvas ? 'Loading 3D viewer…' : 'Cargando visor 3D…'}</p>}>
+            <OleaVisor3D english={englishCanvas} onClose={() => setVisor3d(false)} />
+          </Suspense>
+        )}
+        {showArchiveOrbits && (
+          <p role="status" className="absolute top-20 right-3 z-[230] max-w-[18rem] rounded-full border border-violet-500/40 bg-[#071923f5] px-3 py-1 text-xs text-violet-100">
+            {englishCanvas ? 'SGP4 archive · 18 Dec 2026, 06:00–12:00 UTC · not live' : 'Archivo SGP4 · 18 dic 2026, 06:00–12:00 UTC · no en vivo'}
+          </p>
+        )}
         {mapUnavailable && fallbackMode !== 'one-ocean' && <p role="status" className="absolute top-11 right-3 z-[230] rounded-full border border-cyan-800 bg-[#071923f5] px-3 py-1 text-xs text-white">
           {englishCanvas ? 'Basemap only · WebGL unavailable' : 'Solo mapa base · WebGL no disponible'}
         </p>}

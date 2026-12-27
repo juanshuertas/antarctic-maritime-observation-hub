@@ -124,6 +124,24 @@ export default function MenuSheet({
           badge: 'ML',
         },
         {
+          label: '🐧 Bajo el hielo antártico',
+          desc: 'Desciende desde la banquisa hasta el talud y conoce 39 especies antárticas; las del mapa enlazan a sus recorridos',
+          action: () => {
+            onClose();
+            window.location.assign(`${import.meta.env.BASE_URL}inmersion/`);
+          },
+          badge: 'ESPECIES',
+        },
+        {
+          label: '📡 Cobertura AIS y radar (Livingston)',
+          desc: 'Carga la salida del cuaderno de Colab: tráfico observado, sin tráfico con cobertura y sin observación',
+          action: () => {
+            navigate('/cobertura-ais-radar');
+            onClose();
+          },
+          badge: 'RUST',
+        },
+        {
           label: '📹 Cámaras Webcams en Vivo',
           desc: 'Vistas directas en Troll, Rothera, Fildes y Neumayer III',
           action: () => {

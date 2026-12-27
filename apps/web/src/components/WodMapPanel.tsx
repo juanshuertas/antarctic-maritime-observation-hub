@@ -26,7 +26,6 @@ import { fetchOpenAircraft, TRAFFIC_LAYERS, updateTraffic, type TrafficFeed } fr
 
 import { fetchSubmarineCables } from '../lib/osiris-live-feeds';
 
-import { buildAntarcticOzoneData } from '../lib/ozone-data';
 
 
 
@@ -1816,21 +1815,25 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
         // Live fleets are loaded only from provider endpoints below. No static
         // positions are rendered as current telemetry.
 
-        // Antarctic Ozone Layer (Sentinel-5P TROPOMI & NASA OMPS)
-
-        try {
-
-          const ozoneData = buildAntarcticOzoneData();
-
-          engine.addOzoneLayer('ozone_layer', ozoneData, false);
-
-          engine.setLayerGroupVisible('ozone_layer', !!activeLayersRef.current?.['ozone_layer']);
-
-        } catch (e) {
-
-          console.warn('[AMOH] addOzoneLayer error:', e);
-
-        }
+        // Agujero de ozono real: celdas OMPS NOAA-20 < 220 DU, límite de 220 DU y mínimo diario
+        // (scripts/build_verified_replacements.py · NASA Ozone Watch). Sin contornos sintéticos.
+        fetch('/data/web/geojson/antarctic_ozone.geojson')
+          .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
+          .then((collection: { features?: any[] }) => {
+            if (cancelled) return;
+            const features = collection.features ?? [];
+            const pick = (...types: string[]) => ({
+              type: 'FeatureCollection' as const,
+              features: features.filter((feature) => types.includes(feature?.geometry?.type)),
+            });
+            engine.addOzoneLayer('ozone_layer', {
+              polygons: pick('Polygon', 'MultiPolygon'),
+              thresholdLine: pick('LineString', 'MultiLineString'),
+              minPoint: pick('Point'),
+            }, false);
+            engine.setLayerGroupVisible('ozone_layer', !!activeLayersRef.current?.['ozone_layer']);
+          })
+          .catch((e) => console.warn('[AMOH] ozono OMPS no disponible:', e));
 
 
 
@@ -2531,6 +2534,20 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
       updateTraffic(feed, count, detail, observedAt);
       if (count === null) throw new Error('Fuente de tráfico no disponible');
     };
+    // Satélites en movimiento continuo entre consultas (cada 2 s, solo con la capa visible
+    // y la pestaña a la vista). Estima orbital adaptada de gods-eye-view (MIT).
+    const satelliteMotion = setInterval(() => {
+      if (cancelled || document.hidden) return;
+      const layer = TRAFFIC_LAYERS.satellites;
+      if (!activeLayersRef.current?.[layer]) return;
+      void import('../lib/observatory-orbits').then(({ reckonedSatellitePositions }) => {
+        if (cancelled) return;
+        const points = reckonedSatellitePositions();
+        if (!points) return;
+        engine.setGeoJSONSource(`${layer}_points`, points);
+        engine.setGeoJSONSource(`${layer}_elevated`, points);
+      }).catch(() => {});
+    }, 2000);
     const trafficFeeds: TrafficFeed[] = ['vessels', 'aircraft', 'satellites'];
     const trafficPollers = trafficFeeds.map(feed => createPoller(
       () => pollTraffic(feed), 60000,
@@ -2569,6 +2586,7 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
 
       trafficPollers.forEach(poller => poller.stop());
       drakeVessels.stop();
+      clearInterval(satelliteMotion);
       gfwPoller.stop();
 
       clearInterval(terminatorInterval);

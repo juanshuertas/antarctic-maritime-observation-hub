@@ -38,7 +38,7 @@ const COMMAND_LIST: CommandItem[] = [
   { key: 'a', shortcut: 'A', label: 'Aviación Polar & Rutas Intercontinentales', category: 'Capas', icon: Plane, actionKey: 'TOGGLE_AVIATION' },
   { key: 's', shortcut: 'S', label: 'Constelaciones Satelitales (SGP4/TLE)', category: 'Capas', icon: Satellite, actionKey: 'TOGGLE_SATELLITES' },
   { key: 'e', shortcut: 'E', label: 'Sismicidad & Volcanismo (USGS)', category: 'Capas', icon: Activity, actionKey: 'TOGGLE_SEISMIC' },
-  { key: 'w', shortcut: 'W', label: 'Vientos Sinópticos a 10m (ECMWF)', category: 'Capas', icon: Wind, actionKey: 'TOGGLE_WIND' },
+  { key: 'w', shortcut: 'W', label: 'Viento Polar a 10 m · NOAA GFS (archivo)', category: 'Capas', icon: Wind, actionKey: 'TOGGLE_WIND' },
   { key: 'c', shortcut: 'C', label: 'Corrientes Circumpolares (Copernicus)', category: 'Capas', icon: Waves, actionKey: 'TOGGLE_CURRENTS' },
   { key: 'i', shortcut: 'I', label: 'Criósfera & Hielo Marino (OSI-SAF)', category: 'Capas', icon: Snowflake, actionKey: 'TOGGLE_ICE' },
   { key: 'b', shortcut: 'B', label: 'Biodiversidad Marina & Fauna (OBIS)', category: 'Capas', icon: Fish, actionKey: 'TOGGLE_BIODIVERSITY' },

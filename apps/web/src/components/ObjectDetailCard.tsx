@@ -392,6 +392,22 @@ export default function ObjectDetailCard({
                 </a>
               )}
 
+            {data.layerId === 'people_photos_open' && String(data.source_url).startsWith('https://') && (
+              <figure className="space-y-1.5" data-testid="people-photo">
+                {String(data.thumb_url).startsWith('https://') && (
+                  <img
+                    src={data.thumb_url} alt={data.name} loading="lazy" referrerPolicy="no-referrer"
+                    className="w-full max-h-64 object-contain rounded-xl bg-black/40"
+                    onError={(e) => { e.currentTarget.hidden = true; }}
+                  />
+                )}
+                <figcaption className="text-[#a6c2cd]">
+                  © {data.author} · {data.license} ·{' '}
+                  <a href={data.source_url} target="_blank" rel="noreferrer" className="text-[#58d5e3] underline">Ver original</a>
+                </figcaption>
+              </figure>
+            )}
+
             {semantics && (
               <div className="p-3.5 rounded-2xl bg-[#071926] border border-[#15384d] space-y-2.5">
                 <div className="flex items-center justify-between border-b border-[#132e40] pb-1.5">
