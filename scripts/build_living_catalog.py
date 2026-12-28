@@ -21,7 +21,7 @@ def add(id, group, es, en, file, kind, how, **k):
     L.append({"id": id, "group": group, "es": es, "en": en, "file": file, "kind": kind, "how": how, **k})
 
 # --- En movimiento (el visor las dibuja con su propio motor)
-add("currents", "live", "Corrientes", "Currents", S + "polar_smoc_currents.json", "trazador modelado", "tracer", source="MeteoFrance SMOC, vía Open-Meteo", license="CC BY 4.0", unit="m/s", resolution="rejilla de 50 km a partir de muestras cada 2,5°")
+add("currents", "live", "Corrientes", "Currents", S + "polar_smoc_currents.json", "trazador modelado", "tracer", source="NOAA CoastWatch (altimetría) y NOAA OISST; cerca del hielo, MeteoFrance SMOC vía Open-Meteo", license="Dominio público (NOAA) y CC BY 4.0", unit="m/s", resolution="25 km; 50 km cerca del hielo", dup=[S + "polar_fluid.bin", S + "polar_fluid.json"], note="La altimetría mide la corriente geostrófica: no incluye marea ni oleaje.")
 add("wind", "live", "Viento, trazadores", "Wind, tracers", S + "olea_gfs_20261218T1200Z.json", "trazador modelado", "tracer", source="NOAA GFS 1°, archivado", time="2026-12-18T12:00:00Z", unit="m/s", resolution="1°")
 add("wind_arrows", "live", "Viento, flechas", "Wind, arrows", S + "olea_gfs_20261218T1200Z.json", ANA, "arrow", source="NOAA GFS 1°, archivado", time="2026-12-18T12:00:00Z", unit="m/s", resolution="1°")
 add("migrations", "live", "Migraciones, 17 especies", "Migrations, 17 species", S + "multispecies_migrations.json", OBS, "animals", color="#fb7185", source="RAATD (Ropert-Coudert et al. 2020)", reference="https://zenodo.org/records/3722948", note="Recorridos reales de varios años reunidos en un solo ciclo anual.")

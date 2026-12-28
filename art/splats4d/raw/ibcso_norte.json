@@ -1,7 +1,7 @@
 {
  "source": "IBCSO v2 superficie del hielo y fondo, 500 m (Dorschel et al. 2022), doi:10.1594/PANGAEA.937574",
  "license": "CC BY 4.0",
- "crs": "EPSG:3031",
+ "crs": "EPSG:9354",
  "rows": 1160,
  "cols": 1160,
  "x0": -2804500.0,

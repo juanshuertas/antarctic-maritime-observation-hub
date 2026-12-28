@@ -51,3 +51,29 @@ export function joinWindows(parts: { window: Window; boxes: Box[] }[], w: number
   for (const b of all) if (kept.every(k => k.label !== b.label || [-1, 0, 1].every(s => iou(k, { ...b, x: b.x + s }) < .45))) kept.push(b);
   return kept;
 }
+
+/** Vocabulario del ojo grande (OWLv2, Apache-2.0): palabras sueltas, sin listas cerradas. Nunca personas. */
+export const POLAR_WORDS: Record<string, [string, number]> = {
+  'a photo of a penguin': ['pingüino', .3], 'a photo of a seal': ['foca', .33], 'a photo of a whale': ['ballena', .36], 'a photo of a flying bird': ['ave', .32], 'a photo of an iceberg': ['témpano', .26], 'a photo of a ship': ['barco', .3], 'a photo of a small boat': ['bote', .32], 'a photo of an airplane': ['avión', .36], 'a photo of a helicopter': ['helicóptero', .36], 'a photo of a truck': ['vehículo', .3],
+  'a photo of a building': ['edificio', .27], 'a photo of a shipping container': ['contenedor', .27], 'a photo of a storage tank': ['tanque o domo', .27], 'a photo of a pier': ['muelle', .28], 'a photo of a snowy mountain': ['montaña nevada', .28], 'a photo of a hill': ['colina', .33], 'a photo of a rock': ['roca', .3], 'a photo of an antenna': ['antena', .28], 'a photo of a crane': ['grúa', .28], 'a photo of a flag': ['bandera', .32], 'a photo of a lifeboat': ['bote salvavidas', .3], 'a photo of a ship deck': ['cubierta', .3], 'a photo of a person': ['', .2] };
+let polar: Promise<(c: HTMLCanvasElement) => Promise<Box[]>> | null = null;
+/** Lee en ventanas si la imagen es panorámica: así también sirve para una vista de 360°. */
+export const loadPolarEye = (progress?: (percent: number) => void) => polar ??= (async () => {
+  const { pipeline, env } = await import('@huggingface/transformers'); env.allowLocalModels = false; if (env.backends.onnx.wasm) env.backends.onnx.wasm.proxy = !('gpu' in navigator); const sizes = new Map<string, [number, number]>();
+  const progress_callback = (p: { status: string; file?: string; loaded?: number; total?: number }) => { if (p.status !== 'progress' || !p.file || !p.total) return; sizes.set(p.file, [p.loaded ?? 0, p.total]); const [a, b] = [...sizes.values()].reduce((q, v) => [q[0] + v[0], q[1] + v[1]], [0, 0]); if (b > 5e7) progress?.(Math.round(a / b * 100)); }, id = 'Xenova/owlv2-base-patch16-ensemble', adapter = await (navigator as unknown as { gpu?: { requestAdapter: () => Promise<{ features: Set<string> } | null> } }).gpu?.requestAdapter().catch(() => null);
+  const run = adapter?.features.has('shader-f16') ? await pipeline('zero-shot-object-detection', id, { device: 'webgpu', dtype: 'q4f16', progress_callback }) : await pipeline('zero-shot-object-detection', id, { dtype: 'q8', progress_callback }), words = Object.keys(POLAR_WORDS);
+  return async (c: HTMLCanvasElement) => {
+    const parts: { window: Window; boxes: Box[] }[] = [];
+    for (const v of windowsOf(c.width, c.height)) {
+      // Se completa a un cuadrado, como espera el modelo: así las cajas salen en la misma escala que la foto.
+      const k = document.createElement('canvas'), side = k.width = k.height = Math.max(v.width, c.height), g = k.getContext('2d')!; g.fillStyle = '#808080'; g.fillRect(0, 0, side, side);
+      const cut = Math.min(v.width, c.width - v.x); g.drawImage(c, v.x, 0, cut, c.height, 0, 0, cut, c.height); if (cut < v.width) g.drawImage(c, 0, 0, v.width - cut, c.height, cut, 0, v.width - cut, c.height);
+      const out = await run(k.toDataURL('image/jpeg', .9), words, { threshold: .2 }) as unknown as Raw, all: Box[] = [];
+      for (const o of out) { const [label, min] = POLAR_WORDS[o.label] ?? ['', 1]; if (label && o.score < min) continue; const x = Math.max(0, o.box.xmin / v.width), y = Math.max(0, o.box.ymin / c.height), b = { label, score: o.score, x, y, w: Math.min(1, o.box.xmax / v.width) - x, h: Math.min(1, o.box.ymax / c.height) - y }; if (b.w > .004 && b.h > .004 && b.w * b.h < .9) all.push(b); }
+      // Las personas compiten por la caja para que nada las llame de otra forma, y ahí se descartan.
+      const kept: Box[] = []; for (const b of all.sort((p, q) => q.score - p.score)) if (kept.every(q => iou(q, b) < .5)) kept.push(b);
+      parts.push({ window: v, boxes: kept.filter(b => b.label && kept.filter(q => q !== b && q.label === b.label && q.x >= b.x - .01 && q.y >= b.y - .01 && q.x + q.w <= b.x + b.w + .01 && q.y + q.h <= b.y + b.h + .01).length < 2) });
+    }
+    return joinWindows(parts, c.width);
+  };
+})().catch(e => { polar = null; throw e; });

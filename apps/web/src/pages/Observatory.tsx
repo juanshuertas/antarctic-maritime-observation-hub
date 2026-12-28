@@ -13,21 +13,23 @@ import type { Start } from '../components/LivingMap';
 const LivingAtlas = lazy(() => import('../components/LivingAtlas'));
 const LivingGlobe = lazy(() => import('../components/LivingGlobe'));
 const OleaVisor3D = lazy(() => import('../components/OleaVisor3D'));
+const PhotoAntarctica = lazy(() => import('../components/PhotoAntarctica'));
+const IceDive = lazy(() => import('../components/IceDive'));
 const SeabedView = lazy(() => import('../components/SeabedView'));
 const OceanWaves = lazy(() => import('../components/OceanWaves'));
 const ObservationModal = lazy(() => import('../components/ObservationModal'));
 
 /** Lo que más se usa va arriba, grande. Lo demás, por lo que uno quiere hacer. */
-const TOP: [string, string, string, string][] = [['?ver=satelites', 'Qué se mueve ahora', 'What is moving now', 'var(--turquesa)'], ['?ver=observar', 'Registrar algo', 'Record something', 'var(--amarillo)'], ['?ver=reportes', 'Hacer un reporte', 'Make a report', 'var(--naranja)'], ['/laminas', 'Arte con datos', 'Data art', 'var(--rosa)']];
+const TOP: [string, string, string, string][] = [['?ver=satelites', 'Qué se mueve ahora', 'What is moving now', 'var(--turquesa)'], ['?ver=camaras', 'OLEA TV', 'OLEA TV', '#cfe8f5'], ['?ver=observar', 'Registrar algo', 'Record something', 'var(--amarillo)'], ['?ver=reportes', 'Hacer un reporte', 'Make a report', 'var(--naranja)'], ['?ver=fotos4d', 'La Antártida en 4D', 'Antarctica in 4D', '#c9bcff'], ['/laminas', 'Arte con datos', 'Data art', 'var(--rosa)']];
 const MENU: [string, string, [string, string, string, string][]][] = [
   ['Mirar', 'Look', [
-    ['?ver=camaras', 'Cámaras en vivo', 'Live cameras', 'televisión bases barcos youtube 4D'], ['?ver=satelital', 'Satélites', 'Satellites', 'imágenes nasa modis viirs worldview hielo nubes descargar comparar'], ['?ver=3d', 'Mapa 3D', '3D map', 'tierra globo satélites'], ['?ver=puente', 'Desde un barco', 'From a ship', 'vista de puente navegación'], ['?ver=fondo', 'Fondo del mar', 'Seabed', 'fotos weddell 3D'], ['inmersion/', 'Bajo el hielo', 'Under the ice', 'especies buceo'], ['?ver=modelos', 'Visor 3D', '3D viewer', 'rov modelo glb splat'], ['?ver=redes', 'Redes', 'Social', 'actividad mapa de calor'],
+    ['?ver=camaras', 'OLEA TV', 'OLEA TV', 'televisión cámaras en vivo live bases barcos youtube 4D 360'], ['?ver=fotos4d', 'La Antártida en 4D', 'Antarctica in 4D', 'fotos turistas científicos splat gaussian nube puntos redes'], ['?ver=satelital', 'Satélites', 'Satellites', 'imágenes nasa modis viirs worldview hielo nubes descargar comparar'], ['?ver=3d', 'Mapa 3D', '3D map', 'tierra globo satélites'], ['?ver=puente', 'Desde un barco', 'From a ship', 'vista de puente navegación'], ['?ver=fondo', 'Fondo del mar', 'Seabed', 'fotos weddell 3D'], ['?ver=hielo', 'Bajo el hielo', 'Under the ice', 'especies buceo'], ['?ver=modelos', 'Visor 3D', '3D viewer', 'rov modelo glb splat'], ['?ver=redes', 'Redes', 'Social', 'actividad mapa de calor'],
   ]],
   ['Entender', 'Understand', [
     ['/pronostico', 'Pronóstico', 'Forecast', 'drake hielo nivel del mar'], ['?ver=batimetria', 'Profundidades', 'Depths', 'batimetría'], ['?ver=geofisica', 'Geofísica', 'Geophysics', 'gravedad sismos placas'], ['/expeditions', 'Expediciones', 'Expeditions', 'colombia programas historia'], ['/revistas', 'Revistas', 'Magazines', 'informes scar sectores'], ['?ver=ods', 'Objetivos globales', 'Global goals', 'ods desarrollo sostenible'], ['?ver=datos', 'Datos y fuentes', 'Data and sources', 'capas licencia procedencia'],
   ]],
   ['Participar', 'Take part', [
-    ['/passport', 'Mi pasaporte', 'My passport', 'tarjeta nfc sellos credencial'], ['/logros', 'Mis logros', 'My achievements', 'pregunta del día copos'], ['/opportunities', 'Becas y plazos', 'Grants and deadlines', 'oportunidades convocatorias'], ['/telefono', 'Conectar mi teléfono', 'Connect my phone', 'qr app'], ['/verificar', 'Verificar un código', 'Verify a code', 'credencial reporte firma'], ['/field/device-test', 'Probar sensores', 'Test sensors', 'gps brújula cámara'],
+    ['/passport', 'Mi pasaporte', 'My passport', 'tarjeta nfc sellos credencial'], ['/logros', 'Mis logros', 'My achievements', 'pregunta del día copos'], ['/opportunities', 'Becas y plazos', 'Grants and deadlines', 'oportunidades convocatorias'], ['/licitaciones', 'Licitaciones', 'Public tenders', 'secop contratos seguridad marítima rov empresa'], ['/telefono', 'Conectar mi teléfono', 'Connect my phone', 'qr app'], ['/verificar', 'Verificar un código', 'Verify a code', 'credencial reporte firma'], ['/field/device-test', 'Probar sensores', 'Test sensors', 'gps brújula cámara'],
   ]],
   ['Crear', 'Create', [
     ['?ver=obras', 'Obras 4D', '4D art', 'galería fluidos expediciones mares'], ['?ver=sala', 'Sala y eventos', 'Hall and events', 'dj exposición'], ['/viva', 'Lámina viva', 'Living print', 'realidad aumentada cámara'], ['/tienda', 'Tienda', 'Shop', 'objetos merch plástico reciclado'], ['/aportes', 'Aportes', 'Giving', 'tarjeta débito crédito corales manglares criptomoneda fondo'], ['/core11', 'Core 11', 'Core 11', 'rov robot submarino'], ['/marca', 'Marca', 'Brand', 'logo colores manual'],
@@ -70,6 +72,8 @@ export default function Observatory() {
     </main>
     <Suspense fallback={null}>
       {sea && <OceanWaves english={english} lon={sea[0]} lat={sea[1]} onClose={() => setSea(null)} />}
+      {view === 'hielo' && <IceDive english={english} close={() => put('ver', null)} find={code => setParams(code ? { especie: code } : { especie: 'todas' }, { replace: true })} />}
+      {view === 'fotos4d' && <PhotoAntarctica english={english} close={() => put('ver', null)} camera={key => setParams({ ver: 'camaras', canal: key }, { replace: true })} />}
       {view === 'fondo' && <SeabedView english={english} close={() => put('ver', null)} />}
       {view === 'modelos' && <OleaVisor3D english={english} onClose={() => put('ver', null)} />}
       {view === 'observar' && <ObservationModal isOpen onClose={() => put('ver', null)} onSave={r => { addRecord(r); earn('registro'); if (r.latitude !== null) earn('lugar'); if (r.location_source === 'browser' && r.latitude !== null && r.latitude < -60) earn('sur60'); }} />}

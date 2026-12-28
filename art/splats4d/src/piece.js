@@ -17,7 +17,7 @@ void main(){float kind=shape.w;bool top=kind>2.5;if(top!=(pass_>.5)){gl_Position
  float unit=projectionMatrix[1][1]*view.y/a.w*.5,len=max(shape.x*(1.+q*1.6)*unit*mix(.35,1.,clamp(m/(.01*unit*2.),0.,1.)),.8*px),wide=max(shape.y*unit,.7*px);if(night>.5){float far=length(a.xy/a.w);len=kind<.5?px*(1.+13.*far*(.3+life.w)/max(1.,a.w*.62)):len*.8;wide=kind>2.5?1.15*px:.78*px;}
  uv_=position.xy;vec2 off=u*position.x*len*2.+vec2(-u.y,u.x)*position.y*wide*2.;gl_Position=vec4(a.xy+off/view*2.*a.w,a.zw);
  float fog=smoothstep(2.2,6.4,a.w)*.45,close=smoothstep(.06,.5,a.w)*mix(.5,1.,smoothstep(.5,2.2,a.w));
- c=vec4(tint.rgb,tint.a*env*(1.-q*(kind<.5?.55:.35))*(1.-fog)*close);k=vec3(shape.z,len/wide,wide/px);if(night>.5){float spark=step(.9965,life.w);if(kind<.5)c.a=min(c.a*c.a*5.,.095)+spark*.45;else if(kind<2.5)c.a*=.55;else c.a*=.6;c.rgb=mix(c.rgb,vec3(1.,.93,.82),spark*.8);c.a*=.72+.28*sin(t*100.53+life.w*90.);}}`;
+ c=vec4(tint.rgb,tint.a*env*(1.-q*(kind<.5?.55:.35))*(1.-fog)*close);k=vec3(shape.z,len/wide,wide/px);if(night>.5){float spark=step(.9965,life.w);if(kind<.5)c.a=min(c.a*c.a*13.,.2)+spark*.5;else if(kind<2.5)c.a*=.8;else c.a*=.75;c.rgb=mix(c.rgb,vec3(1.,.93,.82),spark*.8);c.a*=.72+.28*sin(t*100.53+life.w*90.);}}`;
 const FRAGMENT = `
 precision highp float;varying vec2 uv_;varying vec4 c;varying vec3 k;uniform float pass_,px,night;
 float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}

@@ -107,9 +107,11 @@ export function showValue(key: string, value: unknown): string {
   if (value === null || value === undefined || value === '') return '—';
   if (typeof value === 'number' && value > 3e11 && /time|updated|date/i.test(key)) return new Date(value).toISOString().slice(0, 19).replace('T', ' ') + ' UTC';
   if (typeof value === 'number') return Number.isInteger(value) ? String(value) : String(Number(value.toPrecision(7)));
+  if (key === 'vantage') return SEEN[String(value)] ?? String(value);
   return typeof value === 'object' ? JSON.stringify(value) : String(value);
 }
-const PLAIN: Record<string, string> = { ccamlrregion: 'subárea CCRVMA', ccamlr_region: 'subárea CCRVMA', country: 'país', countryname: 'país', operator: 'operador', status: 'estado', season: 'temporada', species: 'especie' };
+const SEEN: Record<string, string> = { ground: 'desde tierra', vhr: 'satélite de alta resolución', uav: 'dron', 'offshore vessel': 'desde un barco', landsat: 'satélite Landsat', 'ground photo': 'foto desde tierra' };
+const PLAIN: Record<string, string> = { ccamlrregion: 'subárea CCRVMA', ccamlr_region: 'subárea CCRVMA', country: 'país', countryname: 'país', operator: 'operador', status: 'estado', season: 'temporada', species: 'especie', vantage: 'forma de contar' };
 export const showKey = (key: string) => PLAIN[key.toLowerCase()] ?? key.replace(/^_+/, '').replace(/_/g, ' ');
 export function rowName(layer: CatalogLayer, p: Props, english: boolean): string {
   const v = (layer.name && p[layer.name]) || p.name || p.title;

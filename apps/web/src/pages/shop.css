@@ -5,3 +5,7 @@
 .easel-end{margin:54px 0 0!important}
 @media(max-width:900px){.shelf,.sea ol{grid-template-columns:1fr 1fr}.shop-card>div{grid-template-columns:1fr}}
 .vow{max-width:60rem}.vow details{border-top:1px solid #d3d8ef}.vow summary{cursor:pointer;list-style:none;padding:17px 44px 17px 0;font-size:clamp(21px,2.2vw,29px);font-weight:600;line-height:1.15;position:relative}.vow summary::-webkit-details-marker{display:none}.vow summary::after{content:'+';position:absolute;right:6px;top:12px;font-weight:400;font-size:32px;transition:rotate .25s}.vow details[open] summary::after{rotate:45deg}.vow p{padding-bottom:16px;font-size:19px}
+
+.shop .move p,.shop .move p a{color:#fff}.move{margin:64px 0;padding:clamp(28px,5vw,64px);border-radius:40px;background:var(--esmeralda);color:#fff}.move h2{color:#fff;margin:0 0 14px;font-size:clamp(38px,6vw,88px);line-height:.98}.move ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:22px;margin:38px 0 26px}.move li{border-top:3px solid #fff;padding-top:12px}.move li b{display:block;font-size:24px}.move li span{font-size:17px}.move a{color:#fff}.move-src{font-size:15.5px;max-width:80ch}
+
+.shop-card p,.shop-card h2,.shop-card small{color:inherit!important}

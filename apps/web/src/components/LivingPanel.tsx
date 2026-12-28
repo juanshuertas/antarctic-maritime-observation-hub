@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useMemo, useState } from 'react';
 import { LawFacts } from './LivingLaw';
+import { SEA, FluidView } from '../lib/living/fluid';
 import { FLOW, GLYPHS, GROUPS, GUST, KIND_EN, formatNumber, formatTime, rampCss, type Catalog, type CatalogLayer } from '../lib/living/catalog';
 
 export type Preset = 'live' | 'balanced' | 'all' | 'heat' | 'geo' | 'sky' | 'seabed' | 'geophysics' | 'social' | 'none';
@@ -25,6 +26,7 @@ function Mark({ layer }: { layer: CatalogLayer }) {
 function Scale({ layer, english }: { layer: CatalogLayer; english: boolean }) {
   const n = (v?: number) => v === undefined ? '' : formatNumber(v, english);
   if (layer.how === 'tracer' || layer.id === 'wind_arrows') {
+    if (layer.id === 'currents' && !new URLSearchParams(location.search).get('marco') && FluidView.supported()) return <><span className="living-ramp" style={{ background: `linear-gradient(90deg,${SEA.colors.join(',')})` }} /><small className="living-ends"><span>{SEA.lo}</span><span>°C</span><span>{SEA.hi}</span></small><small>{english ? 'Colour is water temperature. Longer, brighter strands are faster water. Sped up.' : 'El color es la temperatura del agua. Hebra más larga y brillante, agua más rápida. Va acelerado.'}</small></>;
     const f = layer.id === 'currents' ? FLOW : GUST;
     return <><span className="living-bins">{f.colors.map((c, i) => <i key={c} style={{ background: c }}>{formatNumber(i * f.step, english)}{i === 4 ? '+' : ''}</i>)}</span><small>{f.unit}{layer.how === 'tracer' ? (english ? ' · sped up to be visible' : ' · acelerado para que se vea') : ''}</small></>;
   }

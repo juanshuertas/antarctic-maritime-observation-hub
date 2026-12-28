@@ -73,6 +73,12 @@ jobs:
         env:
           FLICKR_API_KEY: ${{ secrets.FLICKR_API_KEY }}
         run: python scripts/run_ocean_forecasts.py --out pages/olea/data/live/ocean --cache .cache/ocean --jobs "${{ steps.pick.outputs.jobs }}"
+      - name: Ocean as a fluid (altimetry currents and sea temperature)
+        if: ${{ !cancelled() && contains(steps.pick.outputs.jobs, 'sea_level') }}
+        continue-on-error: true   # NOAA's server rests at times; the last good file stays published
+        run: |
+          pip install 'scipy>=1.11' 'pyproj>=3.6' numpy
+          python scripts/build_polar_fluid.py pages/olea/data/live/ocean
       - name: Publish dated products
         if: ${{ !cancelled() && (steps.forecast.outcome == 'success' || steps.forecast.outcome == 'failure') }}
         working-directory: pages

@@ -99,9 +99,12 @@ OBJECTS = {  # what the model is asked -> (published label, minimum score)
     "a photo of a small boat": ("bote", 0.35), "a photo of an airplane": ("avión", 0.40), "a photo of a helicopter": ("helicóptero", 0.40),
     "a photo of a truck": ("vehículo", 0.35), "a photo of a building": ("edificio", 0.30), "a photo of a shipping container": ("contenedor", 0.30),
     "a photo of a storage tank": ("tanque o domo", 0.30), "a photo of a radar dome": ("tanque o domo", 0.30), "a photo of a pier": ("muelle", 0.30),
+    "a photo of a snowy mountain": ("montaña nevada", 0.30), "a photo of a hill": ("colina", 0.35), "a photo of a rock": ("roca", 0.32), "a photo of an antenna": ("antena", 0.30),
+    "a photo of a satellite dish": ("antena", 0.32), "a photo of a crane": ("grúa", 0.32), "a photo of a utility pole": ("poste", 0.30), "a photo of a flag": ("bandera", 0.35),
+    "a photo of a tent": ("carpa", 0.32), "a photo of a fuel barrel": ("barril", 0.32),
     "a photo of a person": (None, 0.20),
 }
-VOCABULARY = 2  # raise it when OBJECTS changes: frames read with an older list are read again
+VOCABULARY = 3  # raise it when OBJECTS changes: frames read with an older list are read again
 OWL = "google/owlv2-base-patch16-ensemble"
 _OWL: Any = None
 _OWL_ERROR: str | None = None

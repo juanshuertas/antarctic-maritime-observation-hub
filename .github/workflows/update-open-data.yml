@@ -11,7 +11,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -31,6 +31,11 @@ jobs:
           if test -s traffic/aircraft.geojson; then
             cp traffic/aircraft.geojson pages/olea/data/live/aircraft.geojson
           fi
+      - name: Read public tenders once a day
+        continue-on-error: true
+        run: |
+          f=pages/olea/data/live/tenders.json
+          if test ! -f "$f" || ! grep -q "\"checked_utc\":\"$(date -u +%F)" "$f"; then python scripts/collect_tenders.py "$f"; fi
       - name: Publish dated snapshots
         working-directory: pages
         run: |
