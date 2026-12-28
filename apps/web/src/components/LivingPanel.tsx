@@ -36,9 +36,9 @@ function Scale({ layer, english }: { layer: CatalogLayer; english: boolean }) {
   return null;
 }
 
-export default function LivingPanel({ catalog, on, status, times, english, toggle, options, setLabels, setPhotos, setMeasuring, feed, setFeed, preset, openData, openReports, openStudio, heavy }: {
+export default function LivingPanel({ catalog, on, status, times, english, toggle, options, setLabels, setPhotos, setMeasuring, feed, setFeed, preset, openData, openReports, openStudio, openCameras, heavy }: {
   catalog: Catalog; on: string[]; status: Record<string, string>; times: Record<string, string>; english: boolean; heavy: number;
-  toggle: (ids: string[], value: boolean) => void; preset: (kind: Preset) => void; openData: () => void; openReports: () => void; openStudio: () => void;
+  toggle: (ids: string[], value: boolean) => void; preset: (kind: Preset) => void; openData: () => void; openReports: () => void; openStudio: () => void; openCameras: () => void;
   options: { labels: boolean; photos: boolean; measuring: boolean; distance: string };
   setLabels: (v: boolean) => void; setPhotos: (v: boolean) => void; setMeasuring: (v: boolean) => void; feed: boolean; setFeed: (v: boolean) => void;
 }) {
@@ -53,7 +53,7 @@ export default function LivingPanel({ catalog, on, status, times, english, toggl
     <span><b>{name(l)}</b>{((l.bytes ?? 0) >= heavy || status[l.id] && on.includes(l.id)) && <small>{[(l.bytes ?? 0) >= heavy ? `${Math.round(l.bytes! / 1e6)} MB` : '', on.includes(l.id) ? status[l.id] : ''].filter(Boolean).join(' · ')}</small>}</span>
   </label>;
   return <details className="ocean-glass ocean-settings living-panel" open={window.innerWidth >= 768}>
-    <summary>{t('Ojo Polar · todo en uno', 'Polar Eye · all in one')}</summary>
+    <summary>{t('Capas y leyenda', 'Layers and legend')}</summary>
     <div className="living-buttons">
       <button type="button" onClick={() => preset('balanced')}>{t('Equilibrado', 'Balanced')}</button>
       <button type="button" onClick={() => preset('heat')}>{t('Mapas de calor', 'Heat maps')}</button>
@@ -64,6 +64,7 @@ export default function LivingPanel({ catalog, on, status, times, english, toggl
     <div className="living-buttons">
       <button type="button" className="living-main" onClick={openData}>{t('Datos', 'Data')}</button>
       <button type="button" className="living-main" onClick={openReports}>{t('Reportes', 'Reports')}</button>
+      <button type="button" className="living-main" onClick={openCameras}>{t('Cámaras 4D', '4D cameras')}</button>
       <button type="button" className="living-main" onClick={openStudio}>{t('Obras 4D', '4D art')}</button>
       <button type="button" aria-pressed={feed} onClick={() => setFeed(!feed)}>{t('A la vista', 'In view')}</button>
       <button type="button" aria-pressed={options.labels} onClick={() => setLabels(!options.labels)}>{t('Etiquetas', 'Labels')}</button>

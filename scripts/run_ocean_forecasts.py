@@ -28,7 +28,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "services" / "backend"))
 
-from app.ocean import cameras, marine, open_media, sea_ice, sea_level, sea_level_anomaly  # noqa: E402
+from app.ocean import camera_4d, cameras, marine, open_media, sea_ice, sea_level, sea_level_anomaly  # noqa: E402
 from app.ocean.common import cached_download, iso, sha256_bytes, utc_now, write_json  # noqa: E402
 
 JOBS = ("sea_ice", "sea_level", "navigation", "cameras", "media", "anomalies", "currents")
@@ -40,6 +40,25 @@ def read_json(path: Path):
         return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
+
+
+def scene_4d(out: Path):
+    """Keyframes for the 4D scenes. The depth model is loaded only when there is a new picture."""
+    model: list = []
+
+    def depth(image):
+        if not model:
+            model.append(camera_4d.depth_model())
+        return model[0](image)
+
+    def on_frame(cam, entry, data):
+        if entry["analysis"]["descriptors"]["dark_frame"]:
+            return
+        meta = {"key": cam.key, "name": cam.name, "operator": cam.operator, "lat": cam.lat, "lon": cam.lon, "page": cam.page,
+                "credit": entry["credit"], "licence": entry["licence"]}
+        camera_4d.publish_frame(out, meta, data, entry["sha256"], entry["checked_utc"], depth)
+
+    return on_frame
 
 
 def main() -> int:
@@ -84,7 +103,10 @@ def main() -> int:
                 publish(job, "navigation_grid.json", grid)
             elif job == "cameras":
                 product, history = cameras.run(now, read_json(out / "cameras.json"), read_json(out / "cameras_history.json"),
-                                               detect=not args.no_detect)
+                                               detect=not args.no_detect, on_frame=scene_4d(out))
+                for c in product["cameras"]:
+                    if (out / "4d" / c["key"] / "scene.json").exists():
+                        c["scene_4d"] = f"4d/{c['key']}/scene.json"
                 publish(job, "cameras.json", product)
                 publish(job, "cameras_history.json", {"generated_utc": iso(now), **history})
             elif job == "anomalies":

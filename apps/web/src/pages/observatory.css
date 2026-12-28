@@ -1,0 +1,28 @@
+.obs {position:fixed;inset:0;display:flex;flex-direction:column;background:#02070f;color:#e8f3fa;font:14px/1.45 system-ui,sans-serif}
+.obs>header {display:flex;align-items:center;justify-content:space-between;gap:12px;height:54px;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));background:#081422;border-bottom:1px solid #1d3a4c;z-index:6}
+.obs>main {position:relative;flex:1;min-height:0}
+.obs-name {display:flex;align-items:center;gap:9px;color:#fff;font-size:17px}.obs-name img {width:26px;height:26px}.obs-name span {color:#a9c6d4;font-size:14px}
+.obs-views {display:flex;background:#0e2131;border-radius:10px;padding:3px}
+.obs-views button {white-space:nowrap;padding:0 16px;min-height:34px;border-radius:8px;color:#c4dae5}
+.obs-views button[aria-pressed=true] {background:#d9f2fb;color:#06202e;font-weight:600}
+.obs-tools {display:flex;gap:8px}.obs-tools button {padding:0 14px;min-height:36px;border-radius:9px;background:#163248;color:#fff}
+.obs-tools .obs-observe {background:#0f766e}
+.obs button:focus-visible,.obs a:focus-visible,.obs select:focus-visible {outline:2px solid #38bdf8;outline-offset:2px}
+.obs-menu {position:fixed;inset:0;z-index:450;background:#02070fb8;display:flex;justify-content:flex-end}
+.obs-menu>div {width:min(24rem,100%);height:100%;overflow:auto;background:#0a1827;padding:12px 18px 40px;border-left:1px solid #24465a}
+.obs-menu p {display:flex;justify-content:space-between;align-items:center;gap:12px}
+.obs-menu p button {padding:0 14px;min-height:36px;border-radius:9px;background:#163248}.obs-menu select {background:#0c2435;color:#fff;border-radius:7px;padding:6px 8px;margin-left:6px}
+.obs-menu h2 {font-size:13px;font-weight:600;color:#8fd3e8;margin:20px 0 4px}
+.obs-menu li>* {display:block;width:100%;text-align:left;padding:9px 10px;margin-inline:-10px;border-radius:8px}
+.obs-menu li>*:hover {background:#143046}.obs-menu li b {display:block;font-weight:600;color:#fff}.obs-menu li small {color:#a9c1ce;font-size:12.5px}
+.obs .one-ocean-hud {bottom:14px;max-height:calc(100% - 28px)}
+.obs .living-card,.obs .living-feed {top:14px;max-height:calc(100% - 90px)}
+.obs .living-zoom {bottom:14px}
+.obs .living-hud .living-panel {min-height:0;overflow:auto}.obs .living-hud {overflow:visible}.obs .living-hud .ocean-clock {flex:none}
+@media (max-width:767px) {
+  .obs>header {gap:8px;padding-inline:10px}.obs-name span,.obs-name b {display:none}.obs-views button {padding:0 8px;font-size:13px}.obs-tools {gap:6px}.obs-tools button {padding:0 10px}
+  .obs .one-ocean-hud {bottom:calc(12px + env(safe-area-inset-bottom));max-height:62%}
+  .obs .living-card,.obs .living-feed {top:auto;bottom:calc(126px + env(safe-area-inset-bottom));max-height:52%}
+  .obs .living-zoom {top:14px;bottom:auto;translate:none}
+  .obs .living-data {padding-bottom:0}
+}
