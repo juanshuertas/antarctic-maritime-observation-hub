@@ -21,10 +21,19 @@ Negativo: `3D render, CGI, plastic sheen, waxy texture, floating objects, misali
 
 | Pieza | Producto y material | Superficie | Lente | Imperfecciones |
 | --- | --- | --- | --- | --- |
-| Reloj Nácar | steel dive watch, emerald-green bezel, mother-of-pearl dial inlaid as swirling ocean currents around a black centre | honed limestone slab, grey backdrop | 120mm macro f/11 | brushed metal grain, dust specks |
+| Reloj Fosa | cushion-case steel dive watch, navy ceramic bezel, stepped mother-of-pearl dial descending like a sea floor, speckled recycled-plastic strap | honed limestone slab, grey backdrop | 120mm macro f/11 | brushed metal grain, dust specks |
 | Anillo Borde | recycled yellow gold ring with an irregular coastline-shaped band, emerald-cut green emerald, four prongs | porous stone block | 100mm macro f/8 | natural inclusions, sharp micro-prongs |
 | Dije La O | round yellow gold pendant with an irregular cut-out centre, small emerald drop, fine cable chain | porous stone block | 100mm macro f/8 | faint polishing marks |
 | Capucha | heavyweight garment-dyed cotton hoodie, washed pink, cracked white screen print | raw concrete | 80mm f/5.6 | micro-lint, drape creases |
 | Tarjeta de acero | black brushed steel card, blank, mother-of-pearl reef inlay | dark slate | 90mm tilt-shift f/8 | fine scratches, engraved edges |
 
 Un generador inventa letras y cambia el diseño: sirve para probar escenas, no para enseñar la pieza final. La foto que se publica sale de `merch.py`, con el dibujo exacto. No pedir logos, personajes ni diseños de otras marcas.
+
+## Cómo se arman las piezas nuevas
+
+- **Ropa** (`prendas.py`). Patrón plano de frente y espalda, en metros. Se cose por los bordes y cae sobre un maniquí sin cara con la simulación de tela. El resultado se guarda en `~/.cache/olea-merch`, así que repetir la foto es rápido. Canalé, dobladillo doble y pespuntes van en un mapa de relieve sobre el patrón.
+- **Joyas y reloj** (`joyas.py`). Gemas talladas por facetas y pavé de piedra en piedra. La carátula del reloj sale de IBCSO v2 y el filo del brazalete, del hielo marino de NSIDC.
+- **Calzado y bloques** (`calle.py`). Horma, paneles montados con pespunte real y suela de copa.
+- **Dígitos vivos** (`digitos.py`). Textura con números reales: columna, año; renglón, fecha; valor, millones de km² de hielo.
+
+Borrador primero, siempre: `python3 brand/merch.py NOMBRE --borrador`. El final pide cerca de 2 GB de memoria.
