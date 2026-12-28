@@ -1,0 +1,30 @@
+{
+ "crs": "EPSG:3031",
+ "half": 4800000,
+ "step": 25000,
+ "n": 385,
+ "nodata": -32768,
+ "planes": [
+  "u_mm_s",
+  "v_mm_s",
+  "sst_centi_c"
+ ],
+ "layout": "gzip int16 LE; fila j de y=-half a +half, columna i de x=-half a +half",
+ "interpolation": "bilineal, exige los cuatro nodos de 0,25°",
+ "current": {
+  "time_utc": "2026-12-02T00:00Z",
+  "what": "corriente geostrófica superficial por altimetría; sin marea, oleaje ni deriva del viento; sin dato bajo el hielo",
+  "source": "NOAA CoastWatch, altimetría combinada diaria",
+  "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/nesdisSSH1day",
+  "nodes": 70549,
+  "max_m_s": 1.72
+ },
+ "sst": {
+  "time_utc": "2026-12-02T12:00Z",
+  "what": "temperatura superficial del mar, OISST v2.1 preliminar",
+  "source": "NOAA NCEI OISST, vía CoastWatch ERDDAP",
+  "url": "https://coastwatch.pfeg.noaa.gov/erddap/griddap/ncdcOisst21NrtAgg_LonPM180",
+  "nodes": 92615
+ },
+ "sha256": "4530eb8a47182b3160760aebab41afec8bc84b9323fd38cf05642b1dfe58ea9f"
+}
