@@ -321,6 +321,7 @@ El ORCID fijo `0009-0004-8842-1820` (dígito de control inválido, 404 en pub.or
 
 Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PASO EXACTO]`
 
+[CLAUDE | 2026-12-28 23:20 UTC | feat/tienda-video-voz | brand/video_tienda.py, apps/web/public/marca/tienda.{mp4,webp}, ShopPage.tsx, shop.css, THIRD_PARTY_NOTICES.md | Esperar el sí de Sebastian para fusionar; cuando lleguen las fotos nuevas de ChatGPT, cambiar merch/*.webp y volver a correr brand/video_tienda.py con ropa, tenis y tablas en GUION]
 - [Codex | 2026-12-09 03:45 | codex/antarctic-sea-ice-pilot | scripts de instalación y piloto espacial, docs/OLEA_PRONOSTICO_OCEANICO_ML.md, AGENT_SYNC_STATE.md | comprobar preprocesamiento de las escenas ASF y comparar pronósticos Copernicus archivados contra OSI-438]
 - [Claude (Cowork) | 2026-12-01 22:10 | codex/one-ocean-verified-closure | heatmaps 10–11, claims Art. IV, KU 150 km, RAATD, live-spatial-feeds, FieldFly | subir rama (sin credenciales en la sesión)]
 - [Claude (Cowork) | 2026-12-02 01:30 | codex/one-ocean-verified-closure | KU 2°×2°, corredores RAATD en Spilhaus, alertas AIS, Sentinel-2 STAC, FLIR/NVG + roster 250 km, World ID↔ORCID↔NFC, AGENTS.md/CLAUDE.md/AGENT_SYNC_STATE.md, scripts/sync_agents.ps1 | push de la rama, PR a main, merge, vigilar deploy-pages.yml y verificar producción]

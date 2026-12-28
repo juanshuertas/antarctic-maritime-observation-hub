@@ -84,3 +84,12 @@ licencias, listadas en `pnpm-lock.yaml`.
 - **mp4-muxer 5.2.2** (MIT, Copyright (c) 2023 Vanilagy): copiado en `apps/web/src/vendor/mp4-muxer/` con su licencia. Arma el MP4. https://github.com/Vanilagy/mp4-muxer
 - **Whisper tiny** (OpenAI, MIT), versión ONNX de onnx-community: subtítulos desde la voz, en el navegador y solo si se piden. https://github.com/openai/whisper
 - **HyperFrames** (HeyGen, Apache-2.0): referencia para dibujar cuadro a cuadro. No se copió código. https://github.com/heygen-com/hyperframes
+
+## Video de la tienda
+
+- `apps/web/public/marca/tienda.mp4` lo arma `brand/video_tienda.py --voz`. La voz se hizo en dos pasos: texto a voz con
+  piper v0.0.2 (MIT, Rhasspy) y la voz `es-carlfm-x-low`, entrenada con datos de dominio público
+  (https://github.com/carlfm01/my-speech-datasets); después, conversión al timbre de Juan Sebastian Huertas Olea, con su
+  permiso y a partir de una grabación suya, con FreeVC (MIT, https://github.com/OlaWod/FreeVC) y WavLM-Large (MIT, Microsoft),
+  en la versión que publica coqui-ai/TTS. La grabación no está en el repositorio. El acorde de fondo se genera en el mismo
+  script. Letra Jost (SIL OFL 1.1). Las fotos son las de `apps/web/public/marca/merch/`.
