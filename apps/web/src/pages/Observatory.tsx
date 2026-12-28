@@ -8,35 +8,45 @@ import { addRecord } from '../lib/field-records';
 import type { Start } from '../components/LivingMap';
 
 const LivingAtlas = lazy(() => import('../components/LivingAtlas'));
+const LivingGlobe = lazy(() => import('../components/LivingGlobe'));
 const OleaVisor3D = lazy(() => import('../components/OleaVisor3D'));
 const OceanWaves = lazy(() => import('../components/OceanWaves'));
 const ObservationModal = lazy(() => import('../components/ObservationModal'));
 
 const MENU: [string, string, [string, string, string, string][]][] = [
-  ['En el mapa', 'On the map', [
+  ['Ver en el mapa', 'See on the map', [
+    ['?ver=satelites', 'Satélites, aviones y barcos', 'Satellites, aircraft and ships', 'Con las rutas aéreas cercanas a la Antártida'],
+    ['?ver=3d', 'Tierra 3D con órbitas', '3D Earth with orbits', 'Sigue un satélite o un avión'],
+    ['?ver=batimetria', 'Batimetría', 'Bathymetry', 'Profundidades y nombres del fondo'],
+    ['?ver=geofisica', 'Geofísica', 'Geophysics', 'Gravedad, sedimento, placas, fallas y sismos'],
     ['?ver=camaras', 'Cámaras en vivo y 4D', 'Cameras, live and 4D', 'Palmer, McMurdo y las demás bases'],
-    ['?ver=obras', 'Obras 4D', '4D art', 'Expediciones de Colombia y mares antárticos'],
-    ['?ver=reportes', 'Reportes', 'Reports', 'De la zona que tengas a la vista'],
+    ['?ver=ods', 'Objetivos de Desarrollo Sostenible', 'Sustainable Development Goals', 'Qué capas responden a cada ODS'],
     ['?ver=datos', 'Datos y fuentes', 'Data and sources', 'Cada capa con su origen, licencia y huella'],
   ]],
-  ['Campo', 'Field', [
+  ['Investigadores', 'Researchers', [
+    ['/passport', 'Pasaporte y tarjeta NFC', 'Passport and NFC card', 'Tu libreta, sellos y credencial firmada'],
+    ['/opportunities', 'Oportunidades', 'Opportunities', 'Becas y convocatorias con su fecha de cierre'],
+    ['?ver=reportes', 'Reportes en formato revista', 'Magazine reports', 'Con autoría, ORCID y código QR'],
+    ['/verificar', 'Verificar una credencial o reporte', 'Verify a credential or report', ''],
+    ['/expeditions', 'Expediciones de Colombia', 'Colombian expeditions', 'Las doce, con su fuente, y una lista para preparar la tuya'],
+  ]],
+  ['Teléfono y campo', 'Phone and field', [
     ['?ver=observar', 'Observar', 'Observe', 'Registrar lo que ves, con foto y posición'],
-    ['/passport', 'Pasaporte de campo', 'Field passport', 'Tus registros, sellos y archivo firmado'],
-    ['/field/device-test', 'Probar mi teléfono', 'Test my phone', 'GPS, cámara y sensores'],
-    ['/expeditions', 'Planear una expedición', 'Plan an expedition', 'Espacio de trabajo con datos de ejemplo'],
+    ['/telefono', 'Conectar mi teléfono', 'Connect my phone', 'Pasa registros y posición con un código QR'],
+    ['/core11', 'Core 11, el ROV de OLEA', 'Core 11, OLEA’s ROV', 'El robot submarino que sale de este proyecto'],
+    ['/field/device-test', 'Probar sensores', 'Test sensors', 'GPS, cámara y brújula'],
   ]],
-  ['Océano', 'Ocean', [
+  ['Obras y océano', 'Art and ocean', [
+    ['?ver=sala', 'Sala de arte y eventos', 'Art hall and events', 'Recorre las obras, crea un evento o usa el modo DJ'],
+    ['?ver=obras', 'Obras 4D y cuadros de fluidos', '4D art and fluid paintings', 'Expediciones, mares y corrientes'],
     ['/pronostico', 'Pronóstico', 'Forecast', 'Drake, nivel del mar y hielo'],
-    ['/cobertura-ais-radar', 'AIS y radar en Livingston', 'AIS and radar, Livingston', 'Abre la salida del cuaderno'],
     ['inmersion/', 'Bajo el hielo', 'Under the ice', '39 especies antárticas'],
-  ]],
-  ['Más', 'More', [
-    ['/opportunities', 'Convocatorias', 'Calls and grants', 'Enlaces a los portales oficiales'],
+    ['/cobertura-ais-radar', 'AIS y radar en Livingston', 'AIS and radar, Livingston', 'Abre la salida del cuaderno'],
     ['/mapas-clasicos', 'Mapas anteriores', 'Earlier maps', 'Globo, satélite y Mercator'],
     ['/credits', 'Créditos y licencias', 'Credits and licences', ''],
   ]],
 ];
-const STARTS = ['datos', 'reportes', 'camaras', 'obras'];
+const STARTS = ['datos', 'reportes', 'camaras', 'obras', 'sala', 'ods', 'satelites', 'batimetria', 'geofisica'];
 
 export default function Observatory() {
   const [params, setParams] = useSearchParams(), { language, setLanguage } = useI18nStore();
@@ -61,12 +71,13 @@ export default function Observatory() {
     </header>
     <main>
       <Suspense fallback={<p role="status" className="living-alert">{t('Cargando mapa…', 'Loading map…')}</p>}>
-        <LivingAtlas plane={plane} start={start} english={english} onStartClosed={() => put('ver', null)} onSea={(lon, lat, open) => { if (open) setSea([lon, lat]); }} />
+{view === '3d' ? <LivingGlobe english={english} onModels={() => put('ver', 'modelos')} /> : <>
+        <LivingAtlas plane={plane} start={start} english={english} onStartClosed={() => put('ver', null)} onSea={(lon, lat, open) => { if (open) setSea([lon, lat]); }} /></>}
       </Suspense>
     </main>
     <Suspense fallback={null}>
       {sea && <OceanWaves english={english} lon={sea[0]} lat={sea[1]} onClose={() => setSea(null)} />}
-      {view === '3d' && <OleaVisor3D english={english} onClose={() => put('ver', null)} />}
+      {view === 'modelos' && <OleaVisor3D english={english} onClose={() => put('ver', '3d')} />}
       {view === 'observar' && <ObservationModal isOpen onClose={() => put('ver', null)} onSave={r => { addRecord(r); }} />}
     </Suspense>
     {menu && <div className="obs-menu" role="dialog" aria-modal="true" aria-label={t('Menú', 'Menu')} onClick={e => { if (e.target === e.currentTarget) close(); }}><div>

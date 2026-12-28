@@ -14,13 +14,13 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
-      - name: Collect three open ADS-B sectors (432 requests per day)
-        run: python scripts/collect_open_aircraft.py "$RUNNER_TEMP/aircraft.geojson"
       - uses: actions/checkout@v4
         with:
           ref: olea-traffic
           path: traffic-output
           fetch-depth: 1
+      - name: Collect four of sixteen open ADS-B sectors (576 requests per day, spread over runner addresses)
+        run: python scripts/collect_open_aircraft.py "$RUNNER_TEMP/aircraft.geojson" traffic-output/aircraft.geojson
       - name: Publish timestamped observation snapshot
         working-directory: traffic-output
         run: |

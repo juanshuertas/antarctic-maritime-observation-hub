@@ -28,7 +28,7 @@ async function readSnapshot(): Promise<Entry[]> {
   if (!body || typeof body !== 'object' || !('fetched_at' in body) || typeof body.fetched_at !== 'string'
       || !('satellites' in body) || !Array.isArray(body.satellites)) throw new Error('Invalid TLE snapshot');
   const fetchedAge = Date.now() - Date.parse(body.fetched_at);
-  if (!Number.isFinite(fetchedAge) || fetchedAge < -60 * 60_000 || fetchedAge > 6 * 60 * 60_000) {
+  if (!Number.isFinite(fetchedAge) || fetchedAge < -60 * 60_000 || fetchedAge > 72 * 60 * 60_000) {
     throw new Error('TLE snapshot expired');
   }
   return body.satellites.flatMap((row): Entry[] => {

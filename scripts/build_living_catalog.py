@@ -105,6 +105,7 @@ add("coverage", "human", "Sitios con cobertura visual", "Sites with visual cover
 add("oldbases", "human", "Bases históricas", "Historic stations", W + "historic_stations.geojson", REF, "glyph", glyph="square", color="#a8a29e", source=QA, name="NAME")
 add("routes", "human", "Rutas de exploración 1819–1959", "Exploration routes", W + "historic_routes.geojson", REF, "line", color="#d6d3d1", source=QA, name="Leader")
 add("s1", "human", "Escenas Sentinel-1, agosto 2025", "Sentinel-1 scenes, August 2025", S + "polar_sentinel1_footprints.geojson", REF, "area", color="#fda4af", source="ASF DAAC · Copernicus Sentinel", name="name")
+add("air_routes", "live", "Rutas aéreas cercanas", "Nearby air routes", V + "air_routes.geojson", REF, "line", color="#a5f3fc", name="name", world=True, source="Flightradar24 (abril de 2026), My Flight Routes y DROMLAN; fuente por ruta en su ficha", time="2026", note="La línea es el arco más corto entre los dos aeropuertos, no la trayectoria volada.")
 add("orbits", "human", "Trazas de satélites, 18 dic 2026", "Satellite tracks, 18 Dec 2026", S + "olea_orbits_archive_20261218.geojson", CAL, "line", color="#facc15", source="CelesTrak · SGP4", name="name")
 # --- Tratado y protección
 T = dict(source="CCAMLR GIS")

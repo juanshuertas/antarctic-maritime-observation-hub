@@ -18,19 +18,27 @@ import type { Area, Condition, Track } from '../lib/reports/build';
 import LivingFeed, { type FeedItem, type TrackStatus } from './LivingFeed';
 import { ANY_BASE, baseGlyph, keepsBase, keepsTrack, type BaseFilter, type TrafficFilter } from '../lib/living/bases';
 
+const GalleryHall = lazy(() => import('./GalleryHall'));
+const LivingGallery = lazy(() => import('./LivingGallery'));
+const LivingGoals = lazy(() => import('./LivingGoals'));
 const LivingCameras = lazy(() => import('./LivingCameras'));
 const LivingData = lazy(() => import('./LivingData'));
 const ReportCenter = lazy(() => import('./ReportCenter'));
 
 type XY = [number, number];
-export type Start = 'datos' | 'reportes' | 'camaras' | 'obras';
+export type Start = 'datos' | 'reportes' | 'camaras' | 'obras' | 'sala' | 'ods' | 'satelites' | 'batimetria' | 'geofisica';
 interface PhotoBook { species: Record<string, Photo>; satellites: Record<string, Photo>; stations: Record<string, Photo>; vessels: Record<string, Photo> }
 interface Placed { x: number; y: number; layer: CatalogLayer; rows: number[]; photo?: Photo }
 interface Mover { at: XY; title: string; layer: CatalogLayer; props: Props; follow: string; photo?: Photo; heading?: number; horizonKm?: number; color?: string }
 
 const GEOPOLITICS = ['grey_zones', 'ccamlr_areas', 'mpa', 'claims', 'treaty_presence', 'treaty_inspections', 'colombia'];
-const BALANCED = ['currents', 'migrations', 'satellites', 'vessels', 'aircraft', 'photos', 'heat_all_antarctic_species', 'bases', 'cables', 'minerals', 'colombia'];
+const BALANCED = ['currents', 'migrations', 'satellites', 'vessels', 'aircraft', 'air_routes', 'photos', 'heat_all_antarctic_species', 'bases', 'cables', 'minerals', 'colombia'];
+const PRESETS: Record<string, string[]> = {
+  sky: ['bases', 'air_routes', 'orbits', 'vessels', 'aircraft', 'satellites'], seabed: ['isobaths', 'name_lines', 'coast', 'names'],
+  geophysics: ['sediment', 'gravity', 'plates', 'faults', 'vents', 'drilling', 'quakes'],
+};
 const HEAVY = 6_000_000;
+const TRAFFIC = 'https://raw.githubusercontent.com/juanshuertas/antarctic-maritime-observation-hub/olea-traffic/aircraft.geojson';
 const SEA = [[-7000, 3, 14, 34], [-4000, 7, 34, 66], [-1500, 14, 58, 96], [-300, 30, 92, 126], [0, 44, 112, 142]];
 const LAND = [[0, 30, 36, 40], [600, 40, 45, 46], [2000, 58, 60, 58], [5000, 92, 92, 90]];
 const ICE = [[0, 158, 184, 202], [800, 186, 206, 220], [2500, 214, 228, 238], [4200, 236, 244, 250]];
@@ -97,7 +105,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
   const [distance, setDistance] = useState('');
   const [picked, setPicked] = useState<Picked | null>(null);
   const [failed, setFailed] = useState(false);
-  const [drawer, setDrawer] = useState(false), [cams, setCams] = useState<string | null>(null), [studio, setStudio] = useState(''), [reports, setReports] = useState<Omit<ComponentProps<typeof ReportCenter>, 'drawn' | 'english' | 'conditionsAt' | 'capture' | 'close' | 'draw' | 'activate'> | null>(null), [drawing, setDrawing] = useState(false), [drawn, setDrawn] = useState<Area | null>(null), [corners, setCorners] = useState(0);
+  const [drawer, setDrawer] = useState(false), [cams, setCams] = useState<string | null>(null), [goals, setGoals] = useState(false), [gallery, setGallery] = useState(false), [hall, setHall] = useState(false), [painting, setPainting] = useState(''), [studio, setStudio] = useState(''), [reports, setReports] = useState<Omit<ComponentProps<typeof ReportCenter>, 'drawn' | 'english' | 'conditionsAt' | 'capture' | 'close' | 'draw' | 'activate'> | null>(null), [drawing, setDrawing] = useState(false), [drawn, setDrawn] = useState<Area | null>(null), [corners, setCorners] = useState(0);
   const [following, setFollowing] = useState<string | null>(null);
   const [feed, setFeed] = useState(() => window.innerWidth >= 1200), [items, setItems] = useState<FeedItem[]>([]), [tracks, setTracks] = useState<TrackStatus | null>(null);
   const [baseFilter, setBaseFilter] = useState<BaseFilter>(ANY_BASE), [trafficFilter, setTrafficFilter] = useState<TrafficFilter>('all');
@@ -559,7 +567,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     const traffic = () => {
       const f = live.current.trafficFilter, boats = new Map<string, Mover>();
       if (shown('vessels')) for (const s of [...reported, ...ships]) boats.set(String(s.props.id ?? s.props.mmsi), s);
-      return [...boats.values(), ...(shown('aircraft') ? planes : [])].filter(s => keepsTrack({ kind: s.layer.id === 'aircraft' ? 'aircraft' : 'vessel', zone: frame.inverse(...s.at)[1] < -60 ? 'antarctic_lt_60S' : 'gateway_50_60S' }, f));
+      return [...boats.values(), ...(shown('aircraft') ? planes : [])].filter(s => frame.has(...s.at) && keepsTrack({ kind: s.layer.id === 'aircraft' ? 'aircraft' : 'vessel', zone: s.props.zone ?? (frame.inverse(...s.at)[1] < -60 ? 'antarctic_lt_60S' : 'gateway_50_60S') }, f));
     };
     const drawVessels = () => {
       const near = traffic();
@@ -749,18 +757,30 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
         return n ? count(n) : t('ninguno recibido ahora', 'none received now');
       },
     };
-    special.aircraft = async () => { await readTracks(); return planes.length ? count(planes.length) : t('ninguno recibido ahora', 'none received now'); };
+    special.aircraft = async () => {
+      await readTracks(); const here = planes.filter(p => frame.has(...p.at)).length, away = planes.length - here;
+      return !planes.length ? t('ninguno recibido ahora', 'none received now') : away ? `${count(here)} ${t('al sur de 50° S', 'south of 50° S')} · ${count(away)} ${t('en las rutas cercanas: míralos en «Un océano»', 'on nearby routes: see them in “One ocean”')}` : count(here);
+    };
     /** Lo que publica scripts/collect_tracks.py. Si aún no existe o no hay red, el mapa sigue sin él. */
     const readTracks = async () => {
       const read = (n: string) => fetch(DATA + 'live/' + n, { signal: abort.signal, cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
-      const [found, past, state] = await Promise.all(['tracks.geojson', 'history.json', 'status.json'].map(read));
+      const [found, past, state, recent] = await Promise.all([...['tracks.geojson', 'history.json', 'status.json'].map(read), fetch(TRAFFIC, { signal: abort.signal, cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)]);
       if (abort.signal.aborted) return;
       if (state?.providers) setTracks(state);
       trails = past?.tracks ?? {}; planes = []; reported = [];
+      // Aviones: gana la posición más nueva entre las dos corridas; lo que pasa de una hora ya no es «ahora».
+      const newest = new Map<string, Mover>();
+      const plane_ = (lon: number, lat: number, id: string, name: unknown, time: string, p: Props, heading: unknown) => {
+        const age = Date.now() - Date.parse(time), old = newest.get(id); if (!(age < 3_600_000) || old && String(old.props.timestamp_utc) >= time) return;
+        newest.set(id, { at: frame.forward(lon, lat), title: String(name ?? id).trim(), layer: byId.get('aircraft')!, props: { ...p, kind: 'aircraft', id, timestamp_utc: time, zone: lat < -60 ? 'antarctic_lt_60S' : lat <= -50 ? 'gateway_50_60S' : 'approach_25_50S' }, follow: '', heading: Number(heading ?? 0) * Math.PI / 180 + frame.turn(lon, lat) });
+      };
+      for (const f of (recent?.features ?? []) as { geometry: { coordinates: XY }; properties: Props }[]) { const p = f.properties; plane_(...f.geometry.coordinates, String(p.icao24), p.callsign, new Date(String(p.observed_at)).toISOString(), { matricula: p.registration, modelo: p.aircraft_type, altitud_ft: p.altitude_ft, speed_kt: p.speed_kts, source: p.source }, p.heading); }
       for (const f of (found?.features ?? []) as { geometry: { coordinates: XY }; properties: Props }[]) {
         const p = f.properties, plane = p.kind === 'aircraft', layer = plane ? byId.get('aircraft')! : shipLayer, [lon, lat] = f.geometry.coordinates;
-        (plane ? planes : reported).push({ at: frame.forward(lon, lat), title: String(p.callsign ?? p.name ?? p.id), layer, props: p, follow: '', photo: plane ? undefined : photoOf(shipLayer, { mmsi: p.id }), heading: Number(p.heading_deg ?? 0) * Math.PI / 180 + frame.turn(lon, lat) });
+        if (plane) { plane_(lon, lat, String(p.id), p.callsign ?? p.registration, String(p.timestamp_utc), p, p.heading_deg); continue; }
+        reported.push({ at: frame.forward(lon, lat), title: String(p.name ?? p.id), layer, props: p, follow: '', photo: photoOf(shipLayer, { mmsi: p.id }), heading: Number(p.heading_deg ?? 0) * Math.PI / 180 + frame.turn(lon, lat) });
       }
+      planes = [...newest.values()];
     };
     special.wind = special.wind_arrows = async () => { await loadFrozenWind(); windField ??= frame.id === 'polar' ? planeField(sampleFrozenWind, 3_400_000, 50_000) : planeField(sampleFrozenWind, frame.half, 100_000, frame); return ''; };
     const sync = () => {
@@ -852,11 +872,12 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
   const openReports = async () => { await engine.current.prepare(); if (catalog) setReports({ view: engine.current.view(), base: { crs: frame.crs, catalog, on, loaded: loaded.current, times, status, tracks: engine.current.tracks(), feeds: externalFeeds(catalog, tracks) } }); };
   const everything = useMemo(() => [...catalog?.layers.filter(l => (l.bytes ?? 0) < HEAVY && l.id !== 'osi438_20250808').map(l => l.id) ?? [], 'osi438_20250808'], [catalog]);
   // Lo que se abrió por enlace se quita de la dirección al cerrarlo, para que se pueda volver a pedir.
-  const opened = useRef(false), busy = drawer || cams !== null || !!studio || !!reports;
+  const opened = useRef(false), busy = drawer || goals || gallery || hall || cams !== null || !!studio || !!reports;
   useEffect(() => { if (busy) opened.current = true; else if (opened.current && start) { opened.current = false; onStartClosed?.(); } }, [busy]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!catalog || !start) return;
-    if (start === 'datos') setDrawer(true); else if (start === 'camaras') setCams(''); else if (start === 'obras') setStudio('todas'); else void openReports();
+    if (start === 'datos') setDrawer(true); else if (start === 'camaras') setCams(''); else if (start === 'obras') setGallery(true); else if (start === 'sala') setHall(true); else if (start === 'ods') setGoals(true); else if (start === 'reportes') void openReports();
+    else { setOn(PRESETS[{ satelites: 'sky', batimetria: 'seabed', geofisica: 'geophysics' }[start]]); onStartClosed?.(); }
   }, [catalog, start]); // eslint-disable-line react-hooks/exhaustive-deps
   const date = new Date(Date.UTC(2026, 0, 1 + day));
   const label = `${date.getUTCDate()} ${(english ? MONTHS_EN : MONTHS_ES)[date.getUTCMonth()]}`;
@@ -869,8 +890,8 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     <div className="one-ocean-hud living-hud">
       {catalog && <LivingPanel catalog={catalog} on={on} status={status} times={times} english={english} toggle={toggle}
         options={{ labels, photos, measuring, distance }} setLabels={setLabels} setPhotos={setPhotos} setMeasuring={setMeasuring}
-        preset={kind => setOn(kind === 'balanced' ? BALANCED : kind === 'all' ? everything : kind === 'geo' ? GEOPOLITICS : kind === 'heat' ? ['currents', ...catalog.layers.filter(l => l.group === 'heat').map(l => l.id)] : [])}
-        feed={feed} setFeed={setFeed} openReports={() => void openReports()} openData={() => setDrawer(true)} openStudio={() => setStudio('todas')} openCameras={() => setCams('')} heavy={HEAVY} />}
+        preset={kind => setOn(kind === 'balanced' ? BALANCED : kind === 'all' ? everything : kind === 'geo' ? GEOPOLITICS : PRESETS[kind] ? PRESETS[kind] : kind === 'heat' ? ['currents', ...catalog.layers.filter(l => l.group === 'heat').map(l => l.id)] : [])}
+        feed={feed} setFeed={setFeed} openReports={() => void openReports()} openData={() => setDrawer(true)} openStudio={() => setGallery(true)} openCameras={() => setCams('')} openGoals={() => setGoals(true)} heavy={HEAVY} />}
       <div className="ocean-glass ocean-clock">
         <div className="ocean-row">
           <button type="button" onClick={() => setPlaying(p => !p)} aria-label={playing ? (english ? 'Pause' : 'Pausar') : (english ? 'Play' : 'Reproducir')}>{playing ? 'Ⅱ' : '▶'}</button>
@@ -895,10 +916,13 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     {feed && !picked && <LivingFeed items={items} bases={loaded.current.get('bases')?.rows.map(r => r.props) ?? []} base={baseFilter} traffic={trafficFilter} status={tracks} english={english} setBase={setBaseFilter} setTraffic={setTrafficFilter} close={() => setFeed(false)}
       choose={i => { engine.current.go(i.x, i.y, 6); const [lon, lat] = frame.inverse(i.x, i.y); setPicked({ lon, lat, lines: [], hits: [i.hit] }); }} />}
     {studio && <div className="living-studio" role="dialog" aria-modal="true" aria-label={english ? '4D art' : 'Obras 4D'} onKeyDown={e => { if (e.key === 'Escape') setStudio(''); }}>
-      <button type="button" autoFocus onClick={() => setStudio('')}>{english ? 'Back to the map' : 'Volver al mapa'}</button>
-      <iframe title={english ? '4D art' : 'Obras 4D'} src={`${import.meta.env.BASE_URL}studio/index.html?expedition=${encodeURIComponent(studio)}&palette=tricolor&t=0.7`} /></div>}
-    {picked && <LivingCard picked={picked} openStudio={setStudio} openCamera={setCams} openSea={onSea && (() => onSea(picked.lon, picked.lat, true))} english={english} following={following} times={times} close={() => setPicked(null)}
+      <button type="button" autoFocus onClick={() => setStudio('')}>{hall ? (english ? 'Back to the hall' : 'Volver a la sala') : gallery ? (english ? 'Back to the gallery' : 'Volver a la galería') : english ? 'Back to the map' : 'Volver al mapa'}</button>
+      <iframe title={english ? '4D art' : 'Obras 4D'} src={`${import.meta.env.BASE_URL}studio/index.html?${studio}`} /></div>}
+    {picked && <LivingCard picked={picked} openStudio={id => setStudio(`expedition=${encodeURIComponent(id)}&palette=tricolor&t=0.7`)} openCamera={setCams} openSea={onSea && (() => onSea(picked.lon, picked.lat, true))} english={english} following={following} times={times} close={() => setPicked(null)}
       follow={id => { setFollowing(id); if (id) engine.current.zoom(1.8); }} />}
+    {hall && <Suspense fallback={null}><GalleryHall english={english} open={act => { if (act.startsWith('cuadro:')) { setPainting(act.slice(7)); setGallery(true); } else setStudio(act); }} close={() => setHall(false)} /></Suspense>}
+    {gallery && !studio && <Suspense fallback={null}><LivingGallery key={painting} first={painting} english={english} open={setStudio} hall={() => { setGallery(false); setPainting(''); setHall(true); }} close={() => { setGallery(false); setPainting(''); }} /></Suspense>}
+    {goals && catalog && <Suspense fallback={null}><LivingGoals catalog={catalog} on={on} english={english} close={() => setGoals(false)} apply={ids => { setOn(ids); setGoals(false); }} /></Suspense>}
     {cams !== null && <Suspense fallback={null}><LivingCameras first={cams || undefined} english={english} close={() => setCams(null)}
       show={(lon, lat) => { setCams(null); toggle(['cameras'], true); engine.current.go(...frame.forward(lon, lat), 7); }} /></Suspense>}
     {drawer && catalog && <Suspense fallback={null}><LivingData catalog={catalog} loaded={loaded.current} on={on} times={times} english={english} close={() => setDrawer(false)} activate={id => toggle([id], true)}

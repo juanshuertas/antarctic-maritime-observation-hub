@@ -33,7 +33,7 @@ export const LayerDetailModal: React.FC<LayerDetailModalProps> = ({
   const title = meta?.name || layerId;
   const sdgNumber = meta?.sdg || 14;
   const sdgColor = meta?.sdgColor || '#0A97D9';
-  const sdgIconUrl = meta?.sdgIconUrl || `/sdg-icons/${sdgNumber}.png`;
+  const sdgIconUrl = `${import.meta.env.BASE_URL}sdg-icons/${sdgNumber}.png`;
 
   return (
     <div

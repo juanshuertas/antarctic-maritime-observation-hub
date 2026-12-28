@@ -56,7 +56,7 @@ export async function loadLayer(layer: CatalogLayer, signal: AbortSignal, frame:
     }
     if (!anchor) return;
     const south = rings.length ? rings.some(r => { for (let i = 0; i < r.length; i += 2) if (frame.inverse(r[i], r[i + 1])[1] < -50) return true; return false; }) : anchor[1] < -50;
-    if (!south) return;
+    if (!south && !layer.world) return;
     const [x, y] = frame.forward(anchor[0], anchor[1]);
     rows.push({ lon: anchor[0], lat: anchor[1], x, y, props: f.properties ?? {} });
     if (rings.length) {
