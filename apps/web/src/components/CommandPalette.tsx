@@ -125,19 +125,19 @@ export default function CommandPalette({
       className="fixed inset-0 z-[300] bg-black/60 backdrop-blur-md flex items-start justify-center pt-24 px-4 select-none animate-in fade-in duration-150"
       style={{ fontFamily: "'DM Sans', sans-serif" }}
     >
-      <div className="bg-[#061522] border border-[#1f3947] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden text-[#edf5f5]">
+      <div className="bg-[#060f35] border border-[#1f306b] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden text-[#f1f3f9]">
         {/* Search Input */}
-        <div className="p-4 border-b border-[#1f3947] flex items-center gap-3 bg-[#030c14]">
-          <Search className="w-5 h-5 text-[#00e5ff]" />
+        <div className="p-4 border-b border-[#1f306b] flex items-center gap-3 bg-[#030627]">
+          <Search className="w-5 h-5 text-[#a3d1fe]" />
           <input
             type="text"
             placeholder="Escribe un comando o presiona una tecla (F, V, A, S, E, W, C, I, B, G, U, P, L)..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             autoFocus
-            className="flex-1 bg-transparent border-none outline-none text-sm text-white placeholder-[#5d7a8c] font-medium"
+            className="flex-1 bg-transparent border-none outline-none text-sm text-white placeholder-[#6d758b] font-medium"
           />
-          <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#102535] text-[#8faab5] border border-[#1f3947]">
+          <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#111d4e] text-[#9ba5bc] border border-[#1f306b]">
             ESC
           </kbd>
         </div>
@@ -145,7 +145,7 @@ export default function CommandPalette({
         {/* Command List */}
         <div className="max-h-80 overflow-y-auto p-2 space-y-1">
           {filtered.length === 0 ? (
-            <div className="p-6 text-center text-xs font-mono text-[#607c8d]">
+            <div className="p-6 text-center text-xs font-mono text-[#6f778d]">
               No se encontraron comandos para "{searchTerm}"
             </div>
           ) : (
@@ -161,22 +161,22 @@ export default function CommandPalette({
                   }}
                   className={`px-3 py-2.5 rounded-xl flex items-center justify-between cursor-pointer transition-all ${
                     isSelected
-                      ? 'bg-[#00e5ff]/15 border border-[#00e5ff]/40 text-white'
-                      : 'hover:bg-[#0a202e] text-[#cadde6]'
+                      ? 'bg-[#a3d1fe]/15 border border-[#a3d1fe]/40 text-white'
+                      : 'hover:bg-[#0d1846] text-[#d3d9e9]'
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <div className={`p-1.5 rounded-lg ${isSelected ? 'bg-[#00e5ff] text-black' : 'bg-[#102738] text-[#00e5ff]'}`}>
+                    <div className={`p-1.5 rounded-lg ${isSelected ? 'bg-[#a3d1fe] text-black' : 'bg-[#121f51] text-[#a3d1fe]'}`}>
                       <Icon className="w-4 h-4" />
                     </div>
                     <div>
                       <div className="text-xs font-semibold">{cmd.label}</div>
-                      <div className="text-[10px] font-mono text-[#8faab5]">{cmd.category}</div>
+                      <div className="text-[10px] font-mono text-[#9ba5bc]">{cmd.category}</div>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <kbd className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#0e2434] text-[#00e5ff] border border-[#1d3d52] font-bold">
+                    <kbd className="text-[11px] font-mono px-2 py-0.5 rounded bg-[#101c4c] text-[#a3d1fe] border border-[#22346f] font-bold">
                       {cmd.shortcut}
                     </kbd>
                   </div>
@@ -187,7 +187,7 @@ export default function CommandPalette({
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-2.5 bg-[#030c14] border-t border-[#1f3947] flex items-center justify-between text-[11px] font-mono text-[#8faab5]">
+        <div className="px-4 py-2.5 bg-[#030627] border-t border-[#1f306b] flex items-center justify-between text-[11px] font-mono text-[#9ba5bc]">
           <span>Modelo de Interacción Rápida OSIRIS</span>
           <span>Navega con ↑ ↓ · Enter para ejecutar</span>
         </div>

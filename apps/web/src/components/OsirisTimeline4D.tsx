@@ -76,7 +76,7 @@ export default function OsirisTimeline4D() {
         // Collapsed Floating Pill
         <div
           onClick={() => setIsCollapsed(false)}
-          className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-full cursor-pointer border shadow-xl backdrop-blur-md hover:scale-105 transition-all bg-[#050e18ee] border-cyan-500/30 hover:border-cyan-400/60"
+          className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-full cursor-pointer border shadow-xl backdrop-blur-md hover:scale-105 transition-all bg-[#03082bee] border-cyan-500/30 hover:border-cyan-400/60"
         >
           <div className="flex items-center gap-1.5">
             <Radio className={`w-3.5 h-3.5 ${isLive ? 'text-emerald-400 animate-pulse' : 'text-amber-400'}`} />
@@ -93,7 +93,7 @@ export default function OsirisTimeline4D() {
       ) : (
         // Expanded Full Aerospace 4D Timeline
         <div
-          className="rounded-2xl border px-4 py-3 flex flex-col gap-2.5 backdrop-blur-xl shadow-2xl text-white transition-all bg-[#040c16f2] border-cyan-500/40 shadow-[0_16px_48px_rgba(0,0,0,0.8),0_0_24px_rgba(6,182,212,0.15)]"
+          className="rounded-2xl border px-4 py-3 flex flex-col gap-2.5 backdrop-blur-xl shadow-2xl text-white transition-all bg-[#030728f2] border-cyan-500/40 shadow-[0_16px_48px_rgba(0,0,0,0.8),0_0_24px_rgba(93,169,237,0.15)]"
         >
           {/* Header Row: LIVE Status, UTC Readout, Window Ranges, Collapse */}
           <div className="flex items-center justify-between text-xs border-b border-white/10 pb-2">
@@ -103,7 +103,7 @@ export default function OsirisTimeline4D() {
                 onClick={handleSetLive}
                 className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono font-bold uppercase transition-all ${
                   isLive
-                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-[0_0_12px_rgba(16,185,129,0.3)]'
+                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-[0_0_12px_rgba(118,176,73,0.3)]'
                     : 'bg-white/5 text-white/50 hover:text-white border border-transparent'
                 }`}
               >
@@ -164,7 +164,7 @@ export default function OsirisTimeline4D() {
                 onChange={handleSliderChange}
                 className="w-full h-2 rounded-lg appearance-none cursor-pointer bg-slate-800/80 accent-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400"
                 style={{
-                  background: `linear-gradient(to right, #06b6d4 0%, #38bdf8 ${progressPercent}%, rgba(30, 41, 59, 0.8) ${progressPercent}%, rgba(30, 41, 59, 0.8) 100%)`,
+                  background: `linear-gradient(to right, #5da9ed 0%, #64b5ff ${progressPercent}%, rgba(21,35,87, 0.8) ${progressPercent}%, rgba(21,35,87, 0.8) 100%)`,
                 }}
               />
             </div>
@@ -194,8 +194,8 @@ export default function OsirisTimeline4D() {
                 onClick={handleTogglePlay}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg font-bold text-xs transition-all active:scale-95 ${
                   isPlaying
-                    ? 'bg-amber-500 text-black shadow-[0_0_16px_rgba(245,158,11,0.5)]'
-                    : 'bg-cyan-500 hover:bg-cyan-400 text-black shadow-[0_0_16px_rgba(6,182,212,0.4)]'
+                    ? 'bg-amber-500 text-black shadow-[0_0_16px_rgba(254,151,47,0.5)]'
+                    : 'bg-cyan-500 hover:bg-cyan-400 text-black shadow-[0_0_16px_rgba(93,169,237,0.4)]'
                 }`}
               >
                 {isPlaying ? <Pause className="w-3.5 h-3.5 fill-current" /> : <Play className="w-3.5 h-3.5 fill-current ml-0.5" />}

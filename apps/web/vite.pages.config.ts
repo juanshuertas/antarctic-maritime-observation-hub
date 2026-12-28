@@ -30,7 +30,7 @@ function oleaI18nJsx(): Plugin {
 // --- Reescritura de rutas absolutas de /public hacia la subruta de Pages ---
 // El código fuente referencia '/data/...', '/sdg-icons/...', etc. asumiendo que el app
 // vive en la raíz del dominio. En Pages vive en una subcarpeta, así que prefijamos.
-const PUBLIC_DIRS = ['amoh-i18n', 'amoh', 'brand', 'cesium', 'data', 'exports', 'fonts', 'marca', 'models', 'sdg-icons', 'vendor']
+const PUBLIC_DIRS = ['amoh-i18n', 'amoh', 'brand', 'cesium', 'data', 'exports', 'fonts', 'marca', 'models', 'pasaporte', 'sdg-icons', 'vendor']
 const PUBLIC_FILES = [
   'amoh-logo.png', 'amoh-logo.webp', 'amoh-master-emblem.svg', 'amoh-symbol.svg',
   'antarctic_marine_monitoring.csv', 'favicon.svg', 'icons.svg',

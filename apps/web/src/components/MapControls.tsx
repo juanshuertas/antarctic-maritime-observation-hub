@@ -21,12 +21,12 @@ export default function MapControls({
 }: MapControlsProps) {
   return (
     <div
-      className={`flex flex-col items-center gap-1.5 p-1.5 bg-[#080e19ee] border border-[#24344d] rounded-2xl shadow-2xl backdrop-blur-md select-none pointer-events-auto ${className}`}
+      className={`flex flex-col items-center gap-1.5 p-1.5 bg-[#04092cee] border border-[#1d2e68] rounded-2xl shadow-2xl backdrop-blur-md select-none pointer-events-auto ${className}`}
     >
       {/* Zoom In */}
       <button
         onClick={onZoomIn}
-        className="w-8 h-8 rounded-xl flex items-center justify-center text-[#b7c5d8] hover:text-white hover:bg-[#1c2940] transition-colors"
+        className="w-8 h-8 rounded-xl flex items-center justify-center text-[#bdc4d2] hover:text-white hover:bg-[#152358] transition-colors"
         title="Acercar (Zoom +)"
         aria-label="Acercar"
       >
@@ -36,19 +36,19 @@ export default function MapControls({
       {/* Zoom Out */}
       <button
         onClick={onZoomOut}
-        className="w-8 h-8 rounded-xl flex items-center justify-center text-[#b7c5d8] hover:text-white hover:bg-[#1c2940] transition-colors"
+        className="w-8 h-8 rounded-xl flex items-center justify-center text-[#bdc4d2] hover:text-white hover:bg-[#152358] transition-colors"
         title="Alejar (Zoom -)"
         aria-label="Alejar"
       >
         <Minus className="w-4 h-4" />
       </button>
 
-      <div className="w-5 h-[1px] bg-[#1c2940] my-0.5" />
+      <div className="w-5 h-[1px] bg-[#152358] my-0.5" />
 
       {/* Compass / Reset North */}
       <button
         onClick={onResetNorth}
-        className="w-8 h-8 rounded-xl flex items-center justify-center text-[#35c3c8] hover:text-white hover:bg-[#1c2940] transition-colors"
+        className="w-8 h-8 rounded-xl flex items-center justify-center text-[#6fb3f3] hover:text-white hover:bg-[#152358] transition-colors"
         title="Orientar al Norte"
         aria-label="Orientar al Norte"
       >
@@ -58,7 +58,7 @@ export default function MapControls({
       {/* Reset Antarctica View */}
       <button
         onClick={onResetAntarctica}
-        className="w-8 h-8 rounded-xl flex items-center justify-center text-[#72e0b5] hover:text-white hover:bg-[#1c2940] transition-colors"
+        className="w-8 h-8 rounded-xl flex items-center justify-center text-[#a8d887] hover:text-white hover:bg-[#152358] transition-colors"
         title="Centrar Antártida"
         aria-label="Centrar Antártida"
       >
@@ -68,7 +68,7 @@ export default function MapControls({
       {onLocateUser && (
         <button
           onClick={onLocateUser}
-          className="w-8 h-8 rounded-xl flex items-center justify-center text-[#b7c5d8] hover:text-white hover:bg-[#1c2940] transition-colors"
+          className="w-8 h-8 rounded-xl flex items-center justify-center text-[#bdc4d2] hover:text-white hover:bg-[#152358] transition-colors"
           title="Ubicación GPS"
           aria-label="Ubicación GPS"
         >
@@ -79,7 +79,7 @@ export default function MapControls({
       {onToggleFullscreen && (
         <button
           onClick={onToggleFullscreen}
-          className="w-8 h-8 rounded-xl flex items-center justify-center text-[#b7c5d8] hover:text-white hover:bg-[#1c2940] transition-colors"
+          className="w-8 h-8 rounded-xl flex items-center justify-center text-[#bdc4d2] hover:text-white hover:bg-[#152358] transition-colors"
           title="Pantalla Completa"
           aria-label="Pantalla Completa"
         >

@@ -132,8 +132,8 @@ export default function Passport() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#050e14] text-[#edf5f5]">
-        <div className="text-sm font-mono animate-pulse text-[#58d5e3]">
+      <div className="min-h-screen flex items-center justify-center bg-[#03082a] text-[#f1f3f9]">
+        <div className="text-sm font-mono animate-pulse text-[#8cc7fe]">
           Autenticando Credenciales Criptográficas del Pasaporte...
         </div>
       </div>
@@ -151,18 +151,18 @@ export default function Passport() {
 
   return (
     <div
-      className="min-h-screen bg-[#040b10] text-[#edf5f5] p-4 md:p-8"
+      className="min-h-screen bg-[#020525] text-[#f1f3f9] p-4 md:p-8"
       style={{ fontFamily: "'Space Grotesk', 'DM Sans', sans-serif" }}
     >
       {/* Permanent V8 Scientific Credential Banner */}
-      <div className="max-w-3xl mx-auto mb-4 p-3 rounded-2xl bg-[#0a1f2d] border border-[#1b435a] flex items-center justify-between gap-3 shadow-lg">
-        <div className="flex items-center gap-2 text-xs font-mono text-[#58d5e3]">
-          <ShieldCheck className="w-4 h-4 text-[#72e0b5] shrink-0" />
+      <div className="max-w-3xl mx-auto mb-4 p-3 rounded-2xl bg-[#0c1844] border border-[#273975] flex items-center justify-between gap-3 shadow-lg">
+        <div className="flex items-center gap-2 text-xs font-mono text-[#8cc7fe]">
+          <ShieldCheck className="w-4 h-4 text-[#a8d887] shrink-0" />
           <span className="font-bold tracking-wider">
             CREDENCIAL CIENTÍFICA DE INVESTIGACIÓN — NO ES UN DOCUMENTO DE VIAJE
           </span>
         </div>
-        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#102d3f] text-[#8faab5] border border-[#1b4d66] shrink-0">
+        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#162459] text-[#9ba5bc] border border-[#2f437f] shrink-0">
           ART. IV STA (1959)
         </span>
       </div>
@@ -172,7 +172,7 @@ export default function Passport() {
         <div className="flex items-center justify-between">
           <button
             onClick={() => navigate('/observatory')}
-            className="flex items-center gap-2 text-xs font-mono text-[#8faab5] hover:text-[#58d5e3] transition-colors"
+            className="flex items-center gap-2 text-xs font-mono text-[#9ba5bc] hover:text-[#8cc7fe] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Volver al Observatorio</span>
@@ -180,7 +180,7 @@ export default function Passport() {
 
           <button
             onClick={handleTriggerNfc}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#00a6a6] to-[#0284c7] hover:from-[#35c3c8] hover:to-[#38bdf8] text-white font-mono font-bold text-xs flex items-center gap-2 shadow-lg transition-all"
+            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#5597d2] to-[#2681ca] hover:from-[#6fb3f3] hover:to-[#64b5ff] text-white font-mono font-bold text-xs flex items-center gap-2 shadow-lg transition-all"
           >
             <Radio className="w-4 h-4 animate-pulse" />
             <span>Simular Toque NFC / Token</span>
@@ -188,63 +188,63 @@ export default function Passport() {
         </div>
 
         {/* Passport Physical Book Mockup Card */}
-        <div className="relative rounded-3xl border border-[#214a63] bg-gradient-to-b from-[#081d2a] via-[#061622] to-[#040e16] p-6 md:p-8 shadow-[0_25px_60px_rgba(0,0,0,0.85)] overflow-hidden">
+        <div className="relative rounded-3xl border border-[#2d417d] bg-gradient-to-b from-[#0b1541] via-[#070f36] to-[#03082a] p-6 md:p-8 shadow-[0_25px_60px_rgba(0,0,0,0.85)] overflow-hidden">
           {/* Subtle Holographic Foil Glint Overlay */}
-          <div className="absolute -top-24 -right-24 w-72 h-72 bg-gradient-to-br from-[#58d5e3]/15 via-[#a78bfa]/10 to-transparent rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute -top-24 -right-24 w-72 h-72 bg-gradient-to-br from-[#8cc7fe]/15 via-[#e574b6]/10 to-transparent rounded-full blur-3xl pointer-events-none" />
 
           {/* Header Lineage / Studio Orta Notice */}
-          <div className="flex items-start justify-between gap-4 border-b border-[#143245] pb-6">
+          <div className="flex items-start justify-between gap-4 border-b border-[#192961] pb-6">
             <div>
-              <div className="text-[10px] font-mono tracking-widest text-[#58d5e3] uppercase font-bold mb-1 flex items-center gap-1.5">
+              <div className="text-[10px] font-mono tracking-widest text-[#8cc7fe] uppercase font-bold mb-1 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>ANTARCTICA WORLD PASSPORT · SCIENTIFIC CONNECTED EDITION</span>
               </div>
               <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">
                 {profile.pseudonym}
               </h1>
-              <p className="text-xs text-[#8faab5] mt-0.5">
+              <p className="text-xs text-[#9ba5bc] mt-0.5">
                 {profile.role || 'Investigador de Campo Oceanográfico'} · {profile.institution || 'Consorcio Polar Internacional'}
               </p>
             </div>
 
             <div className="text-right shrink-0">
-              <div className="w-14 h-14 rounded-2xl bg-[#0e2738] border border-[#235370] flex items-center justify-center text-[#58d5e3] shadow-inner">
+              <div className="w-14 h-14 rounded-2xl bg-[#121f51] border border-[#2c5173] flex items-center justify-center text-[#8cc7fe] shadow-inner">
                 <QrCode className="w-8 h-8" />
               </div>
-              <span className="text-[9px] font-mono text-[#6d8d9c] block mt-1">
+              <span className="text-[9px] font-mono text-[#7e879d] block mt-1">
                 ID: {participantId.slice(0, 14)}
               </span>
             </div>
           </div>
 
           {/* Artistic Heritage & Ethical Governance Tag */}
-          <div className="py-3 px-4 my-4 rounded-xl bg-[#071926] border border-[#16364a] flex items-center justify-between text-[10px] font-mono text-[#8faab5]">
+          <div className="py-3 px-4 my-4 rounded-xl bg-[#08123b] border border-[#1c2d67] flex items-center justify-between text-[10px] font-mono text-[#9ba5bc]">
             <span>Linaje Conceptual: Lucy + Jorge Orta (Antarctica World Passport Initiative)</span>
-            <span className="text-[#ffc845] font-semibold">CO-DISEÑO / APROBACIÓN PENDIENTE</span>
+            <span className="text-[#fec945] font-semibold">CO-DISEÑO / APROBACIÓN PENDIENTE</span>
           </div>
 
           {/* Participant Credentials Data Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 my-4">
-            <div className="p-3 rounded-2xl bg-[#091f2c] border border-[#16364a]">
-              <span className="text-[10px] font-mono text-[#7d9dae] block">EXPEDICIÓN ACTIVA</span>
-              <span className="text-xs font-mono font-bold text-[#58d5e3] truncate block mt-0.5">
+            <div className="p-3 rounded-2xl bg-[#0c1744] border border-[#1c2d67]">
+              <span className="text-[10px] font-mono text-[#8e97ae] block">EXPEDICIÓN ACTIVA</span>
+              <span className="text-xs font-mono font-bold text-[#8cc7fe] truncate block mt-0.5">
                 {profile.expedition_id}
               </span>
             </div>
-            <div className="p-3 rounded-2xl bg-[#091f2c] border border-[#16364a]">
-              <span className="text-[10px] font-mono text-[#7d9dae] block">ORCID INVESTIGADOR</span>
-              <span className="text-xs font-mono font-bold text-[#72e0b5] truncate block mt-0.5">
+            <div className="p-3 rounded-2xl bg-[#0c1744] border border-[#1c2d67]">
+              <span className="text-[10px] font-mono text-[#8e97ae] block">ORCID INVESTIGADOR</span>
+              <span className="text-xs font-mono font-bold text-[#a8d887] truncate block mt-0.5">
                 {profile.orcid || '0000-0002-9481-4029'}
               </span>
             </div>
-            <div className="p-3 rounded-2xl bg-[#091f2c] border border-[#16364a]">
-              <span className="text-[10px] font-mono text-[#7d9dae] block">LANCES & MUESTRAS</span>
+            <div className="p-3 rounded-2xl bg-[#0c1744] border border-[#1c2d67]">
+              <span className="text-[10px] font-mono text-[#8e97ae] block">LANCES & MUESTRAS</span>
               <span className="text-xs font-mono font-bold text-white block mt-0.5">
                 {stats.total_contributions} Registros
               </span>
             </div>
-            <div className="p-3 rounded-2xl bg-[#091f2c] border border-[#16364a]">
-              <span className="text-[10px] font-mono text-[#7d9dae] block">FECHA DE EMISIÓN</span>
+            <div className="p-3 rounded-2xl bg-[#0c1744] border border-[#1c2d67]">
+              <span className="text-[10px] font-mono text-[#8e97ae] block">FECHA DE EMISIÓN</span>
               <span className="text-xs font-mono font-bold text-white block mt-0.5">
                 {new Date(profile.joined_at).toLocaleDateString()}
               </span>
@@ -252,7 +252,7 @@ export default function Passport() {
           </div>
 
           {/* Zero Biometric Privacy Guarantee */}
-          <div className="flex items-center gap-2 text-[11px] font-mono text-[#72e0b5] bg-[#00a6a6]/10 border border-[#00a6a6]/25 rounded-xl p-3">
+          <div className="flex items-center gap-2 text-[11px] font-mono text-[#a8d887] bg-[#5597d2]/10 border border-[#5597d2]/25 rounded-xl p-3">
             <Lock className="w-4 h-4 shrink-0" />
             <span>
               Privacidad Polar Garantizada: Cero datos biométricos recopilados. Identidad vinculada mediante firma asimétrica ECDSA-P256 y hash de expedición.
@@ -264,10 +264,10 @@ export default function Passport() {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold font-mono tracking-wider uppercase text-white flex items-center gap-2">
-              <Award className="w-4 h-4 text-[#ffc845]" />
+              <Award className="w-4 h-4 text-[#fec945]" />
               <span>Sellos Científicos Verificados & Endosos de Campo</span>
             </h2>
-            <span className="text-xs font-mono text-[#8faab5]">
+            <span className="text-xs font-mono text-[#9ba5bc]">
               {entries.length} Sellos Registrados
             </span>
           </div>
@@ -276,10 +276,10 @@ export default function Passport() {
             {entries.map((stamp) => (
               <div
                 key={stamp.id}
-                className="p-4 rounded-2xl bg-[#061622] border border-[#16364a] hover:border-[#2b6585] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
+                className="p-4 rounded-2xl bg-[#070f36] border border-[#1c2d67] hover:border-[#376289] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
               >
                 <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#0d2636] border border-[#1e4b66] flex items-center justify-center text-[#58d5e3] group-hover:bg-[#00a6a6]/20 transition-colors shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-[#111e4f] border border-[#2e417e] flex items-center justify-center text-[#8cc7fe] group-hover:bg-[#5597d2]/20 transition-colors shrink-0">
                     {stamp.category === 'EXPEDITION' ? (
                       <Ship className="w-5 h-5" />
                     ) : stamp.category === 'DATASET' ? (
@@ -292,21 +292,21 @@ export default function Passport() {
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-[#102e3f] text-[#58d5e3] font-bold">
+                      <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-[#16255b] text-[#8cc7fe] font-bold">
                         {stamp.category}
                       </span>
-                      <span className="text-[10px] font-mono text-[#72e0b5] flex items-center gap-1 font-semibold">
+                      <span className="text-[10px] font-mono text-[#a8d887] flex items-center gap-1 font-semibold">
                         <CheckCircle2 className="w-3 h-3" />
                         <span>{stamp.status}</span>
                       </span>
                     </div>
-                    <h3 className="text-sm font-bold text-white mt-1 group-hover:text-[#58d5e3] transition-colors">
+                    <h3 className="text-sm font-bold text-white mt-1 group-hover:text-[#8cc7fe] transition-colors">
                       {stamp.title}
                     </h3>
-                    <p className="text-xs text-[#8faab5] mt-0.5">
+                    <p className="text-xs text-[#9ba5bc] mt-0.5">
                       {stamp.institution} · {stamp.location}
                     </p>
-                    <div className="text-[10px] font-mono text-[#628190] mt-1 truncate max-w-md">
+                    <div className="text-[10px] font-mono text-[#737b91] mt-1 truncate max-w-md">
                       {stamp.verificationHash}
                     </div>
                   </div>
@@ -321,7 +321,7 @@ export default function Passport() {
                       href={stamp.doiOrUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs font-mono text-[#58d5e3] hover:underline flex items-center gap-1"
+                      className="text-xs font-mono text-[#8cc7fe] hover:underline flex items-center gap-1"
                     >
                       <span>Ver Registro DOI</span>
                       <ExternalLink className="w-3 h-3" />
@@ -337,16 +337,16 @@ export default function Passport() {
       {/* Interactive NFC Simulation Modal */}
       {nfcModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-md rounded-3xl bg-[#061622] border border-[#214e6a] p-6 text-[#edf5f5] shadow-2xl relative">
+          <div className="w-full max-w-md rounded-3xl bg-[#070f36] border border-[#294c6c] p-6 text-[#f1f3f9] shadow-2xl relative">
             <button
               onClick={() => setNfcModalOpen(false)}
-              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#0d2230] hover:bg-[#16364c] border border-[#1e4056] flex items-center justify-center text-[#8faab5] hover:text-white transition-all"
+              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#0e1a49] hover:bg-[#1c2d67] border border-[#253773] flex items-center justify-center text-[#9ba5bc] hover:text-white transition-all"
             >
               <X className="w-4 h-4" />
             </button>
 
             <div className="text-center space-y-4 py-4">
-              <div className="w-20 h-20 mx-auto rounded-full bg-[#0d2a3c] border-2 border-[#35c3c8] flex items-center justify-center text-[#58d5e3] shadow-[0_0_30px_rgba(53,195,200,0.3)] animate-pulse">
+              <div className="w-20 h-20 mx-auto rounded-full bg-[#142155] border-2 border-[#6fb3f3] flex items-center justify-center text-[#8cc7fe] shadow-[0_0_30px_rgba(111,179,243,0.3)] animate-pulse">
                 <Radio className="w-10 h-10" />
               </div>
 
@@ -354,7 +354,7 @@ export default function Passport() {
                 <h3 className="text-lg font-bold text-white">
                   {nfcState === 'SCANNING' ? 'Leyendo Token NFC Polar...' : 'Credencial Criptográfica Verificada'}
                 </h3>
-                <p className="text-xs text-[#8faab5] mt-1">
+                <p className="text-xs text-[#9ba5bc] mt-1">
                   {nfcState === 'SCANNING'
                     ? 'Aproxime su dispositivo móvil o llave de hardware FIDO2/NFC...'
                     : 'Firma ECDSA-P256 autenticada contra el registro inmutable AMOH.'}
@@ -362,31 +362,31 @@ export default function Passport() {
               </div>
 
               {nfcState === 'VERIFIED' && (
-                <div className="p-4 rounded-2xl bg-[#092231] border border-[#1d4d68] text-left font-mono text-xs space-y-2">
+                <div className="p-4 rounded-2xl bg-[#0e1a48] border border-[#274b6b] text-left font-mono text-xs space-y-2">
                   <div className="flex justify-between">
-                    <span className="text-[#8faab5]">Protocolo:</span>
+                    <span className="text-[#9ba5bc]">Protocolo:</span>
                     <span className="text-white font-bold">URN:AMOH:NFC:ECDSA-P256</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#8faab5]">Participante:</span>
-                    <span className="text-[#58d5e3] font-bold">{profile.pseudonym}</span>
+                    <span className="text-[#9ba5bc]">Participante:</span>
+                    <span className="text-[#8cc7fe] font-bold">{profile.pseudonym}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#8faab5]">Clave Pública:</span>
-                    <span className="text-[#72e0b5] truncate max-w-[180px]">
+                    <span className="text-[#9ba5bc]">Clave Pública:</span>
+                    <span className="text-[#a8d887] truncate max-w-[180px]">
                       04b281f9a0182746c829...
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-[#8faab5]">Estado de Red:</span>
-                    <span className="text-[#72e0b5] font-bold">VÁLIDO & OFFLINE-SYNC</span>
+                    <span className="text-[#9ba5bc]">Estado de Red:</span>
+                    <span className="text-[#a8d887] font-bold">VÁLIDO & OFFLINE-SYNC</span>
                   </div>
                 </div>
               )}
 
               <button
                 onClick={() => setNfcModalOpen(false)}
-                className="w-full py-2.5 rounded-xl bg-[#103347] hover:bg-[#164560] border border-[#215a7a] text-[#caf9f7] font-mono font-bold text-xs transition-all"
+                className="w-full py-2.5 rounded-xl bg-[#1a2962] hover:bg-[#293b77] border border-[#2d577d] text-[#e2f0fe] font-mono font-bold text-xs transition-all"
               >
                 Cerrar Verificación
               </button>

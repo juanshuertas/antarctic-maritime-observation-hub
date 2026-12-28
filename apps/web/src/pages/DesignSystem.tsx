@@ -39,20 +39,20 @@ export default function DesignSystem() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="flex flex-col gap-2">
             <h3 className="text-sm font-bold opacity-50 uppercase mb-2">Surfaces</h3>
-            <COLOR_BLOCK name="Abyss" hex="#080E19" usage="Maximum depth / Space background" />
-            <COLOR_BLOCK name="Ocean" hex="#101626" usage="Main application background" />
-            <COLOR_BLOCK name="Surface" hex="#151F32" usage="Standard panels" />
-            <COLOR_BLOCK name="Raised" hex="#1C2940" usage="Elevated cards / Menus" />
-            <COLOR_BLOCK name="Border" hex="#35445B" usage="Dividers and outlines" />
+            <COLOR_BLOCK name="Abyss" hex="#04092c" usage="Maximum depth / Space background" />
+            <COLOR_BLOCK name="Ocean" hex="#08113a" usage="Main application background" />
+            <COLOR_BLOCK name="Surface" hex="#0e1a48" usage="Standard panels" />
+            <COLOR_BLOCK name="Raised" hex="#152358" usage="Elevated cards / Menus" />
+            <COLOR_BLOCK name="Border" hex="#2b3e7b" usage="Dividers and outlines" />
           </div>
           <div className="flex flex-col gap-2">
             <h3 className="text-sm font-bold opacity-50 uppercase mb-2">Functional Accents</h3>
-            <COLOR_BLOCK name="Science" hex="#CAF9F7" usage="Field observations / Evidence" />
-            <COLOR_BLOCK name="Satellite" hex="#58D5E3" usage="GEE / Satellite analysis" />
-            <COLOR_BLOCK name="Maritime" hex="#35C3C8" usage="AIS / Vessel tracks" />
-            <COLOR_BLOCK name="Scenario" hex="#A995FF" usage="Pythia / Simulation" />
-            <COLOR_BLOCK name="Action" hex="#FF5100" usage="Primary CTA" />
-            <COLOR_BLOCK name="Conservation" hex="#D0E7C8" usage="Ecology / Protected Areas" />
+            <COLOR_BLOCK name="Science" hex="#e2f0fe" usage="Field observations / Evidence" />
+            <COLOR_BLOCK name="Satellite" hex="#8cc7fe" usage="GEE / Satellite analysis" />
+            <COLOR_BLOCK name="Maritime" hex="#6fb3f3" usage="AIS / Vessel tracks" />
+            <COLOR_BLOCK name="Scenario" hex="#ea7ebc" usage="Pythia / Simulation" />
+            <COLOR_BLOCK name="Action" hex="#da7a01" usage="Primary CTA" />
+            <COLOR_BLOCK name="Conservation" hex="#d2e6c6" usage="Ecology / Protected Areas" />
           </div>
         </div>
       </SECTION>
@@ -97,13 +97,13 @@ export default function DesignSystem() {
           {/* Buttons */}
           <div className="flex flex-col gap-4 p-6 rounded-2xl border bg-black/20" style={{ borderColor: 'var(--amoh-border)' }}>
             <h3 className="text-sm font-bold opacity-50 uppercase">Buttons</h3>
-            <button className="h-[40px] px-4 rounded-[8px] font-semibold text-black bg-[#FF5100] transition-transform active:scale-95">
+            <button className="h-[40px] px-4 rounded-[8px] font-semibold text-black bg-[#da7a01] transition-transform active:scale-95">
               Primary Action
             </button>
-            <button className="h-[40px] px-4 rounded-[8px] font-semibold text-black bg-[#CAF9F7] transition-transform active:scale-95">
+            <button className="h-[40px] px-4 rounded-[8px] font-semibold text-black bg-[#e2f0fe] transition-transform active:scale-95">
               Scientific Tool
             </button>
-            <button className="h-[40px] px-4 rounded-[8px] font-semibold text-black bg-[#A995FF] transition-transform active:scale-95">
+            <button className="h-[40px] px-4 rounded-[8px] font-semibold text-black bg-[#ea7ebc] transition-transform active:scale-95">
               Pythia Analysis
             </button>
             <button className="h-[40px] px-4 rounded-[8px] border border-white/20 text-white hover:bg-white/10 transition-colors">
@@ -128,7 +128,7 @@ export default function DesignSystem() {
             <h3 className="text-sm font-bold opacity-50 uppercase">Map Markers</h3>
             <div className="flex flex-wrap gap-4 justify-center">
               <div className="flex flex-col items-center gap-2">
-                <div className="w-3 h-3 rounded-full bg-[#CAF9F7] shadow-[0_0_8px_#CAF9F7]" />
+                <div className="w-3 h-3 rounded-full bg-[#e2f0fe] shadow-[0_0_8px_#e2f0fe]" />
                 <span className="text-[10px] opacity-60">Field</span>
               </div>
               <div className="flex flex-col items-center gap-2">
@@ -136,11 +136,11 @@ export default function DesignSystem() {
                 <span className="text-[10px] opacity-60">Station</span>
               </div>
               <div className="flex flex-col items-center gap-2">
-                <div className="w-3 h-3 rotate-45 bg-[#35C3C8] shadow-[0_0_8px_#35C3C8]" />
+                <div className="w-3 h-3 rotate-45 bg-[#6fb3f3] shadow-[0_0_8px_#6fb3f3]" />
                 <span className="text-[10px] opacity-60">AIS</span>
               </div>
               <div className="flex flex-col items-center gap-2">
-                <div className="w-3 h-3 rounded-full border-2 border-[#A995FF] bg-transparent" />
+                <div className="w-3 h-3 rounded-full border-2 border-[#ea7ebc] bg-transparent" />
                 <span className="text-[10px] opacity-60">Scenario</span>
               </div>
             </div>

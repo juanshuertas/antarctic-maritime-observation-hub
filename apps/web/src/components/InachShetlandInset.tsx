@@ -36,16 +36,16 @@ export default function InachShetlandInset({
       drag
       dragMomentum={false}
       dragElastic={0.08}
-      className="absolute top-20 left-16 z-[210] w-[380px] max-h-[82vh] rounded-2xl border border-[#35c3c8]/40 bg-[#07131df0] shadow-2xl backdrop-blur-xl flex flex-col overflow-hidden text-slate-100 animate-in fade-in slide-in-from-left-4 duration-200"
+      className="absolute top-20 left-16 z-[210] w-[380px] max-h-[82vh] rounded-2xl border border-[#6fb3f3]/40 bg-[#050d32f0] shadow-2xl backdrop-blur-xl flex flex-col overflow-hidden text-slate-100 animate-in fade-in slide-in-from-left-4 duration-200"
       style={{ fontFamily: "'DM Sans', sans-serif" }}
     >
       {/* Header with INACH branding - Draggable */}
-      <div className="px-4 py-3.5 bg-gradient-to-r from-[#0d2232] to-[#081722] border-b border-[#1f3947] flex items-center justify-between cursor-grab active:cursor-grabbing select-none" title="Coge y arrastra para mover el recuadro INACH">
+      <div className="px-4 py-3.5 bg-gradient-to-r from-[#0e1b49] to-[#071038] border-b border-[#1f306b] flex items-center justify-between cursor-grab active:cursor-grabbing select-none" title="Coge y arrastra para mover el recuadro INACH">
         <div className="flex items-center gap-2.5">
-          <div className="flex items-center text-[#5e7c8e] hover:text-[#35c3c8] transition-colors">
+          <div className="flex items-center text-[#6e778d] hover:text-[#6fb3f3] transition-colors">
             <GripHorizontal className="w-4 h-4" />
           </div>
-          <div className="w-8 h-8 rounded-lg bg-[#35c3c8]/20 border border-[#35c3c8]/40 flex items-center justify-center text-[#35c3c8] font-bold text-xs shadow-inner">
+          <div className="w-8 h-8 rounded-lg bg-[#6fb3f3]/20 border border-[#6fb3f3]/40 flex items-center justify-center text-[#6fb3f3] font-bold text-xs shadow-inner">
             23
           </div>
           <div>
@@ -53,7 +53,7 @@ export default function InachShetlandInset({
               <h2 className="text-xs font-bold text-white tracking-wide uppercase">
                 Islas Shetland del Sur
               </h2>
-              <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#35c3c8]/20 text-[#35c3c8] font-mono border border-[#35c3c8]/30">
+              <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#6fb3f3]/20 text-[#6fb3f3] font-mono border border-[#6fb3f3]/30">
                 INACH
               </span>
             </div>
@@ -74,15 +74,15 @@ export default function InachShetlandInset({
       </div>
 
       {/* Info Banner on Chilean Antarctic Territory */}
-      <div className="px-4 py-2 bg-[#0a1e2c]/80 border-b border-[#1f3947]/60 flex items-center gap-2 text-[11px] text-slate-300">
-        <Shield className="w-3.5 h-3.5 text-[#35c3c8] shrink-0" />
+      <div className="px-4 py-2 bg-[#0c1743]/80 border-b border-[#1f306b]/60 flex items-center gap-2 text-[11px] text-slate-300">
+        <Shield className="w-3.5 h-3.5 text-[#6fb3f3] shrink-0" />
         <span className="line-clamp-2 text-[10px]">
           DIFROL Res. Exenta Nº 43 / 2021 · Sector 53°O – 90°O
         </span>
       </div>
 
       {/* Search & Country Filter */}
-      <div className="p-3 border-b border-[#1f3947] bg-[#071520] space-y-2">
+      <div className="p-3 border-b border-[#1f306b] bg-[#060e35] space-y-2">
         <div className="relative">
           <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
           <input
@@ -90,7 +90,7 @@ export default function InachShetlandInset({
             placeholder="Buscar por base, isla o sector..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[#0d2232] border border-[#1f3947] text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#35c3c8]"
+            className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[#0e1b49] border border-[#1f306b] text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#6fb3f3]"
           />
         </div>
 
@@ -102,8 +102,8 @@ export default function InachShetlandInset({
               onClick={() => setFilterCountry(c)}
               className={`px-2 py-0.5 rounded text-[10px] font-mono whitespace-nowrap transition-colors ${
                 filterCountry === c
-                  ? 'bg-[#35c3c8] text-[#07131d] font-bold'
-                  : 'bg-[#0f283a] text-slate-400 hover:text-white border border-[#1f3947]'
+                  ? 'bg-[#6fb3f3] text-[#050d32] font-bold'
+                  : 'bg-[#132052] text-slate-400 hover:text-white border border-[#1f306b]'
               }`}
             >
               {c === 'ALL' ? 'Todas (23)' : c}
@@ -125,12 +125,12 @@ export default function InachShetlandInset({
               }}
               className={`p-2.5 rounded-xl border transition-all cursor-pointer flex items-start justify-between gap-2 ${
                 isSelected
-                  ? 'bg-[#0e2c40] border-[#35c3c8] shadow-lg shadow-[#35c3c8]/10'
-                  : 'bg-[#0a1b26]/70 border-[#1f3947] hover:border-[#35c3c8]/50 hover:bg-[#0c2230]'
+                  ? 'bg-[#152358] border-[#6fb3f3] shadow-lg shadow-[#6fb3f3]/10'
+                  : 'bg-[#09143e]/70 border-[#1f306b] hover:border-[#6fb3f3]/50 hover:bg-[#0e1a49]'
               }`}
             >
               <div className="flex items-start gap-2.5">
-                <div className="w-6 h-6 rounded-md bg-[#133347] border border-[#1f3947] flex items-center justify-center font-mono text-[11px] font-bold text-[#35c3c8] shrink-0 mt-0.5">
+                <div className="w-6 h-6 rounded-md bg-[#1a2a63] border border-[#1f306b] flex items-center justify-center font-mono text-[11px] font-bold text-[#6fb3f3] shrink-0 mt-0.5">
                   {station.index}
                 </div>
                 <div>
@@ -141,7 +141,7 @@ export default function InachShetlandInset({
                     <span className="text-xs">{station.flag}</span>
                   </div>
                   <p className="text-[10px] text-slate-400 flex items-center gap-1 mt-0.5 font-mono">
-                    <MapPin className="w-2.5 h-2.5 text-[#35c3c8]" />
+                    <MapPin className="w-2.5 h-2.5 text-[#6fb3f3]" />
                     {station.islandSector}
                   </p>
                   <p className="text-[9px] text-slate-500 line-clamp-1 mt-0.5">
@@ -172,7 +172,7 @@ export default function InachShetlandInset({
                     e.stopPropagation();
                     onFlyToStation(station.coordinates, 12);
                   }}
-                  className="p-1 rounded bg-[#133347] hover:bg-[#35c3c8] hover:text-black text-[#35c3c8] transition-colors"
+                  className="p-1 rounded bg-[#1a2a63] hover:bg-[#6fb3f3] hover:text-black text-[#6fb3f3] transition-colors"
                   title="Volar a la base en 3D"
                 >
                   <Navigation className="w-3 h-3" />
@@ -185,9 +185,9 @@ export default function InachShetlandInset({
 
       {/* Selected Station Quick Detail Footer */}
       {selectedStation && (
-        <div className="p-3 bg-[#0a1e2c] border-t border-[#1f3947] text-xs space-y-1">
+        <div className="p-3 bg-[#0c1743] border-t border-[#1f306b] text-xs space-y-1">
           <div className="flex items-center justify-between">
-            <span className="font-bold text-[#35c3c8] text-[11px]">
+            <span className="font-bold text-[#6fb3f3] text-[11px]">
               #{selectedStation.index} · {selectedStation.officialName}
             </span>
             <span className="text-[10px] text-slate-400 font-mono">
@@ -204,7 +204,7 @@ export default function InachShetlandInset({
             </span>
             <button
               onClick={() => onFlyToStation(selectedStation.coordinates, 14)}
-              className="text-[#35c3c8] hover:underline flex items-center gap-0.5"
+              className="text-[#6fb3f3] hover:underline flex items-center gap-0.5"
             >
               Zoom Alta Resolución 4K <ExternalLink className="w-2.5 h-2.5" />
             </button>

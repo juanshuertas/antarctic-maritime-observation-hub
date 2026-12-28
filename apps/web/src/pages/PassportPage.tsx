@@ -5,11 +5,14 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as Pointer } fr
 import { Link } from 'react-router-dom';
 import QRCode from 'qrcode';
 import './passport.css';
+import './plain.css';
+import { earn } from '../lib/achievements';
+import Ultra from '../components/PassportUltra';
 import { Back, CardBack, CardFront, Cover, DataPage, Inside, Rules, StampPage, type Face } from '../components/PassportArt';
 import WorldProof from '../components/WorldProof';
 import { formatTime } from '../lib/living/catalog';
 import { readRecords, writeRecords } from '../lib/field-records';
-import { newId, nfcWay, nfcWrite, seal, verifyUrl } from '../lib/credential';
+import { newId, nfcWay, nfcWrite, seal, verifyUrl, type Shown } from '../lib/credential';
 import { NOTICE, deviceKey, fingerprint, sign, stampsFrom, validOrcid, verify, type Holder, type Passport, type Station } from '../lib/passport';
 
 const HOLDER = 'olea:passport-holder:v1', CARD = 'olea:passport-card:v1', EMPTY: Holder = { name: '', orcid: '', campaign: '' };
@@ -23,12 +26,16 @@ const flat = (e: Pointer<HTMLElement>) => { e.currentTarget.style.setProperty('-
 
 export default function PassportPage() {
   const [holder, setHolder] = useState(() => load(HOLDER, EMPTY)), [card, setCard] = useState<Card>(() => load(CARD, { id: '', date: '', photo: '' })), [records, setRecords] = useState(readRecords), [stations, setStations] = useState<Station[]>([]);
-  const [mark, setMark] = useState(''), [qr, setQr] = useState(''), [link, setLink] = useState(''), [page, setPage] = useState(0), [turned, setTurned] = useState(false), [message, setMessage] = useState(''), [tag, setTag] = useState(''), [checked, setChecked] = useState<Awaited<ReturnType<typeof verify>> | null>(null), [erase, setErase] = useState(false);
+  const [mark, setMark] = useState(''), [qr, setQr] = useState(''), [link, setLink] = useState(''), [page, setPage] = useState(0), [turned, setTurned] = useState(false), [message, setMessage] = useState(''), [tag, setTag] = useState(''), [checked, setChecked] = useState<Awaited<ReturnType<typeof verify>> | null>(null), [erase, setErase] = useState(false), [uv, setUv] = useState(false), book = useRef<HTMLDivElement>(null);
+  const [show, setShow] = useState<Record<string, boolean>>({ nombre: true }), [pass, setPass] = useState<{ qr: string; until: number } | null>(null), [left, setLeft] = useState(0);
+  // La lámpara hace un primer barrido sola; después sigue el dedo o el puntero.
+  useEffect(() => { if (!uv || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; let id = 0, touched = false; const el = book.current!, start = performance.now(), stopIt = () => { touched = true; }; el.addEventListener('pointermove', stopIt, { once: true }); const run = (now: number) => { const k = (now - start) / 4200; if (touched || k > 1) return; el.style.setProperty('--x', (Math.sin(k * 6.283) * .38).toFixed(3)); el.style.setProperty('--y', (-.34 + k * .68).toFixed(3)); id = requestAnimationFrame(run); }; id = requestAnimationFrame(run); return () => { cancelAnimationFrame(id); el.removeEventListener('pointermove', stopIt); }; }, [uv, page]);
+  useEffect(() => { if (!pass) return; const tick = () => { const s = Math.max(0, Math.round(pass.until - Date.now() / 1000)); setLeft(s); if (!s) setPass(null); }; tick(); const id = setInterval(tick, 1000); return () => clearInterval(id); }, [pass]);
   const narrow = window.matchMedia('(max-width:767px)').matches, stop = useRef<AbortController | null>(null);
   const issue = async (fresh: boolean) => {
     try {
       const keys = await deviceKey(), next = fresh || !card.id ? { ...card, id: newId(), date: today() } : card; if (next !== card) { setCard(next); localStorage.setItem(CARD, JSON.stringify(next)); }
-      setMark(await fingerprint(await crypto.subtle.exportKey('jwk', keys.publicKey))); const url = verifyUrl(await seal({ kind: 'tarjeta', id: next.id, date: next.date }, keys)); setLink(url); setQr(await QRCode.toDataURL(url, { errorCorrectionLevel: 'L', margin: 1, width: 680, color: { dark: '#0e2233', light: '#ffffff' } }));
+      setMark(await fingerprint(await crypto.subtle.exportKey('jwk', keys.publicKey))); const url = verifyUrl(await seal({ kind: 'tarjeta', id: next.id, date: next.date }, keys)); setLink(url); setQr(await QRCode.toDataURL(url, { errorCorrectionLevel: 'L', margin: 1, width: 680, color: { dark: '#0f1b4a', light: '#ffffff' } }));
     } catch { setMessage('Este navegador no permite crear la credencial. Prueba con Chrome, Edge o Safari actualizados.'); }
   };
   useEffect(() => {
@@ -39,7 +46,7 @@ export default function PassportPage() {
   const stamps = useMemo(() => stampsFrom(records, stations), [records, stations]);
   const orcid = holder.orcid.trim(), badOrcid = orcid !== '' && !validOrcid(orcid);
   const face: Face = { holder: { ...holder, orcid: badOrcid ? '' : orcid }, photo: card.photo, id: card.id || '·····-·····', date: card.date, mark, qr, stamps, records: records.length };
-  const put = (patch: Partial<Holder>) => { const next = { ...holder, ...patch }; setHolder(next); try { localStorage.setItem(HOLDER, JSON.stringify(next)); } catch { setMessage('Este navegador no deja guardar datos.'); } };
+  const put = (patch: Partial<Holder>) => { const next = { ...holder, ...patch }; if (next.name.trim().length > 2) earn('pasaporte'); setHolder(next); try { localStorage.setItem(HOLDER, JSON.stringify(next)); } catch { setMessage('Este navegador no deja guardar datos.'); } };
   const photo = async (file?: File) => {
     if (!file) return; try { const i = await createImageBitmap(file), c = document.createElement('canvas'); c.width = 450; c.height = 582; const k = Math.max(450 / i.width, 582 / i.height); c.getContext('2d')!.drawImage(i, (450 - i.width * k) / 2, (582 - i.height * k) / 2, i.width * k, i.height * k); const next = { ...card, photo: c.toDataURL('image/jpeg', .85) }; setCard(next); localStorage.setItem(CARD, JSON.stringify(next)); setPage(narrow ? 2 : 1); } catch { setMessage('No se pudo abrir esa foto.'); }
   };
@@ -55,14 +62,20 @@ export default function PassportPage() {
   };
   const write = async () => { stop.current = new AbortController(); setTag('Acerca la tarjeta a la parte de atrás del teléfono…'); try { await nfcWrite(link, stop.current.signal); setTag('Tarjeta grabada. Acerca cualquier teléfono con NFC y se abrirá la verificación.'); } catch (e) { setTag(`No se grabó: ${e instanceof Error ? e.message : 'inténtalo otra vez'}.`); } };
   const check = async (file?: File) => { if (!file) return; try { setChecked(await verify(JSON.parse(await file.text()))); } catch { setChecked({ ok: false }); } };
+  const facts: [keyof Shown, string, string][] = [['nombre', 'Mi nombre', holder.name.trim()], ['orcid', 'Mi ORCID', badOrcid ? '' : orcid], ['viaje', 'Mi campaña', holder.campaign.trim()], ['registros', 'Cuántos registros hice', String(records.length)], ['sellos', 'Cuántos sellos tengo', String(stamps.length)], ['sur60', 'Si registré algo al sur de 60° S', records.some(r => r.location_source === 'browser' && r.latitude !== null && r.latitude < -60) ? 'Sí, con el GPS de este aparato' : 'No']];
+  const present = async () => { try { const shown: Shown = {}; for (const [k, , v] of facts) if (show[k] && v) shown[k] = v; const until = Math.round(Date.now() / 1000) + 300, url = verifyUrl(await seal({ kind: 'muestra', id: card.id, date: today(), until, shown }, await deviceKey())); setPass({ until, qr: await QRCode.toDataURL(url, { errorCorrectionLevel: 'L', margin: 1, width: 900, color: { dark: '#000078', light: '#ffffff' } }) }); } catch { setMessage('Este navegador no permite firmar.'); } };
   const print = (what: string) => { document.body.dataset.print = what; window.print(); delete document.body.dataset.print; };
-  return <div className="pass"><nav><Link to="/observatory">Volver al mapa</Link><Link to="/verificar">Verificar una tarjeta</Link></nav>
-    <p className="pass-notice" role="note">{NOTICE}</p>
+  return <div className="pass" data-uv={uv || undefined}><nav><Link to="/observatory">Volver al mapa</Link><Link to="/logros">Mis logros</Link><Link to="/verificar">Verificar</Link></nav>
+    <header><h1>Tu pasaporte de campo</h1><p>Guarda lo que registras y dónde estabas. {NOTICE}</p></header>
     <section className="pass-hero" aria-label="Libreta">
-      <div className={`book ${narrow ? 'one' : ''}`} data-open={open === 0 ? 'no' : open === sides.length / 2 ? 'fin' : 'si'} data-side={narrow && page % 2 ? 'left' : 'right'} onPointerMove={tilt} onPointerLeave={flat} tabIndex={0} role="group" aria-roledescription="libreta" aria-label="Pasaporte. Usa las flechas para pasar las hojas."
+      <div ref={book} className={`book ${narrow ? 'one' : ''}`} data-open={open === 0 ? 'no' : open === sides.length / 2 ? 'fin' : 'si'} data-side={narrow && page % 2 ? 'left' : 'right'} onPointerMove={tilt} onPointerLeave={flat} tabIndex={0} role="group" aria-roledescription="libreta" aria-label="Pasaporte. Usa las flechas para pasar las hojas."
         onKeyDown={e => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); }} onClick={e => { const r = e.currentTarget.getBoundingClientRect(); go(e.clientX - r.left > r.width / 2 || page === 0 ? 1 : -1); }}>
-        {Array.from({ length: sides.length / 2 }, (_, i) => <div key={i} className="leaf" data-turned={i < open || undefined} style={{ zIndex: i < open ? i + 1 : 20 - i }} aria-hidden={i !== open && i !== open - 1}><div className="face front">{sides[i * 2]}</div><div className="face back">{sides[i * 2 + 1]}</div></div>)}</div>
-      <div className="book-nav"><button type="button" onClick={() => go(-1)} disabled={page === 0}>Página anterior</button><button type="button" onClick={() => go(1)} disabled={page === last}>{page === 0 ? 'Abrir' : 'Página siguiente'}</button></div></section>
+        {Array.from({ length: sides.length / 2 }, (_, i) => <div key={i} className="leaf" data-turned={i < open || undefined} style={{ zIndex: i < open ? i + 1 : 20 - i }} aria-hidden={i !== open && i !== open - 1}><div className="face front">{sides[i * 2]}{uv && <Ultra page={i * 2} f={face} />}</div><div className="face back">{sides[i * 2 + 1]}{uv && <Ultra page={i * 2 + 1} f={face} />}</div></div>)}</div>
+      <div className="book-nav"><button type="button" onClick={() => go(-1)} disabled={page === 0}>Página anterior</button><button type="button" onClick={() => go(1)} disabled={page === last}>{page === 0 ? 'Abrir' : 'Página siguiente'}</button><button type="button" role="switch" aria-checked={uv} className="lamp" onClick={() => { setUv(!uv); if (!uv) earn('uv'); }}>Luz ultravioleta</button></div></section>
+    <section className="present"><div><h2>Muestra solo lo que quieras</h2><p>Elige los datos y enséñale el código a quien te los pida. Dura cinco minutos. Lo demás no sale de aquí.</p>
+      <ul>{facts.map(([k, label, v]) => <li key={k}><label><input type="checkbox" role="switch" checked={!!show[k] && !!v} disabled={!v} onChange={e => { setShow({ ...show, [k]: e.target.checked }); setPass(null); }} /><span>{label}<small>{v || 'Sin llenar'}</small></span></label></li>)}</ul>
+      <button type="button" className="pass-main" onClick={() => void present()}>Mostrar</button></div>
+      <div className="present-code" data-on={!!pass || undefined}>{pass ? <><img src={pass.qr} alt="Código con los datos que elegiste" /><p role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</p></> : <p>Aquí aparece el código.</p>}</div></section>
     <section className="pass-two"><div><h2>Tus datos</h2>
       <label>Nombre o seudónimo<input value={holder.name} maxLength={60} autoComplete="name" onChange={e => put({ name: e.target.value })} /></label>
       <label>ORCID (opcional)<input value={holder.orcid} maxLength={19} placeholder="0000-0000-0000-0000" aria-invalid={badOrcid} onChange={e => put({ orcid: e.target.value.toUpperCase() })} /></label>

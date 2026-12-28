@@ -4,13 +4,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './plain.css';
+import { earn } from '../lib/achievements';
 
 interface Trip { id: string; name: string; season: string; ship?: string | null; projects?: number | null; researchers?: number | null; institutions?: number | null; window_note: string; places: { name: string }[]; sources: string[]; stations: unknown[]; casts?: number }
 const BASE = import.meta.env.BASE_URL, KEY = 'olea:plan:v1';
 const STEPS: [string, string][] = [['pregunta', 'Pregunta científica y método escritos'], ['agenda', 'Vínculo con la Agenda Científica Antártica de Colombia'], ['aval', 'Aval de tu institución'], ['pac', 'Contacto con el Programa Antártico Colombiano'], ['ambiental', 'Evaluación ambiental y permisos para zonas protegidas'], ['medico', 'Aptitud médica'], ['curso', 'Entrenamiento antártico'], ['equipos', 'Equipos probados en frío y con repuestos'], ['bioseguridad', 'Plan para no llevar semillas ni especies'], ['datos', 'Plan de datos: dónde y cuándo se publican']];
 export default function ExpeditionsPage() {
   const [trips, setTrips] = useState<Trip[] | null>(null), [note, setNote] = useState(''), [plan, setPlan] = useState<Record<string, boolean | string>>(() => { try { return JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch { return {}; } });
-  useEffect(() => { document.title = 'OLEA · Expediciones de Colombia'; fetch(`${BASE}studio/data/expeditions.json`).then(r => r.json()).then(d => setTrips(d.expeditions)).catch(() => setNote('No se pudieron cargar las expediciones.')); }, []);
+  useEffect(() => { earn('doce'); document.title = 'OLEA · Expediciones de Colombia'; fetch(`${BASE}studio/data/expeditions.json`).then(r => r.json()).then(d => setTrips(d.expeditions)).catch(() => setNote('No se pudieron cargar las expediciones.')); }, []);
   const put = (k: string, v: boolean | string) => { const next = { ...plan, [k]: v }; setPlan(next); try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* sin guardar */ } };
   const done = STEPS.filter(([k]) => plan[k] === true).length;
   return <div className="plain"><nav><Link to="/observatory">Volver al mapa</Link><Link to="/observatory?ver=obras">Obras 4D</Link><Link to="/opportunities">Oportunidades</Link></nav>

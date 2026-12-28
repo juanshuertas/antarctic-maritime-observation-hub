@@ -51,19 +51,19 @@ export default function QrJoinPanel({
       QRCode.toCanvas(canvasRef.current, url, {
         width: 148,
         margin: 1,
-        color: { dark: '#0a0f1d', light: '#FFFFFF' }
+        color: { dark: '#040b2f', light: '#ffffff' }
       });
     }
   }, [url]);
 
   const content = (
     <div
-      className="relative rounded-[var(--radius-md)] border p-4 flex gap-4 items-center shadow-2xl bg-[#091b24] border-[#213f4f]"
+      className="relative rounded-[var(--radius-md)] border p-4 flex gap-4 items-center shadow-2xl bg-[#09133d] border-[#243671]"
     >
       {onClose && (
         <button
           onClick={onClose}
-          className="absolute top-2 right-2 p-1 text-[#8aa5af] hover:text-white rounded hover:bg-[#122b38]"
+          className="absolute top-2 right-2 p-1 text-[#96a0b6] hover:text-white rounded hover:bg-[#142256]"
         >
           <X className="w-4 h-4" />
         </button>
@@ -81,7 +81,7 @@ export default function QrJoinPanel({
         )}
       </div>
 
-      <div className="flex flex-col gap-1.5 text-sm text-[#edf5f5]">
+      <div className="flex flex-col gap-1.5 text-sm text-[#f1f3f9]">
         <div className="font-semibold flex items-center gap-2">
           <span>Sumar reportes desde el celular</span>
           <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full border bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
@@ -89,7 +89,7 @@ export default function QrJoinPanel({
           </span>
         </div>
 
-        <p className="text-xs text-[#8aa5af]">
+        <p className="text-xs text-[#96a0b6]">
           Escanea para abrir el modo de campo en la misma red local. Puedes reportar fauna, hielo o incidentes sin instalar nada.
         </p>
 
@@ -100,12 +100,12 @@ export default function QrJoinPanel({
           </div>
         )}
 
-        <label className="text-[11px] flex items-center gap-2 mt-1 font-mono text-[#8aa5af]">
+        <label className="text-[11px] flex items-center gap-2 mt-1 font-mono text-[#96a0b6]">
           IP del edge node:
           <input
             value={host === 'localhost' || host === '127.0.0.1' ? targetHost : host}
             onChange={(e) => setHost(e.target.value)}
-            className="rounded border px-2 py-0.5 w-36 font-mono text-xs focus:outline-none focus:border-cyan-400 bg-[#050e14] border-[#213f4f] text-[#00e5ff]"
+            className="rounded border px-2 py-0.5 w-36 font-mono text-xs focus:outline-none focus:border-cyan-400 bg-[#03082a] border-[#243671] text-[#a3d1fe]"
             placeholder="192.168.x.x"
           />
         </label>
@@ -115,7 +115,7 @@ export default function QrJoinPanel({
             href={url}
             target="_blank"
             rel="noreferrer"
-            className="text-[11px] break-all hover:underline font-mono text-[#00e5ff]"
+            className="text-[11px] break-all hover:underline font-mono text-[#a3d1fe]"
           >
             {url}
           </a>

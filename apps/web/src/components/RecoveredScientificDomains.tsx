@@ -59,20 +59,20 @@ export default function RecoveredScientificDomains({
           <div
             key={domain.id}
             data-amoh-restored-domain={domain.id}
-            className="rounded-xl border border-[#1a3344] bg-[#081722]/90 overflow-hidden shadow-lg"
+            className="rounded-xl border border-[#1a2a63] bg-[#071038]/90 overflow-hidden shadow-lg"
           >
             <div
               onClick={() => setOpen((p) => ({ ...p, [domain.id]: !p[domain.id] }))}
-              className="px-3.5 py-2.5 bg-[#0a1e2d] hover:bg-[#0e273a] cursor-pointer flex items-center justify-between border-b border-[#162d3c]"
+              className="px-3.5 py-2.5 bg-[#0c1743] hover:bg-[#121f51] cursor-pointer flex items-center justify-between border-b border-[#16255a]"
             >
               <div className="flex items-center gap-2 min-w-0">
-                <span className="text-[#8faab5] text-xs">{open[domain.id] ? '⌄' : '›'}</span>
+                <span className="text-[#9ba5bc] text-xs">{open[domain.id] ? '⌄' : '›'}</span>
                 <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: domain.color }} />
                 <span className="text-xs font-bold tracking-wide text-white truncate">{domain.label}</span>
               </div>
 
               <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-                <span className="text-[9px] font-mono text-[#8faab5]">
+                <span className="text-[9px] font-mono text-[#9ba5bc]">
                   {activeLeaves.length}/{leaves.length}
                 </span>
                 <button
@@ -87,10 +87,10 @@ export default function RecoveredScientificDomains({
                   }}
                   className={`w-6 h-6 rounded flex items-center justify-center text-[10px] border ${
                     allOn
-                      ? 'bg-[#00e5ff] border-[#00e5ff] text-black'
+                      ? 'bg-[#a3d1fe] border-[#a3d1fe] text-black'
                       : partial
-                      ? 'bg-[#00e5ff]/25 border-[#00e5ff]/50 text-[#00e5ff]'
-                      : 'border-[#2d495b] text-[#6f8994]'
+                      ? 'bg-[#a3d1fe]/25 border-[#a3d1fe]/50 text-[#a3d1fe]'
+                      : 'border-[#2d417d] text-[#7b849a]'
                   }`}
                 >
                   {allOn ? '✓' : partial ? '—' : ''}
@@ -99,10 +99,10 @@ export default function RecoveredScientificDomains({
             </div>
 
             {open[domain.id] && (
-              <div className="p-2.5 space-y-3 bg-[#06121a]">
+              <div className="p-2.5 space-y-3 bg-[#050b30]">
                 {domain.subdomains.map((sub) => (
-                  <div key={sub.id} className="space-y-1.5 pl-2 border-l-2 border-[#193547]">
-                    <div className="text-[10px] font-semibold text-[#8faab5] uppercase tracking-wider px-1">
+                  <div key={sub.id} className="space-y-1.5 pl-2 border-l-2 border-[#1b2c66]">
+                    <div className="text-[10px] font-semibold text-[#9ba5bc] uppercase tracking-wider px-1">
                       {sub.label}
                     </div>
 
@@ -117,8 +117,8 @@ export default function RecoveredScientificDomains({
                             key={leaf.id}
                             className={`p-2 rounded-lg border ${
                               active
-                                ? 'bg-[#0a202e] border-[#00e5ff]/30'
-                                : 'bg-[#06141f] border-[#142938]'
+                                ? 'bg-[#0d1846] border-[#a3d1fe]/30'
+                                : 'bg-[#060d33] border-[#132154]'
                             }`}
                           >
                             <div className="flex items-center justify-between gap-2">
@@ -126,7 +126,7 @@ export default function RecoveredScientificDomains({
                                 <img src={icon} alt="" className="w-5 h-5 shrink-0" />
                                 <div className="min-w-0">
                                   <div className="text-[10px] font-semibold text-white truncate">{leaf.label}</div>
-                                  <div className="text-[7px] font-mono text-[#6f8994] truncate">
+                                  <div className="text-[7px] font-mono text-[#7b849a] truncate">
                                     {leaf.provider} · {leaf.recordCount} {leaf.unit || 'registros'}
                                   </div>
                                 </div>
@@ -137,7 +137,7 @@ export default function RecoveredScientificDomains({
                                   type="button"
                                   title="SOLO"
                                   onClick={() => onSoloLayer?.(leaf.id)}
-                                  className="px-1.5 py-1 rounded border border-[#223d4e] text-[6px] font-mono text-[#8faab5]"
+                                  className="px-1.5 py-1 rounded border border-[#22346f] text-[6px] font-mono text-[#9ba5bc]"
                                 >
                                   SOLO
                                 </button>
@@ -147,8 +147,8 @@ export default function RecoveredScientificDomains({
                                   onClick={() => onToggleLayer(leaf.id)}
                                   className={`w-6 h-6 rounded border text-[10px] ${
                                     active
-                                      ? 'bg-[#00e5ff]/20 border-[#00e5ff] text-[#00e5ff]'
-                                      : 'border-[#223d4e] text-[#526f80]'
+                                      ? 'bg-[#a3d1fe]/20 border-[#a3d1fe] text-[#a3d1fe]'
+                                      : 'border-[#22346f] text-[#626a7f]'
                                   }`}
                                 >
                                   ◉
@@ -157,8 +157,8 @@ export default function RecoveredScientificDomains({
                             </div>
 
                             {active && (
-                              <div className="mt-2 pt-1.5 border-t border-[#132938] flex items-center gap-2">
-                                <span className="text-[7px] font-mono text-[#8faab5]">{Math.round(opacity * 100)}%</span>
+                              <div className="mt-2 pt-1.5 border-t border-[#132154] flex items-center gap-2">
+                                <span className="text-[7px] font-mono text-[#9ba5bc]">{Math.round(opacity * 100)}%</span>
                                 <input
                                   type="range"
                                   min="0.1"
@@ -166,7 +166,7 @@ export default function RecoveredScientificDomains({
                                   step="0.05"
                                   value={opacity}
                                   onChange={(e) => onSetOpacity?.(leaf.id, parseFloat(e.target.value))}
-                                  className="flex-1 h-1 accent-[#00e5ff]"
+                                  className="flex-1 h-1 accent-[#a3d1fe]"
                                 />
                               </div>
                             )}
@@ -178,18 +178,18 @@ export default function RecoveredScientificDomains({
                 ))}
 
                 {extras.length > 0 && (
-                  <div className="rounded-lg border border-[#203645] bg-[#071821] p-2 space-y-1">
+                  <div className="rounded-lg border border-[#1d2d68] bg-[#071139] p-2 space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-[8px] font-bold text-[#9fc1ce]">CAPAS / PRODUCTOS ADICIONALES DETECTADOS</span>
-                      <span className="text-[7px] font-mono text-[#607b86]">{extras.length}</span>
+                      <span className="text-[8px] font-bold text-[#b4bac9]">CAPAS / PRODUCTOS ADICIONALES DETECTADOS</span>
+                      <span className="text-[7px] font-mono text-[#6d768b]">{extras.length}</span>
                     </div>
                     {extras.map((x) => {
                       const active = activeLayerIds.includes(x.id);
                       return (
                         <div key={x.id} className="flex items-center justify-between gap-2 py-1 border-t border-white/[0.04]">
                           <div className="min-w-0">
-                            <div className="text-[8px] text-[#c6d5da] truncate">{x.label}</div>
-                            <div className="text-[6px] font-mono text-[#5f7882] truncate">{x.id} · {x.status}</div>
+                            <div className="text-[8px] text-[#cdd2de] truncate">{x.label}</div>
+                            <div className="text-[6px] font-mono text-[#6b7389] truncate">{x.id} · {x.status}</div>
                           </div>
                           {x.toggleable ? (
                             <button
@@ -198,7 +198,7 @@ export default function RecoveredScientificDomains({
                               className={`shrink-0 px-1.5 py-0.5 rounded border text-[6px] font-mono ${
                                 active
                                   ? 'border-cyan-300/40 text-cyan-200 bg-cyan-400/10'
-                                  : 'border-white/10 text-[#78909b]'
+                                  : 'border-white/10 text-[#828ba2]'
                               }`}
                             >
                               {active ? 'ON' : 'OFF'}
@@ -214,22 +214,22 @@ export default function RecoveredScientificDomains({
                   </div>
                 )}
 
-                <div className="rounded-lg border border-[#203645] bg-[#071821]">
+                <div className="rounded-lg border border-[#1d2d68] bg-[#071139]">
                   <button
                     type="button"
                     onClick={() => setLocalOpen((p) => ({ ...p, [domain.id]: !p[domain.id] }))}
                     className="w-full px-2 py-1.5 flex items-center justify-between text-left"
                   >
-                    <span className="text-[8px] font-bold text-[#9fc1ce]">DATOS LOCALES RELACIONADOS</span>
-                    <span className="text-[7px] font-mono text-[#607b86]">{localFiles.length} archivos {localOpen[domain.id] ? '⌃' : '⌄'}</span>
+                    <span className="text-[8px] font-bold text-[#b4bac9]">DATOS LOCALES RELACIONADOS</span>
+                    <span className="text-[7px] font-mono text-[#6d768b]">{localFiles.length} archivos {localOpen[domain.id] ? '⌃' : '⌄'}</span>
                   </button>
 
                   {localOpen[domain.id] && (
                     <div className="px-2 pb-2 max-h-52 overflow-y-auto space-y-1">
                       {localFiles.map((f) => (
                         <div key={f.path} className="flex items-center justify-between gap-2 border-t border-white/[0.04] pt-1">
-                          <span className="text-[6px] font-mono text-[#607b86] truncate" title={f.path}>{f.path}</span>
-                          <span className="text-[6px] font-mono text-[#78909b] shrink-0">
+                          <span className="text-[6px] font-mono text-[#6d768b] truncate" title={f.path}>{f.path}</span>
+                          <span className="text-[6px] font-mono text-[#828ba2] shrink-0">
                             {(f.sizeBytes / 1024 / 1024).toFixed(2)} MB
                           </span>
                         </div>

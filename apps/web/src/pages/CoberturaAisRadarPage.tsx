@@ -71,9 +71,9 @@ type Analisis = {
 };
 
 const ESTADOS: Array<{ codigo: Estado; texto: string; color: string }> = [
-  { codigo: 0, texto: 'Tráfico observado', color: '#f97316' },
-  { codigo: 1, texto: 'Sin tráfico observado, con cobertura', color: '#38bdf8' },
-  { codigo: 2, texto: 'Sin observación', color: '#475569' },
+  { codigo: 0, texto: 'Tráfico observado', color: '#e98200' },
+  { codigo: 1, texto: 'Sin tráfico observado, con cobertura', color: '#64b5ff' },
+  { codigo: 2, texto: 'Sin observación', color: '#4c5468' },
 ];
 
 const CATEGORIAS: Record<string, string> = {
@@ -89,8 +89,8 @@ const ESTILO: StyleSpecification = {
   version: 8,
   sources: { tierra: { type: 'geojson', data: tierra as unknown as GeoJSON.FeatureCollection } },
   layers: [
-    { id: 'fondo', type: 'background', paint: { 'background-color': '#020617' } },
-    { id: 'tierra', type: 'fill', source: 'tierra', paint: { 'fill-color': '#1e293b', 'fill-outline-color': '#334155' } },
+    { id: 'fondo', type: 'background', paint: { 'background-color': '#010320' } },
+    { id: 'tierra', type: 'fill', source: 'tierra', paint: { 'fill-color': '#152357', 'fill-outline-color': '#293b77' } },
   ],
 };
 
@@ -153,7 +153,7 @@ export default function CoberturaAisRadarPage() {
         paint: {
           'fill-color': ['match', ['get', 'estado'], 0, ESTADOS[0].color, 1, ESTADOS[1].color, ESTADOS[2].color],
           'fill-opacity': ['match', ['get', 'estado'], 2, 0.35, 0.75],
-          'fill-outline-color': '#0f172a',
+          'fill-outline-color': '#09133c',
         },
       });
       m.addLayer({
@@ -162,9 +162,9 @@ export default function CoberturaAisRadarPage() {
         source: 'celdas',
         filter: ['!', ['has', 'estado']],
         paint: {
-          'fill-color': ['interpolate', ['linear'], ['get', 'fraccion_semanas_con_radar'], 0, '#1e1b4b', 0.5, '#6366f1', 1, '#e0e7ff'],
+          'fill-color': ['interpolate', ['linear'], ['get', 'fraccion_semanas_con_radar'], 0, '#002543', 0.5, '#0280d3', 1, '#e1e8f7'],
           'fill-opacity': 0.75,
-          'fill-outline-color': '#0f172a',
+          'fill-outline-color': '#09133c',
         },
       });
       m.on('click', e => {
@@ -299,7 +299,7 @@ export default function CoberturaAisRadarPage() {
             {verano && !verano.comparacion_visible ? (
               <>
                 <p className="font-medium text-white">Fracción de semanas con radar</p>
-                <div className="mt-2 h-3 rounded" style={{ background: 'linear-gradient(90deg,#1e1b4b,#6366f1,#e0e7ff)' }} />
+                <div className="mt-2 h-3 rounded" style={{ background: 'linear-gradient(90deg,#002543,#0280d3,#e1e8f7)' }} />
                 <div className="flex justify-between text-xs text-slate-400"><span>0 %</span><span>100 %</span></div>
               </>
             ) : (

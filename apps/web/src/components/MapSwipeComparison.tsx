@@ -97,10 +97,10 @@ export default function MapSwipeComparison({
     >
       {/* Top Floating Control Bar */}
       <div className="absolute top-20 left-1/2 -translate-x-1/2 pointer-events-auto z-[200] max-w-xl w-full px-4">
-        <div className="bg-[#07131df2] border border-[#35c3c8]/40 rounded-2xl shadow-2xl p-3 backdrop-blur-xl text-slate-100 space-y-2">
+        <div className="bg-[#050d32f2] border border-[#6fb3f3]/40 rounded-2xl shadow-2xl p-3 backdrop-blur-xl text-slate-100 space-y-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-[#35c3c8]/20 text-[#35c3c8] border border-[#35c3c8]/40">
+              <div className="p-1.5 rounded-lg bg-[#6fb3f3]/20 text-[#6fb3f3] border border-[#6fb3f3]/40">
                 <Split className="w-4 h-4" />
               </div>
               <div>
@@ -130,8 +130,8 @@ export default function MapSwipeComparison({
                 onClick={() => setMode(m)}
                 className={`flex-1 py-1 px-2 rounded-lg text-[10px] font-mono transition-colors text-center truncate ${
                   mode === m
-                    ? 'bg-[#35c3c8] text-black font-bold'
-                    : 'bg-[#0f283a] text-slate-300 hover:bg-[#153a52] border border-[#1f3947]'
+                    ? 'bg-[#6fb3f3] text-black font-bold'
+                    : 'bg-[#132052] text-slate-300 hover:bg-[#20316c] border border-[#1f306b]'
                 }`}
               >
                 {m === 'OPTICAL_VS_VELOCITY'
@@ -165,10 +165,10 @@ export default function MapSwipeComparison({
         onPointerDown={handlePointerDown}
       >
         {/* Glow Line */}
-        <div className="w-[3px] h-full bg-gradient-to-b from-[#35c3c8] via-white to-[#35c3c8] shadow-[0_0_12px_#35c3c8]" />
+        <div className="w-[3px] h-full bg-gradient-to-b from-[#6fb3f3] via-white to-[#6fb3f3] shadow-[0_0_12px_#6fb3f3]" />
 
         {/* Draggable Knob */}
-        <div className="absolute w-10 h-10 rounded-full bg-[#07131d] border-2 border-[#35c3c8] shadow-2xl flex items-center justify-center text-[#35c3c8] hover:scale-110 active:scale-95 transition-transform">
+        <div className="absolute w-10 h-10 rounded-full bg-[#050d32] border-2 border-[#6fb3f3] shadow-2xl flex items-center justify-center text-[#6fb3f3] hover:scale-110 active:scale-95 transition-transform">
           <Split className="w-5 h-5" />
         </div>
       </div>

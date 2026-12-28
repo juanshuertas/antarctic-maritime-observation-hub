@@ -28,28 +28,28 @@ export default function ExpeditionDocuments(): ReactNode {
     switch (status) {
       case 'VERIFIED':
         return (
-          <span className="px-2.5 py-1 rounded-lg bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/30 text-xs font-bold flex items-center gap-1.5">
+          <span className="px-2.5 py-1 rounded-lg bg-[#76b049]/15 text-[#76b049] border border-[#76b049]/30 text-xs font-bold flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5" />
             <span>Verificado</span>
           </span>
         );
       case 'PENDING':
         return (
-          <span className="px-2.5 py-1 rounded-lg bg-[#f59e0b]/15 text-[#f59e0b] border border-[#f59e0b]/30 text-xs font-bold flex items-center gap-1.5">
+          <span className="px-2.5 py-1 rounded-lg bg-[#fe972f]/15 text-[#fe972f] border border-[#fe972f]/30 text-xs font-bold flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5" />
             <span>Pendiente</span>
           </span>
         );
       case 'REQUIRES_RENEWAL':
         return (
-          <span className="px-2.5 py-1 rounded-lg bg-[#f97316]/15 text-[#f97316] border border-[#f97316]/30 text-xs font-bold flex items-center gap-1.5">
+          <span className="px-2.5 py-1 rounded-lg bg-[#e98200]/15 text-[#e98200] border border-[#e98200]/30 text-xs font-bold flex items-center gap-1.5">
             <AlertCircle className="w-3.5 h-3.5" />
             <span>Requiere Renovación</span>
           </span>
         );
       case 'EXPIRED':
         return (
-          <span className="px-2.5 py-1 rounded-lg bg-[#ef4444]/15 text-[#ef4444] border border-[#ef4444]/30 text-xs font-bold flex items-center gap-1.5">
+          <span className="px-2.5 py-1 rounded-lg bg-[#ee415e]/15 text-[#ee415e] border border-[#ee415e]/30 text-xs font-bold flex items-center gap-1.5">
             <AlertCircle className="w-3.5 h-3.5" />
             <span>Vencido</span>
           </span>
@@ -60,21 +60,21 @@ export default function ExpeditionDocuments(): ReactNode {
   return (
     <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl bg-[#091b29] border border-[#1b3543]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl bg-[#0a143f] border border-[#1b2c66]">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
-            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#ef4444]/15 text-[#ef4444] border border-[#ef4444]/30 flex items-center gap-1">
+            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#ee415e]/15 text-[#ee415e] border border-[#ee415e]/30 flex items-center gap-1">
               <Lock className="w-3 h-3" />
               <span>CLASSIFIED AS PRIVATE</span>
             </span>
-            <span className="text-[#8faab5] text-xs">
+            <span className="text-[#9ba5bc] text-xs">
               Expedición: {expedition.title}
             </span>
           </div>
           <h2 className="text-xl font-bold text-white font-sans">
             Repositorio y Auditoría Documental de Expedición
           </h2>
-          <p className="text-xs text-[#8faab5] max-w-3xl mt-1">
+          <p className="text-xs text-[#9ba5bc] max-w-3xl mt-1">
             Gestión criptográfica y administrativa de documentos de viaje, permisos institucionales y seguros.
             Los escaneos originales nunca se exponen al público ni en capas del visor Live Lens.
           </p>
@@ -82,9 +82,9 @@ export default function ExpeditionDocuments(): ReactNode {
 
         <Link
           to={`/expeditions/${expeditionId}/readiness`}
-          className="px-3.5 py-2 rounded-xl bg-[#0d2334] border border-[#1e3b50] hover:border-[#00e5ff]/50 text-xs text-[#d8e7ee] flex items-center gap-2 self-start md:self-auto transition-colors"
+          className="px-3.5 py-2 rounded-xl bg-[#0f1c4b] border border-[#21326d] hover:border-[#a3d1fe]/50 text-xs text-[#dfe4f1] flex items-center gap-2 self-start md:self-auto transition-colors"
         >
-          <ArrowLeft className="w-3.5 h-3.5 text-[#00e5ff]" />
+          <ArrowLeft className="w-3.5 h-3.5 text-[#a3d1fe]" />
           <span>Volver a Matriz de Preparación</span>
         </Link>
       </div>
@@ -92,30 +92,30 @@ export default function ExpeditionDocuments(): ReactNode {
       {/* Two Core Passports Comparison Card */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Legal Travel Passport */}
-        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#0c2436] to-[#071622] border border-[#00e5ff]/30 space-y-3">
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#101c4c] to-[#070f37] border border-[#a3d1fe]/30 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-[#00e5ff]/20 text-[#00e5ff] flex items-center justify-center font-bold text-xs">
+              <span className="w-7 h-7 rounded-lg bg-[#a3d1fe]/20 text-[#a3d1fe] flex items-center justify-center font-bold text-xs">
                 🇨🇴
               </span>
-              <span className="text-xs font-bold text-[#00e5ff] uppercase tracking-wider">
+              <span className="text-xs font-bold text-[#a3d1fe] uppercase tracking-wider">
                 Documento Migratorio Oficial
               </span>
             </div>
-            <span className="px-2 py-0.5 rounded text-[10px] bg-[#10b981]/20 text-[#10b981] font-bold border border-[#10b981]/40">
+            <span className="px-2 py-0.5 rounded text-[10px] bg-[#76b049]/20 text-[#76b049] font-bold border border-[#76b049]/40">
               VIGENTE HASTA 2030
             </span>
           </div>
           <h3 className="text-base font-bold text-white font-sans">
             Pasaporte Legal de Viaje (República de Colombia)
           </h3>
-          <p className="text-xs text-[#8faab5] leading-relaxed">
+          <p className="text-xs text-[#9ba5bc] leading-relaxed">
             Documento de viaje nacional requerido para tránsitos aéreos y migratorios internacionales hacia Chile/Argentina y embarque en el buque nodriza polar.
           </p>
-          <div className="pt-2 border-t border-[#1a384b] text-[11px] text-[#7195a6] space-y-1">
+          <div className="pt-2 border-t border-[#1e2f6a] text-[11px] text-[#7892ab] space-y-1">
             <div>Emisor: <strong className="text-white">Cancillería / MinRelaciones Exteriores</strong></div>
             <div>Acreditación: <strong className="text-white">Verificación física cotejada</strong></div>
-            <div className="flex items-center gap-1.5 text-[10px] text-[#00e5ff]">
+            <div className="flex items-center gap-1.5 text-[10px] text-[#a3d1fe]">
               <EyeOff className="w-3 h-3" />
               <span>Número de libreta y foto custodiados bajo secreto estadístico</span>
             </div>
@@ -123,19 +123,19 @@ export default function ExpeditionDocuments(): ReactNode {
         </div>
 
         {/* AMOH Scientific Passport */}
-        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#0c2838] to-[#071720] border border-[#72e0b5]/30 space-y-3">
+        <div className="p-5 rounded-2xl bg-gradient-to-br from-[#121f51] to-[#071037] border border-[#a8d887]/30 space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-lg bg-[#72e0b5]/20 text-[#72e0b5] flex items-center justify-center font-bold text-xs">
+              <span className="w-7 h-7 rounded-lg bg-[#a8d887]/20 text-[#a8d887] flex items-center justify-center font-bold text-xs">
                 🌐
               </span>
-              <span className="text-xs font-bold text-[#72e0b5] uppercase tracking-wider">
+              <span className="text-xs font-bold text-[#a8d887] uppercase tracking-wider">
                 Credencial Científica Abierta
               </span>
             </div>
             <Link
               to="/passport"
-              className="px-2 py-0.5 rounded text-[10px] bg-[#72e0b5]/20 text-[#72e0b5] font-bold border border-[#72e0b5]/40 hover:bg-[#72e0b5]/30 transition-colors"
+              className="px-2 py-0.5 rounded text-[10px] bg-[#a8d887]/20 text-[#a8d887] font-bold border border-[#a8d887]/40 hover:bg-[#a8d887]/30 transition-colors"
             >
               VER EN PASAPORTE AMOH →
             </Link>
@@ -143,13 +143,13 @@ export default function ExpeditionDocuments(): ReactNode {
           <h3 className="text-base font-bold text-white font-sans">
             Pasaporte Científico Digital AMOH (W3C DID)
           </h3>
-          <p className="text-xs text-[#8faab5] leading-relaxed">
+          <p className="text-xs text-[#9ba5bc] leading-relaxed">
             Identidad de investigación antártica descentralizada. Almacena sellos de expedición, microcredenciales del Curso Pre-Antártico y firmas de sesiones de campo.
           </p>
-          <div className="pt-2 border-t border-[#1a384b] text-[11px] text-[#7195a6] space-y-1">
+          <div className="pt-2 border-t border-[#1e2f6a] text-[11px] text-[#7892ab] space-y-1">
             <div>Protocolo: <strong className="text-white">W3C Verifiable Credentials (DID:AMOH)</strong></div>
             <div>Identificador: <strong className="text-white">AMOH-ASP-2026-08842</strong></div>
-            <div className="flex items-center gap-1.5 text-[10px] text-[#72e0b5]">
+            <div className="flex items-center gap-1.5 text-[10px] text-[#a8d887]">
               <ShieldCheck className="w-3 h-3" />
               <span>Interoperable con SCAR Data Hub y Zenodo Repository</span>
             </div>
@@ -158,13 +158,13 @@ export default function ExpeditionDocuments(): ReactNode {
       </div>
 
       {/* Complete Document Registry */}
-      <div className="p-5 rounded-2xl bg-[#071622] border border-[#183142] space-y-4">
+      <div className="p-5 rounded-2xl bg-[#070f37] border border-[#192860] space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-white font-sans flex items-center gap-2">
-            <FileText className="w-4 h-4 text-[#00e5ff]" />
+            <FileText className="w-4 h-4 text-[#a3d1fe]" />
             <span>Inventario de Documentos Registrados ({documents.length})</span>
           </h3>
-          <span className="text-xs text-[#8faab5]">
+          <span className="text-xs text-[#9ba5bc]">
             Trazabilidad Criptográfica SHA-256
           </span>
         </div>
@@ -173,32 +173,32 @@ export default function ExpeditionDocuments(): ReactNode {
           {documents.map((doc) => (
             <div
               key={doc.docId}
-              className="p-4 rounded-xl bg-[#091b29] border border-[#1b3543] hover:border-[#2b4c60] transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4"
+              className="p-4 rounded-xl bg-[#0a143f] border border-[#1b2c66] hover:border-[#314a62] transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4"
             >
               <div className="space-y-1.5 flex-1">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <h4 className="text-sm font-bold text-white font-sans">{doc.title}</h4>
-                  <span className="px-2 py-0.5 rounded text-[10px] bg-[#0c2436] text-[#8faab5] border border-[#1d3c50]">
+                  <span className="px-2 py-0.5 rounded text-[10px] bg-[#101c4c] text-[#9ba5bc] border border-[#21336e]">
                     {doc.type}
                   </span>
                 </div>
 
-                <p className="text-xs text-[#8faab5]">{doc.notes}</p>
+                <p className="text-xs text-[#9ba5bc]">{doc.notes}</p>
 
-                <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#7195a6] pt-1">
+                <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#7892ab] pt-1">
                   <span className="flex items-center gap-1">
-                    <Building className="w-3 h-3 text-[#00e5ff]" />
+                    <Building className="w-3 h-3 text-[#a3d1fe]" />
                     <span>Emisor: <strong className="text-white">{doc.issuer}</strong></span>
                   </span>
                   <span className="flex items-center gap-1">
-                    <Calendar className="w-3 h-3 text-[#f59e0b]" />
+                    <Calendar className="w-3 h-3 text-[#fe972f]" />
                     <span>Vencimiento: <strong className="text-white">{doc.expiryDate}</strong></span>
                   </span>
                 </div>
 
                 {/* Cryptographic Hash Badge */}
-                <div className="mt-1 flex items-center gap-1.5 text-[10px] font-mono text-[#5b7a8a] bg-[#050f16] px-2.5 py-1 rounded-lg border border-[#112431] w-fit">
-                  <Hash className="w-3 h-3 text-[#00e5ff]" />
+                <div className="mt-1 flex items-center gap-1.5 text-[10px] font-mono text-[#6c758a] bg-[#03092b] px-2.5 py-1 rounded-lg border border-[#101c4c] w-fit">
+                  <Hash className="w-3 h-3 text-[#a3d1fe]" />
                   <span>Hash Seguro: {doc.secureRefHash.slice(0, 36)}...</span>
                 </div>
               </div>

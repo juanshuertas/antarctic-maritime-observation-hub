@@ -31,26 +31,26 @@ const CATEGORY_META: Record<
   ReadinessCategory,
   { label: string; icon: typeof FileText; color: string }
 > = {
-  DOCUMENTS: { label: 'Documentación & Pasaportes', icon: FileText, color: 'text-[#00e5ff]' },
-  HEALTH: { label: 'Aptitud Médica & Salud', icon: HeartPulse, color: 'text-[#ef4444]' },
-  COURSE: { label: 'Curso Pre-Antártico', icon: GraduationCap, color: 'text-[#a855f7]' },
-  LOGISTICS: { label: 'Logística & Vuelos', icon: Truck, color: 'text-[#f59e0b]' },
-  EQUIPMENT: { label: 'Equipos & Calibración', icon: Wrench, color: 'text-[#3b82f6]' },
-  SCIENCE: { label: 'Plan Científico & DMP', icon: Microscope, color: 'text-[#10b981]' },
-  SAFETY: { label: 'Seguridad Operacional', icon: ShieldCheck, color: 'text-[#f97316]' },
-  ENVIRONMENT: { label: 'Ambiente & Bioseguridad', icon: TreePine, color: 'text-[#22c55e]' },
-  COMMUNICATIONS: { label: 'Comunicaciones & VHF', icon: Radio, color: 'text-[#06b6d4]' },
+  DOCUMENTS: { label: 'Documentación & Pasaportes', icon: FileText, color: 'text-[#a3d1fe]' },
+  HEALTH: { label: 'Aptitud Médica & Salud', icon: HeartPulse, color: 'text-[#ee415e]' },
+  COURSE: { label: 'Curso Pre-Antártico', icon: GraduationCap, color: 'text-[#e133a6]' },
+  LOGISTICS: { label: 'Logística & Vuelos', icon: Truck, color: 'text-[#fe972f]' },
+  EQUIPMENT: { label: 'Equipos & Calibración', icon: Wrench, color: 'text-[#008ce5]' },
+  SCIENCE: { label: 'Plan Científico & DMP', icon: Microscope, color: 'text-[#76b049]' },
+  SAFETY: { label: 'Seguridad Operacional', icon: ShieldCheck, color: 'text-[#e98200]' },
+  ENVIRONMENT: { label: 'Ambiente & Bioseguridad', icon: TreePine, color: 'text-[#71bd25]' },
+  COMMUNICATIONS: { label: 'Comunicaciones & VHF', icon: Radio, color: 'text-[#5da9ed]' },
 };
 
 const STATE_META: Record<
   ReadinessState,
   { label: string; icon: typeof CheckCircle2; bg: string; text: string; border: string }
 > = {
-  COMPLETE: { label: 'Completado', icon: CheckCircle2, bg: 'bg-[#10b981]/15', text: 'text-[#10b981]', border: 'border-[#10b981]/30' },
-  PENDING: { label: 'Pendiente', icon: Clock, bg: 'bg-[#f59e0b]/15', text: 'text-[#f59e0b]', border: 'border-[#f59e0b]/30' },
-  NOT_REQUIRED: { label: 'No Requerido', icon: AlertCircle, bg: 'bg-[#64748b]/15', text: 'text-[#94a3b8]', border: 'border-[#64748b]/30' },
-  EXPIRED: { label: 'Expirado', icon: XCircle, bg: 'bg-[#ef4444]/15', text: 'text-[#ef4444]', border: 'border-[#ef4444]/30' },
-  REQUIRES_REVIEW: { label: 'Requiere Revisión', icon: AlertTriangle, bg: 'bg-[#f97316]/15', text: 'text-[#f97316]', border: 'border-[#f97316]/30' },
+  COMPLETE: { label: 'Completado', icon: CheckCircle2, bg: 'bg-[#76b049]/15', text: 'text-[#76b049]', border: 'border-[#76b049]/30' },
+  PENDING: { label: 'Pendiente', icon: Clock, bg: 'bg-[#fe972f]/15', text: 'text-[#fe972f]', border: 'border-[#fe972f]/30' },
+  NOT_REQUIRED: { label: 'No Requerido', icon: AlertCircle, bg: 'bg-[#6a7388]/15', text: 'text-[#98a1b8]', border: 'border-[#6a7388]/30' },
+  EXPIRED: { label: 'Expirado', icon: XCircle, bg: 'bg-[#ee415e]/15', text: 'text-[#ee415e]', border: 'border-[#ee415e]/30' },
+  REQUIRES_REVIEW: { label: 'Requiere Revisión', icon: AlertTriangle, bg: 'bg-[#e98200]/15', text: 'text-[#e98200]', border: 'border-[#e98200]/30' },
 };
 
 export default function ExpeditionReadiness(): ReactNode {
@@ -77,20 +77,20 @@ export default function ExpeditionReadiness(): ReactNode {
   return (
     <div className="space-y-6">
       {/* Header & Explicit Rule Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl bg-[#091b29] border border-[#1b3543]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl bg-[#0a143f] border border-[#1b2c66]">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
-            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#00e5ff]/15 text-[#00e5ff] border border-[#00e5ff]/30">
+            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#a3d1fe]/15 text-[#a3d1fe] border border-[#a3d1fe]/30">
               PAC READINESS MATRIX
             </span>
-            <span className="text-[#8faab5] text-xs">
+            <span className="text-[#9ba5bc] text-xs">
               Expedición: {expedition.title}
             </span>
           </div>
           <h2 className="text-xl font-bold text-white font-sans">
             Panel de Preparación y Alistamiento Operacional
           </h2>
-          <p className="text-xs text-[#8faab5] max-w-3xl mt-1">
+          <p className="text-xs text-[#9ba5bc] max-w-3xl mt-1">
             Evaluación cualitativa y trazabilidad de los 9 pilares de alistamiento. Por estándar científico AMOH,
             <strong> no se genera un puntaje porcentual artificial global</strong>; cada requerimiento se audita en su estado real independiente.
           </p>
@@ -100,27 +100,27 @@ export default function ExpeditionReadiness(): ReactNode {
         <div className="flex flex-wrap gap-2 shrink-0">
           <Link
             to={`/expeditions/${expeditionId}/documents`}
-            className="px-3 py-1.5 rounded-xl bg-[#0d2334] border border-[#1e3b50] hover:border-[#00e5ff]/50 text-xs text-[#d8e7ee] flex items-center gap-1.5 transition-colors"
+            className="px-3 py-1.5 rounded-xl bg-[#0f1c4b] border border-[#21326d] hover:border-[#a3d1fe]/50 text-xs text-[#dfe4f1] flex items-center gap-1.5 transition-colors"
           >
-            <FileText className="w-3.5 h-3.5 text-[#00e5ff]" />
+            <FileText className="w-3.5 h-3.5 text-[#a3d1fe]" />
             <span>Documentos</span>
-            <ArrowRight className="w-3 h-3 text-[#8faab5]" />
+            <ArrowRight className="w-3 h-3 text-[#9ba5bc]" />
           </Link>
           <Link
             to={`/expeditions/${expeditionId}/health`}
-            className="px-3 py-1.5 rounded-xl bg-[#0d2334] border border-[#1e3b50] hover:border-[#ef4444]/50 text-xs text-[#d8e7ee] flex items-center gap-1.5 transition-colors"
+            className="px-3 py-1.5 rounded-xl bg-[#0f1c4b] border border-[#21326d] hover:border-[#ee415e]/50 text-xs text-[#dfe4f1] flex items-center gap-1.5 transition-colors"
           >
-            <HeartPulse className="w-3.5 h-3.5 text-[#ef4444]" />
+            <HeartPulse className="w-3.5 h-3.5 text-[#ee415e]" />
             <span>Salud Privada</span>
-            <ArrowRight className="w-3 h-3 text-[#8faab5]" />
+            <ArrowRight className="w-3 h-3 text-[#9ba5bc]" />
           </Link>
           <Link
             to={`/expeditions/${expeditionId}/training`}
-            className="px-3 py-1.5 rounded-xl bg-[#0d2334] border border-[#1e3b50] hover:border-[#a855f7]/50 text-xs text-[#d8e7ee] flex items-center gap-1.5 transition-colors"
+            className="px-3 py-1.5 rounded-xl bg-[#0f1c4b] border border-[#21326d] hover:border-[#e133a6]/50 text-xs text-[#dfe4f1] flex items-center gap-1.5 transition-colors"
           >
-            <GraduationCap className="w-3.5 h-3.5 text-[#a855f7]" />
+            <GraduationCap className="w-3.5 h-3.5 text-[#e133a6]" />
             <span>Curso Pre-Antártico</span>
-            <ArrowRight className="w-3 h-3 text-[#8faab5]" />
+            <ArrowRight className="w-3 h-3 text-[#9ba5bc]" />
           </Link>
         </div>
       </div>
@@ -139,8 +139,8 @@ export default function ExpeditionReadiness(): ReactNode {
                 onClick={() => setSelectedState(isActive ? 'ALL' : st)}
                 className={`p-3.5 rounded-xl border text-left transition-all ${
                   isActive
-                    ? `${meta.bg} ${meta.border} ring-1 ring-offset-0 ring-[#00e5ff]`
-                    : 'bg-[#091824] border-[#152a38] hover:border-[#213f50]'
+                    ? `${meta.bg} ${meta.border} ring-1 ring-offset-0 ring-[#a3d1fe]`
+                    : 'bg-[#08113a] border-[#142255] hover:border-[#243671]'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
@@ -148,7 +148,7 @@ export default function ExpeditionReadiness(): ReactNode {
                   <Icon className={`w-4 h-4 ${meta.text}`} />
                 </div>
                 <div className="text-2xl font-bold text-white font-mono">{count}</div>
-                <div className="text-[10px] text-[#8faab5] mt-1">requerimientos auditados</div>
+                <div className="text-[10px] text-[#9ba5bc] mt-1">requerimientos auditados</div>
               </button>
             );
           }
@@ -156,23 +156,23 @@ export default function ExpeditionReadiness(): ReactNode {
       </div>
 
       {/* Distinction Reminder: Legal Travel Passport != AMOH Scientific Passport */}
-      <div className="p-4 rounded-xl bg-[#00e5ff]/5 border border-[#00e5ff]/20 flex items-start gap-3 text-xs text-[#b8dbe8]">
-        <ShieldAlert className="w-5 h-5 text-[#00e5ff] shrink-0 mt-0.5" />
+      <div className="p-4 rounded-xl bg-[#a3d1fe]/5 border border-[#a3d1fe]/20 flex items-start gap-3 text-xs text-[#ced4e3]">
+        <ShieldAlert className="w-5 h-5 text-[#a3d1fe] shrink-0 mt-0.5" />
         <div>
           <strong className="text-white">Distinción Jurídica y Científica de Pasaportes:</strong> El
-          <span className="text-[#00e5ff] font-bold"> Pasaporte Legal de Viaje</span> (República de Colombia) es el documento migratorio soberano. El
-          <span className="text-[#72e0b5] font-bold"> Pasaporte Científico Digital AMOH</span> es una credencial de investigación polar interoperable (W3C DID). Ambos son gestionados independientemente con estricta reserva de datos.
+          <span className="text-[#a3d1fe] font-bold"> Pasaporte Legal de Viaje</span> (República de Colombia) es el documento migratorio soberano. El
+          <span className="text-[#a8d887] font-bold"> Pasaporte Científico Digital AMOH</span> es una credencial de investigación polar interoperable (W3C DID). Ambos son gestionados independientemente con estricta reserva de datos.
         </div>
       </div>
 
       {/* Category Filter Tabs */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs border-b border-[#1b3543] no-scrollbar">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs border-b border-[#1b2c66] no-scrollbar">
         <button
           onClick={() => setSelectedCategory('ALL')}
           className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors flex items-center gap-1.5 ${
             selectedCategory === 'ALL'
-              ? 'bg-[#00e5ff] text-[#050e14] font-bold'
-              : 'bg-[#0d212d] text-[#8faab5] hover:text-white hover:bg-[#122c3c]'
+              ? 'bg-[#a3d1fe] text-[#03082a] font-bold'
+              : 'bg-[#0d1947] text-[#9ba5bc] hover:text-white hover:bg-[#152358]'
           }`}
         >
           <Filter className="w-3.5 h-3.5" />
@@ -190,11 +190,11 @@ export default function ExpeditionReadiness(): ReactNode {
               onClick={() => setSelectedCategory(cat)}
               className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 isSelected
-                  ? 'bg-[#00e5ff] text-[#050e14] font-bold'
-                  : 'bg-[#0d212d] text-[#8faab5] hover:text-white hover:bg-[#122c3c]'
+                  ? 'bg-[#a3d1fe] text-[#03082a] font-bold'
+                  : 'bg-[#0d1947] text-[#9ba5bc] hover:text-white hover:bg-[#152358]'
               }`}
             >
-              <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-[#050e14]' : meta.color}`} />
+              <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-[#03082a]' : meta.color}`} />
               <span>{meta.label}</span>
               <span className="text-[10px] opacity-75">({count})</span>
             </button>
@@ -205,7 +205,7 @@ export default function ExpeditionReadiness(): ReactNode {
       {/* Readiness Items List */}
       <div className="space-y-3">
         {filteredItems.length === 0 ? (
-          <div className="p-8 rounded-xl bg-[#091824] border border-[#152a38] text-center text-[#8faab5]">
+          <div className="p-8 rounded-xl bg-[#08113a] border border-[#142255] text-center text-[#9ba5bc]">
             No hay requerimientos en esta categoría con el filtro seleccionado.
           </div>
         ) : (
@@ -218,41 +218,41 @@ export default function ExpeditionReadiness(): ReactNode {
             return (
               <div
                 key={item.id}
-                className="p-4 rounded-xl bg-[#091b29] border border-[#1b3543] hover:border-[#28495c] transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="p-4 rounded-xl bg-[#0a143f] border border-[#1b2c66] hover:border-[#2d407c] transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 <div className="space-y-1.5 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="flex items-center gap-1 text-[11px] text-[#8faab5]">
+                    <span className="flex items-center gap-1 text-[11px] text-[#9ba5bc]">
                       <CatIcon className={`w-3.5 h-3.5 ${catMeta.color}`} />
                       <span>{catMeta.label}</span>
                     </span>
-                    <span className="text-[#3b5969]">·</span>
+                    <span className="text-[#4c5468]">·</span>
                     <h3 className="text-sm font-bold text-white font-sans">{item.title}</h3>
                   </div>
 
-                  <p className="text-xs text-[#9eb6c1] leading-relaxed">{item.description}</p>
+                  <p className="text-xs text-[#abb1c0] leading-relaxed">{item.description}</p>
 
-                  <div className="flex flex-wrap items-center gap-3 text-[10px] text-[#6b8b9c] pt-1">
+                  <div className="flex flex-wrap items-center gap-3 text-[10px] text-[#7d859c] pt-1">
                     {item.lastVerified && (
-                      <span>Verificado: <strong className="text-[#8faab5]">{item.lastVerified}</strong></span>
+                      <span>Verificado: <strong className="text-[#9ba5bc]">{item.lastVerified}</strong></span>
                     )}
                     {item.verifier && (
-                      <span>Por: <strong className="text-[#8faab5]">{item.verifier}</strong></span>
+                      <span>Por: <strong className="text-[#9ba5bc]">{item.verifier}</strong></span>
                     )}
                     {item.expiresAt && (
-                      <span>Vence: <strong className="text-[#f59e0b]">{item.expiresAt}</strong></span>
+                      <span>Vence: <strong className="text-[#fe972f]">{item.expiresAt}</strong></span>
                     )}
                   </div>
 
                   {item.actionRequired && (
-                    <div className="mt-2 p-2 rounded-lg bg-[#f97316]/10 border border-[#f97316]/30 text-[11px] text-[#f97316] flex items-center gap-2">
+                    <div className="mt-2 p-2 rounded-lg bg-[#e98200]/10 border border-[#e98200]/30 text-[11px] text-[#e98200] flex items-center gap-2">
                       <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                       <span>Acción Requerida: <strong>{item.actionRequired}</strong></span>
                     </div>
                   )}
 
                   {item.notes && !item.actionRequired && (
-                    <div className="text-[11px] text-[#7da0b0] italic">
+                    <div className="text-[11px] text-[#849db5] italic">
                       Nota: {item.notes}
                     </div>
                   )}
@@ -274,7 +274,7 @@ export default function ExpeditionReadiness(): ReactNode {
                         prev.map((i) => (i.id === item.id ? { ...i, state: newState } : i))
                       );
                     }}
-                    className="bg-[#0b1f2e] border border-[#1e3b50] rounded-lg px-2.5 py-1.5 text-xs text-[#8faab5] focus:outline-none focus:border-[#00e5ff]"
+                    className="bg-[#0c1845] border border-[#21326d] rounded-lg px-2.5 py-1.5 text-xs text-[#9ba5bc] focus:outline-none focus:border-[#a3d1fe]"
                   >
                     <option value="COMPLETE">Completado</option>
                     <option value="PENDING">Pendiente</option>

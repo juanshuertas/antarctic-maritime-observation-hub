@@ -59,7 +59,7 @@ export default function IntelFeed({ onSelect }: { onSelect?: (anomaly: Anomaly) 
   return (
     <div
       className="absolute right-3 top-3 z-[200] w-64 max-h-[calc(100%-96px)] rounded-xl border flex flex-col overflow-hidden"
-      style={{ borderColor: 'var(--wod-border-grid)', background: 'rgba(16,22,38,0.88)', backdropFilter: 'blur(8px)' }}
+      style={{ borderColor: 'var(--wod-border-grid)', background: 'rgba(8,17,58,0.88)', backdropFilter: 'blur(8px)' }}
     >
       <div className="px-2.5 py-2 text-[10px] uppercase tracking-[0.15em] border-b" style={{ fontFamily: 'var(--wod-font-mono)', color: 'var(--wod-border-grid)', borderColor: 'var(--wod-border-grid)' }}>
         Intel feed &middot; AMOH traffic analytics
@@ -74,7 +74,7 @@ export default function IntelFeed({ onSelect }: { onSelect?: (anomaly: Anomaly) 
         {anomalies.map((a, i) => {
           const key = `${a.mmsi}-${a.to_utc}-${i}`;
           return (
-            <div key={key} className="rounded-lg border px-2.5 py-2" style={{ borderColor: 'rgba(239,68,68,0.35)', background: 'rgba(239,68,68,0.06)' }}>
+            <div key={key} className="rounded-lg border px-2.5 py-2" style={{ borderColor: 'rgba(238,65,94,0.35)', background: 'rgba(238,65,94,0.06)' }}>
               <button onClick={() => onSelect?.(a)} className="w-full text-left">
                 <div className="flex items-center justify-between text-[11px]" style={{ fontFamily: 'var(--wod-font-mono)', color: 'var(--wod-status-alert)' }}>
                   <span>MMSI {a.mmsi}</span>
@@ -87,7 +87,7 @@ export default function IntelFeed({ onSelect }: { onSelect?: (anomaly: Anomaly) 
               <button
                 onClick={() => simulate(key, a)}
                 className="mt-1.5 text-[10px] rounded px-1.5 py-0.5 w-full"
-                style={{ fontFamily: 'var(--wod-font-mono)', color: 'var(--wod-accent-cyan)', border: '1px solid rgba(0,210,255,0.3)' }}
+                style={{ fontFamily: 'var(--wod-font-mono)', color: 'var(--wod-accent-cyan)', border: '1px solid rgba(134,196,254,0.3)' }}
               >
                 Simular escenario &rarr;
               </button>

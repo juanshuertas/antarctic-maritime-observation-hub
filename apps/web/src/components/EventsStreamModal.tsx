@@ -185,26 +185,26 @@ export default function EventsStreamModal({
       : events.filter((e) => e.type.includes(filterType));
 
   const getEventIcon = (type: string) => {
-    if (type.includes('SECURITY') || type.includes('GREY')) return <ShieldAlert className="w-4 h-4 text-[#ec4899]" />;
-    if (type.includes('SEISMIC')) return <Activity className="w-4 h-4 text-[#ff827d]" />;
-    if (type.includes('ICE')) return <Snowflake className="w-4 h-4 text-[#caf9f7]" />;
-    if (type.includes('EXPEDITION') || type.includes('SCIENTIFIC')) return <FlaskConical className="w-4 h-4 text-[#a78bfa]" />;
-    if (type.includes('BBNJ') || type.includes('GOVERNANCE')) return <Shield className="w-4 h-4 text-[#c084fc]" />;
-    return <Radio className="w-4 h-4 text-[#00e5ff]" />;
+    if (type.includes('SECURITY') || type.includes('GREY')) return <ShieldAlert className="w-4 h-4 text-[#f64663]" />;
+    if (type.includes('SEISMIC')) return <Activity className="w-4 h-4 text-[#fe818c]" />;
+    if (type.includes('ICE')) return <Snowflake className="w-4 h-4 text-[#e2f0fe]" />;
+    if (type.includes('EXPEDITION') || type.includes('SCIENTIFIC')) return <FlaskConical className="w-4 h-4 text-[#e574b6]" />;
+    if (type.includes('BBNJ') || type.includes('GOVERNANCE')) return <Shield className="w-4 h-4 text-[#f071bd]" />;
+    return <Radio className="w-4 h-4 text-[#a3d1fe]" />;
   };
 
   const getFreshnessBadgeStyle = (badge: string) => {
     switch (badge) {
       case 'LIVE < 5 min':
-        return 'bg-[#00e5ff]/20 text-[#00e5ff] border-[#00e5ff]/50 animate-pulse';
+        return 'bg-[#a3d1fe]/20 text-[#a3d1fe] border-[#a3d1fe]/50 animate-pulse';
       case 'RECENT < 1 h':
-        return 'bg-[#22c55e]/20 text-[#22c55e] border-[#22c55e]/40';
+        return 'bg-[#71bd25]/20 text-[#71bd25] border-[#71bd25]/40';
       case 'DELAYED':
         return 'bg-[#eab308]/20 text-[#eab308] border-[#eab308]/40';
       case 'OFFLINE SNAPSHOT':
-        return 'bg-[#f97316]/20 text-[#f97316] border-[#f97316]/40';
+        return 'bg-[#e98200]/20 text-[#e98200] border-[#e98200]/40';
       default:
-        return 'bg-[#64748b]/20 text-[#94a3b8] border-[#64748b]/40';
+        return 'bg-[#6a7388]/20 text-[#98a1b8] border-[#6a7388]/40';
     }
   };
 
@@ -231,43 +231,43 @@ export default function EventsStreamModal({
       className="fixed inset-0 z-[260] bg-black/60 backdrop-blur-md flex items-center justify-center p-4 select-none animate-in fade-in duration-150"
       style={{ fontFamily: "'DM Sans', sans-serif" }}
     >
-      <div className="bg-[#05131f] border border-[#1f3947] rounded-2xl w-full max-w-2xl max-h-[80vh] shadow-2xl overflow-hidden text-[#edf5f5] flex flex-col">
+      <div className="bg-[#050d32] border border-[#1f306b] rounded-2xl w-full max-w-2xl max-h-[80vh] shadow-2xl overflow-hidden text-[#f1f3f9] flex flex-col">
         {/* Header */}
-        <div className="p-4 border-b border-[#1f3947] bg-[#030c14] flex items-center justify-between">
+        <div className="p-4 border-b border-[#1f306b] bg-[#030627] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-[#00e5ff]/20 border border-[#00e5ff]/40 flex items-center justify-center text-[#00e5ff]">
+            <div className="w-8 h-8 rounded-lg bg-[#a3d1fe]/20 border border-[#a3d1fe]/40 flex items-center justify-center text-[#a3d1fe]">
               <Radio className="w-4 h-4 animate-pulse" />
             </div>
             <div>
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
                 <span>Flujo de Eventos Operacionales & Científicos V8.3</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/30">
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#a3d1fe]/20 text-[#a3d1fe] border border-[#a3d1fe]/30">
                   Data Truth
                 </span>
               </h2>
-              <p className="text-[11px] font-mono text-[#8faab5]">
+              <p className="text-[11px] font-mono text-[#9ba5bc]">
                 Sismos · Fracturas de Hielo · Pesca GFW · Zonas Grises · Telemetría
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-[#0d2232] hover:bg-[#1a384f] text-[#8faab5] hover:text-white transition-colors"
+            className="p-1.5 rounded-lg bg-[#0e1b49] hover:bg-[#1e2f6a] text-[#9ba5bc] hover:text-white transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Filter Bar */}
-        <div className="px-4 py-2 border-b border-[#183142] bg-[#081a28] flex items-center gap-2 overflow-x-auto text-xs">
+        <div className="px-4 py-2 border-b border-[#192860] bg-[#09133d] flex items-center gap-2 overflow-x-auto text-xs">
           {['ALL', 'SECURITY', 'SEISMIC', 'ICE', 'FISHERIES', 'EXPEDITION', 'BBNJ'].map((f) => (
             <button
               key={f}
               onClick={() => setFilterType(f)}
               className={`px-3 py-1 rounded-md font-mono text-[11px] transition-all whitespace-nowrap ${
                 filterType === f
-                  ? 'bg-[#00e5ff] text-black font-bold shadow-sm'
-                  : 'bg-[#0e273a] text-[#8faab5] hover:text-white'
+                  ? 'bg-[#a3d1fe] text-black font-bold shadow-sm'
+                  : 'bg-[#121f51] text-[#9ba5bc] hover:text-white'
               }`}
             >
               {f === 'ALL' ? 'TODOS' : f === 'SECURITY' ? 'DEFENSA & ZONA GRIS' : f}
@@ -278,7 +278,7 @@ export default function EventsStreamModal({
         {/* Events List */}
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {filteredEvents.length === 0 ? (
-            <div className="p-8 text-center text-xs font-mono text-[#607c8d]">
+            <div className="p-8 text-center text-xs font-mono text-[#6f778d]">
               No hay eventos recientes registrados para este filtro.
             </div>
           ) : (
@@ -286,16 +286,16 @@ export default function EventsStreamModal({
               <div
                 key={evt.id}
                 onClick={() => handleFlyToEvent(evt)}
-                className="p-3.5 rounded-xl border border-[#1b3648] bg-[#081b29] hover:border-[#00e5ff] hover:bg-[#0a2335] cursor-pointer transition-all space-y-2 group"
+                className="p-3.5 rounded-xl border border-[#1c2d68] bg-[#0a143e] hover:border-[#a3d1fe] hover:bg-[#0f1b4b] cursor-pointer transition-all space-y-2 group"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-2.5">
-                    <div className="p-1.5 rounded-lg bg-[#112a3d] group-hover:bg-[#00e5ff]/20 transition-colors">
+                    <div className="p-1.5 rounded-lg bg-[#142256] group-hover:bg-[#a3d1fe]/20 transition-colors">
                       {getEventIcon(evt.type)}
                     </div>
                     <div>
-                      <h3 className="text-xs font-bold text-white group-hover:text-[#00e5ff] transition-colors">{evt.title}</h3>
-                      <div className="text-[10px] font-mono text-[#8faab5] flex items-center gap-2 mt-0.5">
+                      <h3 className="text-xs font-bold text-white group-hover:text-[#a3d1fe] transition-colors">{evt.title}</h3>
+                      <div className="text-[10px] font-mono text-[#9ba5bc] flex items-center gap-2 mt-0.5">
                         <span>{evt.location}</span>
                         <span>·</span>
                         <span>{evt.authority}</span>
@@ -307,20 +307,20 @@ export default function EventsStreamModal({
                     <span className={`text-[9px] font-mono font-bold px-2 py-0.5 rounded border ${getFreshnessBadgeStyle(evt.freshnessBadge)}`}>
                       {evt.freshnessBadge}
                     </span>
-                    <span className="text-[10px] font-mono text-[#8faab5]">
+                    <span className="text-[10px] font-mono text-[#9ba5bc]">
                       {evt.time.replace('T', ' ').replace('Z', ' UTC')}
                     </span>
                   </div>
                 </div>
 
-                <div className="p-2.5 rounded-lg bg-[#040f17] border border-[#132736] text-xs text-[#cadde6] font-sans flex items-start gap-2">
-                  <FileCheck className="w-3.5 h-3.5 text-[#00e5ff] flex-shrink-0 mt-0.5" />
+                <div className="p-2.5 rounded-lg bg-[#03092b] border border-[#121f51] text-xs text-[#d3d9e9] font-sans flex items-start gap-2">
+                  <FileCheck className="w-3.5 h-3.5 text-[#a3d1fe] flex-shrink-0 mt-0.5" />
                   <span>{evt.evidence}</span>
                 </div>
 
-                <div className="flex items-center justify-between text-[10px] font-mono text-[#7b98a8] pt-1">
+                <div className="flex items-center justify-between text-[10px] font-mono text-[#8a93a9] pt-1">
                   <span>ID: {evt.id} · Fuente: {evt.source}</span>
-                  <span className="flex items-center gap-1 text-[#00e5ff] font-bold group-hover:underline">
+                  <span className="flex items-center gap-1 text-[#a3d1fe] font-bold group-hover:underline">
                     <Navigation className="w-3 h-3" />
                     <span>Volar & Inspeccionar</span>
                   </span>
@@ -331,7 +331,7 @@ export default function EventsStreamModal({
         </div>
 
         {/* Footer */}
-        <div className="p-3 bg-[#030c14] border-t border-[#1f3947] flex items-center justify-between text-[11px] font-mono text-[#8faab5]">
+        <div className="p-3 bg-[#030627] border-t border-[#1f306b] flex items-center justify-between text-[11px] font-mono text-[#9ba5bc]">
           <span>Protocolo OSIRIS Events Stream · AMOH V8.3</span>
           <span>{filteredEvents.length} eventos en vista</span>
         </div>

@@ -1,6 +1,7 @@
 /**
  * OBSERVAR — captura de campo del observatorio publico.
  *
+ * Se abre como una cámara: primero la foto, después dos o tres toques, y al final una postal.
  * Camara en vivo, varias fotos, identificacion asistida por modelo de vision e
  * envio directo a Supabase (tabla `olea_public_observations` + bucket privado).
  * Todo lo que entra por aqui nace como PENDING_REVIEW: no se mezcla con la
@@ -10,10 +11,13 @@
  * ofrece reintentar el envio sin volver a llenar el formulario.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  X, MapPin, Camera, Image as ImageIcon, Sparkles, Trash2,
-  CheckCircle2, AlertTriangle, Loader2, RefreshCw, CloudUpload, Scan,
-} from 'lucide-react';
+import './observe.css';
+import { readPlace } from '../lib/photo-place';
+import { fromPolar, toPolar } from '../lib/polar-smoc-field';
+import { postcard } from '../lib/postcard';
+import { ANTARCTICA } from './PassportArt';
+import { MARK } from '../lib/brand';
+import { earn } from '../lib/achievements';
 import { checkPhoto, labelPhoto, sealRecord } from '../lib/photo-check';
 import AutoLabels from './AutoLabels';
 import { KINDS, countLabels, type Reading } from '../lib/detect';
@@ -133,6 +137,8 @@ function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  // Tres momentos: mirar, contar y la postal.
+  const [step, setStep] = useState<'mirar' | 'contar' | 'postal'>('mirar'), [taken, setTaken] = useState<string | null>(null), [card, setCard] = useState(''), [drag, setDrag] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -185,6 +191,7 @@ function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
   const addBlob = async (raw: Blob) => {
     if (shots.length >= MAX_PHOTOS) return;
     try {
+      if (raw instanceof File) { const w = readPlace(await raw.arrayBuffer()); if (w.taken) setTaken(w.taken); if (w.lat !== undefined && w.lon !== undefined && source !== 'browser') { setLat(w.lat.toFixed(5)); setLon(w.lon.toFixed(5)); setAccuracy(null); setSource('manual'); setLocStatus('La posición venía en la foto. Corrígela si no es.'); } }
       const { blob } = await shrinkImage(raw);
       const id = crypto.randomUUID();
       setShots((prev) => [...prev, { id, blob, url: URL.createObjectURL(blob) }]);
@@ -202,7 +209,8 @@ function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
     canvas.getContext('2d')?.drawImage(video, 0, 0);
-    canvas.toBlob((b) => { if (b) void addBlob(b); }, 'image/jpeg', 0.92);
+    setTaken(new Date().toISOString());
+    canvas.toBlob((b) => { if (b) void addBlob(b).then(() => { stopCamera(); setStep('contar'); }); }, 'image/jpeg', 0.92);
     // Lo que el lente venia leyendo es la identificacion de esa captura.
     if (liveResult?.ok && !ai) setAi(liveResult);
     // Las etiquetas del aparato se proponen como nota: la persona las corrige antes de enviar.
@@ -344,7 +352,7 @@ function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
 
     const parsedLat = lat.trim() !== '' ? parseFloat(lat) : null;
     const parsedLon = lon.trim() !== '' ? parseFloat(lon) : null;
-    const capturedAt = new Date().toISOString();
+    const capturedAt = taken ?? new Date().toISOString();
 
     const seal = await sealRecord({ type: kind, notes: notes.trim(), captured_at_utc: capturedAt, latitude: parsedLat, longitude: parsedLon, photos: shots.map((s) => s.sha256 ?? null) });
     let cloudStatus: 'sent' | 'local_only' = 'local_only';
@@ -389,284 +397,57 @@ function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
     });
 
     setSending(false);
-    if (cloudStatus === 'sent') setTimeout(() => { stopCamera(); onClose(); }, 1800);
+    setCard(await postcard({ photo: shots[0]?.url, kind, when: capturedAt, lat: parsedLat, lon: parsedLon, notes: notes.trim(), key: seal?.key ?? '' }).catch(() => ''));
+    if (shots.some((s) => s.sha256 && !s.hint)) earn('nitida');
+    stopCamera(); setStep('postal');
   };
 
   const close = () => { stopCamera(); onClose(); };
 
-  const field = 'w-full rounded-lg bg-[#0b1921] border border-[#2c4551] px-3 py-2 text-[13px] text-[#edf5f5] outline-none focus:border-[#58d5e3]';
+  // En un teléfono la cámara se abre sola; en un computador se espera la foto.
+  useEffect(() => { if (window.matchMedia('(pointer:coarse)').matches) void openCamera(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const take = async (files: FileList | null) => { const list = Array.from(files ?? []).filter((f) => f.type.startsWith('image/')).slice(0, MAX_PHOTOS - shots.length); if (!list.length) return; for (const f of list) await addBlob(f); stopCamera(); setStep('contar'); };
+  const point = lat.trim() && lon.trim() && Number.isFinite(+lat) && Number.isFinite(+lon) ? toPolar(+lon, +lat).map((v) => v * 46 / 2_700_000) : null;
+  const place = (e: React.MouseEvent<SVGSVGElement>) => { const r = e.currentTarget.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width - .5) * 124, y = ((e.clientY - r.top) / r.height - .5) * 124, [lo, la] = fromPolar(x / 46 * 2_700_000, -y / 46 * 2_700_000); setLat(la.toFixed(3)); setLon(lo.toFixed(3)); setAccuracy(null); setSource('manual'); setLocStatus('Punto puesto a mano en el mapa.'); };
+  const share = async () => { earn('postal'); const blob = await (await fetch(card)).blob(), file = new File([blob], 'postal-olea.jpg', { type: 'image/jpeg' }); try { if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch { return; } const a = document.createElement('a'); a.href = card; a.download = file.name; a.click(); };
+  const again = () => { setStep('mirar'); setShots([]); setNotes(''); setAi(null); setLocal(''); setCard(''); setSent(false); setSendError(null); setTaken(null); if (window.matchMedia('(pointer:coarse)').matches) void openCamera(); };
+  const picker = <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { void take(e.target.files); e.target.value = ''; }} />;
 
   return (
-    <div className="fixed inset-0 z-[600] flex items-end sm:items-center justify-center sm:p-4 bg-black/70 backdrop-blur-sm select-none">
-      <div
-        className="relative w-full sm:max-w-lg max-h-[92vh] flex flex-col rounded-t-2xl sm:rounded-2xl border shadow-2xl overflow-hidden"
-        style={{ backgroundColor: '#11232d', borderColor: '#42606b', color: '#edf5f5', fontFamily: "'DM Sans', sans-serif" }}
-      >
-        <div className="px-4 py-3 border-b flex items-center justify-between bg-[#0b1921] shrink-0" style={{ borderColor: '#29404a' }}>
-          <div className="flex items-center gap-2 min-w-0">
-            <Camera className="w-5 h-5 text-[#58d5e3] shrink-0" />
-            <div className="min-w-0">
-              <p className="text-[13px] font-semibold truncate">Registrar observación</p>
-              <p className="text-[10px] opacity-60 truncate">Entra como pendiente de revisión</p>
-            </div>
-          </div>
-          <button onClick={close} className="p-1.5 rounded-lg hover:bg-white/10 shrink-0" aria-label="Cerrar">
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+    <div className="see" role="dialog" aria-modal="true" aria-label="Observar" onKeyDown={(e) => { if (e.key === 'Escape') close(); }} onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)} onDrop={(e) => { e.preventDefault(); setDrag(false); void take(e.dataTransfer.files); }}>
+      {picker}
+      {shots[0] && step !== 'mirar' && <img className="see-back" src={shots[0].url} alt="" />}
+      <button type="button" className="see-close" onClick={close} aria-label="Cerrar">×</button>
 
-        <div className="overflow-y-auto px-4 py-3 space-y-4">
-          {sent && (
-            <div className="flex items-start gap-2 rounded-lg border border-emerald-400/40 bg-emerald-400/10 px-3 py-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-300 mt-0.5 shrink-0" />
-              <p className="text-[12px]">Observación enviada. Queda pendiente de revisión del equipo científico.</p>
-            </div>
-          )}
+      {step === 'mirar' && <div className="see-look">
+        {camOpen ? <div className="see-video"><video ref={videoRef} playsInline muted />{autoOn && <AutoLabels media={videoRef} onRead={(r) => { reading.current = r; }} />}
+          {liveOn && <p className="see-lens" role="status">{liveResult?.ok ? liveResult.summary : liveNote ?? 'Apunta y espera un momento…'}</p>}</div>
+          : <div className="see-empty" data-drag={drag || undefined}><svg viewBox="-50 -50 100 100" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d={MARK} /></svg><h2>¿Qué estás viendo?</h2><p>Suelta aquí una foto, o ábrela. Si trae hora y lugar, OLEA los llena por ti.</p>
+            <div><button type="button" className="see-main" onClick={() => fileRef.current?.click()}>Elegir una foto</button><button type="button" onClick={() => void openCamera()}>Abrir la cámara</button><button type="button" onClick={() => setStep('contar')}>Escribir sin foto</button></div>{camError && <p role="alert">{camError}</p>}</div>}
+        {camOpen && <div className="see-controls"><div className="see-modes" role="group" aria-label="Qué estás viendo">{CATALOG.map((c) => <button key={c.group} type="button" aria-pressed={group === c.group} onClick={() => { setGroup(c.group); setKind(c.items[0]); }}>{c.group}</button>)}</div>
+          <div className="see-shoot"><button type="button" onClick={() => fileRef.current?.click()}>Fotos</button><button type="button" className="see-shutter" onClick={shoot} aria-label="Tomar la foto" /><button type="button" onClick={() => { stopCamera(); setStep('contar'); }}>Sin foto</button></div>
+          <div className="see-extra"><button type="button" aria-pressed={autoOn} onClick={() => setAutoOn((v) => !v)}>Etiquetas</button><button type="button" aria-pressed={liveOn} onClick={() => { setLiveOn((v) => !v); setLiveResult(null); setLiveNote(null); lastSig.current = null; }}>Lente</button></div></div>}
+      </div>}
 
-          {/* ---- tipo ---- */}
-          <div>
-            <p className="text-[10px] uppercase tracking-wider opacity-60 mb-1.5">Qué estás viendo</p>
-            <div className="flex gap-1.5 overflow-x-auto pb-1.5 scrollbar-none">
-              {CATALOG.map((c) => (
-                <button
-                  key={c.group}
-                  onClick={() => { setGroup(c.group); setKind(c.items[0]); }}
-                  className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] border transition-colors ${
-                    group === c.group
-                      ? 'bg-[#58d5e3]/20 border-[#58d5e3]/60 text-white'
-                      : 'bg-[#0b1921] border-[#2c4551] text-[#9fb4c2] hover:border-[#58d5e3]/40'
-                  }`}
-                >
-                  <span className="mr-1">{c.emoji}</span>{c.group}
-                </button>
-              ))}
-            </div>
-            <select value={kind} onChange={(e) => setKind(e.target.value)} className={`${field} mt-1.5`}>
-              {items.map((i) => <option key={i} value={i}>{i}</option>)}
-            </select>
-          </div>
+      {step === 'contar' && <div className="see-tell"><div className="see-photos">{shots.map((s) => <figure key={s.id}><img src={s.url} alt="Tu foto" />{s.hint && <figcaption>{s.hint}</figcaption>}<button type="button" onClick={() => setShots((p) => p.filter((x) => x.id !== s.id))} aria-label="Quitar esta foto">×</button></figure>)}
+          {shots.length < MAX_PHOTOS && <button type="button" className="see-add" onClick={() => fileRef.current?.click()}>{shots.length ? 'Otra foto' : 'Poner una foto'}</button>}</div>
+        <form className="see-sheet" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+          <h2>Cuéntanos</h2>
+          <div className="see-modes" role="group" aria-label="Tipo">{CATALOG.map((c) => <button key={c.group} type="button" aria-pressed={group === c.group} onClick={() => { setGroup(c.group); setKind(c.items[0]); }}>{c.group}</button>)}</div>
+          <div className="see-kinds" role="group" aria-label="Qué era">{items.map((i) => <button key={i} type="button" aria-pressed={kind === i} onClick={() => setKind(i)}>{i}</button>)}</div>
+          <textarea aria-label="Notas" placeholder="Cuántos eran, qué hacían, cómo estaba el mar…" value={notes} onChange={(e) => setNotes(e.target.value)} />
+          {shots.length > 0 && <div className="see-ask"><button type="button" onClick={() => void runLocal()}>Reconocer aquí</button><button type="button" onClick={() => void runIdentify()} disabled={aiBusy}>{aiBusy ? 'Analizando…' : 'Preguntar al modelo'}</button>
+            <p role="status">{ai?.ok ? <>{ai.summary} {ai.caveats} <button type="button" onClick={adoptAi}>Copiar a mis notas</button></> : ai ? ai.error : local || '«Reconocer aquí» no envía la foto. «Preguntar al modelo» la analiza en el servidor. Confirma siempre lo que digan.'}</p></div>}
+          <div className="see-where"><svg viewBox="-62 -62 124 124" onClick={place} role="img" aria-label="Mapa de la Antártida. Toca para poner el punto."><circle r="61" /><path d={ANTARCTICA} />{point && Math.hypot(point[0], point[1]) < 61 && <><circle cx={point[0]} cy={-point[1]} r="3.4" className="dot" /><circle cx={point[0]} cy={-point[1]} r="8" className="ring" /></>}</svg>
+            <div><h3>¿Dónde fue?</h3><button type="button" onClick={handleLocate} disabled={locating}>{locating ? 'Buscando…' : 'Estoy aquí'}</button><p>{source === 'none' ? 'O toca el mapa. También puedes escribirlo.' : locStatus}</p>
+              <span><input aria-label="Latitud" placeholder="Latitud" inputMode="decimal" value={lat} onChange={(e) => { setLat(e.target.value); setSource('manual'); }} /><input aria-label="Longitud" placeholder="Longitud" inputMode="decimal" value={lon} onChange={(e) => { setLon(e.target.value); setSource('manual'); }} /></span></div></div>
+          <input aria-label="Tu nombre, opcional" placeholder="Tu nombre (opcional)" value={observer} maxLength={120} onChange={(e) => setObserver(e.target.value)} />
+          {sendError && <p role="alert">{sendError}</p>}
+          <button type="submit" className="see-main" disabled={sending}>{sending ? 'Enviando…' : 'Enviar'}</button>
+          <p className="see-fine">Va al equipo de OLEA para revisión; no se publica. Incluye las fotos con su huella, el lugar si lo pusiste y la firma de este aparato, la misma de tu pasaporte.{taken ? ` Hora de la foto: ${new Date(taken).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short' })}.` : ''}</p></form></div>}
 
-          {/* ---- fotos ---- */}
-          <div>
-            <p className="text-[10px] uppercase tracking-wider opacity-60 mb-1.5">
-              Fotos ({shots.length}/{MAX_PHOTOS})
-            </p>
-
-            {camOpen && (
-              <div className="relative rounded-lg overflow-hidden border border-[#2c4551] mb-2 bg-black">
-                <video ref={videoRef} playsInline muted className="w-full max-h-64 object-contain" />
-                {autoOn && <AutoLabels media={videoRef} onRead={(r) => { reading.current = r; }} />}
-                {/* Lectura del lente sobre la propia imagen, como en una app de camara */}
-                {liveOn && (
-                  <div className="absolute inset-x-0 top-0 p-2">
-                    <div className="rounded-lg bg-black/70 backdrop-blur-sm border border-[#58d5e3]/40 px-2.5 py-1.5">
-                      <p className="text-[10px] uppercase tracking-wider text-[#9ee9f2] flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                        Lente activo
-                        {liveBusy.current && <Loader2 className="w-3 h-3 animate-spin" />}
-                      </p>
-                      {liveResult?.ok ? (
-                        <>
-                          <p className="text-[12px] leading-snug mt-0.5">{liveResult.summary}</p>
-                          {!!liveResult.labels?.length && (
-                            <div className="flex flex-wrap gap-1 mt-1">
-                              {liveResult.labels.slice(0, 4).map((l, i) => (
-                                <span key={i} className="px-1.5 py-0.5 rounded bg-white/10 text-[10px]">
-                                  {l.label}
-                                  {typeof l.confidence === 'number' ? ` ${Math.round(l.confidence * 100)}%` : ''}
-                                </span>
-                              ))}
-                            </div>
-                          )}
-                        </>
-                      ) : (
-                        <p className="text-[11px] opacity-70 mt-0.5">Apunta a lo que quieras identificar…</p>
-                      )}
-                      {liveNote && <p className="text-[10px] text-amber-300 mt-1">{liveNote}</p>}
-                    </div>
-                  </div>
-                )}
-
-                <div className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2.5 p-2 bg-gradient-to-t from-black/80">
-                  <button
-                    onClick={() => { setLiveOn((v) => !v); setLiveResult(null); setLiveNote(null); lastSig.current = null; }}
-                    className={`px-2.5 py-1.5 rounded-full border text-[11px] flex items-center gap-1 transition-colors ${
-                      liveOn ? 'bg-[#58d5e3]/25 border-[#58d5e3] text-white' : 'bg-black/60 border-white/30 text-white/80'
-                    }`}
-                    title="Identificación continua mientras apuntas"
-                  >
-                    <Scan className="w-3.5 h-3.5" />{liveOn ? 'Lente activo' : 'Lente'}
-                  </button>
-                  <button
-                    onClick={() => setAutoOn((v) => !v)}
-                    aria-pressed={autoOn}
-                    className={`px-2.5 py-1.5 rounded-full border text-[11px] ${autoOn ? 'bg-[#ffd54a] border-[#ffd54a] text-black' : 'bg-black/60 border-white/30 text-white/80'}`}
-                    title="Reconoce objetos en este aparato, sin enviar la imagen"
-                  >
-                    Etiquetas
-                  </button>
-                  <button onClick={shoot} className="w-12 h-12 rounded-full bg-white/95 border-4 border-[#58d5e3] active:scale-95 transition-transform" aria-label="Capturar" />
-                  <button onClick={stopCamera} className="px-2.5 py-1.5 rounded-full bg-black/60 border border-white/30 text-[11px]">Cerrar</button>
-                </div>
-              </div>
-            )}
-
-            <div className="flex gap-2">
-              <button
-                onClick={camOpen ? shoot : openCamera}
-                disabled={shots.length >= MAX_PHOTOS}
-                className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#58d5e3]/15 border border-[#58d5e3]/50 text-[12px] font-semibold text-[#9ee9f2] disabled:opacity-40"
-              >
-                <Camera className="w-4 h-4" />{camOpen ? 'Capturar' : 'Cámara en vivo'}
-              </button>
-              <button
-                onClick={() => fileRef.current?.click()}
-                disabled={shots.length >= MAX_PHOTOS}
-                className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#0b1921] border border-[#2c4551] text-[12px] text-[#b7c5d8] disabled:opacity-40"
-              >
-                <ImageIcon className="w-4 h-4" />Subir foto
-              </button>
-              <input
-                ref={fileRef} type="file" accept="image/*" capture="environment" multiple hidden
-                onChange={(e) => {
-                  Array.from(e.target.files ?? []).slice(0, MAX_PHOTOS - shots.length).forEach((f) => void addBlob(f));
-                  e.target.value = '';
-                }}
-              />
-            </div>
-            {camError && <p className="text-[11px] text-amber-300 mt-1.5">{camError}</p>}
-
-            {shots.length > 0 && (
-              <div className="grid grid-cols-4 gap-1.5 mt-2">
-                {shots.map((s) => (
-                  <div key={s.id} className="relative aspect-square rounded-md overflow-hidden border border-[#2c4551]">
-                    <img src={s.url} alt="" className="w-full h-full object-cover" />
-                    <button
-                      onClick={() => setShots((p) => p.filter((x) => x.id !== s.id))}
-                      className="absolute top-0.5 right-0.5 p-0.5 rounded-full bg-black/70 text-[#ff9c93]"
-                      aria-label="Quitar foto"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
-                    {s.hint && <p className="absolute inset-x-0 bottom-0 px-1.5 py-1 bg-black/75 text-[10.5px] leading-tight text-amber-200">{s.hint}</p>}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {shots.length > 0 && (
-            <div className="flex items-center gap-2.5">
-              <button onClick={() => void runLocal()} className="px-3 py-2 rounded-lg bg-[#0b1921] border border-[#2c4551] text-[12px] shrink-0">Reconocer en este teléfono</button>
-              <p role="status" className="text-[11.5px] opacity-80">{local || 'La foto no sale del aparato para esto.'}</p>
-            </div>
-          )}
-
-          {/* ---- identificacion asistida ---- */}
-          {shots.length > 0 && (
-            <div className="rounded-lg border border-[#2c4551] bg-[#0b1921] p-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] font-semibold flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-emerald-300" />Identificación asistida
-                </p>
-                <button
-                  onClick={runIdentify}
-                  disabled={aiBusy}
-                  className="flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-400/15 border border-emerald-400/40 text-[11px] text-emerald-200 disabled:opacity-50"
-                >
-                  {aiBusy ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
-                  {aiBusy ? 'Analizando…' : ai ? 'Reintentar' : 'Analizar foto'}
-                </button>
-              </div>
-
-              {ai?.ok && (
-                <div className="mt-2 text-[12px] space-y-1.5">
-                  <p className="leading-relaxed">{ai.summary}</p>
-                  {!!ai.labels?.length && (
-                    <div className="flex flex-wrap gap-1">
-                      {ai.labels.map((l, i) => (
-                        <span key={i} className="px-1.5 py-0.5 rounded bg-[#0f2b33] border border-[#2c4551] text-[10px]">
-                          {l.label}
-                          {l.scientific_name ? <em className="opacity-60"> · {l.scientific_name}</em> : null}
-                          {typeof l.confidence === 'number' ? <span className="opacity-60"> {Math.round(l.confidence * 100)}%</span> : null}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  {ai.caveats && <p className="text-[10px] opacity-60">{ai.caveats}</p>}
-                  <div className="flex items-center gap-2 pt-0.5">
-                    <button onClick={adoptAi} className="px-2 py-0.5 rounded bg-white/10 text-[11px]">Copiar a las notas</button>
-                    <span className="text-[10px] opacity-50">Sugerencia del modelo · verifícala</span>
-                  </div>
-                </div>
-              )}
-              {ai && !ai.ok && (
-                <p className="mt-2 text-[11px] text-amber-300 flex items-start gap-1.5">
-                  <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                  {ai.error}
-                </p>
-              )}
-              {!ai && !aiBusy && (
-                <p className="mt-1.5 text-[10px] opacity-55">
-                  La foto se analiza en el servidor; nunca sustituye la verificación de la persona.
-                </p>
-              )}
-            </div>
-          )}
-
-          {/* ---- posicion ---- */}
-          <div>
-            <p className="text-[10px] uppercase tracking-wider opacity-60 mb-1.5">Posición</p>
-            <button onClick={handleLocate} disabled={locating} className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#0b1921] border border-[#2c4551] text-[12px] disabled:opacity-50">
-              {locating ? <Loader2 className="w-4 h-4 animate-spin" /> : <MapPin className="w-4 h-4 text-[#58d5e3]" />}
-              Usar mi ubicación
-            </button>
-            <div className="grid grid-cols-2 gap-2 mt-2">
-              <input className={field} placeholder="Latitud" inputMode="decimal" value={lat}
-                onChange={(e) => { setLat(e.target.value); setSource('manual'); }} />
-              <input className={field} placeholder="Longitud" inputMode="decimal" value={lon}
-                onChange={(e) => { setLon(e.target.value); setSource('manual'); }} />
-            </div>
-            <p className="text-[10px] opacity-55 mt-1">{locStatus}</p>
-          </div>
-
-          {/* ---- notas ---- */}
-          <div>
-            <p className="text-[10px] uppercase tracking-wider opacity-60 mb-1.5">Notas</p>
-            <textarea
-              className={`${field} min-h-[88px] resize-y`}
-              placeholder="Qué viste, cuántos, comportamiento, condiciones…"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-            />
-            <input className={`${field} mt-2`} placeholder="Tu nombre (opcional)" value={observer}
-              onChange={(e) => setObserver(e.target.value)} maxLength={120} />
-          </div>
-        </div>
-
-        {/* ---- envio ---- */}
-        <div className="px-4 py-3 border-t bg-[#0b1921] shrink-0 space-y-2" style={{ borderColor: '#29404a' }}>
-          {sendError && (
-            <p className="text-[11px] text-[#ff9c93] flex items-start gap-1.5">
-              <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-              <span>{sendError} El registro quedó guardado en este dispositivo; puedes reintentar el envío.</span>
-            </p>
-          )}
-          <button
-            onClick={submit}
-            disabled={sending || sent}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-400 text-[13px] font-bold text-slate-950 disabled:opacity-50"
-          >
-            {sending ? <Loader2 className="w-4 h-4 animate-spin" />
-              : sendError ? <RefreshCw className="w-4 h-4" />
-              : <CloudUpload className="w-4 h-4" />}
-            {sending ? 'Enviando…' : sent ? 'Enviada' : sendError ? 'Reintentar envío' : 'Enviar observación'}
-          </button>
-          <p className="text-[10px] opacity-50 leading-snug">
-            Se envían las fotos con su huella, la posición si la confirmaste, tus notas y la firma de este aparato, la misma de tu pasaporte. No se publican: quedan para revisión del equipo.
-          </p>
-        </div>
-      </div>
+      {step === 'postal' && <div className="see-card">{card && <img src={card} alt="Tu postal con la foto, el lugar y la fecha" />}<h2>{sent ? 'Enviado. Gracias por mirar' : 'Guardado en este aparato'}</h2><p>{sent ? 'El equipo lo revisa antes de usarlo. Esta postal es para ti.' : `No se pudo enviar ahora (${sendError}). Tu registro no se perdió.`}</p>
+        <div>{card && <button type="button" className="see-main" onClick={() => void share()}>Compartir la postal</button>}{!sent && <button type="button" onClick={() => { setStep('contar'); }}>Intentar otra vez</button>}<button type="button" onClick={again}>Hacer otro</button><button type="button" onClick={close}>Volver al mapa</button></div></div>}
     </div>
   );
 }

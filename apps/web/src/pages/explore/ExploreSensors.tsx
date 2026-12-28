@@ -112,34 +112,34 @@ export default function ExploreSensors() {
   );
 
   return (
-    <div className="space-y-6 text-[#edf5f5]" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+    <div className="space-y-6 text-[#f1f3f9]" style={{ fontFamily: "'DM Sans', sans-serif" }}>
       {/* 1. Header Banner */}
-      <div className="p-5 rounded-3xl bg-gradient-to-r from-[#0c2233] to-[#081521] border border-[#213f4f] flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
+      <div className="p-5 rounded-3xl bg-gradient-to-r from-[#0e1b49] to-[#060f36] border border-[#243671] flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
         <div className="space-y-1.5 max-w-3xl">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#35c3c8] animate-pulse" />
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#58d5e3] font-bold">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#6fb3f3] animate-pulse" />
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#8cc7fe] font-bold">
               OPEN SENSOR ATLAS · 20+ PLATAFORMAS POLARES
             </span>
           </div>
           <h2 className="text-xl font-bold text-white tracking-tight">
             Red Global de Sensores In-Situ, Autónomos y Satelitales
           </h2>
-          <p className="text-xs text-[#b7c5d8] leading-relaxed">
+          <p className="text-xs text-[#bdc4d2] leading-relaxed">
             Atlas unificado de instrumental oceanográfico, atmosférico y geofísico que alimenta el gemelo digital de AMOH. Todos los flujos provienen de redes científicas de acceso abierto.
           </p>
         </div>
 
-        <div className="shrink-0 p-3 rounded-2xl bg-[#06111a] border border-[#1b394b] text-center font-mono space-y-1">
-          <div className="text-[9px] uppercase tracking-wider text-[#8faab5]">Nodos Monitoreados</div>
+        <div className="shrink-0 p-3 rounded-2xl bg-[#040b2f] border border-[#1f306b] text-center font-mono space-y-1">
+          <div className="text-[9px] uppercase tracking-wider text-[#9ba5bc]">Nodos Monitoreados</div>
           <div className="text-2xl font-black text-white">550+</div>
-          <div className="text-[9px] text-[#35c3c8] font-semibold">SOOS / WMO / SCAR</div>
+          <div className="text-[9px] text-[#6fb3f3] font-semibold">SOOS / WMO / SCAR</div>
         </div>
       </div>
 
       {/* 2. Category Filter */}
       <Link className="inline-block rounded-lg border border-cyan-600 px-3 py-2" to="/fieldfly">OLEA FieldFly · Registro fotográfico</Link>
-      <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#080e19] border border-[#1c2940] rounded-xl font-mono text-xs w-fit">
+      <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#04092c] border border-[#152358] rounded-xl font-mono text-xs w-fit">
         {[
           { id: 'ALL', label: 'TODAS LAS PLATAFORMAS' },
           { id: 'OCEAN', label: 'OCÉANO PROFUNDO' },
@@ -153,8 +153,8 @@ export default function ExploreSensors() {
             onClick={() => setSelectedCat(cat.id)}
             className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
               selectedCat === cat.id
-                ? 'bg-[#24344d] text-white shadow-sm'
-                : 'text-[#8fa3bd] hover:text-white hover:bg-white/5'
+                ? 'bg-[#1d2e68] text-white shadow-sm'
+                : 'text-[#98a1b8] hover:text-white hover:bg-white/5'
             }`}
           >
             {cat.label}
@@ -167,14 +167,14 @@ export default function ExploreSensors() {
         {filtered.map((sensor) => (
           <div
             key={sensor.id}
-            className="p-5 rounded-2xl bg-[#080e19] border border-[#1c2940] hover:border-[#35c3c8]/40 transition-all space-y-3"
+            className="p-5 rounded-2xl bg-[#04092c] border border-[#152358] hover:border-[#6fb3f3]/40 transition-all space-y-3"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#35c3c8]/10 text-[#35c3c8] border border-[#35c3c8]/30 font-bold">
+              <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#6fb3f3]/10 text-[#6fb3f3] border border-[#6fb3f3]/30 font-bold">
                 {sensor.category}
               </span>
-              <span className="text-xs font-mono text-[#72e0b5] flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#72e0b5] animate-pulse" />
+              <span className="text-xs font-mono text-[#a8d887] flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#a8d887] animate-pulse" />
                 {sensor.activeCount} Nodos Activos
               </span>
             </div>
@@ -183,25 +183,25 @@ export default function ExploreSensors() {
               <h3 className="text-sm font-bold text-white">
                 {sensor.name}
               </h3>
-              <p className="text-xs text-[#8faab5] mt-0.5">
+              <p className="text-xs text-[#9ba5bc] mt-0.5">
                 {sensor.type}
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#101626] border border-[#1c2940] space-y-1.5 text-xs font-mono">
+            <div className="p-3 rounded-xl bg-[#08113a] border border-[#152358] space-y-1.5 text-xs font-mono">
               <div className="flex justify-between text-[11px]">
-                <span className="text-[#8faab5]">Cadencia:</span>
+                <span className="text-[#9ba5bc]">Cadencia:</span>
                 <span className="text-white font-medium">{sensor.dataCadence}</span>
               </div>
               <div className="flex justify-between text-[11px]">
-                <span className="text-[#8faab5]">Variables:</span>
-                <span className="text-[#caf9f7] font-medium truncate max-w-[200px]">
+                <span className="text-[#9ba5bc]">Variables:</span>
+                <span className="text-[#e2f0fe] font-medium truncate max-w-[200px]">
                   {sensor.primaryVariables.join(', ')}
                 </span>
               </div>
-              <div className="flex justify-between text-[11px] pt-1 border-t border-[#1c2940]">
-                <span className="text-[#8faab5]">Red Abierta:</span>
-                <span className="text-[#58d5e3] font-medium">{sensor.openAccessNetwork}</span>
+              <div className="flex justify-between text-[11px] pt-1 border-t border-[#152358]">
+                <span className="text-[#9ba5bc]">Red Abierta:</span>
+                <span className="text-[#8cc7fe] font-medium">{sensor.openAccessNetwork}</span>
               </div>
             </div>
           </div>

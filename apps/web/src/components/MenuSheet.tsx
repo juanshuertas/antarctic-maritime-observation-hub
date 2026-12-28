@@ -69,7 +69,7 @@ export default function MenuSheet({
       tagline: 'Satélites, barcos, 3D Globe y cámaras en tiempo real',
       icon: Compass,
       badge: 'MAPA 4D',
-      color: '#00e5ff',
+      color: '#a3d1fe',
       subItems: [
         {
           label: '🌐 Modo Globo 3D Polar (Google Earth Style)',
@@ -180,7 +180,7 @@ export default function MenuSheet({
       tagline: 'Anotar fauna, hielo, boyas y conectar Samsung / Apple',
       icon: Radio,
       badge: 'GPS UTC',
-      color: '#ffc845',
+      color: '#fec945',
       subItems: [
         {
           label: '➕ Nueva Observación de Campo',
@@ -234,7 +234,7 @@ export default function MenuSheet({
       tagline: 'Tu carnet polar científico, sellos y documentales',
       icon: Users,
       badge: 'EXPLORADOR',
-      color: '#35c3c8',
+      color: '#6fb3f3',
       subItems: [
         {
           label: '📘 Pasaporte Polar Científico Digital',
@@ -279,7 +279,7 @@ export default function MenuSheet({
       tagline: 'Laboratorio oceanográfico WOD, simulación y 100 agentes',
       icon: FlaskConical,
       badge: 'AVANZADO',
-      color: '#a78bfa',
+      color: '#e574b6',
       subItems: [
         {
           label: '🚢 Portal de Expediciones & Campañas (PAC / ARC Simón Bolívar)',
@@ -341,7 +341,7 @@ export default function MenuSheet({
       tagline: 'Sistema del Tratado Antártico, Protocolo de Madrid y ONU',
       icon: Users,
       badge: 'ONU / ATCM',
-      color: '#34d399',
+      color: '#8dca5e',
       subItems: [
         {
           label: '🏛️ Portal de Gobernanza Antártica & CCAMLR',
@@ -369,7 +369,7 @@ export default function MenuSheet({
       tagline: 'Enlaces a NASA, British Antarctic Survey y SCAR',
       icon: ExternalLink,
       badge: 'GLOBAL',
-      color: '#f472b6',
+      color: '#f173be',
       subItems: [
         {
           label: '🚀 Convocatorias de Investigación NASA NSPIRES',
@@ -415,26 +415,26 @@ export default function MenuSheet({
 
       {/* Floating Glass Sheet */}
       <div
-        className="fixed top-0 right-0 bottom-0 z-[510] w-full sm:w-[420px] bg-[#071622f6] border-l border-[#203c4f] shadow-2xl backdrop-blur-xl flex flex-col text-[#edf5f5] transition-transform duration-300"
+        className="fixed top-0 right-0 bottom-0 z-[510] w-full sm:w-[420px] bg-[#070f37f6] border-l border-[#22336e] shadow-2xl backdrop-blur-xl flex flex-col text-[#f1f3f9] transition-transform duration-300"
         style={{ fontFamily: "'DM Sans', sans-serif" }}
       >
         {/* Header */}
-        <div className="h-16 px-5 border-b border-[#1b3445] flex items-center justify-between shrink-0 bg-[#091b28]">
+        <div className="h-16 px-5 border-b border-[#1b2b65] flex items-center justify-between shrink-0 bg-[#0a143e]">
           {activeSection ? (
             <button
               onClick={() => setActiveSection(null)}
-              className="flex items-center gap-2 text-xs font-mono font-semibold text-[#58d5e3] hover:text-white transition-colors"
+              className="flex items-center gap-2 text-xs font-mono font-semibold text-[#8cc7fe] hover:text-white transition-colors"
             >
               <ChevronLeft className="w-4 h-4" />
               <span>VOLVER AL MENÚ</span>
             </button>
           ) : (
             <div className="flex items-center gap-2.5">
-              <span className="w-2 h-2 rounded-full bg-[#00e5ff] animate-pulse" />
-              <span className="text-xs font-mono font-bold uppercase tracking-[2px] text-[#caf9f7]">
+              <span className="w-2 h-2 rounded-full bg-[#a3d1fe] animate-pulse" />
+              <span className="text-xs font-mono font-bold uppercase tracking-[2px] text-[#e2f0fe]">
                 MENÚ AMOH
               </span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#102d3f] text-[#58d5e3] border border-[#20465c]">
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#162459] text-[#8cc7fe] border border-[#2a3d79]">
                 V6
               </span>
             </div>
@@ -442,7 +442,7 @@ export default function MenuSheet({
 
           <button
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-[#102533] hover:bg-[#1a384c] border border-[#234357] flex items-center justify-center text-[#8faab5] hover:text-white transition-all"
+            className="w-9 h-9 rounded-full bg-[#101d4e] hover:bg-[#1e2f6a] border border-[#283a76] flex items-center justify-center text-[#9ba5bc] hover:text-white transition-all"
             aria-label="Cerrar Menú"
           >
             <X className="w-4 h-4" />
@@ -459,7 +459,7 @@ export default function MenuSheet({
                 <button
                   key={section.id}
                   onClick={() => setActiveSection(section.id)}
-                  className="w-full text-left p-4 rounded-2xl bg-[#091e2b]/90 hover:bg-[#102a3c] border border-[#1b384c] hover:border-[#35c3c8]/50 transition-all flex items-center justify-between group shadow-md min-h-[64px]"
+                  className="w-full text-left p-4 rounded-2xl bg-[#0b1642]/90 hover:bg-[#142255] border border-[#1e2f6a] hover:border-[#6fb3f3]/50 transition-all flex items-center justify-between group shadow-md min-h-[64px]"
                 >
                   <div className="flex items-center gap-3.5 min-w-0 flex-1">
                     <div
@@ -491,13 +491,13 @@ export default function MenuSheet({
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-[#9bb5c2] line-clamp-1 mt-0.5 leading-snug">
+                      <p className="text-xs text-[#aab0bf] line-clamp-1 mt-0.5 leading-snug">
                         {section.tagline}
                       </p>
                     </div>
                   </div>
 
-                  <ChevronRight className="w-5 h-5 text-[#406579] group-hover:text-[#58d5e3] group-hover:translate-x-1 transition-all shrink-0 ml-2" />
+                  <ChevronRight className="w-5 h-5 text-[#47637d] group-hover:text-[#8cc7fe] group-hover:translate-x-1 transition-all shrink-0 ml-2" />
                 </button>
               );
             })
@@ -522,7 +522,7 @@ export default function MenuSheet({
                       {currentSection.label} — {currentSection.title}
                     </span>
                   </div>
-                  <p className="text-xs text-[#8faab5]">
+                  <p className="text-xs text-[#9ba5bc]">
                     {currentSection.tagline}
                   </p>
                 </div>
@@ -533,28 +533,28 @@ export default function MenuSheet({
                     <button
                       key={idx}
                       onClick={sub.action}
-                      className="w-full text-left p-3.5 rounded-xl bg-[#091e2b]/90 hover:bg-[#112d40] border border-[#1c3a4f] hover:border-[#58d5e3]/50 transition-all flex items-center justify-between group min-h-[50px]"
+                      className="w-full text-left p-3.5 rounded-xl bg-[#0b1642]/90 hover:bg-[#16245a] border border-[#20316c] hover:border-[#8cc7fe]/50 transition-all flex items-center justify-between group min-h-[50px]"
                     >
                       <div className="min-w-0 pr-3 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold text-white group-hover:text-[#58d5e3] transition-colors">
+                          <span className="text-sm font-semibold text-white group-hover:text-[#8cc7fe] transition-colors">
                             {sub.label}
                           </span>
                           {sub.badge && (
-                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#102d3f] text-[#58d5e3] border border-[#20465c] font-bold">
+                            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#162459] text-[#8cc7fe] border border-[#2a3d79] font-bold">
                               {sub.badge}
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-[#9bb5c2] mt-0.5 line-clamp-1">
+                        <p className="text-xs text-[#aab0bf] mt-0.5 line-clamp-1">
                           {sub.desc}
                         </p>
                       </div>
 
                       {sub.isExternal ? (
-                        <ExternalLink className="w-4 h-4 text-[#406579] group-hover:text-[#58d5e3] shrink-0" />
+                        <ExternalLink className="w-4 h-4 text-[#47637d] group-hover:text-[#8cc7fe] shrink-0" />
                       ) : (
-                        <ChevronRight className="w-4 h-4 text-[#406579] group-hover:text-[#58d5e3] group-hover:translate-x-0.5 transition-all shrink-0" />
+                        <ChevronRight className="w-4 h-4 text-[#47637d] group-hover:text-[#8cc7fe] group-hover:translate-x-0.5 transition-all shrink-0" />
                       )}
                     </button>
                   ))}
@@ -565,9 +565,9 @@ export default function MenuSheet({
         </div>
 
         {/* Footer: Quick System Info */}
-        <div className="p-4 border-t border-[#1b3445] bg-[#091b28] flex items-center justify-between text-[11px] font-mono text-[#71909f]">
+        <div className="p-4 border-t border-[#1b2b65] bg-[#0a143e] flex items-center justify-between text-[11px] font-mono text-[#818aa1]">
           <div className="flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#72e0b5]" />
+            <span className="w-1.5 h-1.5 rounded-full bg-[#a8d887]" />
             <span>Nodo Polar Activo</span>
           </div>
           <span>EPSG:3031 Circumpolar</span>

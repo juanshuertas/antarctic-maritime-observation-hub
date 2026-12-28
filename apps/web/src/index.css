@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./styles/marca.css";
 
 /* ═══════════════════════════════════════════════════════════════
    AMOH — Antarctic Maritime Observation Hub
@@ -96,63 +97,63 @@
 :root {
   color-scheme: dark;
 
-  --amoh-bg-abyss: #080e19;
-  --amoh-bg-ocean: #101626;
-  --amoh-surface: #151f32;
-  --amoh-surface-raised: #1c2940;
-  --amoh-surface-hover: #24344d;
-  --amoh-border: #35445b;
+  --amoh-bg-abyss: #04092c;
+  --amoh-bg-ocean: #08113a;
+  --amoh-surface: #0e1a48;
+  --amoh-surface-raised: #152358;
+  --amoh-surface-hover: #1d2e68;
+  --amoh-border: #2b3e7b;
 
   /* ═════════ ROLLS-ROYCE & NASA SOVEREIGN BASES ═════════ */
-  --olea-obsidian-deep: #02060c;
-  --olea-obsidian-card: #050d18;
-  --olea-obsidian-raised: #0a1828;
-  --olea-border-subtle: rgba(88, 213, 227, 0.18);
-  --olea-border-gold: rgba(226, 197, 123, 0.40);
+  --olea-obsidian-deep: #01021d;
+  --olea-obsidian-card: #03082a;
+  --olea-obsidian-raised: #08123b;
+  --olea-border-subtle: rgba(140,199,254, 0.18);
+  --olea-border-gold: rgba(229,196,123, 0.40);
 
   /* Bespoke Platinum & Champagne Gold (Rolls-Royce) */
-  --olea-gold-pure: #e2c57b;
-  --olea-gold-light: #fdf4d8;
-  --olea-gold-deep: #b48c36;
+  --olea-gold-pure: #e5c47b;
+  --olea-gold-light: #f0f4fd;
+  --olea-gold-deep: #b28d36;
 
   /* ═════════ OFFICIAL UN SDG 2030 COLOR SYSTEM ═════════ */
-  --olea-sdg14-marine: #0a97d9;
-  --olea-sdg14-azure: #26bde2;
-  --olea-sdg13-climate: #3f7e44;
-  --olea-sdg13-mint: #72e0b5;
-  --olea-sdg16-peace: #00689d;
-  --olea-sdg17-alliances: #19486a;
-  --olea-sdg09-innovation: #fd6925;
-  --olea-sdg07-energy: #fcc30b;
-  --olea-sdg15-terrestrial: #56c02b;
-  --olea-sdg11-communities: #fd9d24;
+  --olea-sdg14-marine: #3892de;
+  --olea-sdg14-azure: #64b1f7;
+  --olea-sdg13-climate: #537b34;
+  --olea-sdg13-mint: #a8d887;
+  --olea-sdg16-peace: #1d65a0;
+  --olea-sdg17-alliances: #2c3f7c;
+  --olea-sdg09-innovation: #e58105;
+  --olea-sdg07-energy: #fec20c;
+  --olea-sdg15-terrestrial: #6cbd07;
+  --olea-sdg11-communities: #ff9b3b;
 
-  --amoh-text: #f5f8fc;
-  --amoh-text-secondary: #b7c5d8;
-  --amoh-text-muted: #8fa3bd;
+  --amoh-text: #f6f8fc;
+  --amoh-text-secondary: #bdc4d2;
+  --amoh-text-muted: #98a1b8;
 
-  --amoh-paper: #f3f6f8;
-  --amoh-ink: #101626;
+  --amoh-paper: #f4f5f8;
+  --amoh-ink: #08113a;
 
-  --amoh-science: #caf9f7;
-  --amoh-satellite: #58d5e3;
-  --amoh-maritime: #35c3c8;
-  --amoh-teal-deep: #007b89;
-  --amoh-ecology: #d0e7c8;
-  --amoh-green-deep: #1b736c;
-  --amoh-scenario: #a995ff;
-  --amoh-purple: #7646ff;
-  --amoh-community: #037ef3;
-  --amoh-action: #ff5100;
-  --amoh-warm: #ffd9b8;
+  --amoh-science: #e2f0fe;
+  --amoh-satellite: #8cc7fe;
+  --amoh-maritime: #6fb3f3;
+  --amoh-teal-deep: #3e719f;
+  --amoh-ecology: #d2e6c6;
+  --amoh-green-deep: #3d6890;
+  --amoh-scenario: #ea7ebc;
+  --amoh-purple: #cd0093;
+  --amoh-community: #0885da;
+  --amoh-action: #da7a01;
+  --amoh-warm: #ffd9bb;
 
-  --amoh-success: #72e0b5;
-  --amoh-warning: #ffc845;
-  --amoh-error: #ff827d;
+  --amoh-success: #a8d887;
+  --amoh-warning: #fec945;
+  --amoh-error: #fe818c;
 
-  --amoh-font-ui: "Poppins", "Segoe UI", Arial, sans-serif;
-  --amoh-font-data: "JetBrains Mono", "IBM Plex Mono", Consolas, monospace;
-  --amoh-font-editorial: "DM Serif Display", Georgia, serif;
+  --amoh-font-ui: var(--letra);
+  --amoh-font-data: var(--letra);
+  --amoh-font-editorial: var(--letra);
 
   --amoh-space-1: 4px;
   --amoh-space-2: 8px;
@@ -164,13 +165,13 @@
   --amoh-space-10: 40px;
   --amoh-space-12: 48px;
 
-  --amoh-radius-control: 8px;
-  --amoh-radius-card: 12px;
-  --amoh-radius-panel: 16px;
-  --amoh-radius-modal: 20px;
+  --amoh-radius-control: 14px;
+  --amoh-radius-card: 14px;
+  --amoh-radius-panel: 14px;
+  --amoh-radius-modal: 14px;
 
   --amoh-shadow-panel:
-    0 16px 48px rgba(0, 0, 0, 0.32);
+    0 16px 48px rgba(0,0,0, 0.32);
 
   --amoh-duration-fast: 140ms;
   --amoh-duration-base: 220ms;
@@ -205,25 +206,25 @@ body {
    ═══════════════════════════════════════════════════════════════ */
 
 .amoh-glass {
-  background: rgba(7, 22, 35, 0.78);
+  background: rgba(7,16,55, 0.78);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(56, 189, 248, 0.22);
-  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.5), 0 0 24px -4px rgba(0, 229, 255, 0.08);
+  border: 1px solid rgba(100,181,255, 0.22);
+  box-shadow: 0 16px 40px -8px rgba(0,0,0, 0.5), 0 0 24px -4px rgba(163,209,254, 0.08);
 }
 
 .amoh-glass-card {
-  background: rgba(10, 28, 44, 0.72);
+  background: rgba(11,21,65, 0.72);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(88, 213, 227, 0.2);
-  box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(140,199,254, 0.2);
+  box-shadow: 0 12px 32px -6px rgba(0,0,0, 0.45);
   transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .amoh-glass-card:hover {
-  border-color: rgba(0, 229, 255, 0.45);
-  box-shadow: 0 16px 40px -6px rgba(0, 0, 0, 0.55), 0 0 24px -2px rgba(0, 229, 255, 0.16);
+  border-color: rgba(163,209,254, 0.45);
+  box-shadow: 0 16px 40px -6px rgba(0,0,0, 0.55), 0 0 24px -2px rgba(163,209,254, 0.16);
   transform: translateY(-2px);
 }
 
@@ -240,36 +241,36 @@ body {
 }
 
 .amoh-gradient-title {
-  background: linear-gradient(135deg, #00e5ff 0%, #38bdf8 45%, #72e0b5 100%);
+  background: linear-gradient(135deg, #a3d1fe 0%, #64b5ff 45%, #a8d887 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .amoh-gradient-sdg {
-  background: linear-gradient(135deg, #ff5757 0%, #facc15 35%, #10b981 70%, #0ea5e9 100%);
+  background: linear-gradient(135deg, #fe556d 0%, #fec943 35%, #76b049 70%, #419ff0 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .olea-gradient-gold {
-  background: linear-gradient(135deg, #fdf4d8 0%, #e2c57b 50%, #b48c36 100%);
+  background: linear-gradient(135deg, #f0f4fd 0%, #e5c47b 50%, #b28d36 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .olea-card-sovereign {
-  background: rgba(5, 13, 24, 0.85);
+  background: rgba(3,8,42, 0.85);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(88, 213, 227, 0.22);
-  box-shadow: 0 20px 48px -10px rgba(0, 0, 0, 0.7), 0 0 20px -2px rgba(10, 151, 217, 0.12);
-  border-radius: 16px;
+  border: 1px solid rgba(140,199,254, 0.22);
+  box-shadow: 0 20px 48px -10px rgba(0,0,0, 0.7), 0 0 20px -2px rgba(56,146,222, 0.12);
+  border-radius:3px;
   transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .olea-card-sovereign:hover {
-  border-color: rgba(226, 197, 123, 0.55);
-  box-shadow: 0 24px 56px -8px rgba(0, 0, 0, 0.85), 0 0 28px 2px rgba(226, 197, 123, 0.18);
+  border-color: rgba(229,196,123, 0.55);
+  box-shadow: 0 24px 56px -8px rgba(0,0,0, 0.85), 0 0 28px 2px rgba(229,196,123, 0.18);
   transform: translateY(-2px);
 }
 
@@ -280,9 +281,9 @@ body {
   letter-spacing: 0.12em;
   padding: 3px 8px;
   border-radius: 4px;
-  background: rgba(10, 151, 217, 0.12);
-  border: 1px solid rgba(38, 189, 226, 0.35);
-  color: #58d5e3;
+  background: rgba(56,146,222, 0.12);
+  border: 1px solid rgba(100,177,247, 0.35);
+  color: #8cc7fe;
 }
 
 /* Sleek cyber scrollbar */
@@ -292,16 +293,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(6, 18, 28, 0.6);
+  background: rgba(5,12,48, 0.6);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(56, 189, 248, 0.25);
+  background: rgba(100,181,255, 0.25);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 229, 255, 0.5);
+  background: rgba(163,209,254, 0.5);
 }
 
 

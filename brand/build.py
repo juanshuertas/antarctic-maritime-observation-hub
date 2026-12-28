@@ -23,7 +23,8 @@ from shapely.geometry import Polygon
 
 ROOT = Path(__file__).resolve().parents[1] / "apps/web"
 OUT = ROOT / "public/marca"
-INK, ICE, ORANGE, SEA, SHELF, MIST = "#0b1118", "#ffffff", "#ff5a1f", "#02305f", "#3fa7c0", "#e9eff3"
+NAVY, ICE = "#000078", "#ffffff"
+COLORS = {"azul_noche": NAVY, "azul": "#0071bb", "rojo": "#e4154c", "amarillo": "#ffc30c", "verde": "#71b03c", "violeta": "#9a166f"}
 R = 50.0
 
 
@@ -75,19 +76,22 @@ def svg(body, box, title="OLEA"):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True); files = {}
+    for old in OUT.iterdir(): old.unlink()
     mark = lambda c, hole=HOLE: f'<path fill="{c}" fill-rule="evenodd" d="{DISC}{hole}"/>'
-    for name, c in (("tinta", INK), ("blanco", ICE), ("naranja", ORANGE)):
+    for name, c in (("azul", NAVY), ("blanco", ICE), ("negro", "#000000")):
         files[f"simbolo-{name}.svg"] = svg(mark(c), (-50, -50, 100, 100)); files[f"logo-{name}.svg"] = svg(mark(c) + f'<path fill="{c}" d="{WORD}"/>', (-50, -50, END + 50, 100))
-    files["simbolo-pequeno.svg"] = svg(mark(INK, SMALL), (-50, -50, 100, 100))
-    files["favicon.svg"] = svg(f'<style>path{{fill:{INK}}}@media(prefers-color-scheme:dark){{path{{fill:#fff}}}}</style><path fill-rule="evenodd" d="{DISC}{SMALL}"/>', (-50, -50, 100, 100))
-    files["icono-app.svg"] = svg(f'<rect x="-80" y="-80" width="160" height="160" fill="{ORANGE}"/>' + mark(ICE), (-80, -80, 160, 160))
-    files["avatar.svg"] = svg(f'<rect x="-90" y="-90" width="180" height="180" fill="{INK}"/>' + mark(ICE), (-90, -90, 180, 180))
-    tokens = {"tinta": INK, "hielo": ICE, "naranja_polar": ORANGE, "mar_profundo": SEA, "plataforma": SHELF, "bruma": MIST}
+    files["simbolo-pequeno.svg"] = svg(mark(NAVY, SMALL), (-50, -50, 100, 100))
+    files["favicon.svg"] = svg(f'<style>path{{fill:{NAVY}}}@media(prefers-color-scheme:dark){{path{{fill:#fff}}}}</style><path fill-rule="evenodd" d="{DISC}{SMALL}"/>', (-50, -50, 100, 100))
+    files["icono-app.svg"] = svg(f'<rect x="-80" y="-80" width="160" height="160" fill="{NAVY}"/>' + mark(ICE), (-80, -80, 160, 160))
+    files["avatar.svg"] = svg(f'<rect x="-90" y="-90" width="180" height="180" fill="{NAVY}"/>' + mark(ICE), (-90, -90, 180, 180))
+    stops = "".join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in zip((0, .3, .52, .76, 1), ("#ffc30c", "#e4154c", "#9a166f", "#0071bb", "#71b03c")))
+    files["linea.svg"] = svg(f'<defs><linearGradient id="l">{stops}</linearGradient></defs><rect width="1200" height="12" rx="6" fill="url(#l)"/>', (0, 0, 1200, 12), "Línea de OLEA")
+    tokens = COLORS
     files["colores.json"] = json.dumps(tokens, indent=1); files["colores.css"] = ":root{" + "".join(f"--olea-{k.replace('_', '-')}:{v};" for k, v in tokens.items()) + "}\n"
-    files["app.webmanifest"] = json.dumps({"name": "OLEA", "short_name": "OLEA", "description": "Observatorio polar", "lang": "es", "start_url": "../observatory", "scope": "../", "display": "standalone", "background_color": "#02070f", "theme_color": "#081422", "icons": [{"src": f"icono-app-{n}.png", "sizes": f"{n}x{n}", "type": "image/png", "purpose": "any maskable"} for n in (192, 512)]}, ensure_ascii=False, indent=1)
-    files["LEEME.txt"] = "Marca de OLEA. (c) 2026 Juan Sebastian Huertas Olea. Todos los derechos sobre el nombre y el simbolo reservados.\nPuedes usarla sin cambios para hablar de OLEA. Para otros usos pide permiso.\nLetra: Jost, licencia SIL OFL 1.1.\n"
+    files["app.webmanifest"] = json.dumps({"name": "OLEA", "short_name": "OLEA", "description": "Observatorio polar", "lang": "es", "start_url": "../observatory", "scope": "../", "display": "standalone", "background_color": NAVY, "theme_color": NAVY, "icons": [{"src": f"icono-app-{n}.png", "sizes": f"{n}x{n}", "type": "image/png", "purpose": "any maskable"} for n in (192, 512)]}, ensure_ascii=False, indent=1)
+    files["LEEME.txt"] = "Marca de OLEA. (c) 2026 Juan Sebastian Huertas Olea. Todos los derechos sobre el nombre y el simbolo reservados.\nPuedes usarla sin cambios para hablar de OLEA. Para otros usos pide permiso.\nLetra: Futura, con tu licencia, o Jost, que es libre (SIL OFL 1.1).\n"
     for n, t in files.items(): (OUT / n).write_text(t, "utf-8")
-    pngs = {"icono-app": (180, 192, 512, 1024), "avatar": (800,), "simbolo-tinta": (1024,), "simbolo-blanco": (1024,), "logo-tinta": (2400,), "logo-blanco": (2400,)}
+    pngs = {"icono-app": (180, 192, 512, 1024), "avatar": (800,), "simbolo-azul": (1024,), "simbolo-blanco": (1024,), "logo-azul": (2400,), "logo-blanco": (2400,)}
     made = []
     for n, sizes in pngs.items():
         for s in sizes:

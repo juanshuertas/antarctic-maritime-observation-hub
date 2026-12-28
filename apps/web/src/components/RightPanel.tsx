@@ -110,7 +110,7 @@ export default function RightPanel({
     return (
       <button
         onClick={() => setIsMinimized(false)}
-        className="z-[200] flex items-center gap-1.5 px-3 py-2 rounded-l-xl border border-r-0 shadow-xl backdrop-blur-md transition-all hover:pr-4 bg-[#101f28ee] border-[#29404a] text-[#8de8cd] text-xs font-semibold"
+        className="z-[200] flex items-center gap-1.5 px-3 py-2 rounded-l-xl border border-r-0 shadow-xl backdrop-blur-md transition-all hover:pr-4 bg-[#0c1844ee] border-[#253773] text-[#b0d8ff] text-xs font-semibold"
         aria-label="Expandir panel de evidencia"
       >
         <ChevronLeft className="w-4 h-4" />
@@ -124,36 +124,36 @@ export default function RightPanel({
       aria-label="Panel de evidencia y Pythia AI"
       className="z-[200] rounded-xl border shadow-2xl backdrop-blur-md overflow-hidden flex flex-col transition-all duration-200"
       style={{
-        backgroundColor: '#101f28ee',
-        borderColor: '#29404a',
+        backgroundColor: '#0c1844ee',
+        borderColor: '#253773',
         width: '310px',
-        color: '#edf5f5',
+        color: '#f1f3f9',
         fontFamily: "'DM Sans', sans-serif",
       }}
     >
       {/* Top Header & Tabs */}
       <div
-        className="flex items-center justify-between border-b px-2.5 py-2 bg-[#081722]"
-        style={{ borderColor: '#193444' }}
+        className="flex items-center justify-between border-b px-2.5 py-2 bg-[#071038]"
+        style={{ borderColor: '#1b2b64' }}
       >
         <div className="flex items-center gap-1 overflow-x-auto scrollbar-none">
           <button
             onClick={() => setActiveTab('live')}
             className={`px-2 py-1 text-xs font-semibold rounded-md transition-colors flex items-center gap-1.5 ${
               activeTab === 'live'
-                ? 'bg-[#18394a] text-[#00e5ff] border border-[#00e5ff]/30 shadow-sm'
-                : 'text-[#91a8af] hover:text-white'
+                ? 'bg-[#1e2f6a] text-[#a3d1fe] border border-[#a3d1fe]/30 shadow-sm'
+                : 'text-[#9aa3ba] hover:text-white'
             }`}
           >
-            <Radio className="w-3.5 h-3.5 text-[#00e5ff] animate-pulse" />
+            <Radio className="w-3.5 h-3.5 text-[#a3d1fe] animate-pulse" />
             <span>En Vivo</span>
           </button>
           <button
             onClick={() => setActiveTab('evidence')}
             className={`px-2 py-1 text-xs font-semibold rounded-md transition-colors flex items-center gap-1.5 ${
               activeTab === 'evidence'
-                ? 'bg-[#18394a] text-[#8de8cd]'
-                : 'text-[#91a8af] hover:text-white'
+                ? 'bg-[#1e2f6a] text-[#b0d8ff]'
+                : 'text-[#9aa3ba] hover:text-white'
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
@@ -163,8 +163,8 @@ export default function RightPanel({
             onClick={() => setActiveTab('pythia')}
             className={`px-2 py-1 text-xs font-semibold rounded-md transition-colors flex items-center gap-1.5 ${
               activeTab === 'pythia'
-                ? 'bg-[#18394a] text-[#8de8cd]'
-                : 'text-[#91a8af] hover:text-white'
+                ? 'bg-[#1e2f6a] text-[#b0d8ff]'
+                : 'text-[#9aa3ba] hover:text-white'
             }`}
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -174,7 +174,7 @@ export default function RightPanel({
 
         <button
           onClick={() => setIsMinimized(true)}
-          className="text-[#91a8af] hover:text-white transition-colors p-1 shrink-0 ml-1"
+          className="text-[#9aa3ba] hover:text-white transition-colors p-1 shrink-0 ml-1"
           aria-label="Minimizar panel"
         >
           <ChevronRight className="w-4 h-4" />
@@ -184,18 +184,18 @@ export default function RightPanel({
       {/* Tab 1: Cuaderno de campo (Evidence) */}
       {activeTab === 'evidence' && currentSample && (
         <div className="p-4 space-y-3.5">
-          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#91a8af]">
+          <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#9aa3ba]">
             <span>CUADERNO DE CAMPO</span>
-            <span className="text-[#8de8cd]">
+            <span className="text-[#b0d8ff]">
               0{selectedSampleIndex + 1} / 0{samples.length}
             </span>
           </div>
 
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-[#8de8cd]/10 text-[#8de8cd] border border-[#8de8cd]/20">
+            <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-[#b0d8ff]/10 text-[#b0d8ff] border border-[#b0d8ff]/20">
               ◉ {currentSample.id}
             </span>
-            <span className="text-[11px] text-[#91a8af] font-mono">
+            <span className="text-[11px] text-[#9aa3ba] font-mono">
               {currentSample.type}
             </span>
           </div>
@@ -204,22 +204,22 @@ export default function RightPanel({
             <h2 className="text-lg font-bold text-white tracking-tight" style={{ fontFamily: "'Space Grotesk', sans-serif" }}>
               {currentSample.name}
             </h2>
-            <p className="text-xs text-[#91a8af] mt-1 leading-relaxed">
+            <p className="text-xs text-[#9aa3ba] mt-1 leading-relaxed">
               {currentSample.description}
             </p>
           </div>
 
           <div
             onClick={() => onFlyToSample?.(currentSample.coords)}
-            className="p-2.5 rounded-lg bg-[#08151d] border border-[#29404a] flex items-center justify-between cursor-pointer hover:border-[#8de8cd]/50 transition-colors group"
+            className="p-2.5 rounded-lg bg-[#060e35] border border-[#253773] flex items-center justify-between cursor-pointer hover:border-[#b0d8ff]/50 transition-colors group"
           >
             <div>
-              <div className="text-[9px] uppercase font-mono text-[#91a8af]">Coordenadas WGS84</div>
-              <div className="text-xs font-mono text-[#8de8cd] font-semibold">
+              <div className="text-[9px] uppercase font-mono text-[#9aa3ba]">Coordenadas WGS84</div>
+              <div className="text-xs font-mono text-[#b0d8ff] font-semibold">
                 {Math.abs(currentSample.coords[1]).toFixed(2)}° S · {Math.abs(currentSample.coords[0]).toFixed(2)}° W
               </div>
             </div>
-            <Compass className="w-4 h-4 text-[#91a8af] group-hover:text-[#8de8cd] transition-colors" />
+            <Compass className="w-4 h-4 text-[#9aa3ba] group-hover:text-[#b0d8ff] transition-colors" />
           </div>
 
           {/* Dots sample picker */}
@@ -230,8 +230,8 @@ export default function RightPanel({
                 onClick={() => onSelectSample?.(i)}
                 className={`h-2 rounded-full transition-all ${
                   i === selectedSampleIndex
-                    ? 'w-6 bg-[#8de8cd]'
-                    : 'w-2 bg-[#29404a] hover:bg-[#91a8af]'
+                    ? 'w-6 bg-[#b0d8ff]'
+                    : 'w-2 bg-[#253773] hover:bg-[#9aa3ba]'
                 }`}
                 aria-label={`Ver muestra ${i + 1}`}
               />
@@ -241,7 +241,7 @@ export default function RightPanel({
           {onNewObservation && (
             <button
               onClick={onNewObservation}
-              className="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-[#8de8cd] text-[#08151d] hover:bg-[#a6eedb] transition-all shadow-md mt-1"
+              className="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-[#b0d8ff] text-[#060e35] hover:bg-[#c2e1ff] transition-all shadow-md mt-1"
             >
               ＋ Nueva observación de campo
             </button>
@@ -253,36 +253,36 @@ export default function RightPanel({
       {activeTab === 'pythia' && (
         <div className="p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-1.5 text-[#8de8cd] text-xs font-semibold">
+            <div className="flex items-center gap-1.5 text-[#b0d8ff] text-xs font-semibold">
               <Sparkles className="w-4 h-4" />
               <span>Pythia Ocean Intel</span>
             </div>
-            <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#8de8cd]/10 text-[#8de8cd]">
+            <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#b0d8ff]/10 text-[#b0d8ff]">
               Agenda 2025–2035
             </span>
           </div>
 
           {loadingPythia ? (
-            <div className="py-8 text-center text-xs text-[#91a8af] animate-pulse">
+            <div className="py-8 text-center text-xs text-[#9aa3ba] animate-pulse">
               Consultando modelos oceanográficos…
             </div>
           ) : pythiaData ? (
             <>
               {/* Brier Score Gauge */}
-              <div className="p-2.5 rounded-lg bg-[#08151d] border border-[#29404a]">
+              <div className="p-2.5 rounded-lg bg-[#060e35] border border-[#253773]">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#91a8af]">Brier Score Calibrado</span>
-                  <span className="font-mono text-[#8de8cd] font-bold">
+                  <span className="text-[#9aa3ba]">Brier Score Calibrado</span>
+                  <span className="font-mono text-[#b0d8ff] font-bold">
                     {Number(pythiaData.brier_score).toFixed(4)}
                   </span>
                 </div>
-                <div className="w-full h-1.5 bg-[#142934] rounded-full overflow-hidden mt-1.5">
+                <div className="w-full h-1.5 bg-[#132153] rounded-full overflow-hidden mt-1.5">
                   <div
-                    className="h-full bg-[#8de8cd] rounded-full"
+                    className="h-full bg-[#b0d8ff] rounded-full"
                     style={{ width: `${Math.max(10, (1 - Number(pythiaData.brier_score)) * 100)}%` }}
                   />
                 </div>
-                <div className="flex justify-between text-[9px] font-mono text-[#91a8af] mt-1">
+                <div className="flex justify-between text-[9px] font-mono text-[#9aa3ba] mt-1">
                   <span>Alta incertidumbre (1.0)</span>
                   <span className="text-emerald-400 font-semibold">Empírico (&lt;0.15)</span>
                 </div>
@@ -291,20 +291,20 @@ export default function RightPanel({
               {/* Oceanographic Factors */}
               {pythiaData.factors && (
                 <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="p-2 rounded bg-[#08151d] border border-[#29404a]">
-                    <div className="text-[9px] text-[#91a8af]">SST Superficial</div>
+                  <div className="p-2 rounded bg-[#060e35] border border-[#253773]">
+                    <div className="text-[9px] text-[#9aa3ba]">SST Superficial</div>
                     <div className="font-mono font-semibold text-white mt-0.5">{pythiaData.factors.sst_celsius}°C</div>
                   </div>
-                  <div className="p-2 rounded bg-[#08151d] border border-[#29404a]">
-                    <div className="text-[9px] text-[#91a8af]">Hielo Marino</div>
+                  <div className="p-2 rounded bg-[#060e35] border border-[#253773]">
+                    <div className="text-[9px] text-[#9aa3ba]">Hielo Marino</div>
                     <div className="font-mono font-semibold text-white mt-0.5">{pythiaData.factors.sea_ice_concentration_pct}%</div>
                   </div>
-                  <div className="p-2 rounded bg-[#08151d] border border-[#29404a]">
-                    <div className="text-[9px] text-[#91a8af]">Salinidad</div>
+                  <div className="p-2 rounded bg-[#060e35] border border-[#253773]">
+                    <div className="text-[9px] text-[#9aa3ba]">Salinidad</div>
                     <div className="font-mono font-semibold text-white mt-0.5">{pythiaData.factors.salinity_psu} PSU</div>
                   </div>
-                  <div className="p-2 rounded bg-[#08151d] border border-[#29404a]">
-                    <div className="text-[9px] text-[#91a8af]">Índice MCDW</div>
+                  <div className="p-2 rounded bg-[#060e35] border border-[#253773]">
+                    <div className="text-[9px] text-[#9aa3ba]">Índice MCDW</div>
                     <div className="font-mono font-semibold text-white mt-0.5">{pythiaData.factors.mcdw_intrusion_index}</div>
                   </div>
                 </div>
@@ -313,12 +313,12 @@ export default function RightPanel({
               {/* Hypotheses */}
               {pythiaData.hypotheses && pythiaData.hypotheses.length > 0 && (
                 <div className="space-y-1">
-                  <div className="text-[10px] font-mono uppercase text-[#91a8af]">Hipótesis Falsables</div>
-                  <ul className="text-xs text-[#edf5f5] space-y-1.5 bg-[#08151d] p-2 rounded border border-[#29404a]">
+                  <div className="text-[10px] font-mono uppercase text-[#9aa3ba]">Hipótesis Falsables</div>
+                  <ul className="text-xs text-[#f1f3f9] space-y-1.5 bg-[#060e35] p-2 rounded border border-[#253773]">
                     {pythiaData.hypotheses.map((h: string, idx: number) => (
                       <li key={idx} className="flex items-start gap-1.5 leading-snug">
-                        <span className="text-[#8de8cd] font-bold">›</span>
-                        <span className="text-[11px] text-[#91a8af]">{h}</span>
+                        <span className="text-[#b0d8ff] font-bold">›</span>
+                        <span className="text-[11px] text-[#9aa3ba]">{h}</span>
                       </li>
                     ))}
                   </ul>
@@ -341,13 +341,13 @@ export default function RightPanel({
       {activeTab === 'live' && (
         <div className="p-3.5 space-y-3 max-h-[68vh] overflow-y-auto">
           {/* Sub-Category Switcher */}
-          <div className="flex items-center gap-1 bg-[#09151e] p-1 rounded-lg border border-[#193444]">
+          <div className="flex items-center gap-1 bg-[#060e35] p-1 rounded-lg border border-[#1b2b64]">
             <button
               onClick={() => setLiveCategory('aircraft')}
               className={`flex-1 py-1 text-[11px] font-semibold rounded flex items-center justify-center gap-1 transition-colors ${
                 liveCategory === 'aircraft'
-                  ? 'bg-[#18394a] text-[#38bdf8]'
-                  : 'text-[#91a8af] hover:text-white'
+                  ? 'bg-[#1e2f6a] text-[#64b5ff]'
+                  : 'text-[#9aa3ba] hover:text-white'
               }`}
             >
               <Plane className="w-3 h-3" />
@@ -357,8 +357,8 @@ export default function RightPanel({
               onClick={() => setLiveCategory('satellites')}
               className={`flex-1 py-1 text-[11px] font-semibold rounded flex items-center justify-center gap-1 transition-colors ${
                 liveCategory === 'satellites'
-                  ? 'bg-[#18394a] text-[#00e5ff]'
-                  : 'text-[#91a8af] hover:text-white'
+                  ? 'bg-[#1e2f6a] text-[#a3d1fe]'
+                  : 'text-[#9aa3ba] hover:text-white'
               }`}
             >
               <Orbit className="w-3 h-3" />
@@ -368,8 +368,8 @@ export default function RightPanel({
               onClick={() => setLiveCategory('cables')}
               className={`flex-1 py-1 text-[11px] font-semibold rounded flex items-center justify-center gap-1 transition-colors ${
                 liveCategory === 'cables'
-                  ? 'bg-[#18394a] text-[#8de8cd]'
-                  : 'text-[#91a8af] hover:text-white'
+                  ? 'bg-[#1e2f6a] text-[#b0d8ff]'
+                  : 'text-[#9aa3ba] hover:text-white'
               }`}
             >
               <span>⚡ Cables</span>
@@ -379,31 +379,31 @@ export default function RightPanel({
           {/* Aircraft List */}
           {liveCategory === 'aircraft' && (
             <div className="space-y-2">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-[#91a8af] flex items-center justify-between">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-[#9aa3ba] flex items-center justify-between">
                 <span>ADS-B POLAR AIR BRIDGE</span>
-                <span className="text-[#38bdf8] font-bold">EN RUTA</span>
+                <span className="text-[#64b5ff] font-bold">EN RUTA</span>
               </div>
               {POLAR_AIRCRAFT_FLEET.map((plane) => (
                 <div
                   key={plane.callsign}
-                  className="p-2.5 rounded-lg border bg-[#081722] border-[#1a3848] hover:border-[#38bdf8]/50 transition-all space-y-1.5"
+                  className="p-2.5 rounded-lg border bg-[#071038] border-[#1d2e69] hover:border-[#64b5ff]/50 transition-all space-y-1.5"
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-xs text-white font-mono">{plane.callsign}</span>
                     <button
                       onClick={() => onFlyToSample?.([plane.lng, plane.lat])}
-                      className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/30 hover:bg-[#38bdf8]/30 transition-colors"
+                      className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#64b5ff]/15 text-[#64b5ff] border border-[#64b5ff]/30 hover:bg-[#64b5ff]/30 transition-colors"
                     >
                       ⌖ Centrar
                     </button>
                   </div>
-                  <div className="text-[11px] text-[#91a8af] leading-tight">
+                  <div className="text-[11px] text-[#9aa3ba] leading-tight">
                     {plane.model} · <span className="text-white/80">{plane.operator}</span>
                   </div>
-                  <div className="text-[10px] text-[#8faab5] font-mono">
-                    Ruta: <span className="text-[#c4dce3]">{plane.origin} ➔ {plane.destination}</span>
+                  <div className="text-[10px] text-[#9ba5bc] font-mono">
+                    Ruta: <span className="text-[#d1d7e6]">{plane.origin} ➔ {plane.destination}</span>
                   </div>
-                  <div className="flex items-center justify-between text-[10px] font-mono text-[#91a8af] pt-1 border-t border-[#142934]">
+                  <div className="flex items-center justify-between text-[10px] font-mono text-[#9aa3ba] pt-1 border-t border-[#132153]">
                     <span>Alt: {plane.altitude_ft.toLocaleString()} ft</span>
                     <span>Vel: {plane.speed_kts} kts</span>
                     <span>Rbo: {plane.heading}°</span>
@@ -416,9 +416,9 @@ export default function RightPanel({
           {/* Satellites List */}
           {liveCategory === 'satellites' && (
             <div className="space-y-2">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-[#91a8af] flex items-center justify-between">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-[#9aa3ba] flex items-center justify-between">
                 <span>CONSTELACIONES EN ÓRBITA</span>
-                <span className="text-[#00e5ff] font-bold">{filteredSatellites.length} VISIBLES</span>
+                <span className="text-[#a3d1fe] font-bold">{filteredSatellites.length} VISIBLES</span>
               </div>
 
               {/* Sub-filters for Satellites */}
@@ -427,8 +427,8 @@ export default function RightPanel({
                   onClick={() => setSatelliteFilter('all')}
                   className={`px-2 py-0.5 rounded text-[10px] font-mono transition-colors ${
                     satelliteFilter === 'all'
-                      ? 'bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/40 font-bold'
-                      : 'bg-[#0b1924] text-[#91a8af] hover:text-white border border-[#1a3848]'
+                      ? 'bg-[#a3d1fe]/20 text-[#a3d1fe] border border-[#a3d1fe]/40 font-bold'
+                      : 'bg-[#08123c] text-[#9aa3ba] hover:text-white border border-[#1d2e69]'
                   }`}
                 >
                   Todos ({POLAR_SATELLITES_CONSTELLATION.length})
@@ -437,8 +437,8 @@ export default function RightPanel({
                   onClick={() => setSatelliteFilter('starlink')}
                   className={`px-2 py-0.5 rounded text-[10px] font-mono transition-colors ${
                     satelliteFilter === 'starlink'
-                      ? 'bg-[#00e676]/20 text-[#00e676] border border-[#00e676]/40 font-bold'
-                      : 'bg-[#0b1924] text-[#91a8af] hover:text-[#00e676] border border-[#1a3848]'
+                      ? 'bg-[#85dc2e]/20 text-[#85dc2e] border border-[#85dc2e]/40 font-bold'
+                      : 'bg-[#08123c] text-[#9aa3ba] hover:text-[#85dc2e] border border-[#1d2e69]'
                   }`}
                 >
                   🌟 Starlink ({starlinkCount})
@@ -447,8 +447,8 @@ export default function RightPanel({
                   onClick={() => setSatelliteFilter('earth_observation')}
                   className={`px-2 py-0.5 rounded text-[10px] font-mono transition-colors ${
                     satelliteFilter === 'earth_observation'
-                      ? 'bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/40 font-bold'
-                      : 'bg-[#0b1924] text-[#91a8af] hover:text-[#00e5ff] border border-[#1a3848]'
+                      ? 'bg-[#a3d1fe]/20 text-[#a3d1fe] border border-[#a3d1fe]/40 font-bold'
+                      : 'bg-[#08123c] text-[#9aa3ba] hover:text-[#a3d1fe] border border-[#1d2e69]'
                   }`}
                 >
                   🛰 Observación ({eoCount})
@@ -457,8 +457,8 @@ export default function RightPanel({
                   onClick={() => setSatelliteFilter('weather')}
                   className={`px-2 py-0.5 rounded text-[10px] font-mono transition-colors ${
                     satelliteFilter === 'weather'
-                      ? 'bg-[#8de8cd]/20 text-[#8de8cd] border border-[#8de8cd]/40 font-bold'
-                      : 'bg-[#0b1924] text-[#91a8af] hover:text-[#8de8cd] border border-[#1a3848]'
+                      ? 'bg-[#b0d8ff]/20 text-[#b0d8ff] border border-[#b0d8ff]/40 font-bold'
+                      : 'bg-[#08123c] text-[#9aa3ba] hover:text-[#b0d8ff] border border-[#1d2e69]'
                   }`}
                 >
                   🌦 Clima ({weatherCount})
@@ -467,8 +467,8 @@ export default function RightPanel({
                   onClick={() => setSatelliteFilter('telecom')}
                   className={`px-2 py-0.5 rounded text-[10px] font-mono transition-colors ${
                     satelliteFilter === 'telecom'
-                      ? 'bg-[#c084fc]/20 text-[#c084fc] border border-[#c084fc]/40 font-bold'
-                      : 'bg-[#0b1924] text-[#91a8af] hover:text-[#c084fc] border border-[#1a3848]'
+                      ? 'bg-[#f071bd]/20 text-[#f071bd] border border-[#f071bd]/40 font-bold'
+                      : 'bg-[#08123c] text-[#9aa3ba] hover:text-[#f071bd] border border-[#1d2e69]'
                   }`}
                 >
                   📡 Telecom ({telecomCount})
@@ -476,11 +476,11 @@ export default function RightPanel({
               </div>
 
               {filteredSatellites.map((sat) => {
-                const satColor = sat.color || '#00e5ff';
+                const satColor = sat.color || '#a3d1fe';
                 return (
                   <div
                     key={sat.id}
-                    className="p-2.5 rounded-lg border bg-[#081722] border-[#1a3848] hover:border-[#00e5ff]/50 transition-all space-y-1.5"
+                    className="p-2.5 rounded-lg border bg-[#071038] border-[#1d2e69] hover:border-[#a3d1fe]/50 transition-all space-y-1.5"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5 min-w-0">
@@ -504,13 +504,13 @@ export default function RightPanel({
                         ⌖ Rastrear
                       </button>
                     </div>
-                    <div className="text-[11px] text-[#91a8af] leading-tight">
+                    <div className="text-[11px] text-[#9aa3ba] leading-tight">
                       {sat.agency} · <span className="text-white/80">{sat.sensor}</span>
                     </div>
-                    <div className="text-[10px] text-[#8faab5]">
-                      Estado: <span className="text-[#c4dce3]">{sat.status}</span>
+                    <div className="text-[10px] text-[#9ba5bc]">
+                      Estado: <span className="text-[#d1d7e6]">{sat.status}</span>
                     </div>
-                    <div className="flex items-center justify-between text-[10px] font-mono text-[#91a8af] pt-1 border-t border-[#142934]">
+                    <div className="flex items-center justify-between text-[10px] font-mono text-[#9aa3ba] pt-1 border-t border-[#132153]">
                       <span>Alt: {sat.altitude_km} km</span>
                       <span>Barrido: {sat.swath_km} km</span>
                       <span>Inc: {sat.inclination_deg}°</span>
@@ -524,26 +524,26 @@ export default function RightPanel({
           {/* Submarine Cables List */}
           {liveCategory === 'cables' && (
             <div className="space-y-2">
-              <div className="text-[10px] font-mono uppercase tracking-wider text-[#91a8af] flex items-center justify-between">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-[#9aa3ba] flex items-center justify-between">
                 <span>RED DE FIBRA SUBMARINA</span>
-                <span className="text-[#8de8cd] font-bold">SUBOCEÁNICA</span>
+                <span className="text-[#b0d8ff] font-bold">SUBOCEÁNICA</span>
               </div>
 
               {/* FOA */}
-              <div className="p-2.5 rounded-lg border bg-[#081722] border-[#1a3848] hover:border-[#8de8cd]/50 transition-all space-y-1">
+              <div className="p-2.5 rounded-lg border bg-[#071038] border-[#1d2e69] hover:border-[#b0d8ff]/50 transition-all space-y-1">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-xs text-white">Fibra Óptica Austral (FOA)</span>
                   <button
                     onClick={() => onFlyToSample?.([-67.6, -54.9])}
-                    className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#8de8cd]/15 text-[#8de8cd] border border-[#8de8cd]/30 hover:bg-[#8de8cd]/30"
+                    className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#b0d8ff]/15 text-[#b0d8ff] border border-[#b0d8ff]/30 hover:bg-[#b0d8ff]/30"
                   >
                     ⌖ Puerto Williams
                   </button>
                 </div>
-                <div className="text-[10px] text-[#91a8af]">
+                <div className="text-[10px] text-[#9aa3ba]">
                   Puerto Montt ➔ Caleta Tortel ➔ Punta Arenas ➔ Puerto Williams (54°56′ S)
                 </div>
-                <div className="flex items-center justify-between text-[10px] font-mono text-[#8de8cd] pt-1 border-t border-[#142934]">
+                <div className="flex items-center justify-between text-[10px] font-mono text-[#b0d8ff] pt-1 border-t border-[#132153]">
                   <span>2,800 km</span>
                   <span>16 Tbps capacidad</span>
                   <span>Operacional</span>
@@ -551,20 +551,20 @@ export default function RightPanel({
               </div>
 
               {/* Enlace Antártico Drake */}
-              <div className="p-2.5 rounded-lg border bg-[#081722] border-[#1a3848] hover:border-[#8de8cd]/50 transition-all space-y-1">
+              <div className="p-2.5 rounded-lg border bg-[#071038] border-[#1d2e69] hover:border-[#b0d8ff]/50 transition-all space-y-1">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-xs text-white">Proyecto Cable Submarino Antártico</span>
                   <button
                     onClick={() => onFlyToSample?.([-60.0, -60.0])}
-                    className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#8de8cd]/15 text-[#8de8cd] border border-[#8de8cd]/30 hover:bg-[#8de8cd]/30"
+                    className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#b0d8ff]/15 text-[#b0d8ff] border border-[#b0d8ff]/30 hover:bg-[#b0d8ff]/30"
                   >
                     ⌖ Paso Drake
                   </button>
                 </div>
-                <div className="text-[10px] text-[#91a8af]">
+                <div className="text-[10px] text-[#9aa3ba]">
                   Puerto Williams (Chile) ➔ Paso de Drake ➔ Isla Rey Jorge (Bases Científicas)
                 </div>
-                <div className="flex items-center justify-between text-[10px] font-mono text-cyan-300 pt-1 border-t border-[#142934]">
+                <div className="flex items-center justify-between text-[10px] font-mono text-cyan-300 pt-1 border-t border-[#132153]">
                   <span>1,250 km</span>
                   <span>SCAR Subsea Study</span>
                   <span>En Desarrollo</span>
@@ -572,20 +572,20 @@ export default function RightPanel({
               </div>
 
               {/* Humboldt */}
-              <div className="p-2.5 rounded-lg border bg-[#081722] border-[#1a3848] hover:border-[#8de8cd]/50 transition-all space-y-1">
+              <div className="p-2.5 rounded-lg border bg-[#071038] border-[#1d2e69] hover:border-[#b0d8ff]/50 transition-all space-y-1">
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-xs text-white">Humboldt Cable System</span>
                   <button
                     onClick={() => onFlyToSample?.([-71.6, -33.0])}
-                    className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#8de8cd]/15 text-[#8de8cd] border border-[#8de8cd]/30 hover:bg-[#8de8cd]/30"
+                    className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#b0d8ff]/15 text-[#b0d8ff] border border-[#b0d8ff]/30 hover:bg-[#b0d8ff]/30"
                   >
                     ⌖ Valparaíso
                   </button>
                 </div>
-                <div className="text-[10px] text-[#91a8af]">
+                <div className="text-[10px] text-[#9aa3ba]">
                   Valparaíso (Chile) ➔ Isla de Pascua ➔ Auckland (NZ) ➔ Sídney (Australia)
                 </div>
-                <div className="flex items-center justify-between text-[10px] font-mono text-[#8de8cd] pt-1 border-t border-[#142934]">
+                <div className="flex items-center justify-between text-[10px] font-mono text-[#b0d8ff] pt-1 border-t border-[#132153]">
                   <span>14,800 km</span>
                   <span>144 Tbps Transpacífico</span>
                   <span>Despliegue</span>

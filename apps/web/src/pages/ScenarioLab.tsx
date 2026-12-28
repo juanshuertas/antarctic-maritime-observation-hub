@@ -290,7 +290,7 @@ export default function ScenarioLab() {
   };
 
   return (
-    <div className="min-h-screen bg-[#030712] text-white p-8 font-sans">
+    <div className="min-h-screen bg-[#020420] text-white p-8 font-sans">
       <div className="max-w-6xl mx-auto">
         <header className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 gap-4">
           <div>

@@ -155,27 +155,27 @@ export default function ExploreOpportunities() {
   return (
     <div className="space-y-6">
       {/* Banner */}
-      <div className="p-5 rounded-2xl bg-gradient-to-r from-[#101626] via-[#0b172a] to-[#080e19] border border-[#24344d] shadow-xl">
+      <div className="p-5 rounded-2xl bg-gradient-to-r from-[#08113a] via-[#08123b] to-[#04092c] border border-[#1d2e68] shadow-xl">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#35c3c8]" />
-              <span className="text-[10px] font-mono tracking-wider text-[#35c3c8] uppercase font-bold">
+              <span className="w-2 h-2 rounded-full bg-[#6fb3f3]" />
+              <span className="text-[10px] font-mono tracking-wider text-[#6fb3f3] uppercase font-bold">
                 Radar de Oportunidades & Financiación Polar · AMOH AI
               </span>
             </div>
             <h2 className="text-xl font-bold text-white tracking-tight">
               Convocatorias Científicas, Becas y Cupos de Expedición
             </h2>
-            <p className="text-xs text-[#8fa3bd] max-w-3xl">
+            <p className="text-xs text-[#98a1b8] max-w-3xl">
               Monitoreo continuo de fondos multilaterales, fellowships para investigadores emergentes y cupos de navegación polar ofrecidos por SCAR, COMNAP, CCAMLR, IAATO y programas antárticos nacionales.
             </p>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className="p-3 rounded-xl bg-[#080e19]/80 border border-[#1c2940] text-center">
-              <span className="text-[10px] font-mono text-[#8fa3bd] block">CONVOCATORIAS ACTIVAS</span>
-              <span className="text-lg font-mono font-bold text-[#72e0b5]">
+            <div className="p-3 rounded-xl bg-[#04092c]/80 border border-[#152358] text-center">
+              <span className="text-[10px] font-mono text-[#98a1b8] block">CONVOCATORIAS ACTIVAS</span>
+              <span className="text-lg font-mono font-bold text-[#a8d887]">
                 {OPPORTUNITIES.length}
               </span>
             </div>
@@ -183,7 +183,7 @@ export default function ExploreOpportunities() {
         </div>
 
         {/* Filter Controls */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4 pt-3 border-t border-[#1c2940]/80">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4 pt-3 border-t border-[#152358]/80">
           <div className="flex flex-wrap items-center gap-1.5">
             {(['TODAS', 'Beca', 'Proyecto', 'Logística', 'Movilidad'] as const).map((t) => (
               <button
@@ -191,8 +191,8 @@ export default function ExploreOpportunities() {
                 onClick={() => setFilterType(t)}
                 className={`px-3 py-1 rounded-lg text-xs font-mono font-semibold transition-all ${
                   filterType === t
-                    ? 'bg-[#24344d] text-white shadow-sm'
-                    : 'text-[#8fa3bd] hover:text-white hover:bg-white/5'
+                    ? 'bg-[#1d2e68] text-white shadow-sm'
+                    : 'text-[#98a1b8] hover:text-white hover:bg-white/5'
                 }`}
               >
                 {t}
@@ -201,13 +201,13 @@ export default function ExploreOpportunities() {
           </div>
 
           <div className="relative w-full sm:w-64">
-            <Search className="w-3.5 h-3.5 text-[#8fa3bd] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-[#98a1b8] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filtrar por palabra clave..."
-              className="w-full bg-[#080e19] border border-[#24344d] rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-[#8fa3bd] focus:outline-none focus:border-[#35c3c8]"
+              className="w-full bg-[#04092c] border border-[#1d2e68] rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-[#98a1b8] focus:outline-none focus:border-[#6fb3f3]"
             />
           </div>
         </div>
@@ -218,56 +218,56 @@ export default function ExploreOpportunities() {
         {filtered.map((opp) => (
           <div
             key={opp.id}
-            className="p-4 rounded-xl bg-[#080e19] border border-[#24344d] hover:border-[#35c3c8]/50 transition-all flex flex-col justify-between group space-y-3"
+            className="p-4 rounded-xl bg-[#04092c] border border-[#1d2e68] hover:border-[#6fb3f3]/50 transition-all flex flex-col justify-between group space-y-3"
           >
             <div className="space-y-2.5">
               <div className="flex items-center justify-between text-[10px] font-mono">
-                <span className="px-2 py-0.5 rounded bg-[#1c2940] text-[#35c3c8] font-bold">
+                <span className="px-2 py-0.5 rounded bg-[#152358] text-[#6fb3f3] font-bold">
                   {opp.grantType}
                 </span>
-                <span className="px-2 py-0.5 rounded bg-[#101626] text-[#72e0b5] border border-[#1c2940]">
+                <span className="px-2 py-0.5 rounded bg-[#08113a] text-[#a8d887] border border-[#152358]">
                   {opp.status}
                 </span>
               </div>
 
-              <h3 className="text-sm font-bold text-white group-hover:text-[#35c3c8] transition-colors leading-snug">
+              <h3 className="text-sm font-bold text-white group-hover:text-[#6fb3f3] transition-colors leading-snug">
                 {opp.title}
               </h3>
 
-              <div className="text-xs text-[#8fa3bd] flex items-center gap-1.5">
-                <Building2 className="w-3.5 h-3.5 text-[#a995ff] shrink-0" />
+              <div className="text-xs text-[#98a1b8] flex items-center gap-1.5">
+                <Building2 className="w-3.5 h-3.5 text-[#ea7ebc] shrink-0" />
                 <span className="truncate">{opp.organization}</span>
               </div>
 
-              <p className="text-[11px] text-[#cad5e2] line-clamp-3 leading-relaxed">
+              <p className="text-[11px] text-[#ced4e3] line-clamp-3 leading-relaxed">
                 {opp.description}
               </p>
 
               {/* Amount & Deadline */}
-              <div className="p-2.5 rounded-lg bg-[#101626] border border-[#1c2940] space-y-1 text-[11px] font-mono">
+              <div className="p-2.5 rounded-lg bg-[#08113a] border border-[#152358] space-y-1 text-[11px] font-mono">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#8fa3bd] flex items-center gap-1">
-                    <DollarSign className="w-3 h-3 text-[#72e0b5]" />
+                  <span className="text-[#98a1b8] flex items-center gap-1">
+                    <DollarSign className="w-3 h-3 text-[#a8d887]" />
                     Financiación:
                   </span>
-                  <span className="text-[#72e0b5] font-bold">{opp.amount}</span>
+                  <span className="text-[#a8d887] font-bold">{opp.amount}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[#8fa3bd] flex items-center gap-1">
-                    <Calendar className="w-3 h-3 text-[#ff8a4c]" />
+                  <span className="text-[#98a1b8] flex items-center gap-1">
+                    <Calendar className="w-3 h-3 text-[#f7922d]" />
                     Cierre:
                   </span>
-                  <span className="text-[#edf5f5]">{opp.deadline}</span>
+                  <span className="text-[#f1f3f9]">{opp.deadline}</span>
                 </div>
               </div>
 
               {/* Eligibility checklist */}
               <div className="space-y-1 pt-1">
-                <span className="text-[10px] font-mono text-[#8fa3bd] uppercase">Requisitos Clave:</span>
+                <span className="text-[10px] font-mono text-[#98a1b8] uppercase">Requisitos Clave:</span>
                 <ul className="space-y-1">
                   {opp.eligibility.slice(0, 2).map((item, idx) => (
-                    <li key={idx} className="text-[10px] text-[#8fa3bd] flex items-start gap-1.5">
-                      <CheckCircle2 className="w-3 h-3 text-[#35c3c8] shrink-0 mt-0.5" />
+                    <li key={idx} className="text-[10px] text-[#98a1b8] flex items-start gap-1.5">
+                      <CheckCircle2 className="w-3 h-3 text-[#6fb3f3] shrink-0 mt-0.5" />
                       <span className="line-clamp-1">{item}</span>
                     </li>
                   ))}
@@ -276,12 +276,12 @@ export default function ExploreOpportunities() {
             </div>
 
             {/* Action footer */}
-            <div className="pt-2 border-t border-[#1c2940] flex items-center justify-between">
+            <div className="pt-2 border-t border-[#152358] flex items-center justify-between">
               <div className="flex items-center gap-1">
                 {opp.sdgs.map((sdg) => (
                   <span
                     key={sdg}
-                    className="text-[9px] font-mono px-1 rounded bg-[#1c2940] text-[#8fa3bd]"
+                    className="text-[9px] font-mono px-1 rounded bg-[#152358] text-[#98a1b8]"
                   >
                     ODS {sdg}
                   </span>
@@ -292,7 +292,7 @@ export default function ExploreOpportunities() {
                 href={opp.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 text-[11px] font-mono text-[#35c3c8] hover:text-white transition-colors"
+                className="flex items-center gap-1 text-[11px] font-mono text-[#6fb3f3] hover:text-white transition-colors"
               >
                 <span>Postular</span>
                 <ExternalLink className="w-3 h-3" />

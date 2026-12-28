@@ -173,7 +173,7 @@ def map_svg(data, features, shapes):
     return "".join(parts) + "</g></svg>"
 
 
-LEGEND = {"bases": ("square", "#ea7c1c", 3.4, "Bases (COMNAP 2017)"), "vessel": ("ship", "#0369a1", 7, "Barcos (AIS)"), "aircraft": ("plane", "#7c3aed", 7, "Aviones (ADS-B)"), "sealevel": ("drop", "#0f766e", 6, "Mareógrafos")}
+LEGEND = {"bases": ("square", "#ea7c1c", 3.4, "Bases (COMNAP 2024)"), "vessel": ("ship", "#0369a1", 7, "Barcos (AIS)"), "aircraft": ("plane", "#7c3aed", 7, "Aviones (ADS-B)"), "sealevel": ("drop", "#0f766e", 6, "Mareógrafos")}
 
 
 def page(r, svg, shapes):

@@ -35,7 +35,7 @@ export default function IntelligencePortal() {
   }, [activeTab]);
 
   return (
-    <div className="min-h-screen bg-[#02050a] text-white p-8 font-sans">
+    <div className="min-h-screen bg-[#01021a] text-white p-8 font-sans">
       <div className="max-w-6xl mx-auto">
         <header className="mb-12">
           <h1 className="text-3xl font-bold tracking-tight">Oceanopolitics Intelligence</h1>

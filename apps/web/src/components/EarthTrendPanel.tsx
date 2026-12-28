@@ -139,12 +139,12 @@ export default function EarthTrendPanel() {
   }, [state]);
 
   if (state.status === 'loading') {
-    return <div className="rounded-2xl border border-[#1b394b] bg-[#081824] p-8 text-sm text-[#8faab5]">Cargando producto NASA GISTEMP…</div>;
+    return <div className="rounded-2xl border border-[#1f306b] bg-[#08113a] p-8 text-sm text-[#9ba5bc]">Cargando producto NASA GISTEMP…</div>;
   }
 
   if (state.status === 'error') {
     return (
-      <div role="alert" className="flex items-start gap-3 rounded-2xl border border-[#8a3f4f] bg-[#2b1520] p-5 text-sm text-[#ffd8df]">
+      <div role="alert" className="flex items-start gap-3 rounded-2xl border border-[#8b3f47] bg-[#161c2e] p-5 text-sm text-[#dde3f3]">
         <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
         <div><strong>No se pudo cargar el análisis de tendencias.</strong><p className="mt-1">{state.message}</p></div>
       </div>
@@ -157,12 +157,12 @@ export default function EarthTrendPanel() {
   return (
     <section className="flex flex-col gap-5">
       <div>
-        <div className="mb-2 flex items-center gap-2 text-[#58d5e3]">
+        <div className="mb-2 flex items-center gap-2 text-[#8cc7fe]">
           <TrendingUp className="h-5 w-5" />
           <span className="font-mono text-[10px] font-bold tracking-[0.18em]">OLEA EARTH INTELLIGENCE · DATASET REAL</span>
         </div>
         <h1 className="text-2xl font-bold text-white sm:text-3xl">{dataset.title}</h1>
-        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#9bb0b9]">
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-[#a2acc3]">
           Serie hemisférica basada en observaciones de temperatura terrestre y oceánica de NASA GISTEMP v4.
           Es una anomalía respecto a 1951–1980, no una temperatura absoluta ni una medición local de la Antártida.
         </p>
@@ -175,15 +175,15 @@ export default function EarthTrendPanel() {
         <Metric label="Años completos" value={`${trend.n_observations} · ${trend.first_year}–${trend.last_year}`} />
       </div>
 
-      <div className="rounded-2xl border border-[#1b394b] bg-[#081824] p-4 sm:p-6">
+      <div className="rounded-2xl border border-[#1f306b] bg-[#08113a] p-4 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-bold text-white">Anomalía anual y tendencia OLS</h2>
-            <p className="mt-1 text-xs text-[#8faab5]">Promedio de los 12 valores mensuales disponibles por año completo · °C</p>
+            <p className="mt-1 text-xs text-[#9ba5bc]">Promedio de los 12 valores mensuales disponibles por año completo · °C</p>
           </div>
-          <div className="flex items-center gap-4 text-[10px] text-[#b5c8ce]">
-            <span className="flex items-center gap-2"><i className="h-0.5 w-4 bg-[#58d5e3]" />GISTEMP anual</span>
-            <span className="flex items-center gap-2"><i className="h-0.5 w-4 bg-[#ffc845]" />OLS + HAC</span>
+          <div className="flex items-center gap-4 text-[10px] text-[#bec4d3]">
+            <span className="flex items-center gap-2"><i className="h-0.5 w-4 bg-[#8cc7fe]" />GISTEMP anual</span>
+            <span className="flex items-center gap-2"><i className="h-0.5 w-4 bg-[#fec945]" />OLS + HAC</span>
           </div>
         </div>
         {chart && (
@@ -195,18 +195,18 @@ export default function EarthTrendPanel() {
           >
             {chart.tickValues.map((tick) => (
               <g key={tick}>
-                <line x1={chart.margin.left} x2={chart.width - chart.margin.right} y1={chart.y(tick)} y2={chart.y(tick)} stroke={Math.abs(tick) < 1e-8 ? '#617780' : '#183241'} strokeDasharray={Math.abs(tick) < 1e-8 ? undefined : '3 5'} />
-                <text x={chart.margin.left - 9} y={chart.y(tick) + 4} textAnchor="end" fill="#8faab5" fontSize="11">{tick.toFixed(1)}</text>
+                <line x1={chart.margin.left} x2={chart.width - chart.margin.right} y1={chart.y(tick)} y2={chart.y(tick)} stroke={Math.abs(tick) < 1e-8 ? '#6a7388' : '#192961'} strokeDasharray={Math.abs(tick) < 1e-8 ? undefined : '3 5'} />
+                <text x={chart.margin.left - 9} y={chart.y(tick) + 4} textAnchor="end" fill="#9ba5bc" fontSize="11">{tick.toFixed(1)}</text>
               </g>
             ))}
-            <path d={chart.linePath} fill="none" stroke="#58d5e3" strokeWidth="1.7" vectorEffect="non-scaling-stroke" />
-            <path d={chart.trendPath} fill="none" stroke="#ffc845" strokeWidth="2.2" strokeDasharray="7 5" vectorEffect="non-scaling-stroke" />
-            <text x={chart.margin.left} y={chart.height - 7} fill="#8faab5" fontSize="11">{trend.first_year}</text>
-            <text x={chart.width - chart.margin.right} y={chart.height - 7} textAnchor="end" fill="#8faab5" fontSize="11">{trend.last_year}</text>
-            <text x="13" y={chart.margin.top + chart.plotHeight / 2} transform={`rotate(-90 13 ${chart.margin.top + chart.plotHeight / 2})`} textAnchor="middle" fill="#8faab5" fontSize="11">Anomalía (°C)</text>
+            <path d={chart.linePath} fill="none" stroke="#8cc7fe" strokeWidth="1.7" vectorEffect="non-scaling-stroke" />
+            <path d={chart.trendPath} fill="none" stroke="#fec945" strokeWidth="2.2" strokeDasharray="7 5" vectorEffect="non-scaling-stroke" />
+            <text x={chart.margin.left} y={chart.height - 7} fill="#9ba5bc" fontSize="11">{trend.first_year}</text>
+            <text x={chart.width - chart.margin.right} y={chart.height - 7} textAnchor="end" fill="#9ba5bc" fontSize="11">{trend.last_year}</text>
+            <text x="13" y={chart.margin.top + chart.plotHeight / 2} transform={`rotate(-90 13 ${chart.margin.top + chart.plotHeight / 2})`} textAnchor="middle" fill="#9ba5bc" fontSize="11">Anomalía (°C)</text>
           </svg>
         )}
-        <p className="mt-3 text-xs text-[#9bb0b9]">
+        <p className="mt-3 text-xs text-[#a2acc3]">
           {trend.significant_at_0_05
             ? 'La pendiente es distinta de cero al nivel nominal del 5% bajo el modelo HAC indicado; esto no demuestra causalidad.'
             : 'La pendiente no es distinta de cero al nivel nominal del 5% bajo el modelo HAC indicado.'}
@@ -214,7 +214,7 @@ export default function EarthTrendPanel() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-2xl border border-[#1b394b] bg-[#081824] p-5">
+        <div className="rounded-2xl border border-[#1f306b] bg-[#08113a] p-5">
           <h2 className="mb-3 text-sm font-bold text-white">Método y trazabilidad</h2>
           <dl className="grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-4 gap-y-2 text-xs">
             <Term label="Método" value={trend.method} />
@@ -224,14 +224,14 @@ export default function EarthTrendPanel() {
             <Term label="Agregación anual" value={dataset.annual_aggregation} />
             <Term label="Tipo" value="DERIVED · serie observacional NASA" />
           </dl>
-          <a href={dataset.source_url} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#58d5e3] hover:text-white">
+          <a href={dataset.source_url} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-[#8cc7fe] hover:text-white">
             Fuente oficial NASA GISS <ExternalLink className="h-3.5 w-3.5" />
           </a>
-          <p className="mt-2 break-all font-mono text-[10px] text-[#728c97]">SHA-256 {dataset.source_sha256}</p>
+          <p className="mt-2 break-all font-mono text-[10px] text-[#7e879d]">SHA-256 {dataset.source_sha256}</p>
         </div>
-        <div className="rounded-2xl border border-[#705d2e] bg-[#241e11] p-5">
-          <h2 className="mb-2 text-sm font-bold text-[#ffe09a]">Alcance y limitaciones</h2>
-          <p className="text-xs leading-relaxed text-[#d8c99f]">
+        <div className="rounded-2xl border border-[#715c2e] bg-[#0e1947] p-5">
+          <h2 className="mb-2 text-sm font-bold text-[#ffe09d]">Alcance y limitaciones</h2>
+          <p className="text-xs leading-relaxed text-[#dbc89f]">
             {dataset.spatial_scope}. La pendiente resume una serie agregada y no se debe representar como un mapa de
             cambios espaciales. La banda es un intervalo asintótico nominal del 95% con errores estándar HAC
             Newey–West; no ajusta pruebas múltiples ni es una prueba de causalidad. La tabla publicada no aporta
@@ -244,9 +244,9 @@ export default function EarthTrendPanel() {
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
-  return <div className="rounded-xl border border-[#173343] bg-[#071620] p-4"><div className="text-[10px] font-mono uppercase tracking-wider text-[#8faab5]">{label}</div><div className="mt-2 text-lg font-bold text-white">{value}</div></div>;
+  return <div className="rounded-xl border border-[#1a2a62] bg-[#070f36] p-4"><div className="text-[10px] font-mono uppercase tracking-wider text-[#9ba5bc]">{label}</div><div className="mt-2 text-lg font-bold text-white">{value}</div></div>;
 }
 
 function Term({ label, value }: { label: string; value: string }) {
-  return <><dt className="text-[#8faab5]">{label}</dt><dd className="text-[#d4e4e8]">{value}</dd></>;
+  return <><dt className="text-[#9ba5bc]">{label}</dt><dd className="text-[#dbe1ed]">{value}</dd></>;
 }

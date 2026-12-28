@@ -318,8 +318,8 @@ export function ExpeditionTab({ onMilestoneClick, onShowRoute }: Props) {
   if (loading) {
     return (
       <div className="expedition-tab flex items-center justify-center py-8">
-        <div className="flex items-center gap-2 text-xs font-mono text-[#8fa3bd]">
-          <span className="w-2 h-2 rounded-full bg-[#FFCC00] animate-ping" />
+        <div className="flex items-center gap-2 text-xs font-mono text-[#98a1b8]">
+          <span className="w-2 h-2 rounded-full bg-[#fecb4d] animate-ping" />
           <span>Cargando Propuesta NG-LEX...</span>
         </div>
       </div>
@@ -328,7 +328,7 @@ export function ExpeditionTab({ onMilestoneClick, onShowRoute }: Props) {
 
   if (!expedition) {
     return (
-      <div className="expedition-tab text-center py-8 text-xs text-[#8fa3bd]">
+      <div className="expedition-tab text-center py-8 text-xs text-[#98a1b8]">
         No hay datos disponibles de la propuesta
       </div>
     );
@@ -372,19 +372,19 @@ export function ExpeditionTab({ onMilestoneClick, onShowRoute }: Props) {
       <div className="expedition-card">
         <div className="expedition-card-title">Objetivos Científicos (Matchups)</div>
         <div className="expedition-objective">
-          <span style={{ color: '#FFCC00', fontSize: '10px' }}>●</span>
+          <span style={{ color: '#fecb4d', fontSize: '10px' }}>●</span>
           <span>
             <strong>Mínimo:</strong> {expedition.project.objectives.minimum} observaciones emparejadas
           </span>
         </div>
         <div className="expedition-objective">
-          <span style={{ color: '#FFCC00', fontSize: '10px' }}>●</span>
+          <span style={{ color: '#fecb4d', fontSize: '10px' }}>●</span>
           <span>
             <strong>Objetivo de trabajo:</strong> {expedition.project.objectives.working_target} observaciones
           </span>
         </div>
         <div className="expedition-objective">
-          <span style={{ color: '#FFCC00', fontSize: '10px' }}>●</span>
+          <span style={{ color: '#fecb4d', fontSize: '10px' }}>●</span>
           <span>
             <strong>Ideal:</strong> {expedition.project.objectives.ideal} observaciones emparejadas
           </span>
@@ -394,13 +394,13 @@ export function ExpeditionTab({ onMilestoneClick, onShowRoute }: Props) {
       {/* 6. Plataforma & Principio Operativo */}
       <div className="expedition-card">
         <div className="expedition-card-title">Plataforma & Operación</div>
-        <div className="text-xs text-[#F0F4F8] mb-1">
+        <div className="text-xs text-[#f1f3f8] mb-1">
           <strong>Buque:</strong> {expedition.project.platform.name} ({expedition.project.platform.operator || 'Lindblad Expeditions'})
         </div>
-        <div className="text-xs text-[#F0F4F8] mb-1">
+        <div className="text-xs text-[#f1f3f8] mb-1">
           <strong>Puerto de Zarpe y Retorno:</strong> 🇦🇷 Puerto de Ushuaia, Argentina (Canal Beagle)
         </div>
-        <div className="text-[11px] text-[#8FA3BD] mb-3">
+        <div className="text-[11px] text-[#98a1b8] mb-3">
           Ventana: {expedition.project.dates.preferred_window} · Derrota: Ushuaia ➔ Cabo Hornos ➔ Drake ➔ Península
         </div>
         <div className="expedition-card-title" style={{ marginTop: '10px' }}>
@@ -420,13 +420,13 @@ export function ExpeditionTab({ onMilestoneClick, onShowRoute }: Props) {
           {onShowRoute && (
             <button
               onClick={onShowRoute}
-              className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#FFCC00]/20 hover:bg-[#FFCC00]/40 text-[#FFCC00] border border-[#FFCC00]/50 transition-colors"
+              className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#fecb4d]/20 hover:bg-[#fecb4d]/40 text-[#fecb4d] border border-[#fecb4d]/50 transition-colors"
             >
               📍 Ruta Ushuaia - Antártida
             </button>
           )}
         </div>
-        <div className="text-[10px] text-[#8FA3BD] mb-2">
+        <div className="text-[10px] text-[#98a1b8] mb-2">
           Haz clic en cualquier hito para enfocar el mapa y activar capas científicas:
         </div>
         <div className="expedition-milestones">
@@ -435,7 +435,7 @@ export function ExpeditionTab({ onMilestoneClick, onShowRoute }: Props) {
             return (
               <div
                 key={m.id}
-                className={`expedition-milestone ${isSelected ? 'border-l-4 !bg-[#FFCC00]/20' : ''}`}
+                className={`expedition-milestone ${isSelected ? 'border-l-4 !bg-[#fecb4d]/20' : ''}`}
                 onClick={() => {
                   setActiveMilestoneId(m.id);
                   onMilestoneClick?.(m);
@@ -446,7 +446,7 @@ export function ExpeditionTab({ onMilestoneClick, onShowRoute }: Props) {
                   <div className="expedition-milestone-title">
                     {m.order}. {m.title}
                   </div>
-                  <span className="text-[10px] font-mono text-[#FFCC00]">
+                  <span className="text-[10px] font-mono text-[#fecb4d]">
                     [{m.coordinates[0].toFixed(1)}°, {m.coordinates[1].toFixed(1)}°]
                   </span>
                 </div>
@@ -456,7 +456,7 @@ export function ExpeditionTab({ onMilestoneClick, onShowRoute }: Props) {
                     {m.layers_to_activate.map((l) => (
                       <span
                         key={l}
-                        className="text-[9px] px-1.5 py-0.2 rounded bg-black/40 text-[#FFCC00] border border-[#FFCC00]/20 font-mono"
+                        className="text-[9px] px-1.5 py-0.2 rounded bg-black/40 text-[#fecb4d] border border-[#fecb4d]/20 font-mono"
                       >
                         +{l}
                       </span>
@@ -470,26 +470,26 @@ export function ExpeditionTab({ onMilestoneClick, onShowRoute }: Props) {
       </div>
 
       {/* 8. Fase 2 — Conexión PAC 2027-2028 */}
-      <div className="expedition-card" style={{ borderColor: '#38bdf8' }}>
-        <div className="expedition-card-title" style={{ color: '#38bdf8' }}>
+      <div className="expedition-card" style={{ borderColor: '#64b5ff' }}>
+        <div className="expedition-card-title" style={{ color: '#64b5ff' }}>
           Fase 2 — Conexión PAC 2027-2028
         </div>
-        <p style={{ fontSize: '13px', color: '#F0F4F8', fontWeight: 600 }}>
+        <p style={{ fontSize: '13px', color: '#f1f3f8', fontWeight: 600 }}>
           🇨🇴 {expedition.phase_2.name}
         </p>
-        <p style={{ fontSize: '11px', color: '#8FA3BD', marginTop: '4px' }}>
+        <p style={{ fontSize: '11px', color: '#98a1b8', marginTop: '4px' }}>
           <strong>Plataforma:</strong> {expedition.phase_2.platform} · {expedition.phase_2.program}
         </p>
-        <p style={{ fontSize: '11px', color: '#8FA3BD', marginTop: '4px' }}>
+        <p style={{ fontSize: '11px', color: '#98a1b8', marginTop: '4px' }}>
           <strong>Dependencia:</strong> {expedition.phase_2.dependency}
         </p>
       </div>
 
       {/* 9. Equipamiento de Campo & Borde */}
       {expedition.equipment && (
-        <div className="expedition-card" style={{ borderColor: 'rgba(255, 204, 0, 0.4)' }}>
+        <div className="expedition-card" style={{ borderColor: 'rgba(254,203,77, 0.4)' }}>
           <div className="expedition-card-title">Equipamiento Edge & Sensores</div>
-          <div className="text-xs space-y-1.5 text-[#F0F4F8]">
+          <div className="text-xs space-y-1.5 text-[#f1f3f8]">
             <div>
               💻 <strong>Edge Node:</strong> {expedition.equipment.edge_node.model} ({expedition.equipment.edge_node.storage})
             </div>
@@ -497,19 +497,19 @@ export function ExpeditionTab({ onMilestoneClick, onShowRoute }: Props) {
               📱 <strong>Sensores GNSS:</strong>{' '}
               {expedition.equipment.sensors.map((s) => s.name).join(' · ')}
             </div>
-            <div className="text-[11px] text-[#8FA3BD]">
+            <div className="text-[11px] text-[#98a1b8]">
               Modo Offline PWA nativo habilitado · Sincronización oportunista de match-ups.
             </div>
             <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-2">
               <a
                 href="/field-logger"
-                className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg bg-[#FFCC00] hover:bg-[#e6b800] text-black font-semibold text-xs tracking-wide uppercase transition-all shadow-md active:scale-95 text-center"
+                className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg bg-[#fecb4d] hover:bg-[#edb402] text-black font-semibold text-xs tracking-wide uppercase transition-all shadow-md active:scale-95 text-center"
               >
                 📓 Bitácora Edge
               </a>
               <a
                 href="/science-hub"
-                className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg bg-[#00e5ff] hover:bg-[#00c8e0] text-black font-semibold text-xs tracking-wide uppercase transition-all shadow-md active:scale-95 text-center"
+                className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg bg-[#a3d1fe] hover:bg-[#6cb8fe] text-black font-semibold text-xs tracking-wide uppercase transition-all shadow-md active:scale-95 text-center"
               >
                 🖥️ Science Hub Wall
               </a>

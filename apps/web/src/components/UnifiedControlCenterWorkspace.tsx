@@ -915,7 +915,7 @@ export default function UnifiedControlCenterWorkspace({
         <div className="mb-2 flex items-center justify-between">
           <div>
             <div className="text-[8px] font-mono font-bold tracking-[0.14em] text-cyan-100">CENTRO DE CONTROL · CONEXIONES</div>
-            <div className="mt-0.5 text-[7px] text-[#718b97]">Cada interruptor controla su fuente y mantiene el estado del mapa.</div>
+            <div className="mt-0.5 text-[7px] text-[#7d869c]">Cada interruptor controla su fuente y mantiene el estado del mapa.</div>
           </div>
           <span className="rounded-full border border-cyan-400/20 px-2 py-1 text-[7px] font-mono text-cyan-200">{activeIds.length} ACTIVAS</span>
         </div>
@@ -933,8 +933,8 @@ export default function UnifiedControlCenterWorkspace({
                 tone === 'live' ? 'bg-emerald-300' : tone === 'delayed' ? 'bg-amber-300' : 'bg-cyan-300'
               }`} />
               <div className="min-w-0">
-                <div className="truncate text-[7px] font-mono font-bold text-[#b7cbd1]">{label}</div>
-                <div className="truncate text-[6px] text-[#718b97]">{detail}</div>
+                <div className="truncate text-[7px] font-mono font-bold text-[#c1c7d6]">{label}</div>
+                <div className="truncate text-[6px] text-[#7d869c]">{detail}</div>
               </div>
             </div>
           ))}
@@ -1011,7 +1011,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-              : 'border-white/[0.07] text-[#718b97]'
+              : 'border-white/[0.07] text-[#7d869c]'
 
 
 
@@ -1091,7 +1091,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-          className="px-2 py-1 rounded-md border border-white/[0.08] bg-white/[0.02] text-[7px] font-mono text-[#89a2ad] hover:text-white"
+          className="px-2 py-1 rounded-md border border-white/[0.08] bg-white/[0.02] text-[7px] font-mono text-[#949db4] hover:text-white"
 
 
 
@@ -1225,7 +1225,7 @@ export default function UnifiedControlCenterWorkspace({
         {/* AMOH_SATELLITE_PINNED_CONTROL_V4 */}
         <div
           data-amoh-satellite-pinned-control="v3"
-          className="mb-2.5 rounded-xl border border-violet-400/35 bg-violet-500/[0.08] p-2.5 shadow-[0_0_28px_rgba(139,92,246,0.08)]"
+          className="mb-2.5 rounded-xl border border-violet-400/35 bg-violet-500/[0.08] p-2.5 shadow-[0_0_28px_rgba(213,53,157,0.08)]"
         >
           <button
             type="button"
@@ -1240,12 +1240,12 @@ export default function UnifiedControlCenterWorkspace({
           >
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="inline-flex h-2.5 w-2.5 rounded-full bg-violet-300 shadow-[0_0_12px_rgba(196,181,253,0.95)]" />
+                <span className="inline-flex h-2.5 w-2.5 rounded-full bg-violet-300 shadow-[0_0_12px_rgba(241,167,207,0.95)]" />
                 <span className="text-[10px] font-mono font-extrabold tracking-[0.12em] text-violet-200">
                   SATÉLITES SGP4 · EARTH SCALE
                 </span>
               </div>
-              <div className="mt-1 text-[9px] text-[#8faab5]">
+              <div className="mt-1 text-[9px] text-[#9ba5bc]">
                 CelesTrak / NORAD · órbitas, trayectoria y telemetría propagada
               </div>
             </div>
@@ -1253,7 +1253,7 @@ export default function UnifiedControlCenterWorkspace({
               className={`shrink-0 rounded-full border px-2.5 py-1 text-[9px] font-mono font-bold ${
                 activeLayers['polar_satellites']
                   ? 'border-violet-300/60 bg-violet-300/20 text-violet-100'
-                  : 'border-[#294153] bg-[#081520] text-[#8099a4]'
+                  : 'border-[#273975] bg-[#060f35] text-[#8b94ab]'
               }`}
             >
               {activeLayers['polar_satellites'] ? 'ON · 1:1' : 'OFF'}
@@ -1397,7 +1397,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-              <div className="text-[7px] text-[#7d9198] mt-0.5">
+              <div className="text-[7px] text-[#848da3] mt-0.5">
 
 
 
@@ -1501,7 +1501,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-              <div className="text-[6px] text-[#718891] mt-0.5">Krill · Pingüinos · Ballenas · Pinnípedos · Aves · Peces</div>
+              <div className="text-[6px] text-[#7b8399] mt-0.5">Krill · Pingüinos · Ballenas · Pinnípedos · Aves · Peces</div>
 
 
 
@@ -1645,7 +1645,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-                className="px-1.5 py-1 rounded border border-white/10 text-[6px] font-mono text-[#718891] hover:text-white">
+                className="px-1.5 py-1 rounded border border-white/10 text-[6px] font-mono text-[#7b8399] hover:text-white">
 
 
 
@@ -1805,7 +1805,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-              <div className="text-[9px] font-semibold text-[#d5e3e6]">{label}</div>
+              <div className="text-[9px] font-semibold text-[#dbe0eb]">{label}</div>
 
 
 
@@ -1813,7 +1813,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-              <div className="text-[7px] text-[#7c949e] mt-0.5">{description}</div>
+              <div className="text-[7px] text-[#868fa6] mt-0.5">{description}</div>
 
 
 
@@ -1821,7 +1821,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-              <div className="text-[6px] font-mono text-[#566e79] mt-1 truncate">{aliases}</div>
+              <div className="text-[6px] font-mono text-[#61697f] mt-1 truncate">{aliases}</div>
 
 
 
@@ -1861,7 +1861,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-                : 'border-white/10 text-[#607984]'
+                : 'border-white/10 text-[#6c748a]'
 
 
 
@@ -1917,7 +1917,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-          <div className="text-[7px] text-[#748b95] mt-0.5">
+          <div className="text-[7px] text-[#7e879d] mt-0.5">
 
 
 
@@ -1989,7 +1989,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-          <div className="text-[7px] text-[#7d9198] mt-0.5">
+          <div className="text-[7px] text-[#848da3] mt-0.5">
 
 
 
@@ -2125,7 +2125,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-              <div className="text-[9px] font-semibold text-[#d5e3e6]">{label}</div>
+              <div className="text-[9px] font-semibold text-[#dbe0eb]">{label}</div>
 
 
 
@@ -2133,7 +2133,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-              <div className="text-[7px] text-[#7c949e] mt-0.5">{description}</div>
+              <div className="text-[7px] text-[#868fa6] mt-0.5">{description}</div>
 
 
 
@@ -2141,7 +2141,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-              <div className="text-[6px] font-mono text-[#566e79] mt-1">{id}</div>
+              <div className="text-[6px] font-mono text-[#61697f] mt-1">{id}</div>
 
 
 
@@ -2181,7 +2181,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-                : 'border-white/10 text-[#607984]'
+                : 'border-white/10 text-[#6c748a]'
 
 
 
@@ -2237,7 +2237,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-            <span className="text-[8px] font-semibold text-[#a8bdc6]">CONTEXTO LOCAL RELACIONADO</span>
+            <span className="text-[8px] font-semibold text-[#b3b9c8]">CONTEXTO LOCAL RELACIONADO</span>
 
 
 
@@ -2245,7 +2245,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-            <span className="text-[7px] font-mono text-[#607984]">{resourceLocals.length}</span>
+            <span className="text-[7px] font-mono text-[#6c748a]">{resourceLocals.length}</span>
 
 
 
@@ -2269,7 +2269,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-            {resourceLocals.map(d=><div key={d.canonicalId} className="rounded-lg border border-white/[0.06] bg-[#07141c] px-2 py-1.5">
+            {resourceLocals.map(d=><div key={d.canonicalId} className="rounded-lg border border-white/[0.06] bg-[#050d33] px-2 py-1.5">
 
 
 
@@ -2293,7 +2293,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-                  <div className="text-[8px] text-[#c2d1d6] truncate">{d.displayName}</div>
+                  <div className="text-[8px] text-[#c9ceda] truncate">{d.displayName}</div>
 
 
 
@@ -2301,7 +2301,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-                  <div className="text-[6px] font-mono text-[#647d88] mt-0.5 truncate">{d.canonicalId} · {countLabel(d.records)} reg.</div>
+                  <div className="text-[6px] font-mono text-[#70788e] mt-0.5 truncate">{d.canonicalId} · {countLabel(d.records)} reg.</div>
 
 
 
@@ -2397,7 +2397,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-          <div className="text-[7px] text-[#7d9198] mt-0.5">
+          <div className="text-[7px] text-[#848da3] mt-0.5">
 
 
 
@@ -2469,7 +2469,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-          className="w-full rounded-lg bg-[#07131c] border border-[#1c3444] px-2.5 py-2 text-[8px] text-white outline-none"
+          className="w-full rounded-lg bg-[#050d32] border border-[#1b2b65] px-2.5 py-2 text-[8px] text-white outline-none"
 
 
 
@@ -2525,7 +2525,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-          <div className="px-2.5 py-1.5 bg-white/[0.025] flex items-center justify-between text-[8px] font-semibold text-[#a8bdc6]">
+          <div className="px-2.5 py-1.5 bg-white/[0.025] flex items-center justify-between text-[8px] font-semibold text-[#b3b9c8]">
 
 
 
@@ -2541,7 +2541,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-            <span className="font-mono text-[#607984]">{items.length}</span>
+            <span className="font-mono text-[#6c748a]">{items.length}</span>
 
 
 
@@ -2581,7 +2581,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-              className="rounded-lg border border-white/[0.06] bg-[#07141c] px-2 py-1.5"
+              className="rounded-lg border border-white/[0.06] bg-[#050d33] px-2 py-1.5"
 
 
 
@@ -2613,7 +2613,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-                  <div className="text-[8px] text-[#c2d1d6] truncate">{d.displayName}</div>
+                  <div className="text-[8px] text-[#c9ceda] truncate">{d.displayName}</div>
 
 
 
@@ -2621,7 +2621,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-                  <div className="text-[6px] font-mono text-[#647d88] mt-0.5 truncate">
+                  <div className="text-[6px] font-mono text-[#70788e] mt-0.5 truncate">
 
 
 
@@ -2717,7 +2717,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-                        ? 'border-white/10 text-[#849aa4]'
+                        ? 'border-white/10 text-[#8d96ac]'
 
 
 
@@ -2821,7 +2821,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-          <div className="text-[7px] text-[#7d9198]">
+          <div className="text-[7px] text-[#848da3]">
 
 
 
@@ -2941,7 +2941,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-            <span className="text-[8px] text-[#c7d4d9]">{label}</span>
+            <span className="text-[8px] text-[#cdd1dc]">{label}</span>
 
 
 
@@ -2949,7 +2949,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-            <span className="block text-[6px] font-mono text-[#687e89] mt-0.5">{kind}</span>
+            <span className="block text-[6px] font-mono text-[#717a90] mt-0.5">{kind}</span>
 
 
 
@@ -2965,7 +2965,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-          <span className={`text-[7px] font-mono ${activeLayers[id]?'text-violet-300':'text-[#607984]'}`}>
+          <span className={`text-[7px] font-mono ${activeLayers[id]?'text-violet-300':'text-[#6c748a]'}`}>
 
 
 
@@ -3101,7 +3101,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-              : 'border-white/10 text-[#718b97]'
+              : 'border-white/10 text-[#7d869c]'
 
 
 
@@ -3173,7 +3173,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-              : 'border-white/10 text-[#718b97]'
+              : 'border-white/10 text-[#7d869c]'
 
 
 
@@ -3493,7 +3493,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-            : 'border-white/10 text-[#718b97]'
+            : 'border-white/10 text-[#7d869c]'
 
 
 
@@ -3565,7 +3565,7 @@ export default function UnifiedControlCenterWorkspace({
 
 
 
-            : 'border-white/10 text-[#718b97]'
+            : 'border-white/10 text-[#7d869c]'
 
 
 

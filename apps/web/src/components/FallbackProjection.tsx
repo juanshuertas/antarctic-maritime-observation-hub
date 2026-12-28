@@ -27,7 +27,7 @@ export default function FallbackProjection({ mode, english }: { mode: Mode; engl
     return { land: draw(land) ?? '', grid: draw(grid) ?? '', sphere: draw(sphere) ?? '' };
   }, [mode, center, zoom]);
 
-  return <div className="absolute inset-0 bg-[#071521]" data-fallback-projection={mode}>
+  return <div className="absolute inset-0 bg-[#060f35]" data-fallback-projection={mode}>
     <svg className="h-full w-full touch-none cursor-grab active:cursor-grabbing" viewBox="0 0 720 720"
       tabIndex={0} role="img" aria-label={title}
       onPointerDown={event => {
@@ -53,11 +53,11 @@ export default function FallbackProjection({ mode, english }: { mode: Mode; engl
         else if (event.key === '-') changeZoom(1 / 1.3);
       }}>
       <defs><radialGradient id={gradient} cx="35%" cy="28%" r="76%">
-        <stop stopColor="#204f69" /><stop offset="1" stopColor="#092237" />
+        <stop stopColor="#2a4d6c" /><stop offset="1" stopColor="#0f1b4a" />
       </radialGradient></defs>
-      <path d={paths.sphere} fill={mode === 'globe' ? 'url(#' + gradient + ')' : '#102f43'} stroke="#47809a" />
-      <path d={paths.grid} fill="none" stroke="#43728d" strokeOpacity=".6" strokeWidth=".65" />
-      <path d={paths.land} fill="#102330" stroke="#80aebb" strokeWidth=".9" strokeLinejoin="round" />
+      <path d={paths.sphere} fill={mode === 'globe' ? 'url(#' + gradient + ')' : '#17265d'} stroke="#557ca1" />
+      <path d={paths.grid} fill="none" stroke="#4c6f91" strokeOpacity=".6" strokeWidth=".65" />
+      <path d={paths.land} fill="#0f1b4b" stroke="#8ca9c5" strokeWidth=".9" strokeLinejoin="round" />
     </svg>
     <div className="absolute left-3 top-16 flex flex-col gap-1 text-white">
       <button type="button" className="rounded border border-cyan-800 bg-slate-950 px-3 py-1" aria-label={english ? 'Zoom in' : 'Acercar'} onClick={() => changeZoom(1.3)}>+</button>

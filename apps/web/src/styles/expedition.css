@@ -1,10 +1,10 @@
 /* NatGeo-inspired expedition styles */
 :root {
-  --ng-yellow: #FFCC00;
-  --ng-dark-blue: #0A2A4A;
-  --ng-text: #F0F4F8;
-  --ng-text-muted: #8FA3BD;
-  --ng-safety-red: #FF3C3C;
+  --ng-yellow: #fecb4d;
+  --ng-dark-blue: #152358;
+  --ng-text: #f1f3f8;
+  --ng-text-muted: #98a1b8;
+  --ng-safety-red: #fe385f;
 }
 
 .expedition-tab {
@@ -18,7 +18,7 @@
   align-items: center;
   gap: 12px;
   padding-bottom: 16px;
-  border-bottom: 1px solid rgba(255, 204, 0, 0.2);
+  border-bottom: 1px solid rgba(254,203,77, 0.2);
   margin-bottom: 16px;
 }
 
@@ -37,10 +37,10 @@
 }
 
 .expedition-title {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--letra);
   font-size: 20px;
   font-weight: 600;
-  color: #FFFFFF;
+  color: #ffffff;
   line-height: 1.2;
 }
 
@@ -53,7 +53,7 @@
 .expedition-status {
   display: inline-block;
   padding: 2px 8px;
-  background: rgba(255, 204, 0, 0.15);
+  background: rgba(254,203,77, 0.15);
   border: 1px solid var(--ng-yellow);
   border-radius: 4px;
   font-size: 10px;
@@ -65,10 +65,10 @@
 
 .expedition-card {
   border: 1px solid var(--ng-yellow);
-  border-radius: 8px;
+  border-radius:3px;
   padding: 16px;
   margin: 12px 0;
-  background: rgba(10, 42, 74, 0.3);
+  background: rgba(21,35,88, 0.3);
 }
 
 .expedition-card-title {
@@ -81,7 +81,7 @@
 }
 
 .expedition-question {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--letra);
   font-size: 15px;
   font-style: italic;
   line-height: 1.5;
@@ -93,13 +93,13 @@
   align-items: center;
   gap: 8px;
   padding: 6px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255,255,255, 0.05);
   font-size: 13px;
 }
 
 .expedition-disclaimer {
   padding: 12px;
-  background: rgba(255, 204, 0, 0.1);
+  background: rgba(254,203,77, 0.1);
   border-left: 3px solid var(--ng-yellow);
   border-radius: 4px;
   font-size: 11px;
@@ -110,7 +110,7 @@
 
 .expedition-safety-gate {
   padding: 12px;
-  background: rgba(255, 60, 60, 0.1);
+  background: rgba(254,56,95, 0.1);
   border-left: 3px solid var(--ng-safety-red);
   border-radius: 4px;
   font-size: 11px;
@@ -129,7 +129,7 @@
 
 .expedition-milestone {
   padding: 10px 12px;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255,255,255, 0.03);
   border-left: 3px solid var(--ng-yellow);
   border-radius: 4px;
   cursor: pointer;
@@ -137,7 +137,7 @@
 }
 
 .expedition-milestone:hover {
-  background: rgba(255, 204, 0, 0.12);
+  background: rgba(254,203,77, 0.12);
   transform: translateX(2px);
 }
 

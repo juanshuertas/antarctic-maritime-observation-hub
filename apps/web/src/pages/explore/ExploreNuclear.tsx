@@ -74,33 +74,33 @@ export default function ExploreNuclear() {
   );
 
   return (
-    <div className="space-y-6 text-[#edf5f5]" style={{ fontFamily: "'DM Sans', sans-serif" }}>
+    <div className="space-y-6 text-[#f1f3f9]" style={{ fontFamily: "'DM Sans', sans-serif" }}>
       {/* 1. Header Banner */}
-      <div className="p-5 rounded-3xl bg-gradient-to-r from-[#210a18] via-[#14060f] to-[#080e19] border border-[#ff5e8a]/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
+      <div className="p-5 rounded-3xl bg-gradient-to-r from-[#210a18] via-[#060a1a] to-[#04092c] border border-[#fe6376]/40 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
         <div className="space-y-1.5 max-w-3xl">
           <div className="flex items-center gap-2">
-            <Radiation className="w-4 h-4 text-[#ff5e8a] animate-pulse" />
-            <span className="text-[10px] font-mono uppercase tracking-widest text-[#ff5e8a] font-bold">
+            <Radiation className="w-4 h-4 text-[#fe6376] animate-pulse" />
+            <span className="text-[10px] font-mono uppercase tracking-widest text-[#fe6376] font-bold">
               NUCLEAR OCEANS MODE · IAEA MARIS INTEGRATION
             </span>
           </div>
           <h2 className="text-xl font-bold text-white tracking-tight">
             Historia Nuclear, Radionúclidos y el Artículo V del Tratado
           </h2>
-          <p className="text-xs text-[#b7c5d8] leading-relaxed">
+          <p className="text-xs text-[#bdc4d2] leading-relaxed">
             Atlas histórico y radioecológico del Organismo Internacional de Energía Atómica (OIEA). La Antártida es la primera zona libre de armas y residuos nucleares del planeta en virtud del Artículo V del Tratado Antártico.
           </p>
         </div>
 
-        <div className="shrink-0 p-3 rounded-2xl bg-[#12050e] border border-[#ff5e8a]/30 text-center font-mono space-y-1">
-          <div className="text-[9px] uppercase tracking-wider text-[#ff5e8a]">Estado Antártico</div>
+        <div className="shrink-0 p-3 rounded-2xl bg-[#050918] border border-[#fe6376]/30 text-center font-mono space-y-1">
+          <div className="text-[9px] uppercase tracking-wider text-[#fe6376]">Estado Antártico</div>
           <div className="text-xl font-black text-white">ZONA DESNUCLEARIZADA</div>
-          <div className="text-[9px] text-[#72e0b5]">Artículo V Vigente</div>
+          <div className="text-[9px] text-[#a8d887]">Artículo V Vigente</div>
         </div>
       </div>
 
       {/* 2. IAEA History Categories Filter */}
-      <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#080e19] border border-[#1c2940] rounded-xl font-mono text-xs w-fit">
+      <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#04092c] border border-[#152358] rounded-xl font-mono text-xs w-fit">
         {[
           { id: 'ALL', label: 'TODOS LOS EVENTOS' },
           { id: 'DISPOSAL', label: 'DESMANTELAMIENTO' },
@@ -113,8 +113,8 @@ export default function ExploreNuclear() {
             onClick={() => setSelectedCat(cat.id)}
             className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
               selectedCat === cat.id
-                ? 'bg-[#ff5e8a]/20 text-[#ff5e8a] border border-[#ff5e8a]/40 shadow-sm'
-                : 'text-[#8fa3bd] hover:text-white hover:bg-white/5'
+                ? 'bg-[#fe6376]/20 text-[#fe6376] border border-[#fe6376]/40 shadow-sm'
+                : 'text-[#98a1b8] hover:text-white hover:bg-white/5'
             }`}
           >
             {cat.label}
@@ -127,26 +127,26 @@ export default function ExploreNuclear() {
         {filtered.map((item) => (
           <article
             key={item.id}
-            className="p-5 rounded-2xl bg-[#080e19] border border-[#1c2940] hover:border-[#ff5e8a]/50 transition-all space-y-3"
+            className="p-5 rounded-2xl bg-[#04092c] border border-[#152358] hover:border-[#fe6376]/50 transition-all space-y-3"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#ff5e8a]/20 text-[#ff5e8a] border border-[#ff5e8a]/40 font-bold flex items-center gap-1">
+                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#fe6376]/20 text-[#fe6376] border border-[#fe6376]/40 font-bold flex items-center gap-1">
                   <Radiation className="w-3 h-3" />
                   {item.category}
                 </span>
-                <span className="text-xs font-mono text-[#8faab5]">
+                <span className="text-xs font-mono text-[#9ba5bc]">
                   Año {item.year} · {item.location}
                 </span>
               </div>
 
               {/* Radionuclides */}
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-mono text-[#8faab5]">Isótopos:</span>
+                <span className="text-[10px] font-mono text-[#9ba5bc]">Isótopos:</span>
                 {item.radionuclides.map((iso) => (
                   <span
                     key={iso}
-                    className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#101626] border border-[#ff5e8a]/30 text-[#f5f8fc]"
+                    className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#08113a] border border-[#fe6376]/30 text-[#f6f8fc]"
                   >
                     {iso}
                   </span>
@@ -158,12 +158,12 @@ export default function ExploreNuclear() {
               {item.title}
             </h3>
 
-            <p className="text-xs text-[#b7c5d8] leading-relaxed">
+            <p className="text-xs text-[#bdc4d2] leading-relaxed">
               {item.description}
             </p>
 
-            <div className="p-3 rounded-xl bg-[#0d1622] border border-[#1b394b] text-[11px] text-[#caf9f7] space-y-1">
-              <div className="text-[10px] font-mono uppercase text-[#72e0b5] font-bold flex items-center gap-1">
+            <div className="p-3 rounded-xl bg-[#071038] border border-[#1f306b] text-[11px] text-[#e2f0fe] space-y-1">
+              <div className="text-[10px] font-mono uppercase text-[#a8d887] font-bold flex items-center gap-1">
                 <ShieldAlert className="w-3.5 h-3.5" />
                 <span>Contexto Legal Tratado Antártico:</span>
               </div>
@@ -171,13 +171,13 @@ export default function ExploreNuclear() {
             </div>
 
             {item.iaeaMarisId && (
-              <div className="flex justify-between items-center text-[10px] font-mono text-[#8faab5] pt-1 border-t border-[#1c2940]">
+              <div className="flex justify-between items-center text-[10px] font-mono text-[#9ba5bc] pt-1 border-t border-[#152358]">
                 <span>Identificador IAEA: {item.iaeaMarisId}</span>
                 <a
                   href="https://maris.iaea.org"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#ff5e8a] hover:underline flex items-center gap-1"
+                  className="text-[#fe6376] hover:underline flex items-center gap-1"
                 >
                   <span>Base MARIS OIEA</span>
                   <ExternalLink className="w-3 h-3" />

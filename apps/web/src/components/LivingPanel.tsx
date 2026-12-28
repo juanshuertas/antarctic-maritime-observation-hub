@@ -12,7 +12,7 @@ function Mark({ layer }: { layer: CatalogLayer }) {
     return <svg viewBox="-10 -10 20 20" className="living-mark" aria-hidden="true"><path d="M-9 4C-4-6 3 7 9-3" fill="none" stroke={c[2]} strokeWidth="2.4" strokeLinecap="round" /></svg>;
   }
   if (layer.how === 'animals') return <svg viewBox="-10 -10 20 20" className="living-mark" aria-hidden="true"><path d="M-9 4L-2 1L5-3" fill="none" stroke={layer.color} strokeOpacity=".55" strokeWidth="2.6" strokeLinecap="round" /><circle cx="6" cy="-4" r="3" fill={layer.color} /></svg>;
-  if (layer.how === 'arrow') return <svg viewBox="-10 -10 20 20" className="living-mark" aria-hidden="true"><path d="M-8 5L7-4M7-4L1-5M7-4L4 2" fill="none" stroke={layer.id === 'wind_arrows' ? GUST.colors[2] : '#a0d381'} strokeWidth="2" strokeLinecap="round" /></svg>;
+  if (layer.how === 'arrow') return <svg viewBox="-10 -10 20 20" className="living-mark" aria-hidden="true"><path d="M-8 5L7-4M7-4L1-5M7-4L4 2" fill="none" stroke={layer.id === 'wind_arrows' ? GUST.colors[2] : '#a2d380'} strokeWidth="2" strokeLinecap="round" /></svg>;
   if (layer.how === 'line') return <svg viewBox="-10 -10 20 20" className="living-mark" aria-hidden="true"><path d="M-9 3L-3-3L3 2L9-4" fill="none" stroke={layer.color} strokeWidth="2.4" /></svg>;
   if (layer.how === 'area') return <svg viewBox="-10 -10 20 20" className="living-mark" aria-hidden="true"><path d="M-8-4L1-8L8-1L5 7L-6 6Z" fill={layer.color} fillOpacity=".25" stroke={layer.color} strokeWidth="1.6" /></svg>;
   if (layer.how === 'field' || layer.how === 'heat') return <span className="living-mark living-chip" style={{ background: rampCss(layer.how === 'heat' ? 'heat' : layer.ramp!) }} aria-hidden="true" />;
@@ -32,7 +32,7 @@ function Scale({ layer, english }: { layer: CatalogLayer; english: boolean }) {
     return <><span className="living-ramp" style={{ background: rampCss(layer.ramp) }} /><small className="living-ends"><span>{(layer.min ?? 0) < (layer.lo ?? 0) ? '≤ ' : ''}{n(layer.lo)}</span><span>{layer.unit}{layer.log ? ' · log' : ''}</span><span>{(layer.max ?? 0) > (layer.hi ?? 0) ? '≥ ' : ''}{n(layer.hi)}</span></small>
       <small>{english ? 'Real range' : 'Rango real'}: {n(layer.min)} {english ? 'to' : 'a'} {n(layer.max)} {layer.unit}</small></>;
   }
-  if (layer.id === 'bases') return <span className="living-keys">{([['square', '#fb923c', 'todo el año', 'year-round'], ['summer', '#fdba74', 'verano', 'summer'], ['closed', '#94a3b8', 'cerrada', 'closed']] as const).map(([g, c, es, en]) => <span key={g}><svg viewBox="-1.5 -1.5 3 3" aria-hidden="true"><path d={GLYPHS[g]} fill={c} fillRule="evenodd" /></svg>{english ? en : es}</span>)}<span><svg viewBox="-1.5 -1.5 3 3" aria-hidden="true"><circle r="1.1" fill="none" stroke="#22d3ee" strokeWidth=".4" /></svg>{english ? 'camera' : 'con cámara'}</span></span>;
+  if (layer.id === 'bases') return <span className="living-keys">{([['square', '#f89533', 'todo el año', 'year-round'], ['summer', '#ffb87e', 'verano', 'summer'], ['closed', '#98a1b8', 'cerrada', 'closed']] as const).map(([g, c, es, en]) => <span key={g}><svg viewBox="-1.5 -1.5 3 3" aria-hidden="true"><path d={GLYPHS[g]} fill={c} fillRule="evenodd" /></svg>{english ? en : es}</span>)}<span><svg viewBox="-1.5 -1.5 3 3" aria-hidden="true"><circle r="1.1" fill="none" stroke="#84c3fe" strokeWidth=".4" /></svg>{english ? 'camera' : 'con cámara'}</span></span>;
   return null;
 }
 
@@ -52,7 +52,7 @@ export default function LivingPanel({ catalog, on, status, times, english, toggl
     <input type="checkbox" checked={on.includes(l.id)} onChange={e => toggle([l.id], e.target.checked)} /><Mark layer={l} />
     <span><b>{name(l)}</b>{((l.bytes ?? 0) >= heavy || status[l.id] && on.includes(l.id)) && <small>{[(l.bytes ?? 0) >= heavy ? `${Math.round(l.bytes! / 1e6)} MB` : '', on.includes(l.id) ? status[l.id] : ''].filter(Boolean).join(' · ')}</small>}</span>
   </label>;
-  return <details className="ocean-glass ocean-settings living-panel" open={window.innerWidth >= 768}>
+  return <details className="ocean-glass ocean-settings living-panel" >
     <summary>{t('Capas y leyenda', 'Layers and legend')}</summary>
     <div className="living-buttons">
       <button type="button" onClick={() => preset('balanced')}>{t('Equilibrado', 'Balanced')}</button>

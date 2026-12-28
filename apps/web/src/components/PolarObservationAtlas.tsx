@@ -57,7 +57,7 @@ export default function PolarObservationAtlas({ onClose, onLocate }: {
 
   return (
     <aside id="olea-observation-atlas" aria-label="Atlas de observación polar"
-      className="absolute bottom-[130px] right-3 z-[230] max-h-[min(60dvh,36rem)] w-96 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-2xl border border-cyan-400/35 bg-[#071622] p-4 text-slate-100 shadow-2xl md:bottom-[74px]">
+      className="absolute bottom-[130px] right-3 z-[230] max-h-[min(60dvh,36rem)] w-96 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-2xl border border-cyan-400/35 bg-[#070f37] p-4 text-slate-100 shadow-2xl md:bottom-[74px]">
       <header className="mb-3 flex items-start justify-between gap-2">
         <div><p className="text-[10px] font-semibold uppercase tracking-wider text-cyan-300">OLEA · Observatorio</p>
           <h2 className="text-lg font-semibold">Atlas de observación</h2></div>

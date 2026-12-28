@@ -80,15 +80,15 @@ function compass(deg: number | undefined): string {
 const FAUNA_NEARBY_KM = 250;
 
 const EXPOSURE_TONES: Record<string, string> = {
-  alta: 'var(--wod-status-alert, #ff6b4a)', media: 'var(--wod-status-warn, #ffd600)', baja: 'var(--wod-env-good, #35c3c8)',
+  alta: 'var(--wod-status-alert, #e8830c)', media: 'var(--wod-status-warn, #ffd370)', baja: 'var(--wod-env-good, #6fb3f3)',
 };
 
 function navigabilityTone(key: string | undefined): string {
   switch (key) {
-    case 'AGUA_ABIERTA': return 'var(--wod-env-good, #35c3c8)';
-    case 'HIELO_DISPERSO': return 'var(--wod-accent-cyan, #58d5e3)';
-    case 'HIELO_ABIERTO': return 'var(--wod-status-warn, #ffd600)';
-    default: return 'var(--wod-status-alert, #ff6b4a)';
+    case 'AGUA_ABIERTA': return 'var(--wod-env-good, #6fb3f3)';
+    case 'HIELO_DISPERSO': return 'var(--wod-accent-cyan, #8cc7fe)';
+    case 'HIELO_ABIERTO': return 'var(--wod-status-warn, #ffd370)';
+    default: return 'var(--wod-status-alert, #e8830c)';
   }
 }
 
@@ -185,14 +185,14 @@ export default function OceanPointCard({ lat, lon, onClose, onFlyTo }: OceanPoin
       aria-label="Pronóstico oceánico del punto seleccionado"
       className="w-[340px] max-w-[92vw] rounded-xl overflow-hidden shadow-2xl backdrop-blur"
       style={{
-        background: 'var(--wod-bg-surface, rgba(9,18,26,0.92))',
-        border: '1px solid var(--wod-border-grid, rgba(88,213,227,0.25))',
-        color: 'var(--wod-text-main, #dff3f7)',
+        background: 'var(--wod-bg-surface, rgba(5,12,49,0.92))',
+        border: '1px solid var(--wod-border-grid, rgba(140,199,254,0.25))',
+        color: 'var(--wod-text-main, #e8effe)',
       }}
     >
       <header
         className="flex items-center justify-between gap-2 px-3 py-2"
-        style={{ borderBottom: '1px solid var(--wod-border-grid, rgba(88,213,227,0.25))' }}
+        style={{ borderBottom: '1px solid var(--wod-border-grid, rgba(140,199,254,0.25))' }}
       >
         <div className="min-w-0">
           <div
@@ -312,7 +312,7 @@ export default function OceanPointCard({ lat, lon, onClose, onFlyTo }: OceanPoin
               type="button"
               onClick={() => void load()}
               className="mt-2 px-2 py-1 text-[11px] rounded"
-              style={{ border: '1px solid var(--wod-border-grid, rgba(88,213,227,0.25))' }}
+              style={{ border: '1px solid var(--wod-border-grid, rgba(140,199,254,0.25))' }}
             >
               Reintentar
             </button>
@@ -384,7 +384,7 @@ export default function OceanPointCard({ lat, lon, onClose, onFlyTo }: OceanPoin
             {meteogram && meteogram.steps.length > 0 && (
               <div
                 className="mt-3 pt-2"
-                style={{ borderTop: '1px solid var(--wod-border-grid, rgba(88,213,227,0.2))' }}
+                style={{ borderTop: '1px solid var(--wod-border-grid, rgba(140,199,254,0.2))' }}
               >
                 <div className="text-[10px] uppercase tracking-wider opacity-60 mb-1.5">
                   Próximas horas

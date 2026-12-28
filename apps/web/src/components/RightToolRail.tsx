@@ -134,17 +134,17 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
   if (!activeDrawer) return null;
 
   return (
-    <aside className="absolute top-0 right-0 h-full w-[380px] sm:w-[450px] bg-[#050e14]/95 border-l border-[#1b3543] backdrop-blur-md shadow-2xl z-[260] flex flex-col text-[#edf5f5] select-none animate-in slide-in-from-right duration-200">
+    <aside className="absolute top-0 right-0 h-full w-[380px] sm:w-[450px] bg-[#03082a]/95 border-l border-[#1b2c66] backdrop-blur-md shadow-2xl z-[260] flex flex-col text-[#f1f3f9] select-none animate-in slide-in-from-right duration-200">
       {/* Drawer Header */}
-      <div className="h-14 border-b border-[#1b3543] px-4 flex items-center justify-between bg-[#08151d]">
+      <div className="h-14 border-b border-[#1b2c66] px-4 flex items-center justify-between bg-[#060e35]">
         <div className="flex items-center gap-2">
-          {activeDrawer === 'PYTHIA' && <Sparkles className="w-4 h-4 text-[#00e5ff]" />}
-          {activeDrawer === 'PASSPORT' && <Award className="w-4 h-4 text-[#00e676]" />}
-          {activeDrawer === 'VESSELS' && <Ship className="w-4 h-4 text-[#00e5ff]" />}
-          {activeDrawer === 'SATELLITES' && <Satellite className="w-4 h-4 text-[#00e5ff]" />}
-          {activeDrawer === 'ICE' && <Compass className="w-4 h-4 text-[#38bdf8]" />}
-          {activeDrawer === 'CAMERAS' && <Video className="w-4 h-4 text-[#e085ff]" />}
-          {activeDrawer === 'SETTINGS' && <SettingsIcon className="w-4 h-4 text-[#8de8cd]" />}
+          {activeDrawer === 'PYTHIA' && <Sparkles className="w-4 h-4 text-[#a3d1fe]" />}
+          {activeDrawer === 'PASSPORT' && <Award className="w-4 h-4 text-[#85dc2e]" />}
+          {activeDrawer === 'VESSELS' && <Ship className="w-4 h-4 text-[#a3d1fe]" />}
+          {activeDrawer === 'SATELLITES' && <Satellite className="w-4 h-4 text-[#a3d1fe]" />}
+          {activeDrawer === 'ICE' && <Compass className="w-4 h-4 text-[#64b5ff]" />}
+          {activeDrawer === 'CAMERAS' && <Video className="w-4 h-4 text-[#ff7bc9]" />}
+          {activeDrawer === 'SETTINGS' && <SettingsIcon className="w-4 h-4 text-[#b0d8ff]" />}
           <span className="text-xs font-mono font-bold uppercase tracking-wider text-white">
             {activeDrawer === 'PYTHIA' && 'PYTHIA LIVE ANALYST (4 AGENTES)'}
             {activeDrawer === 'PASSPORT' && 'PASAPORTE CIENTÍFICO (WORLD ID)'}
@@ -163,7 +163,7 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
         </div>
         <button
           onClick={onClose}
-          className="p-1 rounded-md hover:bg-[#122b38] text-[#8aa5af] hover:text-white"
+          className="p-1 rounded-md hover:bg-[#142256] text-[#96a0b6] hover:text-white"
         >
           <X className="w-4 h-4" />
         </button>
@@ -175,15 +175,15 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
         {activeDrawer === 'PYTHIA' && (
           <div className="space-y-4">
             {/* Topic Switcher */}
-            <div className="flex gap-1.5 p-1 bg-[#091b24] rounded-lg border border-[#213f4f]">
+            <div className="flex gap-1.5 p-1 bg-[#09133d] rounded-lg border border-[#243671]">
               {(['ICE', 'FAUNA', 'VESSEL', 'OPPORTUNITIES'] as const).map((t) => (
                 <button
                   key={t}
                   onClick={() => handleSelectTopic(t)}
                   className={`flex-1 py-1 text-[10px] font-mono rounded font-semibold transition-all ${
                     selectedPythiaTopic === t
-                      ? 'bg-[#00e5ff] text-[#050e14]'
-                      : 'text-[#8aa5af] hover:text-white'
+                      ? 'bg-[#a3d1fe] text-[#03082a]'
+                      : 'text-[#96a0b6] hover:text-white'
                   }`}
                 >
                   {t === 'ICE' ? '🧊 Hielo' : t === 'FAUNA' ? '🐋 Fauna' : t === 'VESSEL' ? '🧭 Buques' : '🔬 Oportunidades'}
@@ -194,43 +194,43 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
             {selectedPythiaTopic === 'OPPORTUNITIES' ? (
               <div className="space-y-3 font-sans text-xs">
                 {loadingOpp ? (
-                  <div className="p-4 text-center text-[#8aa5af] font-mono animate-pulse">
+                  <div className="p-4 text-center text-[#96a0b6] font-mono animate-pulse">
                     Consultando motor de oportunidades científicas...
                   </div>
                 ) : (
                   <>
-                    <div className="p-3 rounded-xl bg-[#091b24] border border-[#213f4f] space-y-2">
-                      <div className="flex items-center justify-between border-b border-[#1b3543] pb-1.5">
-                        <span className="text-[10px] font-mono font-bold text-[#00e5ff] uppercase">
+                    <div className="p-3 rounded-xl bg-[#09133d] border border-[#243671] space-y-2">
+                      <div className="flex items-center justify-between border-b border-[#1b2c66] pb-1.5">
+                        <span className="text-[10px] font-mono font-bold text-[#a3d1fe] uppercase">
                           MOTOR DE OPORTUNIDADES CIENTÍFICAS
                         </span>
-                        <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-[#38bdf8]/15 text-[#38bdf8] border border-[#38bdf8]/30">
+                        <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-[#64b5ff]/15 text-[#64b5ff] border border-[#64b5ff]/30">
                           {scienceOppData?.scarcity_level || 'ALTA ESCASEZ DE DATOS'}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#caf9f7]">
+                      <p className="text-[11px] text-[#e2f0fe]">
                         {scienceOppData?.oceanographic_significance || 'Zona clave de mezcla turbulenta y ventilación de masas de agua.'}
                       </p>
-                      <div className="text-[10px] font-mono text-[#f59e0b] bg-[#f59e0b]/10 p-2 rounded border border-[#f59e0b]/30">
+                      <div className="text-[10px] font-mono text-[#fe972f] bg-[#fe972f]/10 p-2 rounded border border-[#fe972f]/30">
                         <span className="font-bold">Brecha estacional: </span>
                         {scienceOppData?.seasonal_gap || 'Invierno/Transición Austral con < 4% de muestreos históricos.'}
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      <span className="text-[10px] font-mono uppercase text-[#8aa5af] block font-bold">
+                      <span className="text-[10px] font-mono uppercase text-[#96a0b6] block font-bold">
                         CANDIDATOS OBSERVACIONALES IN-SITU
                       </span>
                       {(scienceOppData?.candidate_measurements || []).map((m: any, idx: number) => (
-                        <div key={idx} className="p-2.5 rounded-lg bg-[#051119] border border-[#1b3543] space-y-1">
+                        <div key={idx} className="p-2.5 rounded-lg bg-[#040a2e] border border-[#1b2c66] space-y-1">
                           <div className="flex items-center justify-between">
                             <span className="font-bold text-white text-[11px]">{m.name}</span>
-                            <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-[#00e5ff]/20 text-[#00e5ff]">
+                            <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-[#a3d1fe]/20 text-[#a3d1fe]">
                               {m.priority}
                             </span>
                           </div>
-                          <p className="text-[10px] text-[#8aa5af]">{m.scientific_value}</p>
-                          <div className="text-[9px] font-mono text-[#58d5e3]">
+                          <p className="text-[10px] text-[#96a0b6]">{m.scientific_value}</p>
+                          <div className="text-[9px] font-mono text-[#8cc7fe]">
                             Sensor: {m.sensor}
                           </div>
                         </div>
@@ -238,8 +238,8 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
                     </div>
 
                     {/* MANDATORY SAFETY & TREATY GATE */}
-                    <div className="p-3 rounded-xl bg-[#dc2626]/10 border border-[#dc2626]/40 text-[#fca5a5] space-y-1.5">
-                      <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#ef4444] flex items-center gap-1.5">
+                    <div className="p-3 rounded-xl bg-[#db204c]/10 border border-[#db204c]/40 text-[#fca5a9] space-y-1.5">
+                      <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#ee415e] flex items-center gap-1.5">
                         <ShieldCheck className="w-3.5 h-3.5" />
                         <span>COMPUERTA DE SEGURIDAD & PERMISOS</span>
                       </div>
@@ -257,19 +257,19 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
             ) : (
               <>
                 {/* Consensus Agents & Brier Weights */}
-                <div className="p-3 rounded-lg bg-[#091b24] border border-[#213f4f] space-y-2">
-                  <div className="text-[10px] font-mono uppercase text-[#00e5ff] font-bold flex justify-between">
+                <div className="p-3 rounded-lg bg-[#09133d] border border-[#243671] space-y-2">
+                  <div className="text-[10px] font-mono uppercase text-[#a3d1fe] font-bold flex justify-between">
                     <span>Ponderación de Consenso (Brier Scoring)</span>
                     <span>W_i = (1 - BS_i)²</span>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     {agents.map((a) => (
-                      <div key={a.role} className="p-2 rounded bg-[#050e14] border border-[#1b3543] text-[11px]">
+                      <div key={a.role} className="p-2 rounded bg-[#03082a] border border-[#1b2c66] text-[11px]">
                         <div className="flex items-center justify-between font-semibold">
                           <span>{a.avatar} {a.name.split(' ')[1]}</span>
-                          <span className="text-[#8de8cd] font-mono">{(a.consensusWeight * 100).toFixed(0)}%</span>
+                          <span className="text-[#b0d8ff] font-mono">{(a.consensusWeight * 100).toFixed(0)}%</span>
                         </div>
-                        <div className="text-[9px] text-[#8aa5af] font-mono mt-0.5">
+                        <div className="text-[9px] text-[#96a0b6] font-mono mt-0.5">
                           Brier: {a.historicalBrierScore}
                         </div>
                       </div>
@@ -278,55 +278,55 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
                 </div>
 
                 {/* 7-Point Analytical Card */}
-                <div className="p-3.5 rounded-lg bg-[#091b24] border border-[#213f4f] space-y-3 font-sans text-xs">
-                  <div className="flex items-center justify-between border-b border-[#1b3543] pb-2">
-                    <span className="text-[10px] font-mono text-[#f59e0b] font-bold uppercase">
+                <div className="p-3.5 rounded-lg bg-[#09133d] border border-[#243671] space-y-3 font-sans text-xs">
+                  <div className="flex items-center justify-between border-b border-[#1b2c66] pb-2">
+                    <span className="text-[10px] font-mono text-[#fe972f] font-bold uppercase">
                       TARJETA ANALÍTICA {card.id}
                     </span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#00e676]/10 text-[#00e676] border border-[#00e676]/30">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#85dc2e]/10 text-[#85dc2e] border border-[#85dc2e]/30">
                       {card.confidenceScore}% Confianza
                     </span>
                   </div>
 
                   <div>
-                    <span className="text-[10px] font-mono text-[#8aa5af] uppercase block">1. Qué Cambió</span>
+                    <span className="text-[10px] font-mono text-[#96a0b6] uppercase block">1. Qué Cambió</span>
                     <p className="font-semibold text-white mt-0.5">{card.whatChanged}</p>
                   </div>
 
                   <div>
-                    <span className="text-[10px] font-mono text-[#8aa5af] uppercase block">2. Observación Directa</span>
-                    <p className="text-[#d1d5db] mt-0.5">{card.directlyObserved}</p>
+                    <span className="text-[10px] font-mono text-[#96a0b6] uppercase block">2. Observación Directa</span>
+                    <p className="text-[#d2d5db] mt-0.5">{card.directlyObserved}</p>
                   </div>
 
                   <div>
-                    <span className="text-[10px] font-mono text-[#8aa5af] uppercase block">3. Por Qué Importa</span>
-                    <p className="text-[#8de8cd] mt-0.5">{card.whyItMatters}</p>
+                    <span className="text-[10px] font-mono text-[#96a0b6] uppercase block">3. Por Qué Importa</span>
+                    <p className="text-[#b0d8ff] mt-0.5">{card.whyItMatters}</p>
                   </div>
 
-                  <div className="p-2 rounded bg-[#050e14] border border-[#1b3543] text-[10px] font-mono">
-                    <span className="text-[#00e5ff] uppercase block">4. Evidencia & Procedencia</span>
-                    <span className="text-[#8aa5af]">{card.evidence.source}</span>
-                    <div className="text-[9px] text-[#4ade80] mt-0.5">Estado: {card.evidence.qualityFlag}</div>
-                  </div>
-
-                  <div>
-                    <span className="text-[10px] font-mono text-[#f87171] uppercase block">5. Incertidumbre</span>
-                    <p className="text-[#d1d5db] mt-0.5">{card.uncertain}</p>
+                  <div className="p-2 rounded bg-[#03082a] border border-[#1b2c66] text-[10px] font-mono">
+                    <span className="text-[#a3d1fe] uppercase block">4. Evidencia & Procedencia</span>
+                    <span className="text-[#96a0b6]">{card.evidence.source}</span>
+                    <div className="text-[9px] text-[#8cd650] mt-0.5">Estado: {card.evidence.qualityFlag}</div>
                   </div>
 
                   <div>
-                    <span className="text-[10px] font-mono text-[#8aa5af] uppercase block">6. Hipótesis Alternativas</span>
-                    <p className="text-[#d1d5db] mt-0.5">{card.alternatives}</p>
+                    <span className="text-[10px] font-mono text-[#f7707e] uppercase block">5. Incertidumbre</span>
+                    <p className="text-[#d2d5db] mt-0.5">{card.uncertain}</p>
                   </div>
 
-                  <div className="p-2 rounded bg-[#00e5ff]/10 border border-[#00e5ff]/30">
-                    <span className="text-[10px] font-mono text-[#00e5ff] uppercase block font-bold">7. Siguiente Acción Recomendada</span>
+                  <div>
+                    <span className="text-[10px] font-mono text-[#96a0b6] uppercase block">6. Hipótesis Alternativas</span>
+                    <p className="text-[#d2d5db] mt-0.5">{card.alternatives}</p>
+                  </div>
+
+                  <div className="p-2 rounded bg-[#a3d1fe]/10 border border-[#a3d1fe]/30">
+                    <span className="text-[10px] font-mono text-[#a3d1fe] uppercase block font-bold">7. Siguiente Acción Recomendada</span>
                     <p className="text-white font-medium mt-0.5">{card.nextRecommendedAction}</p>
                   </div>
 
                   {card.isForecastRingSimulated && (
-                    <div className="text-[10px] font-mono text-[#c084fc] flex items-center gap-1.5 pt-1">
-                      <span className="w-2 h-2 rounded-full border border-[#c084fc] border-dashed animate-spin" />
+                    <div className="text-[10px] font-mono text-[#f071bd] flex items-center gap-1.5 pt-1">
+                      <span className="w-2 h-2 rounded-full border border-[#f071bd] border-dashed animate-spin" />
                       <span>Anillos de pronóstico proyectados (Simulación MiroFish)</span>
                     </div>
                   )}
@@ -339,34 +339,34 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
         {/* 2. FISHERIES GFW & CCAMLR */}
         {activeDrawer === 'FISHERIES' && (
           <div className="space-y-3">
-            <div className="text-[11px] text-[#8aa5af]">
+            <div className="text-[11px] text-[#96a0b6]">
               Monitoreo satelital de esfuerzo pesquero aparente (GFW API v3) y verificación de licencias de la Comisión para la Conservación de los Recursos Vivos Marinos Antárticos (CCAMLR).
             </div>
-            <p className="text-xs text-[#8aa5af]">No hay registros pesqueros verificados cargados.</p>
+            <p className="text-xs text-[#96a0b6]">No hay registros pesqueros verificados cargados.</p>
           </div>
         )}
 
         {/* 3. TOURISM IAATO */}
         {activeDrawer === 'TOURISM' && (
           <div className="space-y-3">
-            <div className="text-[11px] text-[#8aa5af]">
+            <div className="text-[11px] text-[#96a0b6]">
               Rutas de turismo antártico. Se mostrarán cuando exista un archivo con fuente, fecha y licencia verificadas.
             </div>
-            <p className="text-xs text-[#8aa5af]">No hay rutas turísticas verificadas cargadas.</p>
+            <p className="text-xs text-[#96a0b6]">No hay rutas turísticas verificadas cargadas.</p>
           </div>
         )}
 
         {/* 4. NUCLEAR RADIOACTIVITY (MARIS) */}
         {activeDrawer === 'NUCLEAR' && (
           <div className="space-y-3">
-            <div className="p-2.5 rounded bg-[#091b24] border border-[#213f4f] text-[11px] text-[#8aa5af]">
+            <div className="p-2.5 rounded bg-[#09133d] border border-[#243671] text-[11px] text-[#96a0b6]">
               {HISTORICAL_NUCLEAR_CONTEXT.treatyArticleV}
             </div>
-            <div className="text-[10px] font-mono text-[#00e5ff] uppercase font-bold">
+            <div className="text-[10px] font-mono text-[#a3d1fe] uppercase font-bold">
               Muestras IAEA MARIS (Océano Austral)
             </div>
-            <p className="text-xs text-[#8aa5af]">No hay muestras MARIS verificadas cargadas.</p>
-            <div className="p-2.5 rounded bg-[#050e14] border border-[#1b3543] text-[10px] text-[#94a3b8]">
+            <p className="text-xs text-[#96a0b6]">No hay muestras MARIS verificadas cargadas.</p>
+            <div className="p-2.5 rounded bg-[#03082a] border border-[#1b2c66] text-[10px] text-[#98a1b8]">
               <span className="font-bold text-white block mb-1">Memoria Histórica McMurdo PM-3A:</span>
               {HISTORICAL_NUCLEAR_CONTEXT.pm3aSummary}
             </div>
@@ -376,20 +376,20 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
         {/* 5. CHARTS: WATER COLUMN ARGO */}
         {activeDrawer === 'CHARTS' && (
           <div className="space-y-3">
-            <div className="text-[11px] text-[#8aa5af]">
+            <div className="text-[11px] text-[#96a0b6]">
               {ARGO_WATER_COLUMN_SPEC.description}
             </div>
-            <div className="p-3 rounded-lg bg-[#091b24] border border-[#213f4f] space-y-2">
-              <div className="text-[10px] font-mono uppercase text-[#00e5ff] font-bold">
+            <div className="p-3 rounded-lg bg-[#09133d] border border-[#243671] space-y-2">
+              <div className="text-[10px] font-mono uppercase text-[#a3d1fe] font-bold">
                 {ARGO_WATER_COLUMN_SPEC.title}
               </div>
               <div className="space-y-1.5 pt-2">
                 {ARGO_WATER_COLUMN_SPEC.data.map((d) => (
                   <div key={d.timestamp} className="flex items-center justify-between text-xs font-mono">
-                    <span className="text-[#8aa5af] w-16">{d.timestamp}</span>
-                    <div className="flex-1 mx-2 h-2 rounded bg-[#050e14] overflow-hidden">
+                    <span className="text-[#96a0b6] w-16">{d.timestamp}</span>
+                    <div className="flex-1 mx-2 h-2 rounded bg-[#03082a] overflow-hidden">
                       <div
-                        className="h-full bg-[#00e5ff]"
+                        className="h-full bg-[#a3d1fe]"
                         style={{ width: `${Math.max(5, ((d.value || 0) + 2) * 20)}%` }}
                       />
                     </div>
@@ -404,31 +404,31 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
         {/* 6. GRANTS RADAR */}
         {activeDrawer === 'GRANTS' && (
           <div className="space-y-3">
-            <div className="text-[11px] text-[#8aa5af]">
+            <div className="text-[11px] text-[#96a0b6]">
               Oportunidades de financiamiento para ciencia polar y acción de conservación marina.
             </div>
             {CURRENT_GRANTS_RADAR.map((g, idx) => (
-              <div key={idx} className="p-3 rounded-lg bg-[#091b24] border border-[#213f4f] space-y-1.5 text-xs">
+              <div key={idx} className="p-3 rounded-lg bg-[#09133d] border border-[#243671] space-y-1.5 text-xs">
                 <div className="flex justify-between items-center">
                   <span className="font-bold text-white">{g.name}</span>
-                  <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-[#00e676]/20 text-[#00e676]">
+                  <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-[#85dc2e]/20 text-[#85dc2e]">
                     {g.status}
                   </span>
                 </div>
-                <div className="text-[10px] font-mono text-[#8de8cd]">
+                <div className="text-[10px] font-mono text-[#b0d8ff]">
                   Cierre: {g.deadline} · Micro: {g.microGrantRange}
                 </div>
                 {g.multiYearRange !== 'N/A' && (
-                  <div className="text-[10px] font-mono text-[#38bdf8]">
+                  <div className="text-[10px] font-mono text-[#64b5ff]">
                     Multianual: {g.multiYearRange}
                   </div>
                 )}
-                <p className="text-[11px] text-[#94a3b8]">{g.eligibility}</p>
+                <p className="text-[11px] text-[#98a1b8]">{g.eligibility}</p>
                 <a
                   href={g.sourceUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-[10px] text-[#00e5ff] hover:underline pt-1"
+                  className="inline-flex items-center gap-1 text-[10px] text-[#a3d1fe] hover:underline pt-1"
                 >
                   Bases Oficiales <ExternalLink className="w-3 h-3" />
                 </a>
@@ -441,19 +441,19 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
         {activeDrawer === 'SCIENCE' && (
           <div className="space-y-4">
             {/* Header / NPI Institution Card */}
-            <div className="p-3 rounded-lg bg-gradient-to-r from-[#031d28] to-[#082838] border border-[#00e5ff]/30 space-y-2">
+            <div className="p-3 rounded-lg bg-gradient-to-r from-[#0a153f] to-[#121f51] border border-[#a3d1fe]/30 space-y-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#00e5ff] animate-pulse" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-[#a3d1fe] animate-pulse" />
                   <span className="font-mono text-xs font-bold text-white tracking-wider">
                     NORSK POLARINSTITUTT
                   </span>
                 </div>
-                <span className="text-[10px] font-mono text-[#00e5ff] bg-[#00e5ff]/10 px-2 py-0.5 rounded border border-[#00e5ff]/30">
+                <span className="text-[10px] font-mono text-[#a3d1fe] bg-[#a3d1fe]/10 px-2 py-0.5 rounded border border-[#a3d1fe]/30">
                   SCAR / NPDC
                 </span>
               </div>
-              <p className="text-[11px] text-[#9fc1cf] leading-relaxed">
+              <p className="text-[11px] text-[#b5bbc9] leading-relaxed">
                 Visualizador de capas geoespaciales y paquete reproducible Quantarctica 3.0 para la investigación polar circumpolar.
               </p>
 
@@ -462,7 +462,7 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
                 <button
                   onClick={handleExportNpdcZip}
                   disabled={isExporting}
-                  className="w-full py-2 px-3 rounded bg-gradient-to-r from-[#00b4d8] to-[#0077b6] hover:from-[#0096c7] hover:to-[#023e8a] text-white font-mono text-xs font-bold flex items-center justify-center gap-2 shadow-lg transition-all disabled:opacity-50 cursor-pointer"
+                  className="w-full py-2 px-3 rounded bg-gradient-to-r from-[#5aa8ee] to-[#1f75b8] hover:from-[#428fd2] hover:to-[#004576] text-white font-mono text-xs font-bold flex items-center justify-center gap-2 shadow-lg transition-all disabled:opacity-50 cursor-pointer"
                 >
                   {isExporting ? (
                     <>
@@ -477,34 +477,34 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
                   )}
                 </button>
 
-                <div className="flex items-center justify-between text-[10px] font-mono text-[#8aa5af]">
+                <div className="flex items-center justify-between text-[10px] font-mono text-[#96a0b6]">
                   <button
                     onClick={handleClearLayerCache}
-                    className="flex items-center gap-1 text-[#38bdf8] hover:text-[#7dd3fc] transition-colors cursor-pointer"
+                    className="flex items-center gap-1 text-[#64b5ff] hover:text-[#98ccfe] transition-colors cursor-pointer"
                   >
                     <RefreshCw className="w-2.5 h-2.5" />
                     <span>Purgar Caché RAM</span>
                   </button>
-                  {cacheClearMsg && <span className="text-[#34d399]">{cacheClearMsg}</span>}
+                  {cacheClearMsg && <span className="text-[#8dca5e]">{cacheClearMsg}</span>}
                   <span>EPSG:4326 + 3031</span>
                 </div>
               </div>
 
               {/* Export Success Result Box */}
               {exportResult && (
-                <div className={`p-2 rounded text-[10px] font-mono space-y-1 ${exportResult.error ? 'bg-red-950/60 border border-red-500/40 text-red-200' : 'bg-[#062c33] border border-[#00e5ff]/40 text-[#c8f5ff]'}`}>
+                <div className={`p-2 rounded text-[10px] font-mono space-y-1 ${exportResult.error ? 'bg-red-950/60 border border-red-500/40 text-red-200' : 'bg-[#132154] border border-[#a3d1fe]/40 text-[#deeefe]'}`}>
                   {exportResult.error ? (
                     <div>{exportResult.error}</div>
                   ) : (
                     <>
-                      <div className="flex items-center gap-1 font-bold text-[#00e5ff]">
-                        <Check className="w-3 h-3 text-[#00e5ff]" />
+                      <div className="flex items-center gap-1 font-bold text-[#a3d1fe]">
+                        <Check className="w-3 h-3 text-[#a3d1fe]" />
                         <span>Paquete Generado con Éxito</span>
                       </div>
-                      <div className="text-[9px] text-[#8aa5af] break-all">
+                      <div className="text-[9px] text-[#96a0b6] break-all">
                         {exportResult.filename} ({(exportResult.size_bytes / (1024 * 1024)).toFixed(2)} MB)
                       </div>
-                      <div className="text-[9px] text-[#5eead4]">
+                      <div className="text-[9px] text-[#a9d4fe]">
                         Capas empaquetadas: {exportResult.manifest?.total_layers || 20} · Conforme ISO 19115
                       </div>
                     </>
@@ -515,9 +515,9 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
 
             {/* Scientific Themes Filter Pills */}
             <div className="space-y-1.5">
-              <div className="text-[10px] font-mono text-[#8aa5af] uppercase tracking-wider flex items-center justify-between">
+              <div className="text-[10px] font-mono text-[#96a0b6] uppercase tracking-wider flex items-center justify-between">
                 <span>Filtrar Capas por Disciplina:</span>
-                <span className="text-[#00e5ff]">{QUANTARCTICA_SCIENTIFIC_LAYERS.length} capas</span>
+                <span className="text-[#a3d1fe]">{QUANTARCTICA_SCIENTIFIC_LAYERS.length} capas</span>
               </div>
               <div className="flex flex-wrap gap-1">
                 {['ALL', 'Oceanography', 'Glaciology', 'Protection', 'Governance', 'Biology', 'SeaIce', 'SocialScience', 'Bathymetry', 'Basemap'].map((thm) => (
@@ -526,8 +526,8 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
                     onClick={() => setSelectedScienceTheme(thm)}
                     className={`text-[9px] font-mono px-2 py-0.5 rounded transition-all cursor-pointer ${
                       selectedScienceTheme === thm
-                        ? 'bg-[#00e5ff] text-[#03151f] font-bold shadow-sm'
-                        : 'bg-[#0a202c] text-[#8aa5af] hover:text-white border border-[#1b3b4b]'
+                        ? 'bg-[#a3d1fe] text-[#060e34] font-bold shadow-sm'
+                        : 'bg-[#0d1845] text-[#96a0b6] hover:text-white border border-[#20316c]'
                     }`}
                   >
                     {thm}
@@ -538,8 +538,8 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
 
             {/* Interactive Layer Switches */}
             <div className="space-y-2">
-              <div className="text-[10px] font-mono text-[#8aa5af] uppercase tracking-wider flex items-center gap-1">
-                <Layers className="w-3 h-3 text-[#00e5ff]" />
+              <div className="text-[10px] font-mono text-[#96a0b6] uppercase tracking-wider flex items-center gap-1">
+                <Layers className="w-3 h-3 text-[#a3d1fe]" />
                 <span>Capas Científicas Activas en Mapa:</span>
               </div>
 
@@ -554,31 +554,31 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
                         onClick={() => handleToggleQuantarcticaLayer(layer.id)}
                         className={`p-2.5 rounded-lg border text-xs cursor-pointer transition-all flex items-start gap-2.5 ${
                           isChecked
-                            ? 'bg-[#0b2838] border-[#00e5ff]/50 shadow-[0_0_10px_rgba(0,229,255,0.1)]'
-                            : 'bg-[#081822]/80 border-[#1a3342] hover:border-[#284f66] opacity-75 hover:opacity-100'
+                            ? 'bg-[#121f51] border-[#a3d1fe]/50 shadow-[0_0_10px_rgba(163,209,254,0.1)]'
+                            : 'bg-[#081139]/80 border-[#1a2a63] hover:border-[#2f4d69] opacity-75 hover:opacity-100'
                         }`}
                       >
                         <input
                           type="checkbox"
                           checked={isChecked}
                           onChange={() => {}}
-                          className="mt-0.5 rounded border-[#204457] text-[#00e5ff] focus:ring-0 bg-[#06141c] cursor-pointer"
+                          className="mt-0.5 rounded border-[#283a76] text-[#a3d1fe] focus:ring-0 bg-[#050d33] cursor-pointer"
                         />
                         <div className="flex-1 min-w-0 space-y-0.5">
                           <div className="flex items-center justify-between gap-1">
-                            <span className={`font-medium truncate ${isChecked ? 'text-white font-semibold' : 'text-[#c6dfe8]'}`}>
+                            <span className={`font-medium truncate ${isChecked ? 'text-white font-semibold' : 'text-[#d4dae9]'}`}>
                               {layer.title}
                             </span>
-                            <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-[#031d28] border border-[#1f4b5e] text-[#38bdf8] whitespace-nowrap">
+                            <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-[#0a153f] border border-[#2d407d] text-[#64b5ff] whitespace-nowrap">
                               ODS {layer.sdg}
                             </span>
                           </div>
-                          <p className="text-[10px] text-[#7d9da8] line-clamp-2 leading-relaxed">
+                          <p className="text-[10px] text-[#8e97ad] line-clamp-2 leading-relaxed">
                             {layer.description}
                           </p>
-                          <div className="flex items-center justify-between text-[9px] font-mono text-[#4e7485] pt-0.5">
+                          <div className="flex items-center justify-between text-[9px] font-mono text-[#57718a] pt-0.5">
                             <span className="truncate">{layer.sourceInstitution}</span>
-                            <span className="text-[#38bdf8] uppercase ml-1 shrink-0">{layer.geometryType}</span>
+                            <span className="text-[#64b5ff] uppercase ml-1 shrink-0">{layer.geometryType}</span>
                           </div>
                         </div>
                       </div>
@@ -588,18 +588,18 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
             </div>
 
             {/* Official Quantarctica 3 Theme Packages Summary */}
-            <div className="space-y-2 pt-2 border-t border-[#1a3342]">
-              <div className="flex items-center justify-between text-[10px] font-mono text-[#8aa5af]">
+            <div className="space-y-2 pt-2 border-t border-[#1a2a63]">
+              <div className="flex items-center justify-between text-[10px] font-mono text-[#96a0b6]">
                 <span>10 TEMAS ORIGINALES QUANTARCTICA 3 (SCAR)</span>
-                <span className="text-[#38bdf8]">10.8 GB</span>
+                <span className="text-[#64b5ff]">10.8 GB</span>
               </div>
               <div className="grid grid-cols-2 gap-1.5 max-h-[140px] overflow-y-auto pr-1 custom-scrollbar">
                 {QUANTARCTICA_THEMES.map((theme) => (
-                  <div key={theme.id} className="p-2 rounded bg-[#091b24] border border-[#1d3b4b] text-[10px] space-y-0.5">
+                  <div key={theme.id} className="p-2 rounded bg-[#09133d] border border-[#20316c] text-[10px] space-y-0.5">
                     <div className="flex justify-between font-mono font-bold text-white truncate">
                       <span>{theme.icon} {theme.name}</span>
                     </div>
-                    <div className="text-[9px] font-mono text-[#8de8cd] flex justify-between">
+                    <div className="text-[9px] font-mono text-[#b0d8ff] flex justify-between">
                       <span>{theme.layerCount} capas</span>
                       <span>{theme.sizeMb} MB</span>
                     </div>
@@ -614,55 +614,55 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
         {activeDrawer === 'PASSPORT' && (
           <div className="space-y-4">
             {/* World ID Card */}
-            <div className="p-4 rounded-xl bg-gradient-to-br from-[#0a2330] to-[#041018] border border-[#00e676]/40 shadow-xl space-y-3">
+            <div className="p-4 rounded-xl bg-gradient-to-br from-[#0f1b49] to-[#04092d] border border-[#85dc2e]/40 shadow-xl space-y-3">
               <div className="flex justify-between items-start">
                 <div>
-                  <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-[#00e676]">
+                  <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-[#85dc2e]">
                     <ShieldCheck className="w-4 h-4" />
                     <span>HUMANIDAD VERIFICADA · WORLD ID</span>
                   </div>
-                  <div className="text-[10px] text-[#8aa5af] mt-0.5">Orb Proof · Criptografía ZK-SNARK</div>
+                  <div className="text-[10px] text-[#96a0b6] mt-0.5">Orb Proof · Criptografía ZK-SNARK</div>
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-[9px] font-mono bg-[#00e676]/20 text-[#00e676] border border-[#00e676]/40">
+                <span className="px-2 py-0.5 rounded-full text-[9px] font-mono bg-[#85dc2e]/20 text-[#85dc2e] border border-[#85dc2e]/40">
                   ACTIVO
                 </span>
               </div>
 
-              <div className="p-2.5 rounded bg-[#050e14] border border-[#1b3543] flex items-center justify-between">
+              <div className="p-2.5 rounded bg-[#03082a] border border-[#1b2c66] flex items-center justify-between">
                 <div>
-                  <div className="text-[9px] font-mono uppercase text-[#8aa5af]">Credencial Científica</div>
+                  <div className="text-[9px] font-mono uppercase text-[#96a0b6]">Credencial Científica</div>
                   <div className="text-xs font-mono font-bold text-white tracking-wider">NGRS-ANTA-2027-ALPHA</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[9px] font-mono uppercase text-[#8aa5af]">Rango</div>
-                  <div className="text-xs font-mono font-bold text-[#00e5ff]">Nivel 3 Polar</div>
+                  <div className="text-[9px] font-mono uppercase text-[#96a0b6]">Rango</div>
+                  <div className="text-xs font-mono font-bold text-[#a3d1fe]">Nivel 3 Polar</div>
                 </div>
               </div>
 
               {/* Stats Metrics */}
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="p-2 rounded bg-[#091b24] border border-[#213f4f]">
-                  <div className="text-[9px] font-mono text-[#8aa5af]">REPUTACIÓN</div>
+                <div className="p-2 rounded bg-[#09133d] border border-[#243671]">
+                  <div className="text-[9px] font-mono text-[#96a0b6]">REPUTACIÓN</div>
                   <div className="text-sm font-bold text-white">1,420 XP</div>
                 </div>
-                <div className="p-2 rounded bg-[#091b24] border border-[#213f4f]">
-                  <div className="text-[9px] font-mono text-[#8aa5af]">APORTES</div>
-                  <div className="text-sm font-bold text-[#8de8cd]">12 Val.</div>
+                <div className="p-2 rounded bg-[#09133d] border border-[#243671]">
+                  <div className="text-[9px] font-mono text-[#96a0b6]">APORTES</div>
+                  <div className="text-sm font-bold text-[#b0d8ff]">12 Val.</div>
                 </div>
-                <div className="p-2 rounded bg-[#091b24] border border-[#213f4f]">
-                  <div className="text-[9px] font-mono text-[#8aa5af]">SELLOS</div>
-                  <div className="text-sm font-bold text-[#38bdf8]">4 / 4</div>
+                <div className="p-2 rounded bg-[#09133d] border border-[#243671]">
+                  <div className="text-[9px] font-mono text-[#96a0b6]">SELLOS</div>
+                  <div className="text-sm font-bold text-[#64b5ff]">4 / 4</div>
                 </div>
               </div>
 
-              <div className="text-[10px] text-[#94a3b8] leading-relaxed">
+              <div className="text-[10px] text-[#98a1b8] leading-relaxed">
                 Pasaporte científico soberano interoperable con WLD y tesorería científica AMOH. Los incentivos provienen de subvenciones institucionales verificadas.
               </div>
             </div>
 
             {/* Expedition Stamps */}
             <div className="space-y-2">
-              <div className="text-xs font-mono font-bold uppercase text-[#8de8cd] flex items-center gap-1.5">
+              <div className="text-xs font-mono font-bold uppercase text-[#b0d8ff] flex items-center gap-1.5">
                 <Award className="w-3.5 h-3.5" />
                 <span>Sellos de Expedición Antártica</span>
               </div>
@@ -673,18 +673,18 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
                   { title: 'Calibración Sentinel-2', desc: 'Punto de reflectancia de albedo en nieve', date: '2027-01-18', icon: '🛰' },
                   { title: 'Perfil Argo 2000m', desc: 'Validación de columna CTD en Estrecho Bransfield', date: '2027-02-09', icon: '🌊' },
                 ].map((st, i) => (
-                  <div key={i} className="p-2.5 rounded bg-[#091b24] border border-[#213f4f] flex items-center justify-between text-xs">
+                  <div key={i} className="p-2.5 rounded bg-[#09133d] border border-[#243671] flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2.5">
                       <span className="text-lg">{st.icon}</span>
                       <div>
                         <div className="font-bold text-white flex items-center gap-1.5">
                           {st.title}
-                          <CheckCircle2 className="w-3 h-3 text-[#00e676]" />
+                          <CheckCircle2 className="w-3 h-3 text-[#85dc2e]" />
                         </div>
-                        <div className="text-[10px] text-[#8aa5af]">{st.desc}</div>
+                        <div className="text-[10px] text-[#96a0b6]">{st.desc}</div>
                       </div>
                     </div>
-                    <span className="text-[9px] font-mono text-[#8de8cd]">{st.date}</span>
+                    <span className="text-[9px] font-mono text-[#b0d8ff]">{st.date}</span>
                   </div>
                 ))}
               </div>
@@ -694,14 +694,14 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
             <div className="pt-2 flex flex-col gap-2">
               <a
                 href="/passport"
-                className="w-full py-2.5 px-3 rounded-lg bg-[#00e5ff] hover:bg-[#00cce6] text-[#050e14] font-mono text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-lg"
+                className="w-full py-2.5 px-3 rounded-lg bg-[#a3d1fe] hover:bg-[#75bcfe] text-[#03082a] font-mono text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-lg"
               >
                 <span>VER PASAPORTE CIENTÍFICO COMPLETO</span>
                 <ChevronRight className="w-4 h-4" />
               </a>
               <a
                 href="/contribute?expedition=NGRS-ANTA-2027"
-                className="w-full py-2 px-3 rounded-lg bg-[#0c202c] hover:bg-[#122b38] border border-[#213f4f] text-[#8de8cd] font-mono text-xs font-bold flex items-center justify-center gap-2 transition-all"
+                className="w-full py-2 px-3 rounded-lg bg-[#0d1845] hover:bg-[#142256] border border-[#243671] text-[#b0d8ff] font-mono text-xs font-bold flex items-center justify-center gap-2 transition-all"
               >
                 <span>REGISTRAR OBSERVACIÓN DE CAMPO</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -709,7 +709,7 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
               {onOpenGrants && (
                 <button
                   onClick={onOpenGrants}
-                  className="w-full py-2 px-3 rounded-lg bg-[#091b24] hover:bg-[#102430] border border-[#213f4f] text-[#8aa5af] hover:text-white font-mono text-xs flex items-center justify-center gap-2 transition-all"
+                  className="w-full py-2 px-3 rounded-lg bg-[#09133d] hover:bg-[#101c4c] border border-[#243671] text-[#96a0b6] hover:text-white font-mono text-xs flex items-center justify-center gap-2 transition-all"
                 >
                   <span>Explorar Radar de Becas & Fondos</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -721,91 +721,91 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
 
         {/* 9. POLAR AIS VESSELS FLEET */}
         {activeDrawer === 'VESSELS' && (
-          <div className="space-y-3 text-sm text-[#d7e6ee]">
+          <div className="space-y-3 text-sm text-[#dee3f1]">
             <p>Los barcos con posición recibida, su hora y su fuente están en el Ojo Polar.</p>
-            <a className="inline-block px-3 py-2 rounded-lg bg-[#0f766e] text-white font-semibold" href={`${import.meta.env.BASE_URL}observatory?ver=satelites`}>Ver barcos y aviones</a>
+            <a className="inline-block px-3 py-2 rounded-lg bg-[#3b6a95] text-white font-semibold" href={`${import.meta.env.BASE_URL}observatory?ver=satelites`}>Ver barcos y aviones</a>
           </div>
         )}
 
         {/* 10. POLAR SATELLITES */}
         {activeDrawer === 'SATELLITES' && (
-          <div className="space-y-3 text-sm text-[#d7e6ee]">
+          <div className="space-y-3 text-sm text-[#dee3f1]">
             <p>Los satélites se calculan con sus elementos orbitales del día y se ven en órbita en la Tierra 3D.</p>
-            <a className="inline-block px-3 py-2 rounded-lg bg-[#0f766e] text-white font-semibold" href={`${import.meta.env.BASE_URL}observatory?ver=3d`}>Ver satélites en órbita</a>
+            <a className="inline-block px-3 py-2 rounded-lg bg-[#3b6a95] text-white font-semibold" href={`${import.meta.env.BASE_URL}observatory?ver=3d`}>Ver satélites en órbita</a>
           </div>
         )}
 
         {/* 11. CRYOSPHERE & SEA ICE */}
         {activeDrawer === 'ICE' && (
           <div className="space-y-3">
-            <div className="text-[11px] text-[#8aa5af]">
+            <div className="text-[11px] text-[#96a0b6]">
               Monitoreo satelital de banquisa, polinias oceánicas, fracturación de plataformas glaciares y deriva de mega-icebergs.
             </div>
 
             {/* Iceberg A-23a */}
-            <div className="p-3 rounded-lg bg-[#091b24] border border-[#38bdf8]/50 space-y-2">
+            <div className="p-3 rounded-lg bg-[#09133d] border border-[#64b5ff]/50 space-y-2">
               <div className="flex justify-between items-center">
                 <span className="font-bold text-white flex items-center gap-1.5">
                   🧊 Témpano Gigante A-23a
                 </span>
-                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#38bdf8]/20 text-[#38bdf8] font-bold">
+                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#64b5ff]/20 text-[#64b5ff] font-bold">
                   EN DERIVA ACTIVA
                 </span>
               </div>
-              <div className="text-[10px] font-mono text-[#8de8cd]">
+              <div className="text-[10px] font-mono text-[#b0d8ff]">
                 Área: ~3,800 km² · Espesor: ~400 m · Masa: ~1.1 billones de tons
               </div>
-              <p className="text-[11px] text-[#94a3b8]">
+              <p className="text-[11px] text-[#98a1b8]">
                 El mayor témpano del planeta, liberado de la Barrera Filchner-Ronne. Actualmente navegando el Mar de Scotia hacia Georgia del Sur impulsado por la Corriente Circumpolar Antártica.
               </p>
               <button
                 onClick={() => onFlyToCoordinates?.([-42.5, -59.8], 6)}
-                className="w-full text-[10px] font-mono py-1.5 rounded bg-[#38bdf8]/20 text-[#38bdf8] hover:bg-[#38bdf8]/30 flex items-center justify-center gap-1"
+                className="w-full text-[10px] font-mono py-1.5 rounded bg-[#64b5ff]/20 text-[#64b5ff] hover:bg-[#64b5ff]/30 flex items-center justify-center gap-1"
               >
                 <MapPin className="w-3 h-3" /> Localizar A-23a en el mapa
               </button>
             </div>
 
             {/* Larsen C Rift */}
-            <div className="p-3 rounded-lg bg-[#091b24] border border-[#213f4f] space-y-2">
+            <div className="p-3 rounded-lg bg-[#09133d] border border-[#243671] space-y-2">
               <div className="flex justify-between items-center">
                 <span className="font-bold text-white flex items-center gap-1.5">
                   ❄ Barrera de Hielo Larsen C
                 </span>
-                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#00e5ff]/20 text-[#00e5ff]">
+                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#a3d1fe]/20 text-[#a3d1fe]">
                   SAR SENTINEL-1
                 </span>
               </div>
-              <div className="text-[10px] font-mono text-[#8de8cd]">
+              <div className="text-[10px] font-mono text-[#b0d8ff]">
                 Península Oriental · Lat: -67.5°, Lng: -62.5°
               </div>
-              <p className="text-[11px] text-[#94a3b8]">
+              <p className="text-[11px] text-[#98a1b8]">
                 Zona de desprendimiento del iceberg A-68. Monitoreo interferométrico continuo de propagación de grietas y adelgazamiento basal por corrientes cálidas.
               </p>
               <button
                 onClick={() => onFlyToCoordinates?.([-62.5, -67.5], 6)}
-                className="w-full text-[10px] font-mono py-1.5 rounded bg-[#00e5ff]/20 text-[#00e5ff] hover:bg-[#00e5ff]/30 flex items-center justify-center gap-1"
+                className="w-full text-[10px] font-mono py-1.5 rounded bg-[#a3d1fe]/20 text-[#a3d1fe] hover:bg-[#a3d1fe]/30 flex items-center justify-center gap-1"
               >
                 <MapPin className="w-3 h-3" /> Volar a Larsen C
               </button>
             </div>
 
             {/* Weddell Sea Polynya */}
-            <div className="p-3 rounded-lg bg-[#091b24] border border-[#213f4f] space-y-2">
+            <div className="p-3 rounded-lg bg-[#09133d] border border-[#243671] space-y-2">
               <div className="flex justify-between items-center">
                 <span className="font-bold text-white flex items-center gap-1.5">
                   🌊 Polinia Maud Rise (Mar de Weddell)
                 </span>
-                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#8de8cd]/20 text-[#8de8cd]">
+                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#b0d8ff]/20 text-[#b0d8ff]">
                   VENTANA TÉRMICA
                 </span>
               </div>
-              <p className="text-[11px] text-[#94a3b8]">
+              <p className="text-[11px] text-[#98a1b8]">
                 Apertura recurrente en el hielo marino invernal que libera calor oceánico a la atmósfera e impulsa la ventilación profunda del Océano Austral.
               </p>
               <button
                 onClick={() => onFlyToCoordinates?.([2.0, -65.0], 5)}
-                className="w-full text-[10px] font-mono py-1.5 rounded bg-[#8de8cd]/20 text-[#8de8cd] hover:bg-[#8de8cd]/30 flex items-center justify-center gap-1"
+                className="w-full text-[10px] font-mono py-1.5 rounded bg-[#b0d8ff]/20 text-[#b0d8ff] hover:bg-[#b0d8ff]/30 flex items-center justify-center gap-1"
               >
                 <MapPin className="w-3 h-3" /> Volar a Polinia Maud Rise
               </button>
@@ -815,60 +815,60 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
 
         {/* 12. AMOH VISION & PUBLIC ANTARCTIC WEBCAMS */}
         {activeDrawer === 'CAMERAS' && (
-          <div className="space-y-3 text-sm text-[#d7e6ee]">
+          <div className="space-y-3 text-sm text-[#dee3f1]">
             <p>Las cámaras públicas de las bases, con su hora real y lo que reconoce el modelo.</p>
-            <a className="inline-block px-3 py-2 rounded-lg bg-[#0f766e] text-white font-semibold" href={`${import.meta.env.BASE_URL}observatory?ver=camaras`}>Abrir las cámaras</a>
+            <a className="inline-block px-3 py-2 rounded-lg bg-[#3b6a95] text-white font-semibold" href={`${import.meta.env.BASE_URL}observatory?ver=camaras`}>Abrir las cámaras</a>
           </div>
         )}
 
         {/* 13. SETTINGS & PROJECTIONS */}
         {activeDrawer === 'SETTINGS' && (
           <div className="space-y-3">
-            <div className="text-[11px] text-[#8aa5af]">
+            <div className="text-[11px] text-[#96a0b6]">
               Configuración cartográfica, sistema de coordenadas, caché fuera de línea y nodo de telemetría.
             </div>
 
-            <div className="p-3 rounded-lg bg-[#091b24] border border-[#213f4f] space-y-2">
+            <div className="p-3 rounded-lg bg-[#09133d] border border-[#243671] space-y-2">
               <div className="text-xs font-mono font-bold text-white uppercase">Proyección Cartográfica</div>
               <div className="grid grid-cols-1 gap-1.5 text-xs">
-                <div className="p-2 rounded bg-[#0c202c] border border-[#00e5ff]/50 flex justify-between items-center text-[#00e5ff]">
+                <div className="p-2 rounded bg-[#0d1845] border border-[#a3d1fe]/50 flex justify-between items-center text-[#a3d1fe]">
                   <span className="font-bold">Globo 3D WGS84 (MapLibre Engine)</span>
-                  <span className="text-[10px] font-mono bg-[#00e5ff]/20 px-1.5 py-0.5 rounded">ACTIVO</span>
+                  <span className="text-[10px] font-mono bg-[#a3d1fe]/20 px-1.5 py-0.5 rounded">ACTIVO</span>
                 </div>
-                <div className="p-2 rounded bg-[#050e14] border border-[#1b3543] flex justify-between items-center text-[#8aa5af]">
+                <div className="p-2 rounded bg-[#03082a] border border-[#1b2c66] flex justify-between items-center text-[#96a0b6]">
                   <span>Polar Estereográfica Sur (EPSG:3031)</span>
                   <span className="text-[10px] font-mono">DISPONIBLE</span>
                 </div>
-                <div className="p-2 rounded bg-[#050e14] border border-[#1b3543] flex justify-between items-center text-[#8aa5af]">
+                <div className="p-2 rounded bg-[#03082a] border border-[#1b2c66] flex justify-between items-center text-[#96a0b6]">
                   <span>Web Mercator (EPSG:3857)</span>
                   <span className="text-[10px] font-mono">DISPONIBLE</span>
                 </div>
               </div>
             </div>
 
-            <div className="p-3 rounded-lg bg-[#091b24] border border-[#213f4f] space-y-2 text-xs">
+            <div className="p-3 rounded-lg bg-[#09133d] border border-[#243671] space-y-2 text-xs">
               <div className="font-mono font-bold text-white uppercase">Nodo de Campo Local & LAN</div>
               <div className="space-y-1 font-mono text-[11px]">
-                <div className="flex justify-between text-[#8aa5af]">
+                <div className="flex justify-between text-[#96a0b6]">
                   <span>IP LAN Detectada:</span>
-                  <span className="text-[#8de8cd] font-bold">127.0.0.1</span>
+                  <span className="text-[#b0d8ff] font-bold">127.0.0.1</span>
                 </div>
-                <div className="flex justify-between text-[#8aa5af]">
+                <div className="flex justify-between text-[#96a0b6]">
                   <span>Puerto Interfaz Web:</span>
                   <span className="text-white">5174</span>
                 </div>
-                <div className="flex justify-between text-[#8aa5af]">
+                <div className="flex justify-between text-[#96a0b6]">
                   <span>Servidor FastAPI Backend:</span>
-                  <span className="text-[#00e676]">Activo (:8000)</span>
+                  <span className="text-[#85dc2e]">Activo (:8000)</span>
                 </div>
-                <div className="flex justify-between text-[#8aa5af]">
+                <div className="flex justify-between text-[#96a0b6]">
                   <span>Caché Offline Mapas:</span>
-                  <span className="text-[#38bdf8]">142.4 MB</span>
+                  <span className="text-[#64b5ff]">142.4 MB</span>
                 </div>
               </div>
             </div>
 
-            <div className="p-3 rounded-lg bg-[#091b24] border border-[#213f4f] text-[11px] text-[#8aa5af] leading-relaxed">
+            <div className="p-3 rounded-lg bg-[#09133d] border border-[#243671] text-[11px] text-[#96a0b6] leading-relaxed">
               <span className="font-bold text-white block mb-1">AMOH — World Oceans Living Observatory</span>
               Antarctic Maritime Observation Hub integrado con OSIRIS, Quantarctica 3, Global Fishing Watch y World ID.
             </div>

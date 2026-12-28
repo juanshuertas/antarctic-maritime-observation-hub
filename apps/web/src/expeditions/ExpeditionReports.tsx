@@ -99,13 +99,13 @@ export default function ExpeditionReports() {
   return (
     <div className="space-y-6 font-mono text-xs">
       {/* Header */}
-      <div className="border-b border-[#1b3543] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="border-b border-[#1b2c66] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <FileText className="w-5 h-5 text-[#35c3c8]" />
+            <FileText className="w-5 h-5 text-[#6fb3f3]" />
             <span>Informes Científicos & Publicación Quantarctica / NPDC</span>
           </h2>
-          <p className="text-[#8faab5] text-xs mt-0.5">
+          <p className="text-[#9ba5bc] text-xs mt-0.5">
             Generación automatizada de informes de campaña, paquetes de datos abiertos para Quantarctica 3+ y flujo de publicación en Norwegian Polar Data Centre (NPDC).
           </p>
         </div>
@@ -115,7 +115,7 @@ export default function ExpeditionReports() {
           <button
             onClick={() => handleGeneratePackage('report')}
             disabled={generating}
-            className="px-3.5 py-2 rounded-xl bg-[#007b89] text-white font-bold hover:bg-[#0094a6] transition-all flex items-center gap-2 shadow-sm disabled:opacity-50"
+            className="px-3.5 py-2 rounded-xl bg-[#3e719f] text-white font-bold hover:bg-[#4b88bf] transition-all flex items-center gap-2 shadow-sm disabled:opacity-50"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Generar informe científico</span>
@@ -124,7 +124,7 @@ export default function ExpeditionReports() {
           <button
             onClick={() => handleGeneratePackage('package')}
             disabled={generating}
-            className="px-3.5 py-2 rounded-xl bg-[#1b736c] text-white font-bold hover:bg-[#239087] transition-all flex items-center gap-2 shadow-sm disabled:opacity-50"
+            className="px-3.5 py-2 rounded-xl bg-[#3d6890] text-white font-bold hover:bg-[#4d83b4] transition-all flex items-center gap-2 shadow-sm disabled:opacity-50"
           >
             <Package className="w-3.5 h-3.5" />
             <span>Preparar paquete Quantarctica / NPDC</span>
@@ -132,7 +132,7 @@ export default function ExpeditionReports() {
 
           <button
             onClick={handleDownloadZip}
-            className="px-3.5 py-2 rounded-xl bg-[#35c3c8] text-[#050e14] font-bold hover:bg-[#58d5e3] transition-all flex items-center gap-2 shadow-sm"
+            className="px-3.5 py-2 rounded-xl bg-[#6fb3f3] text-[#03082a] font-bold hover:bg-[#8cc7fe] transition-all flex items-center gap-2 shadow-sm"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Exportar paquete</span>
@@ -140,7 +140,7 @@ export default function ExpeditionReports() {
 
           <button
             onClick={handleOpenNpdc}
-            className="px-3.5 py-2 rounded-xl bg-[#1c2940] border border-[#35445b] text-[#72e0b5] font-bold hover:bg-[#24344d] transition-all flex items-center gap-2"
+            className="px-3.5 py-2 rounded-xl bg-[#152358] border border-[#2b3e7b] text-[#a8d887] font-bold hover:bg-[#1d2e68] transition-all flex items-center gap-2"
           >
             <ExternalLink className="w-3.5 h-3.5" />
             <span>Abrir NPDC</span>
@@ -148,9 +148,9 @@ export default function ExpeditionReports() {
 
           <button
             onClick={() => setProposalOpen(true)}
-            className="px-3.5 py-2 rounded-xl bg-[#1c2940] border border-[#35445b] text-[#f5f8fc] font-bold hover:bg-[#24344d] transition-all flex items-center gap-2"
+            className="px-3.5 py-2 rounded-xl bg-[#152358] border border-[#2b3e7b] text-[#f6f8fc] font-bold hover:bg-[#1d2e68] transition-all flex items-center gap-2"
           >
-            <Layers className="w-3.5 h-3.5 text-[#58d5e3]" />
+            <Layers className="w-3.5 h-3.5 text-[#8cc7fe]" />
             <span>Preparar propuesta Quantarctica</span>
           </button>
         </div>
@@ -158,21 +158,21 @@ export default function ExpeditionReports() {
 
       {/* Package Status Card */}
       {packageInfo?.zipName && (
-        <div className="p-4 rounded-2xl bg-[#151f32] border border-[#35445b] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="p-4 rounded-2xl bg-[#0e1a48] border border-[#2b3e7b] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#72e0b5]/15 border border-[#72e0b5]/40 flex items-center justify-center text-[#72e0b5]">
+            <div className="w-10 h-10 rounded-xl bg-[#a8d887]/15 border border-[#a8d887]/40 flex items-center justify-center text-[#a8d887]">
               <FileCheck className="w-5 h-5" />
             </div>
             <div>
               <div className="text-white font-bold text-sm">{packageInfo.zipName}</div>
-              <div className="text-[#8faab5] text-[11px]">
+              <div className="text-[#9ba5bc] text-[11px]">
                 Tamaño: {packageInfo.zipSize ? `${Math.round(packageInfo.zipSize / 1024)} KB` : 'Listo'} · Actualizado: {packageInfo.generatedAt}
               </div>
             </div>
           </div>
           <button
             onClick={handleDownloadZip}
-            className="px-4 py-2 rounded-xl bg-[#72e0b5] text-[#080e19] font-bold flex items-center gap-2 hover:bg-[#8de8cd] transition-all"
+            className="px-4 py-2 rounded-xl bg-[#a8d887] text-[#04092c] font-bold flex items-center gap-2 hover:bg-[#b0d8ff] transition-all"
           >
             <Download className="w-4 h-4" />
             <span>Descargar Archivo ZIP</span>
@@ -183,56 +183,56 @@ export default function ExpeditionReports() {
       {/* Structure & Quantarctica Standards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Package Anatomy */}
-        <div className="p-4 rounded-2xl bg-[#101626] border border-[#35445b] space-y-3">
-          <div className="flex items-center gap-2 text-white font-bold border-b border-[#35445b] pb-2">
-            <Layers className="w-4 h-4 text-[#58d5e3]" />
+        <div className="p-4 rounded-2xl bg-[#08113a] border border-[#2b3e7b] space-y-3">
+          <div className="flex items-center gap-2 text-white font-bold border-b border-[#2b3e7b] pb-2">
+            <Layers className="w-4 h-4 text-[#8cc7fe]" />
             <span>Estructura Oficial del Paquete Científico</span>
           </div>
-          <ul className="space-y-1.5 text-[#b7c5d8] text-[11px]">
+          <ul className="space-y-1.5 text-[#bdc4d2] text-[11px]">
             <li className="flex items-center gap-2">
-              <span className="text-[#58d5e3]">README.md</span> & <span className="text-[#58d5e3]">CITATION.cff</span> (Atribución y licenciamiento CC BY 4.0)
+              <span className="text-[#8cc7fe]">README.md</span> & <span className="text-[#8cc7fe]">CITATION.cff</span> (Atribución y licenciamiento CC BY 4.0)
             </li>
             <li className="flex items-center gap-2">
-              <span className="text-[#72e0b5]">metadata.json</span> (Conforme al estándar ISO 19115 / NPDC)
+              <span className="text-[#a8d887]">metadata.json</span> (Conforme al estándar ISO 19115 / NPDC)
             </li>
             <li className="flex items-center gap-2">
-              <span className="text-[#f5f8fc]">report/AMOH_scientific_report.md</span> (Informe completo de campaña)
+              <span className="text-[#f6f8fc]">report/AMOH_scientific_report.md</span> (Informe completo de campaña)
             </li>
             <li className="flex items-center gap-2">
-              <span className="text-[#ffc845]">data/</span> (Observaciones CSV, GeoJSON, Parquet y telemetría de derrotero)
+              <span className="text-[#fec945]">data/</span> (Observaciones CSV, GeoJSON, Parquet y telemetría de derrotero)
             </li>
             <li className="flex items-center gap-2">
-              <span className="text-[#35c3c8]">gis/AMOH_dataset.gpkg</span> & <span className="text-[#35c3c8]">styles/*.qml</span> (Capas vectoriales Quantarctica)
+              <span className="text-[#6fb3f3]">gis/AMOH_dataset.gpkg</span> & <span className="text-[#6fb3f3]">styles/*.qml</span> (Capas vectoriales Quantarctica)
             </li>
             <li className="flex items-center gap-2">
-              <span className="text-[#b7c5d8]">methods/</span> (QA/QC, diccionario de datos y pipeline de calibración)
+              <span className="text-[#bdc4d2]">methods/</span> (QA/QC, diccionario de datos y pipeline de calibración)
             </li>
             <li className="flex items-center gap-2">
-              <span className="text-[#b7c5d8]">citations/sources.bib</span> (Catálogo bibliográfico y procedencia)
+              <span className="text-[#bdc4d2]">citations/sources.bib</span> (Catálogo bibliográfico y procedencia)
             </li>
           </ul>
         </div>
 
         {/* NPDC Guidance */}
-        <div className="p-4 rounded-2xl bg-[#101626] border border-[#35445b] space-y-3">
-          <div className="flex items-center justify-between border-b border-[#35445b] pb-2">
+        <div className="p-4 rounded-2xl bg-[#08113a] border border-[#2b3e7b] space-y-3">
+          <div className="flex items-center justify-between border-b border-[#2b3e7b] pb-2">
             <div className="flex items-center gap-2 text-white font-bold">
-              <Database className="w-4 h-4 text-[#72e0b5]" />
+              <Database className="w-4 h-4 text-[#a8d887]" />
               <span>Flujo de Publicación en NPDC (Npolar)</span>
             </div>
             <button
               onClick={() => setChecklistOpen(true)}
-              className="text-[#58d5e3] hover:underline flex items-center gap-1 text-[11px]"
+              className="text-[#8cc7fe] hover:underline flex items-center gap-1 text-[11px]"
             >
               <span>Ver 8 pasos</span>
               <ChevronRight className="w-3 h-3" />
             </button>
           </div>
-          <p className="text-[#b7c5d8] text-[11px] leading-relaxed">
+          <p className="text-[#bdc4d2] text-[11px] leading-relaxed">
             El Norwegian Polar Data Centre (NPDC) publica los datos del Instituto Polar Noruego y expediciones internacionales asociadas a Quantarctica.
             AMOH valida el paquete automáticamente, genera el checklist y provee el ZIP listo para carga web autenticada.
           </p>
-          <div className="p-2.5 rounded-xl bg-[#151f32] border border-[#35445b]/60 flex items-center gap-2 text-[11px] text-[#72e0b5]">
+          <div className="p-2.5 rounded-xl bg-[#0e1a48] border border-[#2b3e7b]/60 flex items-center gap-2 text-[11px] text-[#a8d887]">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>El clic final de publicación es siempre humano mediante la interfaz oficial de NPDC.</span>
           </div>
@@ -242,15 +242,15 @@ export default function ExpeditionReports() {
       {/* NPDC 8-Step Checklist Modal */}
       {checklistOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-xl rounded-2xl bg-[#101626] border border-[#35445b] shadow-2xl overflow-hidden">
-            <div className="px-5 py-3 border-b border-[#35445b] bg-[#080e19] flex items-center justify-between">
+          <div className="w-full max-w-xl rounded-2xl bg-[#08113a] border border-[#2b3e7b] shadow-2xl overflow-hidden">
+            <div className="px-5 py-3 border-b border-[#2b3e7b] bg-[#04092c] flex items-center justify-between">
               <div className="flex items-center gap-2 text-white font-bold">
-                <Database className="w-4 h-4 text-[#72e0b5]" />
+                <Database className="w-4 h-4 text-[#a8d887]" />
                 <span>Checklist Oficial de Publicación NPDC</span>
               </div>
               <button
                 onClick={() => setChecklistOpen(false)}
-                className="text-[#8fa3bd] hover:text-white"
+                className="text-[#98a1b8] hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -266,30 +266,30 @@ export default function ExpeditionReports() {
                 { step: 7, title: 'Revisión por Curador', desc: 'El equipo del NPI revisa la conformidad con las directrices de Quantarctica.' },
                 { step: 8, title: 'Publicación Oficial', desc: 'Publicar abiertamente el dataset con licencia CC BY 4.0.' }
               ]).map((st) => (
-                <div key={st.step} className="p-3 rounded-xl bg-[#151f32] border border-[#35445b]/80 flex items-start gap-3">
-                  <div className="w-6 h-6 rounded-full bg-[#007b89]/20 border border-[#007b89]/50 flex items-center justify-center text-[#58d5e3] font-bold text-xs shrink-0">
+                <div key={st.step} className="p-3 rounded-xl bg-[#0e1a48] border border-[#2b3e7b]/80 flex items-start gap-3">
+                  <div className="w-6 h-6 rounded-full bg-[#3e719f]/20 border border-[#3e719f]/50 flex items-center justify-center text-[#8cc7fe] font-bold text-xs shrink-0">
                     {st.step}
                   </div>
                   <div>
                     <div className="text-white font-bold text-xs">{st.title}</div>
-                    <div className="text-[#b7c5d8] text-[11px] mt-0.5">{st.desc}</div>
+                    <div className="text-[#bdc4d2] text-[11px] mt-0.5">{st.desc}</div>
                   </div>
                 </div>
               ))}
             </div>
-            <div className="px-5 py-3 border-t border-[#35445b] bg-[#080e19] flex items-center justify-between">
+            <div className="px-5 py-3 border-t border-[#2b3e7b] bg-[#04092c] flex items-center justify-between">
               <a
                 href="https://data.npolar.no/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#58d5e3] hover:underline flex items-center gap-1.5"
+                className="text-[#8cc7fe] hover:underline flex items-center gap-1.5"
               >
                 <span>data.npolar.no</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
               <button
                 onClick={() => setChecklistOpen(false)}
-                className="px-4 py-1.5 rounded-lg bg-[#35c3c8] text-[#050e14] font-bold"
+                className="px-4 py-1.5 rounded-lg bg-[#6fb3f3] text-[#03082a] font-bold"
               >
                 Entendido
               </button>
@@ -301,22 +301,22 @@ export default function ExpeditionReports() {
       {/* Quantarctica Proposal Modal */}
       {proposalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-2xl bg-[#101626] border border-[#35445b] shadow-2xl overflow-hidden">
-            <div className="px-5 py-3 border-b border-[#35445b] bg-[#080e19] flex items-center justify-between">
+          <div className="w-full max-w-lg rounded-2xl bg-[#08113a] border border-[#2b3e7b] shadow-2xl overflow-hidden">
+            <div className="px-5 py-3 border-b border-[#2b3e7b] bg-[#04092c] flex items-center justify-between">
               <div className="flex items-center gap-2 text-white font-bold">
-                <Layers className="w-4 h-4 text-[#58d5e3]" />
+                <Layers className="w-4 h-4 text-[#8cc7fe]" />
                 <span>Propuesta de Capa Científica para Quantarctica</span>
               </div>
               <button
                 onClick={() => setProposalOpen(false)}
-                className="text-[#8fa3bd] hover:text-white"
+                className="text-[#98a1b8] hover:text-white"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-5 space-y-3 text-[11px] text-[#b7c5d8]">
-              <div className="p-3 rounded-xl bg-[#151f32] border border-[#35445b]">
-                <div className="text-[#58d5e3] font-bold">Criterios de Admisión Quantarctica:</div>
+            <div className="p-5 space-y-3 text-[11px] text-[#bdc4d2]">
+              <div className="p-3 rounded-xl bg-[#0e1a48] border border-[#2b3e7b]">
+                <div className="text-[#8cc7fe] font-bold">Criterios de Admisión Quantarctica:</div>
                 <ul className="list-disc pl-4 mt-1 space-y-1">
                   <li>Formato GeoPackage (.gpkg) o GeoTIFF con proyección EPSG:3031.</li>
                   <li>Estilo QGIS (.qml) predefinido con rampa de colores aprobada.</li>
@@ -325,13 +325,13 @@ export default function ExpeditionReports() {
                 </ul>
               </div>
               <p>
-                Contacto editorial oficial de Quantarctica: <code className="text-[#72e0b5]">quantarctica@npolar.no</code>
+                Contacto editorial oficial de Quantarctica: <code className="text-[#a8d887]">quantarctica@npolar.no</code>
               </p>
             </div>
-            <div className="px-5 py-3 border-t border-[#35445b] bg-[#080e19] flex justify-end">
+            <div className="px-5 py-3 border-t border-[#2b3e7b] bg-[#04092c] flex justify-end">
               <button
                 onClick={() => setProposalOpen(false)}
-                className="px-4 py-1.5 rounded-lg bg-[#35c3c8] text-[#050e14] font-bold"
+                className="px-4 py-1.5 rounded-lg bg-[#6fb3f3] text-[#03082a] font-bold"
               >
                 Cerrar
               </button>

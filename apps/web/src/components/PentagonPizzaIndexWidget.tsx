@@ -418,11 +418,11 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
         drag
         dragMomentum={false}
         dragElastic={0.08}
-        className="fixed bottom-20 right-4 z-[250] bg-[#071724]/95 border border-[#1e455e] rounded-2xl px-4 py-2.5 shadow-2xl backdrop-blur-xl font-mono text-xs flex items-center gap-3 cursor-grab active:cursor-grabbing hover:border-[#35c3c8] transition-all"
+        className="fixed bottom-20 right-4 z-[250] bg-[#071038]/95 border border-[#293c78] rounded-2xl px-4 py-2.5 shadow-2xl backdrop-blur-xl font-mono text-xs flex items-center gap-3 cursor-grab active:cursor-grabbing hover:border-[#6fb3f3] transition-all"
         onClick={() => setMinimized(false)}
         title="Arrastrar / Abrir Widget Índice de Pizza del Pentágono"
       >
-        <GripHorizontal className="w-3.5 h-3.5 text-[#5e7c8e]" />
+        <GripHorizontal className="w-3.5 h-3.5 text-[#6e778d]" />
         <div className="flex items-center gap-2">
           <span className="text-xl">🍕</span>
           <div>
@@ -430,10 +430,10 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
               <span className={`w-2 h-2 rounded-full ${metrics.pulseColor}`} />
               <span className="font-bold text-white text-[11px]">PIZZA INDEX</span>
             </div>
-            <span className="text-[10px] text-[#35c3c8] font-semibold">{metrics.surgeFactor} ({level})</span>
+            <span className="text-[10px] text-[#6fb3f3] font-semibold">{metrics.surgeFactor} ({level})</span>
           </div>
         </div>
-        <Maximize2 className="w-4 h-4 text-[#8faab5] hover:text-white" />
+        <Maximize2 className="w-4 h-4 text-[#9ba5bc] hover:text-white" />
       </motion.div>
     );
   }
@@ -443,20 +443,20 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
       drag
       dragMomentum={false}
       dragElastic={0.08}
-      className="fixed bottom-16 right-4 sm:right-6 z-[250] w-[95vw] sm:w-[460px] max-h-[85vh] bg-[#05111bee] border border-[#1b3d54] rounded-3xl shadow-2xl backdrop-blur-2xl font-mono text-xs flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200"
+      className="fixed bottom-16 right-4 sm:right-6 z-[250] w-[95vw] sm:w-[460px] max-h-[85vh] bg-[#040b2fee] border border-[#22346f] rounded-3xl shadow-2xl backdrop-blur-2xl font-mono text-xs flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200"
     >
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[300] bg-[#35c3c8] text-[#050e14] px-3 py-1 rounded-full font-bold text-[10px] shadow-lg flex items-center gap-1.5">
+        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[300] bg-[#6fb3f3] text-[#03082a] px-3 py-1 rounded-full font-bold text-[10px] shadow-lg flex items-center gap-1.5">
           <Sparkles className="w-3.5 h-3.5" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {/* Header Bar - Draggable */}
-      <div className="px-4 py-3 border-b border-[#142e3f] bg-[#091a27]/80 flex items-center justify-between cursor-grab active:cursor-grabbing select-none" title="Coge y arrastra para mover el widget">
+      <div className="px-4 py-3 border-b border-[#17255b] bg-[#09133d]/80 flex items-center justify-between cursor-grab active:cursor-grabbing select-none" title="Coge y arrastra para mover el widget">
         <div className="flex items-center gap-2.5">
-          <div className="flex items-center gap-1 text-[#5e7c8e] hover:text-[#35c3c8] transition-colors">
+          <div className="flex items-center gap-1 text-[#6e778d] hover:text-[#6fb3f3] transition-colors">
             <GripHorizontal className="w-4 h-4" />
           </div>
           <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-500/20 to-red-500/20 border border-amber-500/30 flex items-center justify-center text-lg shadow-inner">
@@ -465,12 +465,12 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
           <div>
             <div className="flex items-center gap-2">
               <span className="font-bold text-sm tracking-wide text-white">Pentagon Pizza Index</span>
-              <span className="text-[9px] bg-[#142e3f] text-[#35c3c8] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">
+              <span className="text-[9px] bg-[#17255b] text-[#6fb3f3] px-1.5 py-0.5 rounded font-bold uppercase tracking-wider">
                 OSINT LIVE
               </span>
             </div>
-            <div className="flex items-center gap-2 text-[10px] text-[#71909f] mt-0.5">
-              <Clock className="w-3 h-3 text-[#35c3c8]" />
+            <div className="flex items-center gap-2 text-[10px] text-[#818aa1] mt-0.5">
+              <Clock className="w-3 h-3 text-[#6fb3f3]" />
               <span>D.C. Time: {dcTime || '22:15:00 EDT'}</span>
             </div>
           </div>
@@ -480,14 +480,14 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
         <div className="flex items-center gap-1.5" onPointerDownCapture={(e) => e.stopPropagation()}>
           <button
             onClick={handleManualRefresh}
-            className="p-1.5 rounded-lg text-[#8faab5] hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-lg text-[#9ba5bc] hover:text-white hover:bg-white/10 transition-colors"
             title="Sincronizar telemetría"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#35c3c8]' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin text-[#6fb3f3]' : ''}`} />
           </button>
           <button
             onClick={() => setMinimized(true)}
-            className="p-1.5 rounded-lg text-[#8faab5] hover:text-white hover:bg-white/10 transition-colors"
+            className="p-1.5 rounded-lg text-[#9ba5bc] hover:text-white hover:bg-white/10 transition-colors"
             title="Minimizar"
           >
             <Minimize2 className="w-3.5 h-3.5" />
@@ -495,7 +495,7 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
           {onClose && (
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-[#8faab5] hover:text-white hover:bg-red-500/20 transition-colors"
+              className="p-1.5 rounded-lg text-[#9ba5bc] hover:text-white hover:bg-red-500/20 transition-colors"
               title="Cerrar widget"
             >
               <X className="w-3.5 h-3.5" />
@@ -505,7 +505,7 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
       </div>
 
       {/* Main Threat Status Banner */}
-      <div className="p-4 border-b border-[#142e3f] bg-gradient-to-r from-[#071a28] to-[#040e17]">
+      <div className="p-4 border-b border-[#17255b] bg-gradient-to-r from-[#09133d] to-[#03082a]">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
             <span className={`w-2.5 h-2.5 rounded-full ${metrics.pulseColor}`} />
@@ -514,42 +514,42 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
             </span>
           </div>
           <div className="text-right">
-            <span className="text-[10px] text-[#71909f]">DEFCON Proxy:</span>
+            <span className="text-[10px] text-[#818aa1]">DEFCON Proxy:</span>
             <span className="ml-1 text-[11px] font-bold text-white">{metrics.defconProxy}</span>
           </div>
         </div>
 
         {/* Summary Gauge Grid */}
         <div className="grid grid-cols-3 gap-2 mt-3 text-center">
-          <div className="bg-[#091b29] border border-[#16354b] rounded-xl p-2">
-            <span className="text-[9px] text-[#71909f] block uppercase">Volumen Surge</span>
-            <span className="text-base font-bold text-[#35c3c8]">{metrics.surgeFactor}</span>
+          <div className="bg-[#0a143f] border border-[#1c2c66] rounded-xl p-2">
+            <span className="text-[9px] text-[#818aa1] block uppercase">Volumen Surge</span>
+            <span className="text-base font-bold text-[#6fb3f3]">{metrics.surgeFactor}</span>
           </div>
-          <div className="bg-[#091b29] border border-[#16354b] rounded-xl p-2">
-            <span className="text-[9px] text-[#71909f] block uppercase">Desviación (Z)</span>
+          <div className="bg-[#0a143f] border border-[#1c2c66] rounded-xl p-2">
+            <span className="text-[9px] text-[#818aa1] block uppercase">Desviación (Z)</span>
             <span className="text-base font-bold text-amber-400">{metrics.zScore}</span>
           </div>
-          <div className="bg-[#091b29] border border-[#16354b] rounded-xl p-2">
-            <span className="text-[9px] text-[#71909f] block uppercase">Radio Target</span>
+          <div className="bg-[#0a143f] border border-[#1c2c66] rounded-xl p-2">
+            <span className="text-[9px] text-[#818aa1] block uppercase">Radio Target</span>
             <span className="text-base font-bold text-white">5.0 km DoD</span>
           </div>
         </div>
 
-        <p className="mt-2.5 text-[11px] text-[#9bb5c2] leading-relaxed">
+        <p className="mt-2.5 text-[11px] text-[#aab0bf] leading-relaxed">
           {metrics.threatSummary}
         </p>
 
         {/* Interactive Scenario Selector (Test/Simulate different threat stages) */}
-        <div className="mt-3 pt-2.5 border-t border-[#122e40] flex items-center justify-between gap-1">
-          <span className="text-[9px] text-[#71909f] uppercase tracking-wider">Simular:</span>
+        <div className="mt-3 pt-2.5 border-t border-[#16255b] flex items-center justify-between gap-1">
+          <span className="text-[9px] text-[#818aa1] uppercase tracking-wider">Simular:</span>
           {(['NOMINAL', 'ELEVATED', 'HIGH', 'CRITICAL'] as PizzaCrisisLevel[]).map((lvl) => (
             <button
               key={lvl}
               onClick={() => setLevel(lvl)}
               className={`px-2 py-1 rounded-lg text-[10px] font-bold transition-all ${
                 level === lvl
-                  ? 'bg-[#35c3c8] text-[#050e14] shadow-md shadow-[#35c3c8]/30 scale-105'
-                  : 'bg-[#0b2131] text-[#71909f] hover:text-white hover:bg-[#123147]'
+                  ? 'bg-[#6fb3f3] text-[#03082a] shadow-md shadow-[#6fb3f3]/30 scale-105'
+                  : 'bg-[#0e1a48] text-[#818aa1] hover:text-white hover:bg-[#192860]'
               }`}
             >
               {lvl === 'NOMINAL' ? 'Paz' : lvl === 'ELEVATED' ? 'Tensión' : lvl === 'HIGH' ? 'Alerta' : 'CRISIS'}
@@ -559,13 +559,13 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b border-[#142e3f] bg-[#071724]">
+      <div className="flex border-b border-[#17255b] bg-[#071038]">
         <button
           onClick={() => setActiveTab('TELEMETRY')}
           className={`flex-1 py-2 text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all ${
             activeTab === 'TELEMETRY'
-              ? 'text-[#35c3c8] border-b-2 border-[#35c3c8] bg-[#35c3c8]/5'
-              : 'text-[#71909f] hover:text-white'
+              ? 'text-[#6fb3f3] border-b-2 border-[#6fb3f3] bg-[#6fb3f3]/5'
+              : 'text-[#818aa1] hover:text-white'
           }`}
         >
           <Activity className="w-3.5 h-3.5" />
@@ -575,8 +575,8 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
           onClick={() => setActiveTab('CORRELATION')}
           className={`flex-1 py-2 text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all ${
             activeTab === 'CORRELATION'
-              ? 'text-[#35c3c8] border-b-2 border-[#35c3c8] bg-[#35c3c8]/5'
-              : 'text-[#71909f] hover:text-white'
+              ? 'text-[#6fb3f3] border-b-2 border-[#6fb3f3] bg-[#6fb3f3]/5'
+              : 'text-[#818aa1] hover:text-white'
           }`}
         >
           <Radio className="w-3.5 h-3.5" />
@@ -586,8 +586,8 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
           onClick={() => setActiveTab('HISTORY')}
           className={`flex-1 py-2 text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all ${
             activeTab === 'HISTORY'
-              ? 'text-[#35c3c8] border-b-2 border-[#35c3c8] bg-[#35c3c8]/5'
-              : 'text-[#71909f] hover:text-white'
+              ? 'text-[#6fb3f3] border-b-2 border-[#6fb3f3] bg-[#6fb3f3]/5'
+              : 'text-[#818aa1] hover:text-white'
           }`}
         >
           <Info className="w-3.5 h-3.5" />
@@ -600,13 +600,13 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
         {activeTab === 'TELEMETRY' && (
           <>
             {/* 24-Hour Sparkline / Bar comparison */}
-            <div className="bg-[#091c2b] border border-[#16364d] rounded-2xl p-3">
+            <div className="bg-[#0a1540] border border-[#1c2d68] rounded-2xl p-3">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[10px] text-[#71909f] uppercase font-bold flex items-center gap-1">
-                  <TrendingUp className="w-3.5 h-3.5 text-[#35c3c8]" />
+                <span className="text-[10px] text-[#818aa1] uppercase font-bold flex items-center gap-1">
+                  <TrendingUp className="w-3.5 h-3.5 text-[#6fb3f3]" />
                   <span>Curva 24h: Baseline vs. Surge en Vivo</span>
                 </span>
-                <span className="text-[9px] text-[#35c3c8] font-semibold">Pico nocturno (02:00 EDT)</span>
+                <span className="text-[9px] text-[#6fb3f3] font-semibold">Pico nocturno (02:00 EDT)</span>
               </div>
               <div className="flex items-end justify-between h-20 pt-2 gap-1.5">
                 {hourlyData.map((item, idx) => {
@@ -616,7 +616,7 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
                       <div className="w-full flex items-end justify-center gap-0.5 h-16">
                         {/* Baseline bar */}
                         <div
-                          className="w-1.5 bg-[#1a3d54] rounded-t transition-all"
+                          className="w-1.5 bg-[#22346f] rounded-t transition-all"
                           style={{ height: `${item.baseline}%` }}
                           title={`Base normal: ${item.baseline}%`}
                         />
@@ -625,13 +625,13 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
                           className={`w-2 rounded-t transition-all ${
                             isNightSurge && level !== 'NOMINAL'
                               ? 'bg-gradient-to-t from-amber-500 to-red-500 shadow-sm'
-                              : 'bg-[#35c3c8]'
+                              : 'bg-[#6fb3f3]'
                           }`}
                           style={{ height: `${item.realtime}%` }}
                           title={`Real-time: ${item.realtime}%`}
                         />
                       </div>
-                      <span className="text-[8px] text-[#5b7a8c]">{item.hour.slice(0, 2)}h</span>
+                      <span className="text-[8px] text-[#60788f]">{item.hour.slice(0, 2)}h</span>
                     </div>
                   );
                 })}
@@ -640,7 +640,7 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
 
             {/* List of Monitored Outlets */}
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-[10px] text-[#71909f] px-1">
+              <div className="flex items-center justify-between text-[10px] text-[#818aa1] px-1">
                 <span>ESTABLECIMIENTO (PERÍMETRO PENTÁGONO)</span>
                 <span>OCUPACIÓN / ESPERA</span>
               </div>
@@ -652,7 +652,7 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
                     className={`p-3 rounded-2xl border transition-all ${
                       isSurging
                         ? 'bg-red-500/10 border-red-500/30'
-                        : 'bg-[#081b29] border-[#15344a] hover:border-[#204966]'
+                        : 'bg-[#0a143e] border-[#1b2b65] hover:border-[#2d407d]'
                     }`}
                   >
                     <div className="flex items-start justify-between">
@@ -660,8 +660,8 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-white text-[11px]">{outlet.name}</span>
                         </div>
-                        <p className="text-[10px] text-[#71909f] flex items-center gap-1 mt-0.5">
-                          <MapPin className="w-3 h-3 text-[#35c3c8]" />
+                        <p className="text-[10px] text-[#818aa1] flex items-center gap-1 mt-0.5">
+                          <MapPin className="w-3 h-3 text-[#6fb3f3]" />
                           <span>{outlet.area} &middot; {outlet.distanceToPentagonKm} km del Pentágono</span>
                         </p>
                       </div>
@@ -669,12 +669,12 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
                       <div className="text-right">
                         <span
                           className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                            isSurging ? 'bg-red-500/20 text-red-400' : 'bg-[#142e3f] text-[#35c3c8]'
+                            isSurging ? 'bg-red-500/20 text-red-400' : 'bg-[#17255b] text-[#6fb3f3]'
                           }`}
                         >
                           {outlet.busyStatus}
                         </span>
-                        <span className="block text-[10px] text-[#8faab5] mt-1">
+                        <span className="block text-[10px] text-[#9ba5bc] mt-1">
                           Espera: ~{outlet.estimatedDeliveryWaitMin} min
                         </span>
                       </div>
@@ -682,25 +682,25 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
 
                     {/* Busyness progress bar */}
                     <div className="mt-2.5">
-                      <div className="flex justify-between text-[9px] text-[#71909f] mb-1">
+                      <div className="flex justify-between text-[9px] text-[#818aa1] mb-1">
                         <span>Ocupación Live Busyness: {outlet.popularTimesPercent}%</span>
                         <span className="font-bold text-white">
                           {outlet.currentMultiplier > 1 ? `+${Math.round((outlet.currentMultiplier - 1) * 100)}%` : 'Nominal'}
                         </span>
                       </div>
-                      <div className="w-full bg-[#102738] h-1.5 rounded-full overflow-hidden">
+                      <div className="w-full bg-[#121f51] h-1.5 rounded-full overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-all duration-500 ${
-                            isSurging ? 'bg-gradient-to-r from-amber-400 to-red-500' : 'bg-[#35c3c8]'
+                            isSurging ? 'bg-gradient-to-r from-amber-400 to-red-500' : 'bg-[#6fb3f3]'
                           }`}
                           style={{ width: `${outlet.popularTimesPercent}%` }}
                         />
                       </div>
                     </div>
 
-                    <div className="mt-2 flex items-center justify-between text-[9px] text-[#5e7c8e] pt-1.5 border-t border-white/5">
+                    <div className="mt-2 flex items-center justify-between text-[9px] text-[#6e778d] pt-1.5 border-t border-white/5">
                       <span>Última entrega masiva: {outlet.lastOrderRecorded}</span>
-                      <span className="text-[#35c3c8] hover:underline cursor-pointer">
+                      <span className="text-[#6fb3f3] hover:underline cursor-pointer">
                         Ver sensor Google Places &rarr;
                       </span>
                     </div>
@@ -713,27 +713,27 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
 
         {activeTab === 'CORRELATION' && (
           <div className="space-y-3">
-            <div className="bg-[#091c2b] border border-[#16364d] rounded-2xl p-3">
+            <div className="bg-[#0a1540] border border-[#1c2d68] rounded-2xl p-3">
               <span className="text-[10px] font-bold text-white uppercase flex items-center gap-1.5 mb-2">
-                <Radio className="w-3.5 h-3.5 text-[#35c3c8]" />
+                <Radio className="w-3.5 h-3.5 text-[#6fb3f3]" />
                 <span>Eventos Geopolíticos & OSINT Sincronizados</span>
               </span>
               <div className="space-y-2">
                 {metrics.correlatedEvents.map((event, idx) => (
-                  <div key={idx} className="flex items-start gap-2 text-[11px] text-[#9bb5c2] leading-snug">
-                    <span className="text-[#35c3c8] font-bold">&bull;</span>
+                  <div key={idx} className="flex items-start gap-2 text-[11px] text-[#aab0bf] leading-snug">
+                    <span className="text-[#6fb3f3] font-bold">&bull;</span>
                     <span>{event}</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="bg-[#081824] border border-[#143247] rounded-2xl p-3">
-              <span className="text-[10px] font-bold text-[#f59e0b] uppercase flex items-center gap-1.5 mb-1.5">
-                <AlertTriangle className="w-3.5 h-3.5 text-[#f59e0b]" />
+            <div className="bg-[#08113a] border border-[#192962] rounded-2xl p-3">
+              <span className="text-[10px] font-bold text-[#fe972f] uppercase flex items-center gap-1.5 mb-1.5">
+                <AlertTriangle className="w-3.5 h-3.5 text-[#fe972f]" />
                 <span>Correlación con Tráfico Marítimo Polar (AMOH)</span>
               </span>
-              <p className="text-[11px] text-[#8faab5] leading-relaxed">
+              <p className="text-[11px] text-[#9ba5bc] leading-relaxed">
                 Cuando el Índice de Pizza del Pentágono supera el Nivel 3, AMOH activa automáticamente el rastreo
                 prioritario de buques nodriza, rompehielos de bandera estratégica y transpondedores AIS en zonas de
                 fricción oceánica (Paso Drake, Mar de Ross y Estrecho de Magallanes).
@@ -743,8 +743,8 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
         )}
 
         {activeTab === 'HISTORY' && (
-          <div className="space-y-3 text-[11px] text-[#9bb5c2] leading-relaxed">
-            <div className="bg-[#081b29] border border-[#15344a] rounded-2xl p-3">
+          <div className="space-y-3 text-[11px] text-[#aab0bf] leading-relaxed">
+            <div className="bg-[#0a143e] border border-[#1b2b65] rounded-2xl p-3">
               <span className="font-bold text-white block mb-1">¿Qué es el "Pizza Meter"?</span>
               <p>
                 Es un indicador de inteligencia no oficial acuñado durante la Guerra Fría. Ante una crisis inminente,
@@ -754,9 +754,9 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
               </p>
             </div>
 
-            <div className="bg-[#081b29] border border-[#15344a] rounded-2xl p-3">
+            <div className="bg-[#0a143e] border border-[#1b2b65] rounded-2xl p-3">
               <span className="font-bold text-white block mb-1">Precedentes Históricos Famosos</span>
-              <ul className="list-disc pl-4 space-y-1 text-[#8faab5]">
+              <ul className="list-disc pl-4 space-y-1 text-[#9ba5bc]">
                 <li><strong className="text-white">Guerra del Golfo (1990):</strong> Frank Meeks (Domino's) reportó más de 100 entregas de madrugada al Pentágono horas antes de la invasión de Kuwait.</li>
                 <li><strong className="text-white">Invasión de Panamá (1989):</strong> Récord de pedidos nocturnos en Washington D.C. antes de la operación armada.</li>
                 <li><strong className="text-white">OSINT Moderno:</strong> Bots y analistas rastrean en vivo la concurrencia de Google Maps Popular Times en Arlington y Langley.</li>
@@ -767,25 +767,25 @@ Generado por: AMOH (Antarctic Maritime Observation Hub) OSINT Telemetry Layer`;
       </div>
 
       {/* Footer Action Bar */}
-      <div className="p-3 border-t border-[#142e3f] bg-[#071724] flex items-center justify-between gap-2">
+      <div className="p-3 border-t border-[#17255b] bg-[#071038] flex items-center justify-between gap-2">
         {onFlyToPentagon ? (
           <button
             onClick={onFlyToPentagon}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0e273a] hover:bg-[#15364d] text-[#35c3c8] border border-[#1a405c] transition-all text-[11px] font-bold"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#121f51] hover:bg-[#1c2d68] text-[#6fb3f3] border border-[#253773] transition-all text-[11px] font-bold"
           >
             <MapPin className="w-3.5 h-3.5" />
             <span>Ver Pentágono en Mapa</span>
           </button>
         ) : (
-          <div className="text-[10px] text-[#5e7c8e] flex items-center gap-1">
-            <ShieldAlert className="w-3 h-3 text-[#35c3c8]" />
+          <div className="text-[10px] text-[#6e778d] flex items-center gap-1">
+            <ShieldAlert className="w-3 h-3 text-[#6fb3f3]" />
             <span>Monitoreo 24/7 Activo</span>
           </div>
         )}
 
         <button
           onClick={handleExportOsintReport}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#00e5ff] to-[#35c3c8] hover:from-[#35c3c8] hover:to-[#5eead4] text-[#050e14] font-bold text-[11px] transition-all shadow-md shadow-[#00e5ff]/20 active:scale-95"
+          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#a3d1fe] to-[#6fb3f3] hover:from-[#6fb3f3] hover:to-[#a9d4fe] text-[#03082a] font-bold text-[11px] transition-all shadow-md shadow-[#a3d1fe]/20 active:scale-95"
           title="Descargar informe completo en formato Markdown"
         >
           <FileDown className="w-3.5 h-3.5" />

@@ -4,6 +4,7 @@
 
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import GoalToast from './components/GoalToast';
 
 // =========================================================================
 // ROUTE LAZY LOADING: MINIMAL INITIAL CHUNK, INSTANT LOAD (APPLE STANDARD)
@@ -16,6 +17,8 @@ const FieldFly = lazy(() => import('./pages/FieldFly'));
 const MobileContribute = lazy(() => import('./pages/MobileContribute'));
 const ExpeditionsPage = lazy(() => import('./pages/ExpeditionsPage'));
 const BrandPage = lazy(() => import('./pages/BrandPage'));
+const LibraryPage = lazy(() => import('./pages/LibraryPage'));
+const GoalsPage = lazy(() => import('./pages/GoalsPage'));
 const PhonePage = lazy(() => import('./pages/PhonePage'));
 const Core11Page = lazy(() => import('./pages/Core11Page'));
 const Credits = lazy(() => import('./pages/Credits'));
@@ -26,9 +29,9 @@ const CoberturaAisRadarPage = lazy(() => import('./pages/CoberturaAisRadarPage')
 
 function PageLoader({ label = 'Cargando módulo...' }: { label?: string }) {
   return (
-    <div className="min-h-screen bg-[#07131e] flex flex-col items-center justify-center text-[#8faab5] font-mono text-xs space-y-3">
-      <div className="w-7 h-7 rounded-full border-2 border-[#35c3c8] border-t-transparent animate-spin" />
-      <span className="tracking-widest uppercase text-[10px] text-[#35c3c8]">{label}</span>
+    <div className="min-h-screen bg-[#050d32] flex flex-col items-center justify-center text-[#9ba5bc] font-mono text-xs space-y-3">
+      <div className="w-7 h-7 rounded-full border-2 border-[#6fb3f3] border-t-transparent animate-spin" />
+      <span className="tracking-widest uppercase text-[10px] text-[#6fb3f3]">{label}</span>
     </div>
   );
 }
@@ -93,6 +96,7 @@ export default function App() {
   return (
     <BrowserRouter basename={routerBase}>
       <Suspense fallback={<PageLoader label="Cargando AMOH..." />}>
+        <GoalToast />
         <Routes>
           {/* Map-first: the full AMOH app opens into the observatory. */}
           <Route path="/" element={<Navigate to="/observatory" replace />} />
@@ -141,6 +145,8 @@ export default function App() {
           {/* Pasaporte científico de campo: una sola página. */}
           <Route path="/passport" element={<PassportPage />} />
           <Route path="/marca" element={<BrandPage />} />
+          <Route path="/logros" element={<GoalsPage />} />
+          <Route path="/revistas" element={<LibraryPage />} />
           <Route path="/telefono" element={<PhonePage />} />
           <Route path="/core11" element={<Core11Page />} />
           <Route path="/rov" element={<Navigate to="/core11" replace />} />

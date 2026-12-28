@@ -55,12 +55,12 @@ function SelectField({ label, value, values, onChange }: {
   onChange: (v: string) => void;
 }) {
   return (
-    <label className="flex flex-col gap-2 rounded-2xl border border-[#183140] bg-[#071722] p-3 text-xs">
-      <span className="text-[9px] font-bold uppercase tracking-[0.13em] text-[#7f9aa5]">{label}</span>
+    <label className="flex flex-col gap-2 rounded-2xl border border-[#192860] bg-[#071038] p-3 text-xs">
+      <span className="text-[9px] font-bold uppercase tracking-[0.13em] text-[#8c95ab]">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded-xl border border-[#214557] bg-[#06131c] px-3 py-2.5 text-xs text-white outline-none transition focus:border-[#00d1ff]"
+        className="rounded-xl border border-[#293b77] bg-[#050c32] px-3 py-2.5 text-xs text-white outline-none transition focus:border-[#83c3ff]"
       >
         {values.map((v) => <option key={v} value={v}>{v}</option>)}
       </select>
@@ -733,43 +733,43 @@ export default function MobileContribute() {
 
   if (step === 'join' && isPB124) {
     return (
-      <div className="min-h-screen bg-[#020a10] text-white font-sans">
+      <div className="min-h-screen bg-[#020523] text-white font-sans">
         <div className="mx-auto max-w-[1320px] p-4 sm:p-6 space-y-4">
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
             <div className="xl:col-span-8">
               <PB124RouteMap variant="overview" />
             </div>
-            <div className="xl:col-span-4 rounded-[30px] border border-[#183140] bg-gradient-to-br from-[#071a24] to-[#041018] p-5 sm:p-6 flex flex-col justify-between gap-6">
+            <div className="xl:col-span-4 rounded-[30px] border border-[#192860] bg-gradient-to-br from-[#09123c] to-[#04092d] p-5 sm:p-6 flex flex-col justify-between gap-6">
               <div>
                 <div className="flex flex-wrap gap-2">
-                  <span className="rounded-full border border-[#72e0b5]/30 bg-[#72e0b5]/10 px-2.5 py-1 text-[9px] font-bold text-[#72e0b5]">
+                  <span className="rounded-full border border-[#a8d887]/30 bg-[#a8d887]/10 px-2.5 py-1 text-[9px] font-bold text-[#a8d887]">
                     REAL-VESSEL METHOD PILOT
                   </span>
-                  <span className="rounded-full border border-[#00d1ff]/30 bg-[#00d1ff]/10 px-2.5 py-1 text-[9px] font-bold text-[#4de3ff]">
+                  <span className="rounded-full border border-[#83c3ff]/30 bg-[#83c3ff]/10 px-2.5 py-1 text-[9px] font-bold text-[#a5d3fe]">
                     PB124-OLEA-2026
                   </span>
                 </div>
-                <div className="mt-5 text-[9px] uppercase tracking-[0.2em] text-[#648897]">OLEA Field Connect</div>
+                <div className="mt-5 text-[9px] uppercase tracking-[0.2em] text-[#6c859d]">OLEA Field Connect</div>
                 <h1 className="mt-2 text-2xl font-bold leading-tight">Peace Boat 124th Global Voyage</h1>
-                <p className="mt-3 text-xs leading-relaxed text-[#8faab5]">
+                <p className="mt-3 text-xs leading-relaxed text-[#9ba5bc]">
                   Lightweight smartphone observations aboard Pacific World. No bridge feed, internal AIS,
                   NMEA or vessel telemetry is required.
                 </p>
               </div>
 
               <div className="space-y-3">
-                <label className="block rounded-2xl border border-[#183140] bg-[#06131c] p-3">
-                  <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#718f9b]">Field contributor</span>
+                <label className="block rounded-2xl border border-[#192860] bg-[#050c32] p-3">
+                  <span className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#80899f]">Field contributor</span>
                   <input
                     value={pseudonym}
                     onChange={(e) => setPseudonym(e.target.value)}
-                    className="mt-2 w-full rounded-xl border border-[#214557] bg-[#041018] px-3 py-2.5 text-sm text-white outline-none focus:border-[#00d1ff]"
+                    className="mt-2 w-full rounded-xl border border-[#293b77] bg-[#04092d] px-3 py-2.5 text-sm text-white outline-none focus:border-[#83c3ff]"
                   />
                 </label>
 
                 <button
                   onClick={handleJoin}
-                  className="w-full rounded-2xl bg-[#00d1ff] px-4 py-3.5 text-[11px] font-black tracking-[0.08em] text-[#021018] shadow-[0_0_30px_rgba(0,209,255,0.18)] transition hover:bg-[#4de3ff] active:scale-[0.99]"
+                  className="w-full rounded-2xl bg-[#83c3ff] px-4 py-3.5 text-[11px] font-black tracking-[0.08em] text-[#04092c] shadow-[0_0_30px_rgba(131,195,255,0.18)] transition hover:bg-[#a5d3fe] active:scale-[0.99]"
                 >
                   START FIELD PILOT
                 </button>
@@ -781,19 +781,19 @@ export default function MobileContribute() {
                   ['GPS', 'Field Mode'],
                   ['EVIDENCE', '3 guided views'],
                 ].map(([label, value]) => (
-                  <div key={label} className="rounded-2xl border border-[#15303f] bg-[#041018] p-2.5">
-                    <div className="text-[8px] font-bold text-[#4de3ff]">{label}</div>
-                    <div className="mt-1 text-[8px] text-[#688895]">{value}</div>
+                  <div key={label} className="rounded-2xl border border-[#18275e] bg-[#04092d] p-2.5">
+                    <div className="text-[8px] font-bold text-[#a5d3fe]">{label}</div>
+                    <div className="mt-1 text-[8px] text-[#798298]">{value}</div>
                   </div>
                 ))}
               </div>
 
               {usePB124CloudRelay && !cloudAccessReady && (
-                <div className="rounded-xl border border-[#7a5b31] bg-[#2f2415] p-3 text-xs leading-relaxed text-[#ffd59a]">
+                <div className="rounded-xl border border-[#745e2f] bg-[#1f2637] p-3 text-xs leading-relaxed text-[#f7d998]">
                   Access credential missing. Re-open the original private PB124 link on this device.
                 </div>
               )}
-              {error && <div className="rounded-xl border border-[#7a3131] bg-[#2f1515] p-3 text-xs text-[#ffaaaa]">{error}</div>}
+              {error && <div className="rounded-xl border border-[#7a3038] bg-[#171d2e] p-3 text-xs text-[#ffaaae]">{error}</div>}
             </div>
           </div>
         </div>
@@ -834,32 +834,32 @@ export default function MobileContribute() {
 
   if (step === 'consent' && isPB124) {
     return (
-      <div className="min-h-screen bg-[#020a10] text-white font-sans">
+      <div className="min-h-screen bg-[#020523] text-white font-sans">
         <div className="mx-auto max-w-3xl p-4 sm:p-8">
-          <div className="rounded-[30px] border border-[#183140] bg-gradient-to-br from-[#071a24] to-[#041018] p-5 sm:p-7">
-            <div className="text-[9px] uppercase tracking-[0.2em] text-[#648897]">PB124-OLEA-2026 · Field permissions</div>
+          <div className="rounded-[30px] border border-[#192860] bg-gradient-to-br from-[#09123c] to-[#04092d] p-5 sm:p-7">
+            <div className="text-[9px] uppercase tracking-[0.2em] text-[#6c859d]">PB124-OLEA-2026 · Field permissions</div>
             <h1 className="mt-2 text-2xl font-bold">Private-by-default field capture</h1>
-            <p className="mt-2 text-xs leading-relaxed text-[#8faab5]">
+            <p className="mt-2 text-xs leading-relaxed text-[#9ba5bc]">
               Location is used only while Field Mode is active. Exact coordinates remain research data and
               are never presented as a public live vessel tracker.
             </p>
 
             <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="rounded-2xl border border-[#183140] bg-[#06131c] p-4">
-                <div className="text-[10px] font-bold text-[#4de3ff]">DEVICE GNSS</div>
-                <div className="mt-2 text-[10px] leading-relaxed text-[#7895a2]">
+              <div className="rounded-2xl border border-[#192860] bg-[#050c32] p-4">
+                <div className="text-[10px] font-bold text-[#a5d3fe]">DEVICE GNSS</div>
+                <div className="mt-2 text-[10px] leading-relaxed text-[#8790a6]">
                   Position, real accuracy, altitude, heading, speed and timestamp when available.
                 </div>
               </div>
-              <div className="rounded-2xl border border-[#183140] bg-[#06131c] p-4">
-                <div className="text-[10px] font-bold text-[#72e0b5]">OPTIONAL CAMERA</div>
-                <div className="mt-2 text-[10px] leading-relaxed text-[#7895a2]">
+              <div className="rounded-2xl border border-[#192860] bg-[#050c32] p-4">
+                <div className="text-[10px] font-bold text-[#a8d887]">OPTIONAL CAMERA</div>
+                <div className="mt-2 text-[10px] leading-relaxed text-[#8790a6]">
                   Horizon, Sea Surface and Context evidence can be attached to the same observation UUID.
                 </div>
               </div>
-              <div className="rounded-2xl border border-[#183140] bg-[#06131c] p-4">
-                <div className="text-[10px] font-bold text-[#f0b35a]">NO VESSEL SYSTEMS</div>
-                <div className="mt-2 text-[10px] leading-relaxed text-[#7895a2]">
+              <div className="rounded-2xl border border-[#192860] bg-[#050c32] p-4">
+                <div className="text-[10px] font-bold text-[#e4b956]">NO VESSEL SYSTEMS</div>
+                <div className="mt-2 text-[10px] leading-relaxed text-[#8790a6]">
                   No NMEA, internal AIS, bridge telemetry or ship-equipment installation is requested.
                 </div>
               </div>
@@ -867,12 +867,12 @@ export default function MobileContribute() {
 
             <button
               onClick={handleConsent}
-              className="mt-6 w-full rounded-2xl bg-[#00d1ff] px-4 py-3.5 text-[11px] font-black tracking-[0.08em] text-[#021018] shadow-[0_0_30px_rgba(0,209,255,0.18)] transition hover:bg-[#4de3ff] active:scale-[0.99]"
+              className="mt-6 w-full rounded-2xl bg-[#83c3ff] px-4 py-3.5 text-[11px] font-black tracking-[0.08em] text-[#04092c] shadow-[0_0_30px_rgba(131,195,255,0.18)] transition hover:bg-[#a5d3fe] active:scale-[0.99]"
             >
               ACCEPT & ENTER FIELD MODE
             </button>
 
-            {error && <div className="mt-3 rounded-xl border border-[#7a3131] bg-[#2f1515] p-3 text-xs text-[#ffaaaa]">{error}</div>}
+            {error && <div className="mt-3 rounded-xl border border-[#7a3038] bg-[#171d2e] p-3 text-xs text-[#ffaaae]">{error}</div>}
           </div>
         </div>
       </div>
@@ -918,58 +918,58 @@ export default function MobileContribute() {
 
   if (isPB124) {
     return (
-      <div className="min-h-screen bg-[#020a10] text-white font-sans">
+      <div className="min-h-screen bg-[#020523] text-white font-sans">
         <div className="mx-auto max-w-[1500px] p-3 sm:p-5 lg:p-6 space-y-4">
-          <header className="relative overflow-hidden rounded-[28px] border border-[#173746] bg-gradient-to-br from-[#071a24] via-[#06131c] to-[#020a10] p-4 sm:p-5">
-            <div className="absolute -right-16 -top-20 h-52 w-52 rounded-full bg-[#00d1ff]/10 blur-3xl pointer-events-none" />
+          <header className="relative overflow-hidden rounded-[28px] border border-[#1c2d67] bg-gradient-to-br from-[#09123c] via-[#050c32] to-[#020523] p-4 sm:p-5">
+            <div className="absolute -right-16 -top-20 h-52 w-52 rounded-full bg-[#83c3ff]/10 blur-3xl pointer-events-none" />
             <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`rounded-full border px-2.5 py-1 text-[9px] font-bold ${
                     fieldMode
-                      ? 'border-[#72e0b5]/40 bg-[#72e0b5]/10 text-[#72e0b5]'
-                      : 'border-[#36515f] bg-[#0b1b24] text-[#8faab5]'
+                      ? 'border-[#a8d887]/40 bg-[#a8d887]/10 text-[#a8d887]'
+                      : 'border-[#454c60] bg-[#09143e] text-[#9ba5bc]'
                   }`}>
                     FIELD MODE · {fieldMode ? 'ACTIVE' : 'OFF'}
                   </span>
-                  <span className="rounded-full border border-[#00d1ff]/30 bg-[#00d1ff]/10 px-2.5 py-1 text-[9px] font-bold text-[#4de3ff]">
+                  <span className="rounded-full border border-[#83c3ff]/30 bg-[#83c3ff]/10 px-2.5 py-1 text-[9px] font-bold text-[#a5d3fe]">
                     PB124-OLEA-2026
                   </span>
-                  <span className="rounded-full border border-[#36515f] bg-[#0b1b24] px-2.5 py-1 text-[9px] font-bold text-[#a7bec8]">
+                  <span className="rounded-full border border-[#454c60] bg-[#09143e] px-2.5 py-1 text-[9px] font-bold text-[#b3bac8]">
                     {navigator.onLine ? 'ONLINE' : 'OFFLINE'}
                   </span>
                   {usePB124CloudRelay && (
                     <span className={`rounded-full border px-2.5 py-1 text-[9px] font-bold ${
                       cloudRelayState === 'READY'
-                        ? 'border-[#72e0b5]/30 bg-[#72e0b5]/10 text-[#72e0b5]'
-                        : 'border-[#f0b35a]/30 bg-[#f0b35a]/10 text-[#f0b35a]'
+                        ? 'border-[#a8d887]/30 bg-[#a8d887]/10 text-[#a8d887]'
+                        : 'border-[#e4b956]/30 bg-[#e4b956]/10 text-[#e4b956]'
                     }`}>
                       CLOUD RELAY · {cloudRelayState}
                     </span>
                   )}
                 </div>
-                <div className="mt-3 text-[9px] uppercase tracking-[0.2em] text-[#648897]">OLEA · Pacific World</div>
+                <div className="mt-3 text-[9px] uppercase tracking-[0.2em] text-[#6c859d]">OLEA · Pacific World</div>
                 <h1 className="mt-1 text-xl sm:text-2xl font-bold tracking-tight">Peace Boat 124 · Field Observatory</h1>
-                <p className="mt-1 max-w-2xl text-[11px] leading-relaxed text-[#86a4af]">
+                <p className="mt-1 max-w-2xl text-[11px] leading-relaxed text-[#959eb5]">
                   Phone-only field capture · offline-first evidence · no vessel-system dependency.
                 </p>
               </div>
 
               <div className="grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-2xl border border-[#183140] bg-[#06131c]/90 px-3 py-2">
-                  <div className="text-[8px] uppercase tracking-[0.12em] text-[#658794]">GPS</div>
-                  <div className="mt-1 text-[11px] font-bold text-[#4de3ff]">
+                <div className="rounded-2xl border border-[#192860] bg-[#050c32]/90 px-3 py-2">
+                  <div className="text-[8px] uppercase tracking-[0.12em] text-[#788197]">GPS</div>
+                  <div className="mt-1 text-[11px] font-bold text-[#a5d3fe]">
                     {coords ? `±${Math.round(coords.accuracy)} m` : 'WAITING'}
                   </div>
                 </div>
-                <div className="rounded-2xl border border-[#183140] bg-[#06131c]/90 px-3 py-2">
-                  <div className="text-[8px] uppercase tracking-[0.12em] text-[#658794]">OBS QUEUE</div>
+                <div className="rounded-2xl border border-[#192860] bg-[#050c32]/90 px-3 py-2">
+                  <div className="text-[8px] uppercase tracking-[0.12em] text-[#788197]">OBS QUEUE</div>
                   <div className="mt-1 text-[11px] font-bold text-white">
                     {queueReadError ? (queueHasRead ? `STALE ${pendingCount}` : 'UNAVAILABLE') : pendingCount}
                   </div>
                 </div>
-                <div className="rounded-2xl border border-[#183140] bg-[#06131c]/90 px-3 py-2">
-                  <div className="text-[8px] uppercase tracking-[0.12em] text-[#658794]">MEDIA</div>
+                <div className="rounded-2xl border border-[#192860] bg-[#050c32]/90 px-3 py-2">
+                  <div className="text-[8px] uppercase tracking-[0.12em] text-[#788197]">MEDIA</div>
                   <div className="mt-1 text-[11px] font-bold text-white">
                     {queueReadError ? (queueHasRead ? `STALE ${pendingMediaCount}` : 'UNAVAILABLE') : pendingMediaCount}
                   </div>
@@ -977,22 +977,22 @@ export default function MobileContribute() {
               </div>
             </div>
             {queueReadError && (
-              <div role="alert" className="relative mt-3 rounded-xl border border-[#7f3232] bg-[#3a1717] px-3 py-2 text-[10px] text-[#ffb0b0]">
+              <div role="alert" className="relative mt-3 rounded-xl border border-[#7f313a] bg-[#3a171a] px-3 py-2 text-[10px] text-[#ffb0b4]">
                 Local queue read failed; {queueHasRead ? 'these are last-known counts' : 'no count has been read successfully'}, not a verified zero. {queueReadError}
               </div>
             )}
           </header>
 
-          <section className="rounded-[28px] border border-[#315f4c] bg-gradient-to-r from-[#0a2119] via-[#071722] to-[#06131c] p-4 sm:p-5 shadow-[0_0_28px_rgba(114,224,181,0.08)]">
+          <section className="rounded-[28px] border border-[#475c39] bg-gradient-to-r from-[#0c1743] via-[#071038] to-[#050c32] p-4 sm:p-5 shadow-[0_0_28px_rgba(168,216,135,0.08)]">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div className="max-w-3xl">
-                <div className="text-[9px] font-black uppercase tracking-[0.18em] text-[#72e0b5]">
+                <div className="text-[9px] font-black uppercase tracking-[0.18em] text-[#a8d887]">
                   PB124 · LOW-BURDEN FIELD PRIORITY
                 </div>
                 <h2 className="mt-1 text-lg font-bold text-white">
                   Meri only needs a few good observations — the 10 map windows are guidance, not required stops.
                 </h2>
-                <p className="mt-2 text-[11px] leading-relaxed text-[#9bb5be]">
+                <p className="mt-2 text-[11px] leading-relaxed text-[#aab0be]">
                   Target about <strong className="text-white">3–5 well-documented observations across the whole voyage</strong>.
                   Capture only when safe and convenient. There are <strong className="text-white">no zone quotas</strong>,
                   no background tracking and no penalty for skipping a prompt.
@@ -1000,36 +1000,36 @@ export default function MobileContribute() {
               </div>
 
               <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-4 lg:min-w-[460px]">
-                <div className="rounded-2xl border border-[#214838] bg-[#081b15] p-3">
-                  <div className="text-[8px] font-black uppercase tracking-[0.13em] text-[#72e0b5]">1 · When ready</div>
+                <div className="rounded-2xl border border-[#283a76] bg-[#08123a] p-3">
+                  <div className="text-[8px] font-black uppercase tracking-[0.13em] text-[#a8d887]">1 · When ready</div>
                   <div className="mt-1 text-[10px] leading-snug text-white">Turn Field Mode ON only for an observation.</div>
                 </div>
-                <div className="rounded-2xl border border-[#21414f] bg-[#06131c] p-3">
-                  <div className="text-[8px] font-black uppercase tracking-[0.13em] text-[#4de3ff]">2 · Record</div>
+                <div className="rounded-2xl border border-[#253773] bg-[#050c32] p-3">
+                  <div className="text-[8px] font-black uppercase tracking-[0.13em] text-[#a5d3fe]">2 · Record</div>
                   <div className="mt-1 text-[10px] leading-snug text-white">Visual conditions + short note if useful.</div>
                 </div>
-                <div className="rounded-2xl border border-[#21414f] bg-[#06131c] p-3">
-                  <div className="text-[8px] font-black uppercase tracking-[0.13em] text-[#4de3ff]">3 · Photos</div>
+                <div className="rounded-2xl border border-[#253773] bg-[#050c32] p-3">
+                  <div className="text-[8px] font-black uppercase tracking-[0.13em] text-[#a5d3fe]">3 · Photos</div>
                   <div className="mt-1 text-[10px] leading-snug text-white">Horizon · Sea Surface · Context.</div>
                 </div>
-                <div className="rounded-2xl border border-[#493f24] bg-[#1a160a] p-3">
-                  <div className="text-[8px] font-black uppercase tracking-[0.13em] text-[#f0b35a]">Always optional</div>
+                <div className="rounded-2xl border border-[#383f53] bg-[#08113a] p-3">
+                  <div className="text-[8px] font-black uppercase tracking-[0.13em] text-[#e4b956]">Always optional</div>
                   <div className="mt-1 text-[10px] leading-snug text-white">Snooze 45 min or Not Now. Continue normal voyage activity.</div>
                 </div>
               </div>
             </div>
 
             <div className="mt-3 flex flex-wrap gap-2 text-[8px] font-bold uppercase tracking-[0.12em]">
-              <span className="rounded-full border border-[#315f4c] bg-[#0b251c] px-2.5 py-1 text-[#72e0b5]">
+              <span className="rounded-full border border-[#475c39] bg-[#0e1a48] px-2.5 py-1 text-[#a8d887]">
                 3–5 TOTAL VOYAGE
               </span>
-              <span className="rounded-full border border-[#244e58] bg-[#071e28] px-2.5 py-1 text-[#4de3ff]">
+              <span className="rounded-full border border-[#2f427f] bg-[#0b1641] px-2.5 py-1 text-[#a5d3fe]">
                 10 WINDOWS = GUIDANCE ONLY
               </span>
-              <span className="rounded-full border border-[#294552] bg-[#06131c] px-2.5 py-1 text-[#9db7c1]">
+              <span className="rounded-full border border-[#293c78] bg-[#050c32] px-2.5 py-1 text-[#acb2c1]">
                 NO SHIP-SYSTEM ACCESS
               </span>
-              <span className="rounded-full border border-[#294552] bg-[#06131c] px-2.5 py-1 text-[#9db7c1]">
+              <span className="rounded-full border border-[#293c78] bg-[#050c32] px-2.5 py-1 text-[#acb2c1]">
                 NO ROUTE CHANGE
               </span>
             </div>
@@ -1054,42 +1054,42 @@ export default function MobileContribute() {
             </div>
 
             <div className="xl:col-span-4 space-y-3">
-              <div className="rounded-3xl border border-[#183140] bg-[#071722] p-4">
+              <div className="rounded-3xl border border-[#192860] bg-[#071038] p-4">
                 <div className="flex items-center justify-between gap-3">
                   <div>
-                    <div className="text-[9px] uppercase tracking-[0.14em] text-[#718f9b]">Field Mode</div>
-                    <div className={`mt-1 text-sm font-bold ${fieldMode ? 'text-[#72e0b5]' : 'text-white'}`}>
+                    <div className="text-[9px] uppercase tracking-[0.14em] text-[#80899f]">Field Mode</div>
+                    <div className={`mt-1 text-sm font-bold ${fieldMode ? 'text-[#a8d887]' : 'text-white'}`}>
                       {fieldMode ? 'GNSS OBSERVATION MODE ACTIVE' : 'READY TO START'}
                     </div>
-                    <div className="mt-1 text-[9px] font-mono text-[#688794]">GNSS · {geoState}</div>
+                    <div className="mt-1 text-[9px] font-mono text-[#788197]">GNSS · {geoState}</div>
                   </div>
                   <button
                     onClick={fieldMode ? stopFieldMode : startFieldMode}
                     className={`rounded-2xl px-4 py-3 text-[10px] font-bold transition active:scale-95 ${
                       fieldMode
-                        ? 'border border-[#8f4545] bg-[#431d1d] text-[#ffb3b3]'
-                        : 'border border-[#00d1ff]/40 bg-[#00d1ff] text-[#03131b] shadow-[0_0_25px_rgba(0,209,255,0.18)]'
+                        ? 'border border-[#8f444b] bg-[#431d20] text-[#ffb3b6]'
+                        : 'border border-[#83c3ff]/40 bg-[#83c3ff] text-[#050c30] shadow-[0_0_25px_rgba(131,195,255,0.18)]'
                     }`}
                   >
                     {fieldMode ? 'TURN FIELD MODE OFF' : 'TURN FIELD MODE ON'}
                   </button>
                 </div>
 
-                <div className="mt-4 rounded-2xl border border-[#142d3a] bg-[#041018] p-3 font-mono">
+                <div className="mt-4 rounded-2xl border border-[#162459] bg-[#04092d] p-3 font-mono">
                   {coords ? (
                     <>
-                      <div className="text-xs font-bold text-[#4de3ff]">
+                      <div className="text-xs font-bold text-[#a5d3fe]">
                         {coords.lat.toFixed(5)}°, {coords.lng.toFixed(5)}°
                       </div>
-                      <div className="mt-1 text-[9px] text-[#7595a1]">
+                      <div className="mt-1 text-[9px] text-[#868fa5]">
                         ACC ±{Math.round(coords.accuracy)} m · ALT {coords.altitude == null ? '—' : `${Math.round(coords.altitude)} m`}
                       </div>
-                      <div className="text-[9px] text-[#7595a1]">
+                      <div className="text-[9px] text-[#868fa5]">
                         HDG {coords.heading == null ? '—' : `${Math.round(coords.heading)}°`} · SPD {coords.speed == null ? '—' : `${coords.speed.toFixed(1)} m/s`}
                       </div>
                     </>
                   ) : (
-                    <div className="text-[10px] text-[#f0b35a]">
+                    <div className="text-[10px] text-[#e4b956]">
                       {geoError ?? (fieldMode ? 'Waiting for device GNSS…' : 'Field Mode is off.')}
                     </div>
                   )}
@@ -1099,22 +1099,22 @@ export default function MobileContribute() {
               <div
                 className={`rounded-3xl border p-4 ${
                   opportunity?.shouldCapture && !promptPaused && !promptDismissed
-                    ? 'border-[#315f4c] bg-[#0b251c]'
-                    : 'border-[#183140] bg-[#071722]'
+                    ? 'border-[#475c39] bg-[#0e1a48]'
+                    : 'border-[#192860] bg-[#071038]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-3">
-                  <div className="text-[9px] uppercase tracking-[0.14em] text-[#718f9b]">
+                  <div className="text-[9px] uppercase tracking-[0.14em] text-[#80899f]">
                     Optional observation opportunity
                   </div>
-                  <span className="rounded-full border border-[#5c4c28] bg-[#221a0b] px-2 py-0.5 text-[8px] font-bold text-[#f0b35a]">
+                  <span className="rounded-full border border-[#5c4c28] bg-[#0b1642] px-2 py-0.5 text-[8px] font-bold text-[#e4b956]">
                     NO OBLIGATION
                   </span>
                 </div>
 
                 <div className={`mt-1 text-sm font-bold ${
                   opportunity?.shouldCapture && !promptPaused && !promptDismissed
-                    ? 'text-[#72e0b5]'
+                    ? 'text-[#a8d887]'
                     : 'text-white'
                 }`}>
                   {promptPaused
@@ -1124,7 +1124,7 @@ export default function MobileContribute() {
                       : opportunity?.label || (fieldMode ? 'Evaluating route / context…' : 'Activate Field Mode')}
                 </div>
 
-                <div className="mt-2 text-[10px] leading-relaxed text-[#8faab5]">
+                <div className="mt-2 text-[10px] leading-relaxed text-[#9ba5bc]">
                   {promptPaused || promptDismissed
                     ? 'Continue normal voyage activity. OLEA will not treat a skipped prompt as missing work.'
                     : opportunity?.reason || 'Spatial, temporal and context gaps are evaluated locally on this phone.'}
@@ -1135,14 +1135,14 @@ export default function MobileContribute() {
                     <button
                       type="button"
                       onClick={snoozeOpportunity}
-                      className="rounded-xl border border-[#315747] bg-[#0a2119] px-3 py-2 text-[9px] font-bold text-[#72e0b5]"
+                      className="rounded-xl border border-[#435437] bg-[#0c1743] px-3 py-2 text-[9px] font-bold text-[#a8d887]"
                     >
                       SNOOZE 45 MIN
                     </button>
                     <button
                       type="button"
                       onClick={dismissOpportunity}
-                      className="rounded-xl border border-[#294552] bg-[#06131c] px-3 py-2 text-[9px] font-bold text-[#9db7c1]"
+                      className="rounded-xl border border-[#293c78] bg-[#050c32] px-3 py-2 text-[9px] font-bold text-[#acb2c1]"
                     >
                       NOT NOW
                     </button>
@@ -1150,16 +1150,16 @@ export default function MobileContribute() {
                 )}
 
                 <div className="mt-3 flex items-center justify-between gap-2">
-                  <span className="text-[9px] font-mono text-[#688794]">
+                  <span className="text-[9px] font-mono text-[#788197]">
                     LOCAL GOOD CAPTURES · {opportunity?.captureCount ?? 0}
                   </span>
-                  <span className="rounded-full border border-[#244e58] bg-[#071e28] px-2.5 py-1 text-[8px] font-bold text-[#4de3ff]">
+                  <span className="rounded-full border border-[#2f427f] bg-[#0b1641] px-2.5 py-1 text-[8px] font-bold text-[#a5d3fe]">
                     3–5 TOTAL VOYAGE GUIDANCE
                   </span>
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-[#26424d] bg-[#06131c] p-4 text-[10px] leading-relaxed text-[#89a4ae]">
+              <div className="rounded-3xl border border-[#263874] bg-[#050c32] p-4 text-[10px] leading-relaxed text-[#959fb5]">
                 <strong className="text-white">Low-burden pilot rule:</strong> about 3–5 well-documented observations
                 across the whole voyage are enough. There are no zone quotas, no background tracking and no need to
                 interrupt normal Peace Boat operations. Prompts can always be snoozed or skipped.
@@ -1167,13 +1167,13 @@ export default function MobileContribute() {
             </div>
           </section>
 
-          <section className="rounded-[28px] border border-[#183140] bg-[#041018] p-4 sm:p-5">
+          <section className="rounded-[28px] border border-[#192860] bg-[#04092d] p-4 sm:p-5">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
               <div>
-                <div className="text-[9px] uppercase tracking-[0.16em] text-[#648897]">Observation matrix</div>
+                <div className="text-[9px] uppercase tracking-[0.16em] text-[#6c859d]">Observation matrix</div>
                 <h2 className="mt-1 text-base font-bold text-white">Visual conditions & environmental context</h2>
               </div>
-              <div className="text-[9px] text-[#668693]">Observer-corrected values · uncertainty allowed</div>
+              <div className="text-[9px] text-[#778096]">Observer-corrected values · uncertainty allowed</div>
             </div>
 
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
@@ -1189,20 +1189,20 @@ export default function MobileContribute() {
           </section>
 
           <section className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-            <div className="xl:col-span-8 rounded-[28px] border border-[#183140] bg-[#041018] p-4 sm:p-5">
+            <div className="xl:col-span-8 rounded-[28px] border border-[#192860] bg-[#04092d] p-4 sm:p-5">
               <div className="mb-3">
-                <div className="text-[9px] uppercase tracking-[0.16em] text-[#648897]">Guided evidence</div>
+                <div className="text-[9px] uppercase tracking-[0.16em] text-[#6c859d]">Guided evidence</div>
                 <h2 className="mt-1 text-base font-bold text-white">Horizon · Sea Surface · Context</h2>
               </div>
               <PB124GuidedPhotos key={photoDraftKey} value={guidedPhotos} onChange={setGuidedPhotos} />
-              <div className={`mt-3 rounded-xl border px-3 py-2 text-[10px] font-bold ${guidedPhotoComplete ? 'border-[#315f4c] bg-[#0b251c] text-[#72e0b5]' : 'border-[#7a3131] bg-[#2f1515] text-[#ffaaaa]'}`}>
+              <div className={`mt-3 rounded-xl border px-3 py-2 text-[10px] font-bold ${guidedPhotoComplete ? 'border-[#475c39] bg-[#0e1a48] text-[#a8d887]' : 'border-[#7a3038] bg-[#171d2e] text-[#ffaaae]'}`}>
                 {guidedPhotoComplete ? 'EVIDENCE READY · 3/3' : `EVIDENCE REQUIRED · ${guidedPhotos.length}/3 · HORIZON + SEA SURFACE + CONTEXT`}
               </div>
             </div>
 
-            <div className="xl:col-span-4 rounded-[28px] border border-[#183140] bg-[#041018] p-4 sm:p-5 flex flex-col">
+            <div className="xl:col-span-4 rounded-[28px] border border-[#192860] bg-[#04092d] p-4 sm:p-5 flex flex-col">
               <div>
-                <div className="text-[9px] uppercase tracking-[0.16em] text-[#648897]">Field notes</div>
+                <div className="text-[9px] uppercase tracking-[0.16em] text-[#6c859d]">Field notes</div>
                 <h2 className="mt-1 text-base font-bold text-white">Short observer note</h2>
               </div>
               <textarea
@@ -1210,24 +1210,24 @@ export default function MobileContribute() {
                 onChange={(e) => setNotes(e.target.value)}
                 rows={8}
                 placeholder="Only add what is visually relevant or methodologically useful…"
-                className="mt-3 flex-1 rounded-2xl border border-[#1a3948] bg-[#06131c] px-3 py-3 text-xs text-white outline-none transition focus:border-[#00d1ff]"
+                className="mt-3 flex-1 rounded-2xl border border-[#1e2f6a] bg-[#050c32] px-3 py-3 text-xs text-white outline-none transition focus:border-[#83c3ff]"
               />
             </div>
           </section>
 
-          <section className="rounded-[28px] border border-[#1b4050] bg-gradient-to-r from-[#071722] to-[#06131c] p-4 sm:p-5">
+          <section className="rounded-[28px] border border-[#243671] bg-gradient-to-r from-[#071038] to-[#050c32] p-4 sm:p-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <div className="text-[9px] uppercase tracking-[0.16em] text-[#648897]">Offline-first save</div>
+                <div className="text-[9px] uppercase tracking-[0.16em] text-[#6c859d]">Offline-first save</div>
                 <div className="mt-1 text-sm font-bold text-white">Persist locally before any network sync</div>
-                <div className="mt-1 text-[10px] text-[#7f9aa5]">
+                <div className="mt-1 text-[10px] text-[#8c95ab]">
                   One observation UUID · IndexedDB first · original media preserved · SHA-256 lineage
                 </div>
               </div>
               <button
                 onClick={submit}
                 disabled={!fieldMode || !coords || submittingObservation || !guidedPhotoComplete || Boolean(submitted)}
-                className="rounded-2xl bg-[#00d1ff] px-6 py-3.5 text-[11px] font-black tracking-[0.08em] text-[#021018] shadow-[0_0_30px_rgba(0,209,255,0.2)] transition hover:bg-[#4de3ff] disabled:cursor-not-allowed disabled:opacity-35 active:scale-[0.98]"
+                className="rounded-2xl bg-[#83c3ff] px-6 py-3.5 text-[11px] font-black tracking-[0.08em] text-[#04092c] shadow-[0_0_30px_rgba(131,195,255,0.2)] transition hover:bg-[#a5d3fe] disabled:cursor-not-allowed disabled:opacity-35 active:scale-[0.98]"
               >
                 {submittingObservation
                   ? 'SAVING COMPLETE CAPTURE…'
@@ -1240,11 +1240,11 @@ export default function MobileContribute() {
             </div>
 
             <div className="mt-3 flex flex-wrap items-center gap-3 text-[9px] font-mono">
-              {syncing && <span className="text-[#4de3ff] animate-pulse">SYNCING PENDING RECORDS…</span>}
-              {lastSyncStatus && <span className="text-[#8faab5]">SYNC STATUS · {lastSyncStatus}</span>}
-              {submitted && <span className="text-[#72e0b5]">LOCAL UUID · {submitted}</span>}
-              {submitted && <button type="button" onClick={startNewObservation} className="rounded-lg border border-[#4de3ff] px-3 py-2 text-xs text-[#4de3ff]">START NEW OBSERVATION</button>}
-              {error && <span className="text-[#ef7777]">{error}</span>}
+              {syncing && <span className="text-[#a5d3fe] animate-pulse">SYNCING PENDING RECORDS…</span>}
+              {lastSyncStatus && <span className="text-[#9ba5bc]">SYNC STATUS · {lastSyncStatus}</span>}
+              {submitted && <span className="text-[#a8d887]">LOCAL UUID · {submitted}</span>}
+              {submitted && <button type="button" onClick={startNewObservation} className="rounded-lg border border-[#a5d3fe] px-3 py-2 text-xs text-[#a5d3fe]">START NEW OBSERVATION</button>}
+              {error && <span className="text-[#ee7681]">{error}</span>}
             </div>
           </section>
         </div>
@@ -1267,13 +1267,13 @@ export default function MobileContribute() {
       </div>
 
       {queueReadError && (
-        <div role="alert" className="rounded-xl border border-[#7f3232] bg-[#3a1717] p-3 text-xs text-[#ffb0b0]">
+        <div role="alert" className="rounded-xl border border-[#7f313a] bg-[#3a171a] p-3 text-xs text-[#ffb0b4]">
           Local queue read failed; {queueHasRead ? 'the displayed values are last-known counts' : 'no count has been read successfully'}, not a verified zero. {queueReadError}
         </div>
       )}
 
       {isPB124 && (
-        <div className="rounded-xl border p-3 text-xs" style={{ borderColor: '#245261', background: '#071b24' }}>
+        <div className="rounded-xl border p-3 text-xs" style={{ borderColor: '#324e68', background: '#09133d' }}>
           <strong>Method pilot:</strong> quality over quantity. Capture only when safe and convenient. Approximately 3–5 good observations are sufficient.
         </div>
       )}
@@ -1282,8 +1282,8 @@ export default function MobileContribute() {
         <div
           className="rounded-xl border p-3 text-xs"
           style={{
-            borderColor: opportunity.shouldCapture ? '#2f8065' : '#294754',
-            background: opportunity.shouldCapture ? '#0b2a20' : '#071b24',
+            borderColor: opportunity.shouldCapture ? '#5a7b43' : '#2b3d7a',
+            background: opportunity.shouldCapture ? '#111e4f' : '#09133d',
           }}
         >
           <div className="font-bold">{opportunity.label}</div>
@@ -1303,7 +1303,7 @@ export default function MobileContribute() {
         <button
           onClick={fieldMode ? stopFieldMode : startFieldMode}
           className="rounded-lg px-4 py-2 text-xs font-bold"
-          style={{ background: fieldMode ? '#7a3131' : 'var(--wod-action)', color: 'white' }}
+          style={{ background: fieldMode ? '#7a3038' : 'var(--wod-action)', color: 'white' }}
         >
           {fieldMode ? 'TURN OFF' : 'TURN ON'}
         </button>

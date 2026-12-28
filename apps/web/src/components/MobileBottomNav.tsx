@@ -25,7 +25,7 @@ export default function MobileBottomNav({
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 left-0 right-0 z-[450] h-16 bg-[#071622f6] border-t border-[#1b384c] backdrop-blur-xl flex items-center justify-around px-2 select-none"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-[450] h-16 bg-[#070f37f6] border-t border-[#1e2f6a] backdrop-blur-xl flex items-center justify-around px-2 select-none"
       style={{ fontFamily: "'DM Sans', sans-serif" }}
     >
       {items.map((item) => {
@@ -40,10 +40,10 @@ export default function MobileBottomNav({
               className="flex flex-col items-center justify-center -mt-5 group"
               aria-label="Registrar Nueva Observación"
             >
-              <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-[#35c3c8] to-[#72e0b5] text-[#06141c] flex items-center justify-center shadow-lg shadow-[#35c3c8]/30 group-hover:scale-105 active:scale-95 transition-all">
+              <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-[#6fb3f3] to-[#a8d887] text-[#050d33] flex items-center justify-center shadow-lg shadow-[#6fb3f3]/30 group-hover:scale-105 active:scale-95 transition-all">
                 <Icon className="w-6 h-6 stroke-[2.2]" />
               </div>
-              <span className="text-[10px] font-mono font-bold text-[#58d5e3] mt-1">
+              <span className="text-[10px] font-mono font-bold text-[#8cc7fe] mt-1">
                 {item.label}
               </span>
             </button>
@@ -56,8 +56,8 @@ export default function MobileBottomNav({
             onClick={() => onSelectTab(item.id)}
             className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all min-w-[64px] ${
               isActive
-                ? 'text-[#58d5e3]'
-                : 'text-[#8faab5] hover:text-white'
+                ? 'text-[#8cc7fe]'
+                : 'text-[#9ba5bc] hover:text-white'
             }`}
           >
             <Icon className="w-5 h-5 mb-0.5" />

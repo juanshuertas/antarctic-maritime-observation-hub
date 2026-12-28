@@ -158,23 +158,23 @@ const COLORS: Record<string,string> = {
 
 
 
-  fauna_krill: '#22c55e',
+  fauna_krill: '#71bd25',
 
 
 
-  penguin_colonies: '#c084fc',
+  penguin_colonies: '#f071bd',
 
 
 
-  whales: '#38bdf8',
+  whales: '#64b5ff',
 
 
 
-  antarctic_fauna: '#72e0b5',
+  antarctic_fauna: '#a8d887',
 
 
 
-  fisheries_effort: '#ff8a4c',
+  fisheries_effort: '#f7922d',
 
 
 
@@ -182,27 +182,27 @@ const COLORS: Record<string,string> = {
 
 
 
-  aspa: '#fb7185',
+  aspa: '#fc7180',
 
 
 
-  ccamlr_mpa: '#34d399',
+  ccamlr_mpa: '#8dca5e',
 
 
 
-  quantarctica_ice: '#caf9f7',
+  quantarctica_ice: '#e2f0fe',
 
 
 
-  seismic_events: '#ff827d',
+  seismic_events: '#fe818c',
 
 
 
-  maris_nuclear: '#ff5e8a',
+  maris_nuclear: '#fe6376',
 
 
 
-  polar_friction_sectors: '#f59e0b'
+  polar_friction_sectors: '#fe972f'
 
 
 
@@ -326,11 +326,11 @@ function renderIntersection(metric: MetricResult) {
 
 
 
-  if (!map.getLayer(fillId)) map.addLayer({ id:fillId, type:'fill', source:sourceId, paint:{ 'fill-color':'#f0abfc','fill-opacity':0.32 } }, firstSymbol);
+  if (!map.getLayer(fillId)) map.addLayer({ id:fillId, type:'fill', source:sourceId, paint:{ 'fill-color':'#feaad8','fill-opacity':0.32 } }, firstSymbol);
 
 
 
-  if (!map.getLayer(lineId)) map.addLayer({ id:lineId, type:'line', source:sourceId, paint:{ 'line-color':'#f5d0fe','line-width':2,'line-opacity':0.95 } }, firstSymbol);
+  if (!map.getLayer(lineId)) map.addLayer({ id:lineId, type:'line', source:sourceId, paint:{ 'line-color':'#fecfe8','line-width':2,'line-opacity':0.95 } }, firstSymbol);
 
 
 
@@ -614,7 +614,7 @@ export default function SpatialMetricPanel({ embedded = false }: { embedded?: bo
 
 
 
-    <button type="button" onClick={()=>setOpen(v=>!v)} className={embedded ? "hidden" : "fixed right-[170px] bottom-24 z-[289] px-4 py-2 rounded-full border border-[#e879f9]/50 bg-[#160b20]/95 text-[#f5d0fe] text-[11px] font-mono font-bold shadow-2xl backdrop-blur-xl hover:bg-[#24102f]"}>
+    <button type="button" onClick={()=>setOpen(v=>!v)} className={embedded ? "hidden" : "fixed right-[170px] bottom-24 z-[289] px-4 py-2 rounded-full border border-[#ff73c7]/50 bg-[#0a1020]/95 text-[#fecfe8] text-[11px] font-mono font-bold shadow-2xl backdrop-blur-xl hover:bg-[#2e0c21]"}>
 
 
 
@@ -634,23 +634,23 @@ export default function SpatialMetricPanel({ embedded = false }: { embedded?: bo
 
 
 
-        ? "relative w-full max-h-none overflow-visible rounded-xl border border-[#e879f9]/20 bg-[#090f19]/40 text-[#e6f7f6]"
+        ? "relative w-full max-h-none overflow-visible rounded-xl border border-[#ff73c7]/20 bg-[#040a2d]/40 text-[#eef3fd]"
 
 
 
-        : "fixed right-6 bottom-36 z-[296] w-[440px] max-h-[76vh] overflow-y-auto rounded-2xl border border-[#e879f9]/30 bg-[#090f19]/[0.98] shadow-2xl backdrop-blur-xl text-[#e6f7f6]"}>
+        : "fixed right-6 bottom-36 z-[296] w-[440px] max-h-[76vh] overflow-y-auto rounded-2xl border border-[#ff73c7]/30 bg-[#040a2d]/[0.98] shadow-2xl backdrop-blur-xl text-[#eef3fd]"}>
 
 
 
-      <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-3 border-b border-white/10 bg-[#090f19]/95">
+      <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-3 border-b border-white/10 bg-[#040a2d]/95">
 
 
 
-        <div><div className="text-[11px] font-mono font-bold text-[#f0abfc]">POLAR METRIC LAB</div><div className="text-[9px] font-mono text-[#a78bfa]">DuckDB Spatial · EPSG:3031 · dataset local completo</div></div>
+        <div><div className="text-[11px] font-mono font-bold text-[#feaad8]">POLAR METRIC LAB</div><div className="text-[9px] font-mono text-[#e574b6]">DuckDB Spatial · EPSG:3031 · dataset local completo</div></div>
 
 
 
-        <button onClick={()=>setOpen(false)} className={embedded ? "hidden" : "text-[10px] font-mono text-[#94a3b8]"}>CERRAR</button>
+        <button onClick={()=>setOpen(false)} className={embedded ? "hidden" : "text-[10px] font-mono text-[#98a1b8]"}>CERRAR</button>
 
 
 
@@ -670,7 +670,7 @@ export default function SpatialMetricPanel({ embedded = false }: { embedded?: bo
 
 
 
-          {PRESETS.map(([label,ids])=><button key={label} onClick={()=>preset(ids)} className="px-2 py-1 rounded-md border border-white/10 text-[9px] font-mono hover:border-[#e879f9]/50">{label}</button>)}
+          {PRESETS.map(([label,ids])=><button key={label} onClick={()=>preset(ids)} className="px-2 py-1 rounded-md border border-white/10 text-[9px] font-mono hover:border-[#ff73c7]/50">{label}</button>)}
 
 
 
@@ -694,15 +694,15 @@ export default function SpatialMetricPanel({ embedded = false }: { embedded?: bo
 
 
 
-            return <button key={item.id} onClick={()=>toggle(item.id)} className={`w-full flex items-center justify-between px-3 py-2 rounded-lg border ${active?'border-[#e879f9]/60 bg-[#701a75]/20':'border-white/10 bg-white/[0.02]'}`}>
+            return <button key={item.id} onClick={()=>toggle(item.id)} className={`w-full flex items-center justify-between px-3 py-2 rounded-lg border ${active?'border-[#ff73c7]/60 bg-[#7e0d5a]/20':'border-white/10 bg-white/[0.02]'}`}>
 
 
 
-              <span className="flex items-center gap-2 text-[10px] font-mono"><span className="w-2.5 h-2.5 rounded-full" style={{backgroundColor:COLORS[item.id] || '#94a3b8'}} />{item.label}</span>
+              <span className="flex items-center gap-2 text-[10px] font-mono"><span className="w-2.5 h-2.5 rounded-full" style={{backgroundColor:COLORS[item.id] || '#98a1b8'}} />{item.label}</span>
 
 
 
-              <span className="text-[8px] font-mono text-[#93c5fd]">LOCAL</span>
+              <span className="text-[8px] font-mono text-[#8ec6fc]">LOCAL</span>
 
 
 
@@ -726,11 +726,11 @@ export default function SpatialMetricPanel({ embedded = false }: { embedded?: bo
 
 
 
-          <div className="rounded-lg border border-white/10 p-2"><div className="text-[8px] text-[#64748b] font-mono">CAPAS</div><div className="text-[11px] font-mono">{selected.length}/4</div></div>
+          <div className="rounded-lg border border-white/10 p-2"><div className="text-[8px] text-[#6a7388] font-mono">CAPAS</div><div className="text-[11px] font-mono">{selected.length}/4</div></div>
 
 
 
-          <label className="rounded-lg border border-white/10 p-2"><div className="text-[8px] text-[#64748b] font-mono mb-1">BUFFER PUNTOS/LÍNEAS</div><select value={bufferKm} onChange={e=>setBufferKm(Number(e.target.value))} className="w-full bg-[#0b1620] text-[10px] font-mono"><option value={5}>5 km</option><option value={10}>10 km</option><option value={25}>25 km</option><option value={50}>50 km</option><option value={100}>100 km</option></select></label>
+          <label className="rounded-lg border border-white/10 p-2"><div className="text-[8px] text-[#6a7388] font-mono mb-1">BUFFER PUNTOS/LÍNEAS</div><select value={bufferKm} onChange={e=>setBufferKm(Number(e.target.value))} className="w-full bg-[#071037] text-[10px] font-mono"><option value={5}>5 km</option><option value={10}>10 km</option><option value={25}>25 km</option><option value={50}>50 km</option><option value={100}>100 km</option></select></label>
 
 
 
@@ -742,7 +742,7 @@ export default function SpatialMetricPanel({ embedded = false }: { embedded?: bo
 
 
 
-        <div className="flex gap-2"><button disabled={busy||selected.length<2} onClick={()=>void run()} className="flex-1 rounded-lg bg-[#e879f9] text-[#19051e] px-3 py-2 text-[10px] font-mono font-bold disabled:opacity-40">{busy?'CALCULANDO...':'EJECUTAR MÉTRICA'}</button><button onClick={clear} className="rounded-lg border border-white/10 px-3 py-2 text-[10px] font-mono text-[#fda4af]">LIMPIAR</button></div>
+        <div className="flex gap-2"><button disabled={busy||selected.length<2} onClick={()=>void run()} className="flex-1 rounded-lg bg-[#ff73c7] text-[#1f0314] px-3 py-2 text-[10px] font-mono font-bold disabled:opacity-40">{busy?'CALCULANDO...':'EJECUTAR MÉTRICA'}</button><button onClick={clear} className="rounded-lg border border-white/10 px-3 py-2 text-[10px] font-mono text-[#fea4a9]">LIMPIAR</button></div>
 
 
 
@@ -750,7 +750,7 @@ export default function SpatialMetricPanel({ embedded = false }: { embedded?: bo
 
 
 
-        {error && <div className="rounded-lg border border-[#fb7185]/30 bg-[#881337]/20 p-2 text-[9px] text-[#fecdd3]">{error}</div>}
+        {error && <div className="rounded-lg border border-[#fc7180]/30 bg-[#89132d]/20 p-2 text-[9px] text-[#ffcdcf]">{error}</div>}
 
 
 
@@ -790,7 +790,7 @@ export default function SpatialMetricPanel({ embedded = false }: { embedded?: bo
 
 
 
-          <div className="space-y-1">{result.datasets.map(d=><div key={d.id} title={d.path} className="text-[8px] font-mono text-[#94a3b8] truncate">{d.label}: {d.feature_count.toLocaleString()} entidades · {d.temporal?.status ?? 'UNKNOWN'} · {d.path}</div>)}</div>
+          <div className="space-y-1">{result.datasets.map(d=><div key={d.id} title={d.path} className="text-[8px] font-mono text-[#98a1b8] truncate">{d.label}: {d.feature_count.toLocaleString()} entidades · {d.temporal?.status ?? 'UNKNOWN'} · {d.path}</div>)}</div>
 
 
 
@@ -802,7 +802,7 @@ export default function SpatialMetricPanel({ embedded = false }: { embedded?: bo
 
 
 
-        <div className="text-[8px] leading-relaxed text-[#64748b] border-t border-white/10 pt-2">Las distancias, buffers y áreas se calculan en WGS 84 / Antarctic Polar Stereographic (EPSG:3031). El buffer solo expande puntos y líneas; los polígonos se preservan. El solape espacial es asociación exploratoria, no causalidad. Si AMOH no puede verificar una ventana temporal común, muestra UNVERIFIED.</div>
+        <div className="text-[8px] leading-relaxed text-[#6a7388] border-t border-white/10 pt-2">Las distancias, buffers y áreas se calculan en WGS 84 / Antarctic Polar Stereographic (EPSG:3031). El buffer solo expande puntos y líneas; los polígonos se preservan. El solape espacial es asociación exploratoria, no causalidad. Si AMOH no puede verificar una ventana temporal común, muestra UNVERIFIED.</div>
 
 
 
@@ -826,11 +826,11 @@ export default function SpatialMetricPanel({ embedded = false }: { embedded?: bo
 
 
 
-function Metric({label,value}:{label:string;value:string}) { return <div className="rounded-lg border border-white/10 bg-white/[0.025] p-2"><div className="text-[8px] font-mono text-[#64748b]">{label}</div><div className="text-[12px] font-mono font-bold text-[#f5d0fe] mt-0.5">{value}</div></div>; }
+function Metric({label,value}:{label:string;value:string}) { return <div className="rounded-lg border border-white/10 bg-white/[0.025] p-2"><div className="text-[8px] font-mono text-[#6a7388]">{label}</div><div className="text-[12px] font-mono font-bold text-[#fecfe8] mt-0.5">{value}</div></div>; }
 
 
 
-function Mini({label,value}:{label:string;value:string}) { return <div className="rounded bg-black/10 p-1.5"><div className="text-[7px] text-[#64748b]">{label}</div><div className="text-[9px] text-[#e2e8f0]">{value}</div></div>; }
+function Mini({label,value}:{label:string;value:string}) { return <div className="rounded bg-black/10 p-1.5"><div className="text-[7px] text-[#6a7388]">{label}</div><div className="text-[9px] text-[#e4e7f0]">{value}</div></div>; }
 
 
 

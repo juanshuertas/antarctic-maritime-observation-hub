@@ -119,13 +119,13 @@ export default function OleaVisor3D({ english = false, onClose }: Props) {
     host.appendChild(labels.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#030b12');
+    scene.background = new THREE.Color('#020525');
     const camera = new THREE.PerspectiveCamera(50, host.clientWidth / host.clientHeight, 0.001, 2000);
     camera.position.set(0, 70, 55);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.maxDistance = 400;
-    scene.add(new THREE.HemisphereLight('#dbe9f5', '#0b2233', 1.1));
+    scene.add(new THREE.HemisphereLight('#e0e7f6', '#0e1b49', 1.1));
     const sun = new THREE.DirectionalLight('#ffffff', 1.4);
     sun.position.set(40, 60, 20);
     scene.add(sun);
@@ -151,9 +151,9 @@ export default function OleaVisor3D({ english = false, onClose }: Props) {
     // Satélites con etiqueta, seguibles con clic
     const satellites = new Map<number, SatView>();
     const satGeometry = new THREE.OctahedronGeometry(0.45);
-    const satMaterial = new THREE.MeshBasicMaterial({ color: '#7ee6ff' });
-    const satFollowMaterial = new THREE.MeshBasicMaterial({ color: '#ffd166' });
-    const tetherMaterial = new THREE.LineBasicMaterial({ color: '#7ee6ff', transparent: true, opacity: 0.35 });
+    const satMaterial = new THREE.MeshBasicMaterial({ color: '#b2d9ff' });
+    const satFollowMaterial = new THREE.MeshBasicMaterial({ color: '#fed169' });
+    const tetherMaterial = new THREE.LineBasicMaterial({ color: '#b2d9ff', transparent: true, opacity: 0.35 });
     let followId: number | null = null;
     const lastFollowed = new THREE.Vector3();
 
@@ -172,7 +172,7 @@ export default function OleaVisor3D({ english = false, onClose }: Props) {
           marker.userData.norad = props.norad_id;
           const tether = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), tetherMaterial);
           const tag = document.createElement('div');
-          tag.className = 'rounded bg-[#030b12cc] px-1.5 py-0.5 font-mono text-[10px] text-[#bdefff] whitespace-nowrap';
+          tag.className = 'rounded bg-[#020525cc] px-1.5 py-0.5 font-mono text-[10px] text-[#d2e8fe] whitespace-nowrap';
           const label = new CSS2DObject(tag);
           label.position.set(0, 1.1, 0);
           marker.add(label);
@@ -249,7 +249,7 @@ export default function OleaVisor3D({ english = false, onClose }: Props) {
     // ROV: modelo (.glb/.gltf) o splat (.ply/.spz/.splat/.ksplat) desde un archivo local
     let spark: THREE.Object3D | null = null;
     let rovObject: THREE.Object3D | null = null;
-    const grid = new THREE.GridHelper(20, 20, '#2b6f80', '#12323d');
+    const grid = new THREE.GridHelper(20, 20, '#42698c', '#18285f');
     rov.add(grid);
 
     function fit(object: THREE.Object3D, box: THREE.Box3) {
@@ -386,9 +386,9 @@ export default function OleaVisor3D({ english = false, onClose }: Props) {
 
   const t = (es: string, en: string) => (english ? en : es);
   return (
-    <div role="dialog" aria-modal="true" aria-label={t('Visor 3D de OLEA', 'OLEA 3D viewer')} className="fixed inset-0 z-[400] flex flex-col bg-[#030b12] text-white">
+    <div role="dialog" aria-modal="true" aria-label={t('Visor 3D de OLEA', 'OLEA 3D viewer')} className="fixed inset-0 z-[400] flex flex-col bg-[#020525] text-white">
       <div className="flex flex-wrap items-center gap-2 border-b border-cyan-900 px-3 py-2 text-xs">
-        <strong className="mr-2 text-[#7ee6ff]">{t('Visor 3D de OLEA', 'OLEA 3D viewer')}</strong>
+        <strong className="mr-2 text-[#b2d9ff]">{t('Visor 3D de OLEA', 'OLEA 3D viewer')}</strong>
         <button type="button" className={`rounded-full border px-3 py-1 ${mode === 'antarctica' ? 'border-cyan-400' : 'border-cyan-900'}`} onClick={() => apiRef.current?.showAntarctica()}>
           {t('Antártida y satélites', 'Antarctica and satellites')}
         </button>
@@ -405,7 +405,7 @@ export default function OleaVisor3D({ english = false, onClose }: Props) {
         <button type="button" className="ml-auto rounded-full border border-cyan-900 px-3 py-1" onClick={onClose}>{t('Cerrar', 'Close')}</button>
       </div>
       <div ref={hostRef} className="relative min-h-0 flex-1" />
-      <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-cyan-900 px-3 py-1.5 font-mono text-[10px] text-[#9fc9d6]" role="status">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-cyan-900 px-3 py-1.5 font-mono text-[10px] text-[#a9c4df]" role="status">
         {mode === 'antarctica' ? <>
           <span>{status}</span>
           {satStatus && <span>{satStatus}</span>}
