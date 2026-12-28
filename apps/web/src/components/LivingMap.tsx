@@ -492,7 +492,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     const EDGE_WIND = toPolar(0, -60)[1], FADE = toPolar(0, -58)[1] - toPolar(0, -60)[1]; // solo el plano polar tiene borde circular
     // El fluido se redibuja en cada cuadro porque sigue al mapa; en equipos lentos baja de resolución, no de dato.
     const drawFluid = (ms: number) => {
-      const want = !!fluidView && shown('currents'); if (!want) { if (fluidOn) { fluidView!.hide(); fluidOn = false; } return; }
+      const want = !!fluidView && !fluidView.lost && shown('currents'); if (!want) { if (fluidOn) { if (!fluidView!.lost) fluidView!.hide(); fluidOn = false; } return; }
       fluidOn = true; fluidView!.draw(w, h, scale, cx, cy, ms, quality > .8 ? 1 : quality > .5 ? .7 : .5);
     };
     const drawFlow = (dt: number) => {
@@ -891,7 +891,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       }
       still.c.width = still.c.width; top.width = top.width; // eslint-disable-line no-self-assign
       paintStill(); paintUnder(); drawBase(); c.width = w * dpr; c.height = h * dpr;
-      g.drawImage(base, 0, 0); if (fluidView && shown('currents')) { fluidView.draw(w, h, scale, cx, cy, 0, 1); g.drawImage(fluidRef.current!, 0, 0, c.width, c.height); } if (whole) g.drawImage(water, 0, 0, c.width, c.height);
+      g.drawImage(base, 0, 0); if (fluidView && !fluidView.lost && shown('currents')) { fluidView.draw(w, h, scale, cx, cy, 0, 1); g.drawImage(fluidRef.current!, 0, 0, c.width, c.height); } if (whole) g.drawImage(water, 0, 0, c.width, c.height);
       tc.setTransform(dpr, 0, 0, dpr, 0, 0); tc.save(); placeFrozen(tc); tc.drawImage(still.c, 0, 0, w, h); tc.restore();
       heads = []; if (shown('migrations')) drawAnimals(); if (shown('satellites')) drawSatellites(); drawVessels(); g.drawImage(top, 0, 0);
       if (!whole) { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.beginPath(); zone.forEach(([x, y], i) => { if (i) g.lineTo(sx(x), sy(y)); else g.moveTo(sx(x), sy(y)); }); g.closePath(); g.lineWidth = 2; g.strokeStyle = '#fde047'; g.stroke(); }
