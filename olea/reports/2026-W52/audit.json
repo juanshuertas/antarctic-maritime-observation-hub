@@ -4,7 +4,7 @@
   "2026-12-21",
   "2026-12-27"
  ],
- "generated_utc": "2026-12-27T19:08:44Z",
+ "generated_utc": "2026-12-28T00:31:01Z",
  "institution": "Observatorio O.L.E.A.",
  "compared_with": null,
  "indicators": [
@@ -89,9 +89,9 @@
   {
    "id": "tracks_vessel",
    "name": "Barcos con posición AIS al sur de 50° S",
-   "value": 10,
+   "value": 9,
    "unit": "detecciones",
-   "time_utc": "2026-12-27T18:53:26Z",
+   "time_utc": "2026-12-28T00:29:51Z",
    "source": "scripts/collect_tracks.py",
    "kind": "observación",
    "resolution": "una corrida",
@@ -104,7 +104,7 @@
    "name": "Aviones con posición ADS-B al sur de 50° S",
    "value": 0,
    "unit": "detecciones",
-   "time_utc": "2026-12-27T18:53:26Z",
+   "time_utc": "2026-12-28T00:29:51Z",
    "source": "scripts/collect_tracks.py",
    "kind": "observación",
    "resolution": "una corrida",
@@ -127,9 +127,9 @@
   {
    "id": "wind_Rothera",
    "name": "Viento en Rothera",
-   "value": 3.1,
+   "value": 2.2,
    "unit": "nudos",
-   "time_utc": "2026-12-27T16:30:00Z",
+   "time_utc": "2026-12-27T21:00:00Z",
    "source": "Open-Meteo",
    "kind": "modelo",
    "resolution": "un punto, un instante",
@@ -139,9 +139,9 @@
   {
    "id": "temp_Rothera",
    "name": "Temperatura en Rothera",
-   "value": 0.5,
+   "value": 0.6,
    "unit": "°C",
-   "time_utc": "2026-12-27T16:30:00Z",
+   "time_utc": "2026-12-27T21:00:00Z",
    "source": "Open-Meteo",
    "kind": "modelo",
    "resolution": "un punto, un instante",
@@ -151,9 +151,9 @@
   {
    "id": "wind_McMurdo",
    "name": "Viento en McMurdo",
-   "value": 6.5,
+   "value": 10.2,
    "unit": "nudos",
-   "time_utc": "2026-12-27T16:30:00Z",
+   "time_utc": "2026-12-27T21:00:00Z",
    "source": "Open-Meteo",
    "kind": "modelo",
    "resolution": "un punto, un instante",
@@ -163,9 +163,9 @@
   {
    "id": "temp_McMurdo",
    "name": "Temperatura en McMurdo",
-   "value": -2.5,
+   "value": -0.9,
    "unit": "°C",
-   "time_utc": "2026-12-27T16:30:00Z",
+   "time_utc": "2026-12-27T21:00:00Z",
    "source": "Open-Meteo",
    "kind": "modelo",
    "resolution": "un punto, un instante",
@@ -175,9 +175,9 @@
   {
    "id": "wind_Carlini",
    "name": "Viento en Carlini",
-   "value": 17.4,
+   "value": 17.1,
    "unit": "nudos",
-   "time_utc": "2026-12-27T16:30:00Z",
+   "time_utc": "2026-12-27T21:00:00Z",
    "source": "Open-Meteo",
    "kind": "modelo",
    "resolution": "un punto, un instante",
@@ -187,9 +187,9 @@
   {
    "id": "temp_Carlini",
    "name": "Temperatura en Carlini",
-   "value": 0.3,
+   "value": -0.1,
    "unit": "°C",
-   "time_utc": "2026-12-27T16:30:00Z",
+   "time_utc": "2026-12-27T21:00:00Z",
    "source": "Open-Meteo",
    "kind": "modelo",
    "resolution": "un punto, un instante",
@@ -267,14 +267,14 @@
    "name": "Satélites",
    "kind": "cálculo",
    "freshness": "actualizado",
-   "time": "2026-12-27T16:38:40.790103Z",
+   "time": "2026-12-27T21:01:36.717452Z",
    "scale": "posiciones individuales",
    "feed": "en vivo",
    "source": "CelesTrak · SGP4",
    "resolution": "posiciones individuales",
    "domain": "al sur de 50° S",
    "vertical_exaggeration": "ninguna",
-   "sha256": "ca1680d49ebe9cec05cefe11dad6c26d5cdd00380d4b7ff034d1a420a5e94c5f",
+   "sha256": "43a9fa024e4cb620c72af2b4a33af09d8416078c69e608b96007653460be3d71",
    "file": "live/satellites_tle.json"
   },
   {
@@ -282,28 +282,28 @@
    "name": "Barcos (AIS, 24 h)",
    "kind": "observación",
    "freshness": "actualizado",
-   "time": "2026-12-27T18:53:26Z",
+   "time": "2026-12-28T00:29:51Z",
    "scale": "posiciones individuales",
    "feed": "en vivo",
    "source": "BarentsWatch · Kystverket (NLOD 2.0) y Open Waters (ODbL 1.0)",
    "resolution": "posiciones individuales",
    "domain": "al sur de 50° S",
    "vertical_exaggeration": "ninguna",
-   "sha256": "ef91d72d76a48fcb90d24e81b7567364f127aa6ee1d3cf8b72dcfe0f1e296950"
+   "sha256": "aa454b984f3b78b26613ed19bf342fd189463123985fc391d72071127744550e"
   },
   {
    "id": "aircraft",
    "name": "Aviones (ADS-B)",
    "kind": "observación",
    "freshness": "sin detecciones",
-   "time": "2026-12-27T18:53:26Z",
+   "time": "2026-12-28T00:29:51Z",
    "scale": "posiciones individuales",
    "feed": "en vivo",
    "source": "Colector OLEA (adsb.lol y otros)",
    "resolution": "posiciones individuales",
    "domain": "al sur de 50° S",
    "vertical_exaggeration": "ninguna",
-   "sha256": "ef91d72d76a48fcb90d24e81b7567364f127aa6ee1d3cf8b72dcfe0f1e296950"
+   "sha256": "aa454b984f3b78b26613ed19bf342fd189463123985fc391d72071127744550e"
   },
   {
    "id": "photos",
@@ -601,14 +601,14 @@
    "name": "Cámaras de bases",
    "kind": "observación",
    "freshness": "actualizado",
-   "time": "2026-12-27T13:40:11Z",
+   "time": "2026-12-27T19:53:36Z",
    "scale": "posiciones individuales",
    "feed": "en vivo",
    "source": "Operadores de cada base; métricas OLEA",
    "resolution": "posiciones individuales",
    "domain": "al sur de 50° S",
    "vertical_exaggeration": "ninguna",
-   "sha256": "e11f9e8ce4a543db7af4221189c6b3887d506b8b410f71df9c115e9e8ac7036a",
+   "sha256": "87e823a5109975f5d9968eb35148402225c5fa0344f94b1078911b19d887dea6",
    "file": "live/ocean/cameras.json"
   },
   {
@@ -616,14 +616,14 @@
    "name": "Fotos abiertas de los últimos días",
    "kind": "observación",
    "freshness": "actualizado",
-   "time": "2026-12-27T14:01:11Z",
+   "time": "2026-12-27T22:41:13Z",
    "scale": "posiciones individuales",
    "feed": "en vivo",
    "source": "iNaturalist y otras plataformas abiertas",
    "resolution": "posiciones individuales",
    "domain": "al sur de 50° S",
    "vertical_exaggeration": "ninguna",
-   "sha256": "87368646c281d344fc40f1f08ae0dec74762eda0b919161c63a7d26b02af9411",
+   "sha256": "10118ed8b45320ddbed7153c57b9bbd2cf52c0a631d9cbc6869a0a846b1adca0",
    "file": "live/ocean/open_media.json"
   },
   {
@@ -631,7 +631,7 @@
    "name": "Tiempo en bases, modelo",
    "kind": "modelo",
    "freshness": "actualizado",
-   "time": "2026-12-27T16:38:40.790103Z",
+   "time": "2026-12-27T21:01:36.717452Z",
    "scale": "posiciones individuales",
    "feed": "en vivo",
    "source": "Open-Meteo",
@@ -639,7 +639,7 @@
    "resolution": "posiciones individuales",
    "domain": "al sur de 50° S",
    "vertical_exaggeration": "ninguna",
-   "sha256": "fe37faae1263e80e884cf8e46b4275d58bf050d07b26268271f8023e460cc7b4",
+   "sha256": "4642cebaa8e17513d88458096841d13bcc5d817063f57baed7ee6217b6595fd7",
    "file": "live/weather.json"
   },
   {
@@ -1498,7 +1498,7 @@
    "max": 1021.0,
    "unit": "ppm",
    "vertical_exaggeration": "ninguna",
-   "sha256": "c218f9bbbc46d1a7c40b3694e12adb95ada79cc4338ba9c2e76c4eb6fd52ec56",
+   "sha256": "d0349e52de26245dcfaa50af32c15940488d2e978b920f9f8f2dc2c9832d30cc",
    "file": "verified_layers/rock_geochemistry_petrochron.geojson"
   },
   {
@@ -1821,12 +1821,12 @@
   {
    "name": "adsb.lol",
    "status": "conectado, sin detecciones",
-   "detail": "3 zonas respondieron"
+   "detail": "11 zonas respondieron"
   },
   {
    "name": "open-waters",
    "status": "conectado",
-   "detail": "8 de 8 teselas respondieron; 16 posiciones descartadas por imposibles"
+   "detail": "8 de 8 teselas respondieron; 14 posiciones descartadas por imposibles"
   },
   {
    "name": "global-fishing-watch",
@@ -1882,8 +1882,8 @@
  ],
  "not_drawn": 43,
  "files_sha256": {
-  "report.html": "bd1b7d63393eb69d4027a72a6b005b181d23f329f837a973e6b550419cde1fc1",
-  "data.geojson": "f4a3561ae4ebf4f2a1b15277d01a4eb905067afd688930f1dd6d08c9f4a1bfb8",
-  "summary.csv": "5ad5b7508dd15eff0e2b82cb308909c760dcedef18d143d1b18527303bbb53b3"
+  "report.html": "202315b5846085cc352082ee569f693bea0fc809bdefa32ff96c3d6f4eb15270",
+  "data.geojson": "d2df5f06ea83f16045108233de851d20c714c4d87118f64a2560f37060045bf5",
+  "summary.csv": "c5beef4aebf05fdfe9c0f29dd7afc99d2b110300474f53c7d688805e0111245e"
  }
 }

@@ -5,22 +5,22 @@ indicador,ice_Ross,Extensión de hielo marino · Mar de Ross,2.28,millones de km
 indicador,ice_Pacific,Extensión de hielo marino · Sector Pacífico Occidental,0.78,millones de km²,,,,,observación,,2026-12-26,"sector, media de 5 días",NSIDC Sea Ice Index G02135 v4 — regional daily extent (5-day trailing mean),
 indicador,ice_Indian,Extensión de hielo marino · Sector Índico,0.4,millones de km²,,,,,observación,,2026-12-26,"sector, media de 5 días",NSIDC Sea Ice Index G02135 v4 — regional daily extent (5-day trailing mean),
 indicador,ice_Total,Extensión de hielo marino · Océano Austral (suma de los 5 sectores),6.76,millones de km²,,,,,observación,,2026-12-26,"sector, media de 5 días",NSIDC Sea Ice Index G02135 v4 — regional daily extent (5-day trailing mean),
-indicador,tracks_vessel,Barcos con posición AIS al sur de 50° S,10,detecciones,,,,,observación,,2026-12-27T18:53:26Z,una corrida,scripts/collect_tracks.py,
-indicador,tracks_aircraft,Aviones con posición ADS-B al sur de 50° S,0,detecciones,,,,,observación,,2026-12-27T18:53:26Z,una corrida,scripts/collect_tracks.py,
+indicador,tracks_vessel,Barcos con posición AIS al sur de 50° S,9,detecciones,,,,,observación,,2026-12-28T00:29:51Z,una corrida,scripts/collect_tracks.py,
+indicador,tracks_aircraft,Aviones con posición ADS-B al sur de 50° S,0,detecciones,,,,,observación,,2026-12-28T00:29:51Z,una corrida,scripts/collect_tracks.py,
 indicador,current_mean,Corriente superficial media al sur de 50° S,0.23,m/s,,,,,modelo,,2026-12-27T16:00Z,"muestras cada 2,5°, una sola hora",MeteoFrance SMOC 0.08 deg via Open-Meteo Marine API,
-indicador,wind_Rothera,Viento en Rothera,3.1,nudos,,,,,modelo,,2026-12-27T16:30:00Z,"un punto, un instante",Open-Meteo,
-indicador,temp_Rothera,Temperatura en Rothera,0.5,°C,,,,,modelo,,2026-12-27T16:30:00Z,"un punto, un instante",Open-Meteo,
-indicador,wind_McMurdo,Viento en McMurdo,6.5,nudos,,,,,modelo,,2026-12-27T16:30:00Z,"un punto, un instante",Open-Meteo,
-indicador,temp_McMurdo,Temperatura en McMurdo,-2.5,°C,,,,,modelo,,2026-12-27T16:30:00Z,"un punto, un instante",Open-Meteo,
-indicador,wind_Carlini,Viento en Carlini,17.4,nudos,,,,,modelo,,2026-12-27T16:30:00Z,"un punto, un instante",Open-Meteo,
-indicador,temp_Carlini,Temperatura en Carlini,0.3,°C,,,,,modelo,,2026-12-27T16:30:00Z,"un punto, un instante",Open-Meteo,
+indicador,wind_Rothera,Viento en Rothera,2.2,nudos,,,,,modelo,,2026-12-27T21:00:00Z,"un punto, un instante",Open-Meteo,
+indicador,temp_Rothera,Temperatura en Rothera,0.6,°C,,,,,modelo,,2026-12-27T21:00:00Z,"un punto, un instante",Open-Meteo,
+indicador,wind_McMurdo,Viento en McMurdo,10.2,nudos,,,,,modelo,,2026-12-27T21:00:00Z,"un punto, un instante",Open-Meteo,
+indicador,temp_McMurdo,Temperatura en McMurdo,-0.9,°C,,,,,modelo,,2026-12-27T21:00:00Z,"un punto, un instante",Open-Meteo,
+indicador,wind_Carlini,Viento en Carlini,17.1,nudos,,,,,modelo,,2026-12-27T21:00:00Z,"un punto, un instante",Open-Meteo,
+indicador,temp_Carlini,Temperatura en Carlini,-0.1,°C,,,,,modelo,,2026-12-27T21:00:00Z,"un punto, un instante",Open-Meteo,
 capa,currents,Corrientes,,m/s,,,,,trazador modelado,actualizado,2026-12-27T16:00Z,global · celda de 278 km,"MeteoFrance SMOC, vía Open-Meteo",d4b90f08601efd9f99ae1b393774d98e4e34bc5ecc461c3148593e4d524d2519
 capa,wind,"Viento, trazadores",,m/s,,,,,trazador modelado,snapshot congelado,2026-12-18T12:00:00Z,global · celda de 111 km,"NOAA GFS 1°, archivado",cb6b4c5db7be84e7611e6d0338aa3d79df6ef6d9df1ea9bf0864151ccd454b41
 capa,wind_arrows,"Viento, flechas",,m/s,,,,,análisis fijo,snapshot congelado,2026-12-18T12:00:00Z,global · celda de 111 km,"NOAA GFS 1°, archivado",cb6b4c5db7be84e7611e6d0338aa3d79df6ef6d9df1ea9bf0864151ccd454b41
 capa,migrations,"Migraciones, 17 especies",,,,,,2299,observación,snapshot congelado,,posiciones individuales,RAATD (Ropert-Coudert et al. 2020),64126a3d7cdfe2320f2edfbf791e7ecf94ac51b3614141b56692a5317deb811d
-capa,satellites,Satélites,,,,,,,cálculo,actualizado,2026-12-27T16:38:40.790103Z,posiciones individuales,CelesTrak · SGP4,ca1680d49ebe9cec05cefe11dad6c26d5cdd00380d4b7ff034d1a420a5e94c5f
-capa,vessels,"Barcos (AIS, 24 h)",,,,,,,observación,actualizado,2026-12-27T18:53:26Z,posiciones individuales,BarentsWatch · Kystverket (NLOD 2.0) y Open Waters (ODbL 1.0),ef91d72d76a48fcb90d24e81b7567364f127aa6ee1d3cf8b72dcfe0f1e296950
-capa,aircraft,Aviones (ADS-B),,,,,,,observación,sin detecciones,2026-12-27T18:53:26Z,posiciones individuales,Colector OLEA (adsb.lol y otros),ef91d72d76a48fcb90d24e81b7567364f127aa6ee1d3cf8b72dcfe0f1e296950
+capa,satellites,Satélites,,,,,,,cálculo,actualizado,2026-12-27T21:01:36.717452Z,posiciones individuales,CelesTrak · SGP4,43a9fa024e4cb620c72af2b4a33af09d8416078c69e608b96007653460be3d71
+capa,vessels,"Barcos (AIS, 24 h)",,,,,,,observación,actualizado,2026-12-28T00:29:51Z,posiciones individuales,BarentsWatch · Kystverket (NLOD 2.0) y Open Waters (ODbL 1.0),aa454b984f3b78b26613ed19bf342fd189463123985fc391d72071127744550e
+capa,aircraft,Aviones (ADS-B),,,,,,,observación,sin detecciones,2026-12-28T00:29:51Z,posiciones individuales,Colector OLEA (adsb.lol y otros),aa454b984f3b78b26613ed19bf342fd189463123985fc391d72071127744550e
 capa,photos,Fotos de personas,,,,,,4604,observación,snapshot congelado,,posiciones individuales,iNaturalist/GBIF y Wikimedia Commons,ddae43944c5db67f1a76f771d5ae6d815c4225e7dc2255f7b8182a60a19264b0
 capa,radar,"Sin paso de radar, verano 2023–24",,,,,,143,cálculo,snapshot congelado,verano 2023-24,regional · cartografía de referencia,"Sentinel-1, vía Google Earth Engine",298c189d06e44a523197d1b807d1324ee614709fccf6dec2419a779390960d77
 capa,osi438_20250801,Hielo marino OSI-438 · 1 ago 2025,,%,,0.0,100.0,2642,análisis fijo,snapshot congelado,2025-08-01T12:00Z,regional · celda de 26 km,EUMETSAT OSI SAF OSI-438,2dd5146e5d64658a50b93e2f3bb87ed1005cff00fa1dc1f087e5a1a7becafffb
@@ -38,9 +38,9 @@ capa,fronts,Frentes oceánicos,,,,,,15,referencia,snapshot congelado,,regional �
 capa,natgeo,Corrientes con nombre,,,,,,10,referencia,snapshot congelado,,regional · cartografía de referencia,National Geographic MapMaker,deda9967a3a996fd3ff88c38e1755777409ea605dddb591870581374ea550141
 capa,argo,Perfiles Argo 2002–2007,,,,,,120,observación,snapshot congelado,,posiciones individuales,Argo GDAC,7de38646462dbc1da61f21b2d5856602eb6f35a74d2578b924a975d5d48220f4
 capa,sealevel,Mareógrafos: anomalía del nivel del mar,,,,,,,observación,sin cambios desde 2026-10-31T23:00:00Z,2026-10-31T23:00:00Z,posiciones individuales,"UHSLC, actualizado por el repositorio",66d8dee42e362adc576edce46a6aee8cabdef56d7cc56d14aefcb1ed98d620a5
-capa,cameras,Cámaras de bases,,,,,,,observación,actualizado,2026-12-27T13:40:11Z,posiciones individuales,Operadores de cada base; métricas OLEA,e11f9e8ce4a543db7af4221189c6b3887d506b8b410f71df9c115e9e8ac7036a
-capa,recent_media,Fotos abiertas de los últimos días,,,,,,,observación,actualizado,2026-12-27T14:01:11Z,posiciones individuales,iNaturalist y otras plataformas abiertas,87368646c281d344fc40f1f08ae0dec74762eda0b919161c63a7d26b02af9411
-capa,weather,"Tiempo en bases, modelo",,,,,,,modelo,actualizado,2026-12-27T16:38:40.790103Z,posiciones individuales,Open-Meteo,fe37faae1263e80e884cf8e46b4275d58bf050d07b26268271f8023e460cc7b4
+capa,cameras,Cámaras de bases,,,,,,,observación,actualizado,2026-12-27T19:53:36Z,posiciones individuales,Operadores de cada base; métricas OLEA,87e823a5109975f5d9968eb35148402225c5fa0344f94b1078911b19d887dea6
+capa,recent_media,Fotos abiertas de los últimos días,,,,,,,observación,actualizado,2026-12-27T22:41:13Z,posiciones individuales,iNaturalist y otras plataformas abiertas,10118ed8b45320ddbed7153c57b9bbd2cf52c0a631d9cbc6869a0a846b1adca0
+capa,weather,"Tiempo en bases, modelo",,,,,,,modelo,actualizado,2026-12-27T21:01:36.717452Z,posiciones individuales,Open-Meteo,4642cebaa8e17513d88458096841d13bcc5d817063f57baed7ee6217b6595fd7
 capa,wap,Estaciones de fitoplancton 2023–24,,,,,,24,observación,snapshot congelado,2023-12 / 2024,posiciones individuales,doi 10.25268/bimc.invemar.2026.55.2.1419,3f490e68973c18168f1b98cf9b62d6a35be9e15ef1ed0830f0c7dea0e3b4a345
 capa,chla,"Clorofila-a, octubre 2026",,mg/m³,,0.037,7.294,4840,observación,snapshot congelado,2026-10,global · celda de 100 km,"NOAA CoastWatch ERDDAP · noaacwNPPVIIRSSQchlaMonthly (NOAA S-NPP VIIRS, Science Quality)",c46488c8cd0e3902783bcc4cc672bf8fed726b43b3607aae4c736d2110594912
 capa,era5_t2m,"Temperatura del aire · ERA5, 21 jun 2026",,°C,,-68.31,9.5,4200,análisis fijo,snapshot congelado,2026-06-21T12:00:00Z,global · celda de 333 km,"ERA5 (Copernicus C3S), vía ARCO-ERA5",010de833a15d8def477bddefc145e2c0f58b9aafff40e374fcb8026c63e6aa25
@@ -91,7 +91,7 @@ capa,name_lines,Contornos de rasgos submarinos,,,,,,237,referencia,snapshot cong
 capa,coast,Línea de costa,,,,,,592,referencia,snapshot congelado,,regional · cartografía de referencia,"SCAR ADD, vía Quantarctica 4 (NPI/SCAR)",6994dcfde6a336e586f54a7cfd5f74ef1cda0f65bffbb2552aa06e48751912b5
 capa,rock,Afloramientos de roca,,,,,,3866,referencia,snapshot congelado,,regional · cartografía de referencia,"SCAR ADD, vía Quantarctica 4 (NPI/SCAR)",c777ac6ea801d8c56ebe7ff64d2bd473cbefdd361ed0448a1140a420477a0a5c
 capa,minerals,"Minerales, nódulos y carbón (muestras)",,,,,,1465,observación,snapshot congelado,2025-03-31,posiciones individuales,"Polar Rock Repository, Byrd Polar and Climate Research Center, vía Quantarctica 4",207d3fb2c1cda111ac6c599cc96da1760e5dec8621bf6082a02c68967c425393
-capa,geochem,Cobre en roca total,,ppm,,-5.0,1021.0,3585,observación,snapshot congelado,2021,posiciones individuales,"PetroChron Antarctica (Sanchez et al., 2021), vía Quantarctica 4",c218f9bbbc46d1a7c40b3694e12adb95ada79cc4338ba9c2e76c4eb6fd52ec56
+capa,geochem,Cobre en roca total,,ppm,,-5.0,1021.0,3585,observación,snapshot congelado,2021,posiciones individuales,"PetroChron Antarctica (Sanchez et al., 2021), vía Quantarctica 4",d0349e52de26245dcfaa50af32c15940488d2e978b920f9f8f2dc2c9832d30cc
 capa,vents,Fuentes hidrotermales,,,,,,31,observación,snapshot congelado,2020-03-25,posiciones individuales,"InterRidge Vents Database v3.4 (Beaulieu y Szafrański, 2020)",ca0df09efff2ad5e0e3ba8e462c976f374bd4ac13a773c57b65bd2808b222c33
 capa,drilling,Perforación científica,,,,,,216,observación,snapshot congelado,2024-03-14,posiciones individuales,"IODP, vía Quantarctica 4",0df90e0112fbbe586597537c28d741dc275b33dcc33c46472e7134540c4b204c
 capa,faults,Fallas geológicas,,,,,,1784,referencia,snapshot congelado,2022-08,regional · cartografía de referencia,"SCAR GeoMAP v202208 (Cox et al., 2023), vía Quantarctica 4",34c718e40e140d0b349dbeb26bdc19c8092d40756713bdc636b321be8b154483
