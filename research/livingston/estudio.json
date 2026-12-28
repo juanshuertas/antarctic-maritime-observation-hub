@@ -1,0 +1,15 @@
+{
+  "area": {
+    "type": "Polygon",
+    "coordinates": [[[-61.5, -63.0], [-59.5, -63.0], [-59.5, -62.2], [-61.5, -62.2], [-61.5, -63.0]]]
+  },
+  "referencia": "https://data.aad.gov.au/aadc/gaz/display_name.cfm?gaz_id=109867",
+  "veranos_utc": {
+    "desarrollo": ["2023-11-01", "2024-04-01"],
+    "reserva": ["2024-11-01", "2025-04-01"]
+  },
+  "celda_grados": 0.1,
+  "dias_por_bloque": 7,
+  "semilla_revision": 1820,
+  "tamano_muestra": 30
+}

@@ -1,21 +1,33 @@
-MIT License
-
+O.L.E.A. · Licencias / Licenses
 Copyright (c) 2026 Juan Sebastian Huertas Olea
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Código / Code
+  SPDX-License-Identifier: MIT OR Apache-2.0
+  El código fuente de este repositorio se distribuye bajo la licencia MIT o la
+  licencia Apache 2.0, a elección de quien lo use.
+  The source code in this repository is licensed under either the MIT License
+  or the Apache License 2.0, at your option.
+    - LICENSE-MIT
+    - LICENSE-APACHE
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Datos e informes propios / Original data and reports
+  SPDX-License-Identifier: CC-BY-4.0
+  Los datos, figuras e informes producidos por O.L.E.A. se publican bajo
+  Creative Commons Atribución 4.0 Internacional.
+  Data, figures and reports produced by O.L.E.A. are licensed under the
+  Creative Commons Attribution 4.0 International license.
+    - LICENSE-DATA.md
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Datos de terceros / Third-party data
+  Los datos de terceros (por ejemplo Global Fishing Watch, Copernicus Sentinel,
+  IBCSO, AISStream, OBIS) conservan sus propias licencias y condiciones de
+  atribución. Estas licencias no conceden derechos sobre ellos.
+  Third-party data (for example Global Fishing Watch, Copernicus Sentinel,
+  IBCSO, AISStream, OBIS) keep their own licenses and attribution terms.
+  These licenses grant no rights over them.
+
+Contribuciones / Contributions
+  Salvo que se indique lo contrario, toda contribución enviada para su
+  inclusión se ofrece bajo las mismas licencias, sin condiciones adicionales.
+  Unless you state otherwise, any contribution submitted for inclusion is
+  offered under the same licenses, without additional terms.

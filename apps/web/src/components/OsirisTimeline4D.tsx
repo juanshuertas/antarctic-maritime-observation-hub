@@ -1,10 +1,28 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useSyncExternalStore } from 'react';
 import { Play, Pause, RotateCcw, RotateCw, Radio, ChevronDown, ChevronUp, Clock } from 'lucide-react';
 import { SpatialCameraStore, type SpatialCameraState } from '../lib/spatial-camera-store';
+
+import { getTrafficSnapshot, subscribeTraffic } from '../lib/observatory-traffic';
+import { describeAis, describeOrbits } from '../lib/pythia-analyst';
 
 export default function OsirisTimeline4D() {
   const [cameraState, setCameraState] = useState<SpatialCameraState>(() => SpatialCameraStore.getState());
   const [isCollapsed, setIsCollapsed] = useState(true);
+
+  const traffic = useSyncExternalStore(subscribeTraffic, getTrafficSnapshot);
+  const [feedClock, setFeedClock] = useState(Date.now);
+  const ais = describeAis(traffic.vessels, feedClock);
+  const orbitDetail = (traffic.satellites.count ?? 0) > 0 ? traffic.satellites.detail : undefined;
+
+  useEffect(() => {
+    if (isCollapsed) return;
+    const now = Date.now();
+    setFeedClock(now);
+    const { expiresAt } = describeAis(traffic.vessels, now);
+    if (expiresAt === undefined) return;
+    const timer = window.setTimeout(() => setFeedClock(Date.now()), Math.max(0, expiresAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [isCollapsed, traffic.vessels]);
 
   useEffect(() => {
     return SpatialCameraStore.subscribe((state) => {
@@ -74,29 +92,33 @@ export default function OsirisTimeline4D() {
     >
       {isCollapsed ? (
         // Collapsed Floating Pill
-        <div
+        <button
+          type="button"
+          aria-expanded={false}
+          aria-label="Abrir controles de tiempo del mapa"
+          title="Hora del mapa. Cada capa tiene su propia fecha de datos."
           onClick={() => setIsCollapsed(false)}
           className="flex items-center gap-2.5 px-3.5 py-1.5 rounded-full cursor-pointer border shadow-xl backdrop-blur-md hover:scale-105 transition-all bg-[#050e18ee] border-cyan-500/30 hover:border-cyan-400/60"
         >
           <div className="flex items-center gap-1.5">
             <Radio className={`w-3.5 h-3.5 ${isLive ? 'text-emerald-400 animate-pulse' : 'text-amber-400'}`} />
-            <span className="text-[10px] font-mono font-bold text-white tracking-wider">
-              {isLive ? '4D EN VIVO' : '4D REPLAY'}
+            <span className="text-[10px] font-mono font-bold text-white tracking-wider whitespace-nowrap">
+              {isLive ? 'AHORA' : 'HISTORIAL'}
             </span>
           </div>
           <div className="h-3 w-px bg-white/20" />
-          <span className="text-[11px] font-mono text-cyan-300 font-bold">
+          <span className="text-[11px] font-mono text-cyan-300 font-bold whitespace-nowrap">
             {timeStr} UTC
           </span>
-          <ChevronUp className="w-3.5 h-3.5 text-cyan-400/80 ml-0.5" />
-        </div>
+          <ChevronUp aria-hidden="true" className="w-3.5 h-3.5 text-cyan-400/80 ml-0.5" />
+        </button>
       ) : (
         // Expanded Full Aerospace 4D Timeline
         <div
           className="rounded-2xl border px-4 py-3 flex flex-col gap-2.5 backdrop-blur-xl shadow-2xl text-white transition-all bg-[#040c16f2] border-cyan-500/40 shadow-[0_16px_48px_rgba(0,0,0,0.8),0_0_24px_rgba(6,182,212,0.15)]"
         >
-          {/* Header Row: LIVE Status, UTC Readout, Window Ranges, Collapse */}
-          <div className="flex items-center justify-between text-xs border-b border-white/10 pb-2">
+          <p className="text-[11px] text-slate-300">Hora del mapa. Cada capa tiene su propia fecha de datos.</p>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs border-b border-white/10 pb-2">
             <div className="flex items-center gap-3">
               {/* LIVE Badge Button */}
               <button
@@ -108,7 +130,7 @@ export default function OsirisTimeline4D() {
                 }`}
               >
                 <Radio className={`w-3 h-3 ${isLive ? 'animate-pulse text-emerald-400' : ''}`} />
-                <span>{isLive ? 'EN VIVO' : 'SALTAR A VIVO'}</span>
+                <span>{isLive ? 'AHORA' : 'IR A AHORA'}</span>
               </button>
 
               {/* Exact UTC Monospace Clock */}
@@ -121,7 +143,7 @@ export default function OsirisTimeline4D() {
             </div>
 
             {/* Range Presets: 24H, 7D, TEMPORADA */}
-            <div className="flex items-center gap-1.5 bg-black/50 p-0.5 rounded-lg border border-white/10">
+            <div className="order-3 flex w-full items-center gap-1.5 bg-black/50 p-0.5 rounded-lg border border-white/10 md:order-none md:w-auto">
               {[
                 { label: '24H', hours: 24 },
                 { label: '7D', hours: 168 },
@@ -151,12 +173,38 @@ export default function OsirisTimeline4D() {
             </button>
           </div>
 
+          {/* Separate source time from the playback clock. */}
+          <details className="rounded-md border border-white/10 bg-black/25 px-2.5 py-1.5 text-[11px] text-slate-200">
+            <summary className="cursor-pointer font-semibold text-cyan-200">Fuente y fecha de los datos</summary>
+            <dl className="mt-2 grid max-h-[26vh] gap-2 overflow-y-auto pr-2 md:grid-cols-3">
+              <div>
+                <dt className="font-semibold text-white">Buques · observación AIS</dt>
+                <dd className="mt-0.5">Open Waters AIS · {ais.message}.</dd>
+                {ais.observedAt && (
+                  <dd>Último informe: <time dateTime={ais.observedAt}>{ais.observedAt.slice(0, 10)} {ais.observedAt.slice(11, 19)} UTC</time></dd>
+                )}
+                <dd>Sin señal no significa sin tráfico. Cobertura conjunta AIS–radar aún sin verificar.</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-white">Satélites · posición calculada</dt>
+                <dd className="mt-0.5">{orbitDetail ?? describeOrbits(traffic.satellites)}.</dd>
+                <dd>Una órbita calculada no confirma una captura de radar ni su cobertura.</dd>
+              </div>
+              <div>
+                <dt className="font-semibold text-white">Corrientes · media anual</dt>
+                <dd className="mt-0.5">La capa de partículas usa la climatología de derivadores NOAA GDP vía NatGeo MapMaker, con una aproximación ilustrativa donde faltan datos. No corresponde a la hora del mapa.</dd>
+                <dd>En One Ocean, la leyenda indica la fuente y la hora de validez del modelo que se está mostrando.</dd>
+              </div>
+            </dl>
+          </details>
+
           {/* Scrubber Slider Row */}
           <div className="flex flex-col gap-1 px-1">
             <div className="relative flex items-center group">
               {/* Range Input Slider */}
               <input
                 type="range"
+                aria-label="Hora seleccionada del mapa"
                 min="0"
                 max="100"
                 step="0.05"
@@ -170,7 +218,7 @@ export default function OsirisTimeline4D() {
             </div>
 
             {/* Time Ticks */}
-            <div className="flex justify-between text-[10px] font-mono text-white/40 px-0.5">
+            <div className="flex flex-wrap justify-between gap-x-2 text-[10px] font-mono text-white/60 px-0.5">
               <span>-{timeRangeHours}h ({new Date(windowStartMs).toISOString().slice(5, 16)} UTC)</span>
               <span className="text-cyan-400 font-bold">{dateStr} {timeStr}</span>
               <span>AHORA ({new Date(windowEndMs).toISOString().slice(5, 16)} UTC)</span>
@@ -178,7 +226,7 @@ export default function OsirisTimeline4D() {
           </div>
 
           {/* Bottom Controls Row: Play/Pause, Step, Speed */}
-          <div className="flex items-center justify-between pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
             <div className="flex items-center gap-2">
               {/* Step Back -1h */}
               <button
@@ -213,7 +261,7 @@ export default function OsirisTimeline4D() {
             </div>
 
             {/* Playback Speeds */}
-            <div className="flex items-center gap-1 bg-black/40 p-0.5 rounded-lg border border-white/10">
+            <div className="flex flex-wrap items-center gap-1 bg-black/40 p-0.5 rounded-lg border border-white/10">
               <span className="text-[10px] font-mono text-white/40 px-1.5">VELOCIDAD:</span>
               {[
                 { label: '1x', val: 1 },

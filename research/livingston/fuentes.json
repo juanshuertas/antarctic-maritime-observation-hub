@@ -1,0 +1,30 @@
+{
+  "ejecucion_utc": "20261217T213008063802Z",
+  "config_sha256": "65a71f14a347b3ae2d93bcebd410d0ebc664049be0e4397a63dff0f8dd226937",
+  "fuentes": {
+    "desarrollo-ASF.json": {
+      "descarga_utc": "20261217T213009550427Z",
+      "api": "SearchAPI /param (sin versión en la ruta)",
+      "url": "https://api.daac.asf.alaska.edu/services/search/param?dataset=SENTINEL-1&processingLevel=GRD_HD%2CGRD_HS%2CGRD_MD%2CGRD_MS%2CGRD_FD&intersectsWith=POLYGON%28%28-61.5+-63.0%2C-59.5+-63.0%2C-59.5+-62.2%2C-61.5+-62.2%2C-61.5+-63.0%29%29&start=2023-11-01T00%3A00%3A00Z&end=2024-04-01T00%3A00%3A00Z&output=geojson&maxResults=5000",
+      "sha256": "4fb72dac20fe3f9072d42deea17ae93d053c325bda92b189b13d6ee99b283e2f"
+    },
+    "desarrollo-CDSE.json": {
+      "descarga_utc": "20261217T213013123998Z",
+      "api": "OData v1",
+      "url": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products?%24filter=Collection%2FName%20eq%20%27SENTINEL-1%27%20and%20ContentDate%2FStart%20ge%202023-11-01T00%3A00%3A00.000Z%20and%20ContentDate%2FStart%20lt%202024-04-01T00%3A00%3A00.000Z%20and%20OData.CSC.Intersects%28area%3Dgeography%27SRID%3D4326%3BPOLYGON%28%28-61.5%20-63.0%2C-59.5%20-63.0%2C-59.5%20-62.2%2C-61.5%20-62.2%2C-61.5%20-63.0%29%29%27%29%20and%20contains%28Name%2C%27_GRD%27%29%20and%20endswith%28Name%2C%27.SAFE%27%29&%24select=Name&%24top=1000",
+      "sha256": "4cae6f383005a55ae0fb93143aefed0d05b8f7824f9857ed5f36fc35fc154c31"
+    },
+    "reserva-ASF.json": {
+      "descarga_utc": "20261217T213014246460Z",
+      "api": "SearchAPI /param (sin versión en la ruta)",
+      "url": "https://api.daac.asf.alaska.edu/services/search/param?dataset=SENTINEL-1&processingLevel=GRD_HD%2CGRD_HS%2CGRD_MD%2CGRD_MS%2CGRD_FD&intersectsWith=POLYGON%28%28-61.5+-63.0%2C-59.5+-63.0%2C-59.5+-62.2%2C-61.5+-62.2%2C-61.5+-63.0%29%29&start=2024-11-01T00%3A00%3A00Z&end=2025-04-01T00%3A00%3A00Z&output=geojson&maxResults=5000",
+      "sha256": "ca00a4048bb194a30bb12933c972b9cee3d003f88c9cc37392ae01defa57d8da"
+    },
+    "reserva-CDSE.json": {
+      "descarga_utc": "20261217T213019062264Z",
+      "api": "OData v1",
+      "url": "https://catalogue.dataspace.copernicus.eu/odata/v1/Products?%24filter=Collection%2FName%20eq%20%27SENTINEL-1%27%20and%20ContentDate%2FStart%20ge%202024-11-01T00%3A00%3A00.000Z%20and%20ContentDate%2FStart%20lt%202025-04-01T00%3A00%3A00.000Z%20and%20OData.CSC.Intersects%28area%3Dgeography%27SRID%3D4326%3BPOLYGON%28%28-61.5%20-63.0%2C-59.5%20-63.0%2C-59.5%20-62.2%2C-61.5%20-62.2%2C-61.5%20-63.0%29%29%27%29%20and%20contains%28Name%2C%27_GRD%27%29%20and%20endswith%28Name%2C%27.SAFE%27%29&%24select=Name&%24top=1000",
+      "sha256": "3af018d8576c5ca56ce4af8f665afa1df445030f2e5c5aec2b3bf9993b4097c6"
+    }
+  }
+}

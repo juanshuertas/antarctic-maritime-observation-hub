@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import {
   X,
   Sparkles,
@@ -19,7 +19,8 @@ import {
   RefreshCw,
   Check,
 } from 'lucide-react';
-import { PythiaConsensusEngine, type AnalyticalCard } from '../lib/pythia-analyst';
+import { describeAis, describeOrbits } from '../lib/pythia-analyst';
+import { getTrafficSnapshot, subscribeTraffic } from '../lib/observatory-traffic';
 import { HISTORICAL_NUCLEAR_CONTEXT } from '../lib/maris-service';
 import { QUANTARCTICA_THEMES } from '../lib/quantarctica-service';
 import { QUANTARCTICA_SCIENTIFIC_LAYERS } from '../lib/quantarctica-layers';
@@ -54,10 +55,21 @@ interface RightToolRailProps {
 
 export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinates, onOpenGrants }: RightToolRailProps) {
   const [selectedPythiaTopic, setSelectedPythiaTopic] = useState<'ICE' | 'VESSEL' | 'FAUNA' | 'OPPORTUNITIES'>('ICE');
-  const [card, setCard] = useState<AnalyticalCard>(() => PythiaConsensusEngine.generateSampleCard('ICE'));
+  const traffic = useSyncExternalStore(subscribeTraffic, getTrafficSnapshot);
+  const [clock, setClock] = useState(Date.now);
   const [scienceOppData, setScienceOppData] = useState<any>(null);
   const [loadingOpp, setLoadingOpp] = useState(false);
-  const agents = PythiaConsensusEngine.getAgents();
+  useEffect(() => {
+    if (activeDrawer !== 'PYTHIA') return;
+    const now = Date.now();
+    setClock(now);
+    const { expiresAt } = describeAis(traffic.vessels, now);
+    if (expiresAt === undefined) return;
+    const timer = window.setTimeout(() => setClock(Date.now()), Math.max(0, expiresAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [activeDrawer, traffic.vessels]);
+
+  const ais = describeAis(traffic.vessels, clock);
 
   // Quantarctica 3 Explorer state
   const [activeLayersMap, setActiveLayersMap] = useState<Record<string, boolean>>(() => WorkspaceStore.getState().activeLayers);
@@ -129,8 +141,6 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
           })
           .catch(() => setLoadingOpp(false));
       }
-    } else {
-      setCard(PythiaConsensusEngine.generateSampleCard(t));
     }
   };
 
@@ -149,7 +159,7 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
           {activeDrawer === 'CAMERAS' && <Video className="w-4 h-4 text-[#e085ff]" />}
           {activeDrawer === 'SETTINGS' && <SettingsIcon className="w-4 h-4 text-[#8de8cd]" />}
           <span className="text-xs font-mono font-bold uppercase tracking-wider text-white">
-            {activeDrawer === 'PYTHIA' && 'PYTHIA LIVE ANALYST (4 AGENTES)'}
+            {activeDrawer === 'PYTHIA' && 'PYTHIA | EVIDENCIA DISPONIBLE'}
             {activeDrawer === 'PASSPORT' && 'PASAPORTE CIENTÍFICO (WORLD ID)'}
             {activeDrawer === 'VESSELS' && 'FLOTA AIS POLAR EN VIVO (14)'}
             {activeDrawer === 'FISHERIES' && 'PESQUERÍAS GFW & CCAMLR'}
@@ -258,83 +268,18 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
                 )}
               </div>
             ) : (
-              <>
-                {/* Consensus Agents & Brier Weights */}
-                <div className="p-3 rounded-lg bg-[#091b24] border border-[#213f4f] space-y-2">
-                  <div className="text-[10px] font-mono uppercase text-[#00e5ff] font-bold flex justify-between">
-                    <span>Ponderación de Consenso (Brier Scoring)</span>
-                    <span>W_i = (1 - BS_i)²</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    {agents.map((a) => (
-                      <div key={a.role} className="p-2 rounded bg-[#050e14] border border-[#1b3543] text-[11px]">
-                        <div className="flex items-center justify-between font-semibold">
-                          <span>{a.avatar} {a.name.split(' ')[1]}</span>
-                          <span className="text-[#8de8cd] font-mono">{(a.consensusWeight * 100).toFixed(0)}%</span>
-                        </div>
-                        <div className="text-[9px] text-[#8aa5af] font-mono mt-0.5">
-                          Brier: {a.historicalBrierScore}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* 7-Point Analytical Card */}
-                <div className="p-3.5 rounded-lg bg-[#091b24] border border-[#213f4f] space-y-3 font-sans text-xs">
-                  <div className="flex items-center justify-between border-b border-[#1b3543] pb-2">
-                    <span className="text-[10px] font-mono text-[#f59e0b] font-bold uppercase">
-                      TARJETA ANALÍTICA {card.id}
-                    </span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#00e676]/10 text-[#00e676] border border-[#00e676]/30">
-                      {card.confidenceScore}% Confianza
-                    </span>
-                  </div>
-
-                  <div>
-                    <span className="text-[10px] font-mono text-[#8aa5af] uppercase block">1. Qué Cambió</span>
-                    <p className="font-semibold text-white mt-0.5">{card.whatChanged}</p>
-                  </div>
-
-                  <div>
-                    <span className="text-[10px] font-mono text-[#8aa5af] uppercase block">2. Observación Directa</span>
-                    <p className="text-[#d1d5db] mt-0.5">{card.directlyObserved}</p>
-                  </div>
-
-                  <div>
-                    <span className="text-[10px] font-mono text-[#8aa5af] uppercase block">3. Por Qué Importa</span>
-                    <p className="text-[#8de8cd] mt-0.5">{card.whyItMatters}</p>
-                  </div>
-
-                  <div className="p-2 rounded bg-[#050e14] border border-[#1b3543] text-[10px] font-mono">
-                    <span className="text-[#00e5ff] uppercase block">4. Evidencia & Procedencia</span>
-                    <span className="text-[#8aa5af]">{card.evidence.source}</span>
-                    <div className="text-[9px] text-[#4ade80] mt-0.5">Estado: {card.evidence.qualityFlag}</div>
-                  </div>
-
-                  <div>
-                    <span className="text-[10px] font-mono text-[#f87171] uppercase block">5. Incertidumbre</span>
-                    <p className="text-[#d1d5db] mt-0.5">{card.uncertain}</p>
-                  </div>
-
-                  <div>
-                    <span className="text-[10px] font-mono text-[#8aa5af] uppercase block">6. Hipótesis Alternativas</span>
-                    <p className="text-[#d1d5db] mt-0.5">{card.alternatives}</p>
-                  </div>
-
-                  <div className="p-2 rounded bg-[#00e5ff]/10 border border-[#00e5ff]/30">
-                    <span className="text-[10px] font-mono text-[#00e5ff] uppercase block font-bold">7. Siguiente Acción Recomendada</span>
-                    <p className="text-white font-medium mt-0.5">{card.nextRecommendedAction}</p>
-                  </div>
-
-                  {card.isForecastRingSimulated && (
-                    <div className="text-[10px] font-mono text-[#c084fc] flex items-center gap-1.5 pt-1">
-                      <span className="w-2 h-2 rounded-full border border-[#c084fc] border-dashed animate-spin" />
-                      <span>Anillos de pronóstico proyectados (Simulación MiroFish)</span>
-                    </div>
-                  )}
-                </div>
-              </>
+              <section aria-label="Evidencia disponible" className="p-3.5 rounded-lg bg-[#091b24] border border-[#213f4f] space-y-2 text-xs">
+                {selectedPythiaTopic === 'VESSEL' ? (
+                  <>
+                    <p className="font-semibold" role="status">{ais.message}</p>
+                    {ais.observedAt && <time dateTime={ais.observedAt}>{ais.observedAt}</time>}
+                    <p className="text-[#8aa5af]">{describeOrbits(traffic.satellites)}. Las posiciones orbitales no verifican cobertura de radar.</p>
+                    <p>Sin cobertura comprobada no se puede inferir ausencia de tr&aacute;fico. OLEA no mide da&ntilde;o ambiental.</p>
+                  </>
+                ) : (
+                  <p>No hay un an&aacute;lisis verificado de {selectedPythiaTopic === 'ICE' ? 'hielo' : 'fauna'} en este panel. Consulta las capas del mapa y sus fuentes.</p>
+                )}
+              </section>
             )}
           </div>
         )}
