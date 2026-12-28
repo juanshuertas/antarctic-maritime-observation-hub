@@ -439,3 +439,5 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
   Cliente en red cerrada: `python scripts/generate_weekly_report.py --offline --live CARPETA --out SALIDA --institution "Nombre"`. El primer informe (2026-W52) no compara: no hay semana anterior.
 
 - [Claude Code | 2026-12-27 19:27 UTC | feat/studio-splats4d | art/splats4d/, apps/web/public/studio/ | fusionar después del PR de Ojo Polar; al desplegar queda en /olea/studio/. Para rehacer: bake.py → test.mjs → build.mjs → export.mjs; las exportaciones no van al repositorio. No toca observatory ni reports]
+
+- [Claude Code | 2026-12-28 00:51 UTC | feat/studio-expediciones | art/splats4d/, apps/web/public/studio/ | las 12 expediciones colombianas en OLEA Studio y programa de un solo archivo. Al publicar la CCO coordenadas nuevas: añadirlas en scripts/expeditions.py, luego test.mjs y build.mjs. No usar C:\AMOH\data\expeditions\colombia_pac_expeditions.geojson: sus rutas y mediciones no tienen fuente]
