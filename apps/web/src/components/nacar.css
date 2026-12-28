@@ -1,0 +1,5 @@
+.nacar-luz{position:absolute;inset:0;overflow:hidden;border-radius:inherit;background:#05050f;isolation:isolate}
+.nacar-luz i{position:absolute;inset:-6%}.nacar-luz i:first-child{background-repeat:repeat;background-position:calc(var(--x,0)*-34px) calc(var(--y,0)*-34px);filter:hue-rotate(var(--h,0deg)) saturate(1.35) brightness(1.12)}
+.nacar-luz i:nth-child(2){background:linear-gradient(calc(115deg + var(--x,0)*70deg),#ff5fb0 0,#ffd76a 18%,#58f0c4 36%,#4fa8ff 54%,#b07bff 72%,#ff5fb0 90%);background-size:220% 220%;background-position:var(--gx,50%) var(--gy,50%);mix-blend-mode:color;opacity:.55}
+.nacar-luz i:nth-child(3){background:radial-gradient(38% 46% at var(--gx,50%) var(--gy,50%),#fffffff0,#ffffff40 45%,#fff0 75%);mix-blend-mode:soft-light}
+@media(prefers-reduced-motion:reduce){.nacar-luz i:first-child{background-position:0 0}}

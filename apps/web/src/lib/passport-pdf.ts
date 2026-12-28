@@ -18,8 +18,8 @@ function flat(svg: SVGSVGElement, bleed = false): string {
   });
   copy.querySelectorAll('.mono').forEach(t => t.setAttribute('style', 'font-family:ui-monospace,Menlo,Consolas,monospace')); return new XMLSerializer().serializeToString(copy);
 }
-/** Tapa: la foto y su franja de nácar, del mismo lado que en pantalla. */
-const wrap = (cover: HTMLElement) => { const img = cover.querySelector('img')!, shell = /url\("?(data:[^"]+)"?\)/.exec(cover.querySelector<HTMLElement>('.nacar')?.style.backgroundImage ?? '')?.[1], x = /contraportada/.test(img.src) ? 374 : 0; return `<svg xmlns="${NS}" viewBox="0 0 440 625"><defs><clipPath id="lomo"><rect x="${x}" width="66" height="625"/></clipPath></defs><image href="${img.src}" width="440" height="625" preserveAspectRatio="xMidYMid slice"/>${shell ? `<g clip-path="url(#lomo)"><image href="${shell}" x="${x - 160}" y="0" width="387" height="387"/><image href="${shell}" x="${x - 160}" y="387" width="387" height="387"/></g><path d="M${x ? 374 : 66} 0V625" stroke="#d9b25a" stroke-width="1.4"/>` : ''}</svg>`; };
+/** Tapa: la foto del cuero. */
+const wrap = (cover: HTMLElement) => { const img = cover.querySelector('img')!; return `<svg xmlns="${NS}" viewBox="0 0 440 625"><image href="${img.src}" width="440" height="625" preserveAspectRatio="xMidYMid slice"/></svg>`; };
 export async function passportPdf(root: Element, kind: 'book' | 'card', press = false): Promise<Blob> {
   const out: Sheet[] = []; await document.fonts.ready;
   for (const el of root.querySelectorAll<HTMLElement | SVGSVGElement>('span.leaf-svg,svg.leaf-svg')) out.push({ ...await sheet(el instanceof HTMLElement ? wrap(el) : flat(el as SVGSVGElement, press), (kind === 'book' ? [88, 125] : [85.6, 54]).map(v => v + (press ? 6 : 0)) as [number, number], 400), ...(press ? { bleed: 3 } : {}) });

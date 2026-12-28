@@ -3,6 +3,7 @@
 // encuentra: salen hebras más largas donde el agua va más rápido. El color es la temperatura del
 // mar del mismo día. Dato: scripts/build_polar_fluid.py. Sin dato (hielo, tierra) no se pinta nada.
 import type { PlaneField } from './flow';
+import { POLAR_EDGE } from './frame';
 
 export interface FluidMeta { half: number; step: number; n: number; nodata: number; current: { time_utc: string; source: string; what: string }; sst: { time_utc: string; source: string; what: string } }
 export interface Fluid { meta: FluidMeta; field: PlaneField; sst: Float32Array }
@@ -32,7 +33,7 @@ precision highp float;precision highp sampler2D;
 uniform sampler2D field,grain,ramp;uniform vec2 size,center;uniform float scale,half_,span,time,dpr,push;out vec4 color;
 vec4 at(vec2 w){vec2 q=(w+half_)/span;vec4 f=texture(field,q);return vec4(f.xyz/max(f.a,.01),f.a);}
 void main(){
-  vec2 px=gl_FragCoord.xy-size*.5,w=center+px/scale;vec4 f=at(w);if(f.a<.3||abs(w.x)>half_||abs(w.y)>half_){color=vec4(0);return;}
+  vec2 px=gl_FragCoord.xy-size*.5,w=center+px/scale;vec4 f=at(w);if(f.a<.3||abs(w.x)>half_||abs(w.y)>half_||length(w)>${POLAR_EDGE.toFixed(1)}){color=vec4(0);return;}
   float speed=length(f.xy),a=fract(time),b=fract(time+.5);vec2 p=px;float sa=0.,sb=0.,na=0.,nb=0.;const int N=34,K=20;float shift=float(N-K);
   for(int i=0;i<N;i++){
     vec4 g=at(center+p/scale);if(g.a<.3)break;vec2 s=g.xy*push;float l=length(s);if(l>2.6*dpr)s*=2.6*dpr/l;p-=s;

@@ -29,7 +29,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 const place = (lat: number, lon: number) => `${Math.abs(lat).toFixed(3)}° ${lat < 0 ? 'S' : 'N'}, ${Math.abs(lon).toFixed(3)}° ${lon < 0 ? 'O' : 'E'}`;
 /** La luz del holograma sigue el puntero (o la inclinación del teléfono). */
 const tilt = (e: Pointer<HTMLElement>) => { const r = e.currentTarget.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; e.currentTarget.style.setProperty('--x', x.toFixed(3)); e.currentTarget.style.setProperty('--y', y.toFixed(3)); };
-const flat = (e: Pointer<HTMLElement>) => { e.currentTarget.style.setProperty('--x', '0'); e.currentTarget.style.setProperty('--y', '0'); };
+const flat = (e: Pointer<HTMLElement>) => { e.currentTarget.style.removeProperty('--x'); e.currentTarget.style.removeProperty('--y'); };
 
 export default function PassportPage() {
   const [holder, setHolder] = useState(() => load(HOLDER, EMPTY)), [card, setCard] = useState<Card>(() => load(CARD, { id: '', date: '', photo: '' })), [records, setRecords] = useState(readRecords), [stations, setStations] = useState<Station[]>([]);

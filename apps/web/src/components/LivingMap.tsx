@@ -619,7 +619,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     const traffic = () => {
       const f = live.current.trafficFilter, boats = new Map<string, Mover>();
       if (shown('vessels')) for (const s of [...reported, ...ships]) boats.set(String(s.props.id ?? s.props.mmsi), s);
-      return [...boats.values(), ...(shown('aircraft') ? planes : [])].filter(s => (frame.has(...s.at) || frame.id === 'polar' && s.layer.id === 'aircraft') && keepsTrack({ kind: s.layer.id === 'aircraft' ? 'aircraft' : 'vessel', zone: s.props.zone ?? (frame.inverse(...s.at)[1] < -60 ? 'antarctic_lt_60S' : 'gateway_50_60S') }, f));
+      return [...boats.values(), ...(shown('aircraft') ? planes : [])].filter(s => (frame.has(...s.at) || frame.id === 'polar' && s.layer.id === 'aircraft' && frame.inverse(...s.at)[1] < -47) && keepsTrack({ kind: s.layer.id === 'aircraft' ? 'aircraft' : 'vessel', zone: s.props.zone ?? (frame.inverse(...s.at)[1] < -60 ? 'antarctic_lt_60S' : 'gateway_50_60S') }, f));
     };
     const drawVessels = () => {
       glide(); const near = traffic();

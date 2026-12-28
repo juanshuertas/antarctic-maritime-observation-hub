@@ -5,7 +5,7 @@
 
 Son bocetos para mostrar cómo se vería cada objeto: todavía no se fabrica ni se vende ninguno.
 """
-import math, re, sys, tempfile
+import math, os, re, sys, tempfile
 from pathlib import Path
 
 import bpy, bmesh, cairosvg
@@ -95,9 +95,23 @@ def piedra(c):
     v = [int(C.get(c, c).lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)]; return "#" + "".join(f"{round(a * .13 + g * .87):02x}" for a, g in zip(v, (158, 152, 143)))
 
 
+def grafica(s):
+    """Traza con la tarjeta gráfica si OLEA_GPU=1 y hay una (Colab); si no, con el procesador."""
+    s.cycles.device = "CPU"
+    if os.environ.get("OLEA_GPU") != "1": return
+    p = bpy.context.preferences.addons["cycles"].preferences
+    for kind in ("OPTIX", "CUDA"):
+        try: p.compute_device_type = kind; p.get_devices()
+        except TypeError: continue
+        found = [d for d in p.devices if d.type == kind]
+        if found:
+            for d in p.devices: d.use = d.type == kind
+            s.cycles.device = "GPU"; return
+
+
 def stage(floor, eye, look, lens=70, sweep=True, key=(-3.4, -2.2, 4.6), power=1., size=2.6):
     if floor in C: floor = piedra(floor)
-    bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = "CYCLES"; s.cycles.device = "CPU"; s.cycles.samples = 18 if DRAFT else 64; s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = .04; s.cycles.use_light_tree = False; s.cycles.use_denoising = True; s.cycles.max_bounces = 4; s.cycles.caustics_reflective = s.cycles.caustics_refractive = False
+    bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = "CYCLES"; grafica(s); s.cycles.samples = 18 if DRAFT else 64; s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = .04; s.cycles.use_light_tree = False; s.cycles.use_denoising = True; s.cycles.max_bounces = 4; s.cycles.caustics_reflective = s.cycles.caustics_refractive = False
     s.render.resolution_x = s.render.resolution_y = 480 if DRAFT else 1200; s.view_settings.view_transform = "Standard"; s.view_settings.look = "None"
     w = bpy.data.worlds.new("w"); s.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.82, .88, 1, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .34
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); s.collection.objects.link(cam); s.camera = cam; cam.location = eye; cam.data.lens = lens; cam.rotation_euler = (Vector(look) - Vector(eye)).to_track_quat("-Z", "Y").to_euler()
@@ -219,7 +233,9 @@ def shoot(name):
     if not DRAFT: s.render.resolution_x = s.render.resolution_x * 9 // 10; s.render.resolution_y = s.render.resolution_y * 9 // 10; s.cycles.samples = 36; s.cycles.adaptive_threshold = .05; s.cycles.max_bounces = 5
     if REBOTES: s.cycles.max_bounces = s.cycles.transmission_bounces = REBOTES; s.cycles.glossy_bounces = 6; s.cycles.samples = 24 if DRAFT else 90
     s.render.use_simplify = True; s.cycles.texture_limit_render = '1024' if DRAFT else '4096'
-    s.render.filepath = str(T / f"{name}.png"); bpy.ops.render.render(write_still=True); a = np.asarray(Image.open(T / f"{name}.png").convert("RGB")).astype("float32"); g = np.random.default_rng(7).normal(0, 1.7, a.shape[:2])[..., None]; Image.fromarray(np.clip(a + g * (1.15 - a / 255 * .8), 0, 255).astype("uint8")).save(OUT / f"{name}.webp", quality=88, method=6); print("listo", name, flush=True)
+    if os.environ.get("OLEA_TAM"): k = int(os.environ["OLEA_TAM"]) / max(s.render.resolution_x, s.render.resolution_y); s.render.resolution_x, s.render.resolution_y = round(s.render.resolution_x * k), round(s.render.resolution_y * k)
+    if os.environ.get("OLEA_MUESTRAS"): s.cycles.samples = int(os.environ["OLEA_MUESTRAS"])
+    s.render.filepath = str(T / f"{name}.png"); bpy.ops.render.render(write_still=True); a = np.asarray(Image.open(T / f"{name}.png").convert("RGB")).astype("float32"); g = np.random.default_rng(7).normal(0, 1.7, a.shape[:2])[..., None]; Image.fromarray(np.clip(a + g * (1.15 - a / 255 * .8), 0, 255).astype("uint8")).save(OUT / f"{name}.webp", quality=88, method=6); png = os.environ.get("OLEA_PNG"); png and Image.open(T / f"{name}.png").convert("RGB").save(Path(png) / f"{name}.png"); print("listo", name, flush=True)
 
 
 def taza():
@@ -227,7 +243,7 @@ def taza():
     body = [(0, .06), (.5, .06), (.53, .02), (.56, .02), (.6, .06), (.62, .12), (.62, 1.22), (.632, 1.245), (.632, 1.262), (.615, 1.272), (.6, 1.262), (.592, 1.23), (.59, .16), (.56, .1), (0, .1)]
     dense = [body[0]]
     for a, b in zip(body, body[1:]): dense += [(a[0] + (b[0] - a[0]) * t / 6, a[1] + (b[1] - a[1]) * t / 6) for t in range(1, 7)]
-    w = 2.1; h = w * .62; m = material("esmalte", "blanco", .16, coat=.7, image=art("taza", 100, 100 * 1.0 / h, logo(18, 44, 10.4, C["noche"]) + f'<clipPath id="f"><rect x="-40" y="60" width="200" height="11"/></clipPath><g clip-path="url(#f)">{concha("escama", -10, 30, 60)}{concha("escama", 50, 30, 60)}</g>'))
+    w = 2.1; h = w * .62; m = material("esmalte", "blanco", .16, coat=.7, image=art("taza", 100, 100 * 1.0 / h, logo(18, 44, 10.4, C["noche"]) + line(7.8, 58, 62, 1.3)))
     lathe("taza", dense, m, wrap=(w, .17, 1.17)); lathe("filo", [(.62 + .016 * math.cos(t), 1.262 + .016 * math.sin(t)) for t in (i / 20 * 2 * math.pi for i in range(21))], material("filo", "noche", .2, coat=.6))
     lathe("cafe", [(0, 1.08), (.59, 1.08)], material("cafe", "#2a1208", .08)); a = tube("asa", [(.6, 0, 1.0), (.86, 0, 1.02), (1.0, 0, .72), (.87, 0, .36), (.6, 0, .32)], .052, material("asa", "blanco", .16, coat=.7)); a.rotation_euler[2] = -.42
     shoot("taza")
@@ -236,7 +252,7 @@ def taza():
 def botella():
     stage("turquesa", (0, -7.4, 1.9), (0, 0, 1.18), 80, power=1.1)
     p = [(0, 0), (.38, 0), (.42, .03), (.43, .08)] + [(.43, .08 + 1.52 * i / 20) for i in range(1, 21)] + [(.43 - .15 * (1 - math.cos(t)), 1.6 + .28 * math.sin(t)) for t in (i / 14 * math.pi / 2 for i in range(1, 15))] + [(.275, 1.94)]
-    lathe("cuerpo", p, material("pintura", "naranja", .36, metal=.0, coat=.35, weave=.1, scale=160, image=art("bot", 100, 100 * 1.4 / (1.7 * .43), f'<g transform="translate(50 96) rotate(-90)">{logo(-17, 0, 16.5, "#fff")}</g>')), wrap=(1.7, .16, 1.56)); lathe("concha", [(.431, .1), (.4345, .11), (.4345, .50), (.431, .51)], nacarado("concha", "marea", .9)); steel = material("acero", "#c9ced6", .22, metal=1)
+    lathe("cuerpo", p, material("pintura", "naranja", .36, metal=.0, coat=.35, weave=.1, scale=160, image=art("bot", 100, 100 * 1.4 / (1.7 * .43), f'<g transform="translate(50 100) rotate(-90)">{logo(-52, 0, 20, "#fff")}</g>')), wrap=(1.7, .16, 1.56)); steel = material("acero", "#c9ced6", .22, metal=1)
     lathe("cuello", [(.272, 1.9), (.276, 1.92), (.276, 1.99), (.272, 2.0)], steel); lathe("tapa", [(.27, 2.0), (.3, 2.005), (.305, 2.03), (.305, 2.24), (.29, 2.27), (.0, 2.275)], material("tapa", "noche", .5), wobble=lambda a, z, r, j: r + (.005 * math.cos(a * 48) if 2.03 <= z <= 2.24 else 0), n=768)
     tube("aro", [(-.2, 0, 2.26), (-.17, 0, 2.48), (0, 0, 2.55), (.17, 0, 2.48), (.2, 0, 2.26)], .035, material("aro", "noche", .5))
     shoot("botella")
@@ -950,4 +966,4 @@ def modulos():
 
 if __name__ == "__main__":
     modulos()
-    for k in [a for a in sys.argv[1:] if a[0] != "-" and not a.endswith(".glb")] or ["camiseta", "taza", "botella", "gorro", "bolsa", "libretas", "pines", "afiches", "frase", "nacar", "carro", "bandeja", "reloj", "tempano", "pinguinos", "rov", "tablas", "snowboard", "manga", "correa", "radio", "paraguas", "vela", "tarjeta", "tarjetas", "tarjetas_dos", "reverso", "pago", "moneda", "acero", "caja", "tenis", "sudadera", "noche", "kril", "tope", "anillo", "collar", "buzo", "goteo", "pisapapeles", "gafas", "aretes", "cifras", "liga", "alto", "brazalete", "broche", "bloques"]: globals()[k]()
+    for k in [a for a in sys.argv[1:] if a[0] != "-" and not a.endswith(".glb")] or ["camiseta", "taza", "botella", "gorro", "bolsa", "libretas", "pines", "afiches", "frase", "nacar", "carro", "bandeja", "reloj", "tempano", "pinguinos", "rov", "tablas", "snowboard", "manga", "correa", "reloj90", "radio", "paraguas", "vela", "tarjeta", "tarjetas", "tarjetas_dos", "reverso", "pago", "moneda", "acero", "caja", "tenis", "sudadera", "noche", "kril", "tope", "anillo", "collar", "buzo", "goteo", "pisapapeles", "gafas", "aretes", "cifras", "liga", "alto", "brazalete", "broche", "bloques"]: globals()[k]()
