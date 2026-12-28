@@ -19,8 +19,29 @@
    "sha256": "e093fc3d01bf58ff6750a919da5984f4085a757d72d186b0af4dc7d15ae61e6f",
    "image": "20261228T024414Z.webp",
    "depth": "20261228T024414Z_d.webp",
-   "objects": [],
-   "vocabulary": 2
+   "objects": [
+    {
+     "label": "colina",
+     "score": 0.531,
+     "box_rel": [
+      0.3138,
+      0.7135,
+      0.9879,
+      0.9203
+     ]
+    },
+    {
+     "label": "montaña nevada",
+     "score": 0.463,
+     "box_rel": [
+      0.0033,
+      0.2212,
+      0.9895,
+      0.3684
+     ]
+    }
+   ],
+   "vocabulary": 3
   }
  ]
 }

@@ -21,6 +21,16 @@
    "depth": "20261228T024414Z_d.webp",
    "objects": [
     {
+     "label": "colina",
+     "score": 0.372,
+     "box_rel": [
+      0.0043,
+      0.2057,
+      0.9888,
+      0.4727
+     ]
+    },
+    {
      "label": "tanque o domo",
      "score": 0.306,
      "box_rel": [
@@ -31,15 +41,65 @@
      ]
     }
    ],
-   "vocabulary": 2
+   "vocabulary": 3
   },
   {
    "t": "2026-12-28T09:51:49Z",
    "sha256": "d70179ccb839979b5283202fee21f80be8129d03e0486a6732bb4c881bf01028",
    "image": "20261228T095149Z.webp",
    "depth": "20261228T095149Z_d.webp",
-   "objects": [],
-   "vocabulary": 2
+   "objects": [
+    {
+     "label": "colina",
+     "score": 0.394,
+     "box_rel": [
+      0.0027,
+      0.2053,
+      0.9866,
+      0.4859
+     ]
+    },
+    {
+     "label": "poste",
+     "score": 0.305,
+     "box_rel": [
+      0.4936,
+      0.7182,
+      0.5025,
+      0.8373
+     ]
+    }
+   ],
+   "vocabulary": 3
+  },
+  {
+   "t": "2026-12-28T22:45:14Z",
+   "sha256": "f003d10f413dbb0f1a886a62631ad1c380434d215d13e2461657b6162f847f70",
+   "image": "20261228T224514Z.webp",
+   "depth": "20261228T224514Z_d.webp",
+   "objects": [
+    {
+     "label": "colina",
+     "score": 0.373,
+     "box_rel": [
+      0.0012,
+      0.1965,
+      0.9872,
+      0.4838
+     ]
+    },
+    {
+     "label": "tanque o domo",
+     "score": 0.345,
+     "box_rel": [
+      0.6644,
+      0.7287,
+      0.9039,
+      0.9079
+     ]
+    }
+   ],
+   "vocabulary": 3
   }
  ]
 }
