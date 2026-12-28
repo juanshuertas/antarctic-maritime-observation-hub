@@ -20,6 +20,7 @@ import { MARK } from '../lib/brand';
 import { earn } from '../lib/achievements';
 import { checkPhoto, labelPhoto, sealRecord } from '../lib/photo-check';
 import AutoLabels from './AutoLabels';
+import FieldScan from './FieldScan';
 import { KINDS, countLabels, type Reading } from '../lib/detect';
 import {
   identifyPhoto, shrinkImage, uploadObservationPhoto, createPublicObservation,
@@ -125,7 +126,7 @@ function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
   const [aiBusy, setAiBusy] = useState(false);
 
   // Modo "lente": el modelo va mirando mientras apuntas, sin obturador.
-  const [autoOn, setAutoOn] = useState(false);
+  const [autoOn, setAutoOn] = useState(false), [scanOn, setScanOn] = useState(false);
   const reading = useRef<Reading | null>(null);
   const [liveOn, setLiveOn] = useState(false);
   const [liveResult, setLiveResult] = useState<VisionResult | null>(null);
@@ -152,6 +153,7 @@ function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
     setCamOpen(false);
     setLiveOn(false);
     setAutoOn(false);
+    setScanOn(false);
     lastSig.current = null;
   };
 
@@ -419,14 +421,14 @@ function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
       {shots[0] && step !== 'mirar' && <img className="see-back" src={shots[0].url} alt="" />}
       <button type="button" className="see-close" onClick={close} aria-label="Cerrar">×</button>
 
-      {step === 'mirar' && <div className="see-look">
-        {camOpen ? <div className="see-video"><video ref={videoRef} playsInline muted />{autoOn && <AutoLabels media={videoRef} onRead={(r) => { reading.current = r; }} />}
+      {step === 'mirar' && <div className="see-look" data-scan={camOpen && scanOn || undefined}>
+        {camOpen ? <div className="see-video"><video ref={videoRef} playsInline muted />{scanOn && <FieldScan media={videoRef} close={() => setScanOn(false)} save={(photo, note) => { setTaken(new Date().toISOString()); if (note) setNotes((n) => (n.includes(note) ? n : `${n.trim()}${n.trim() ? '\n' : ''}${note}`)); void addBlob(photo).then(() => { stopCamera(); setStep('contar'); }); }} />}{autoOn && !scanOn && <AutoLabels media={videoRef} onRead={(r) => { reading.current = r; }} />}
           {liveOn && <p className="see-lens" role="status">{liveResult?.ok ? liveResult.summary : liveNote ?? 'Apunta y espera un momento…'}</p>}</div>
           : <div className="see-empty" data-drag={drag || undefined}><svg viewBox="-50 -50 100 100" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d={MARK} /></svg><h2>¿Qué estás viendo?</h2><p>Suelta aquí una foto, o ábrela. Si trae hora y lugar, OLEA los llena por ti.</p>
             <div><button type="button" className="see-main" onClick={() => fileRef.current?.click()}>Elegir una foto</button><button type="button" onClick={() => void openCamera()}>Abrir la cámara</button><button type="button" onClick={() => setStep('contar')}>Escribir sin foto</button></div>{camError && <p role="alert">{camError}</p>}</div>}
-        {camOpen && <div className="see-controls"><div className="see-modes" role="group" aria-label="Qué estás viendo">{CATALOG.map((c) => <button key={c.group} type="button" aria-pressed={group === c.group} onClick={() => { setGroup(c.group); setKind(c.items[0]); }}>{c.group}</button>)}</div>
+        {camOpen && !scanOn && <div className="see-controls"><div className="see-modes" role="group" aria-label="Qué estás viendo">{CATALOG.map((c) => <button key={c.group} type="button" aria-pressed={group === c.group} onClick={() => { setGroup(c.group); setKind(c.items[0]); }}>{c.group}</button>)}</div>
           <div className="see-shoot"><button type="button" onClick={() => fileRef.current?.click()}>Fotos</button><button type="button" className="see-shutter" onClick={shoot} aria-label="Tomar la foto" /><button type="button" onClick={() => { stopCamera(); setStep('contar'); }}>Sin foto</button></div>
-          <div className="see-extra"><button type="button" aria-pressed={autoOn} onClick={() => setAutoOn((v) => !v)}>Etiquetas</button><button type="button" aria-pressed={liveOn} onClick={() => { setLiveOn((v) => !v); setLiveResult(null); setLiveNote(null); lastSig.current = null; }}>Lente</button></div></div>}
+          <div className="see-extra"><button type="button" aria-pressed={scanOn} onClick={() => setScanOn(true)}>Escanear en 3D</button><button type="button" aria-pressed={autoOn} onClick={() => setAutoOn((v) => !v)}>Etiquetas</button><button type="button" aria-pressed={liveOn} onClick={() => { setLiveOn((v) => !v); setLiveResult(null); setLiveNote(null); lastSig.current = null; }}>Lente</button></div></div>}
       </div>}
 
       {step === 'contar' && <div className="see-tell"><div className="see-photos">{shots.map((s) => <figure key={s.id}><img src={s.url} alt="Tu foto" />{s.hint && <figcaption>{s.hint}</figcaption>}<button type="button" onClick={() => setShots((p) => p.filter((x) => x.id !== s.id))} aria-label="Quitar esta foto">×</button></figure>)}

@@ -20,6 +20,7 @@ const BrandPage = lazy(() => import('./pages/BrandPage'));
 const ArtPage = lazy(() => import('./pages/ArtPage'));
 const AlivePage = lazy(() => import('./pages/AlivePage'));
 const ShopPage = lazy(() => import('./pages/ShopPage'));
+const TitlePage = lazy(() => import('./pages/TitlePage'));
 const TendersPage = lazy(() => import('./pages/TendersPage'));
 const GivingPage = lazy(() => import('./pages/GivingPage'));
 const LibraryPage = lazy(() => import('./pages/LibraryPage'));
@@ -151,6 +152,7 @@ export default function App() {
           <Route path="/passport" element={<PassportPage />} />
           <Route path="/marca" element={<BrandPage />} />
           <Route path="/tienda" element={<ShopPage />} />
+          <Route path="/titulo" element={<TitlePage />} />
           <Route path="/licitaciones" element={<TendersPage />} />
           <Route path="/aportes" element={<GivingPage />} />
           <Route path="/laminas" element={<ArtPage />} />

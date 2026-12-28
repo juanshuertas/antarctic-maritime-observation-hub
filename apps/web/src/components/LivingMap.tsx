@@ -104,7 +104,7 @@ const externalFeeds = (catalog: Catalog, tracks: TrackStatus | null) => [
 
 export default function LivingMap({ english, frame, start, onStartClosed, onSea }: { english: boolean; frame: Frame; start?: Start; onStartClosed?: () => void; onSea?: (lon: number, lat: number, open?: boolean) => void }) {
   const sea = useRef(onSea); sea.current = onSea;
-  const relief = useRef<HTMLCanvasElement>(null), flow = useRef<HTMLCanvasElement>(null), fluidRef = useRef<HTMLCanvasElement>(null), marks = useRef<HTMLCanvasElement>(null), tip = useRef<HTMLDivElement>(null);
+  const relief = useRef<HTMLCanvasElement>(null), flow = useRef<HTMLCanvasElement>(null), fluidRef = useRef<HTMLCanvasElement>(null), overRef = useRef<HTMLCanvasElement>(null), marks = useRef<HTMLCanvasElement>(null), tip = useRef<HTMLDivElement>(null);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [on, setOn] = useState<string[]>(BALANCED);
   const [status, setStatus] = useState<Record<string, string>>({});
@@ -146,8 +146,8 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     const say = (id: string, text: string) => { if (!abort.signal.aborted) setStatus(s => ({ ...s, [id]: text })); };
     const shown = (id: string) => live.current.on.includes(id);
     const count = (n: number) => n.toLocaleString(live.current.english ? 'en' : 'es-CO');
-    const base = relief.current!, water = flow.current!, top = marks.current!;
-    const bc = base.getContext('2d')!, wc = water.getContext('2d')!, tc = top.getContext('2d')!;
+    const base = relief.current!, over = overRef.current!, water = flow.current!, top = marks.current!;
+    const bc = base.getContext('2d')!, oc = over.getContext('2d')!, wc = water.getContext('2d')!, tc = top.getContext('2d')!;
     const make = () => { const c = document.createElement('canvas'); return { c, g: c.getContext('2d')! }; };
     const under = make(), still = make();
     let w = 1, h = 1, dpr = 1, cx = 0, cy = 0, scale = 1, fit = 1;
@@ -207,11 +207,11 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     };
 
     // --- Fondo ---
-    /** Imagen de satélite, encima del relieve y debajo de todas las capas. */
+    /** Imagen de satélite, encima del relieve y del fluido, debajo de las demás capas. */
     const drawSpace = () => {
       if (!space) return; const edge = space.other ? w * space.split : w;
-      shots.forEach((s, i) => { if (!s?.image || (i && !space!.other)) return; const [a, b, c, d] = s.box; bc.save(); bc.beginPath(); bc.rect(i ? edge : 0, 0, i ? w - edge : edge, h); bc.clip(); bc.beginPath(); bc.arc(sx(0), sy(0), frame.half * scale, 0, 7); bc.clip(); bc.globalAlpha = space!.veil; bc.drawImage(s.image, sx(a), sy(d), (c - a) * scale, (d - b) * scale); bc.restore(); });
-      if (space.other) { bc.fillStyle = '#fff'; bc.fillRect(edge - 1, 0, 2, h); }
+      shots.forEach((s, i) => { if (!s?.image || (i && !space!.other)) return; const [a, b, c, d] = s.box; oc.save(); oc.beginPath(); oc.rect(i ? edge : 0, 0, i ? w - edge : edge, h); oc.clip(); oc.beginPath(); oc.arc(sx(0), sy(0), frame.half * scale, 0, 7); oc.clip(); oc.globalAlpha = space!.veil; oc.drawImage(s.image, sx(a), sy(d), (c - a) * scale, (d - b) * scale); oc.restore(); });
+      if (space.other) { oc.fillStyle = '#fff'; oc.fillRect(edge - 1, 0, 2, h); }
     };
     const spaceBox = (): Box | null => { const [a, d] = toWorld(0, 0), [c, b] = toWorld(w, h); return clip([a, b, c, d]); };
     const loadSpace = () => {
@@ -225,16 +225,18 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       bc.fillStyle = '#02070f'; bc.fillRect(0, 0, w, h);
       if (world) bc.drawImage(world, sx(-frame.half), sy(frame.half), 2 * frame.half * scale, 2 * frame.half * scale);
       if (sharp) bc.drawImage(sharp.canvas, sx(sharp.x0), sy(sharp.y0), sharp.canvas.width * sharp.size * scale, sharp.canvas.height * sharp.size * scale);
+      // En su propio lienzo, encima del fluido: debajo de él los campos, el calor y los nombres no se leían.
+      oc.setTransform(dpr, 0, 0, dpr, 0, 0); oc.clearRect(0, 0, w, h);
       drawSpace();
-      bc.save(); placeFrozen(bc); bc.drawImage(under.c, 0, 0, w, h); bc.restore();
-      bc.strokeStyle = 'rgba(210,235,250,.13)'; bc.lineWidth = 1; bc.fillStyle = 'rgba(210,235,250,.6)'; bc.font = '10px system-ui';
+      oc.save(); placeFrozen(oc); oc.drawImage(under.c, 0, 0, w, h); oc.restore();
+      oc.strokeStyle = 'rgba(210,235,250,.13)'; oc.lineWidth = 1; oc.fillStyle = 'rgba(210,235,250,.6)'; oc.font = '10px system-ui';
       for (const { line, label } of frame.graticule) {
-        bc.beginPath(); for (let i = 0; i < line.length; i += 2) if (i) bc.lineTo(sx(line[i]), sy(line[i + 1])); else bc.moveTo(sx(line[0]), sy(line[1])); bc.stroke();
-        if (label) bc.fillText(label, sx(line[0]) + 4, sy(line[1]) - 3);
+        oc.beginPath(); for (let i = 0; i < line.length; i += 2) if (i) oc.lineTo(sx(line[i]), sy(line[i + 1])); else oc.moveTo(sx(line[0]), sy(line[1])); oc.stroke();
+        if (label) oc.fillText(label, sx(line[0]) + 4, sy(line[1]) - 3);
       }
-      bc.font = 'italic 14px Georgia,serif'; bc.fillStyle = 'rgba(190,226,242,.78)'; bc.textAlign = 'center';
-      if (live.current.labels) for (const n of frame.names) bc.fillText(live.current.english ? n.en : n.es, sx(n.at[0]), sy(n.at[1]));
-      bc.textAlign = 'start';
+      oc.font = 'italic 14px Georgia,serif'; oc.fillStyle = 'rgba(190,226,242,.78)'; oc.textAlign = 'center';
+      if (live.current.labels) for (const n of frame.names) oc.fillText(live.current.english ? n.en : n.es, sx(n.at[0]), sy(n.at[1]));
+      oc.textAlign = 'start';
     };
     /** Lleva lo ya pintado al encuadre actual mientras el usuario arrastra o acerca. */
     const placeFrozen = (g: CanvasRenderingContext2D) => {
@@ -473,7 +475,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     const resize = () => {
       const box = top.getBoundingClientRect(), first = w === 1, zoom = scale / fit;
       w = Math.max(2, box.width); h = Math.max(2, box.height); dpr = Math.min(2, window.devicePixelRatio || 1);
-      for (const c of [base, top, under.c, still.c]) { c.width = w * dpr; c.height = h * dpr; }
+      for (const c of [base, over, top, under.c, still.c]) { c.width = w * dpr; c.height = h * dpr; }
       const fd = Math.min(dpr, 1.5); water.width = w * fd; water.height = h * fd; wc.setTransform(fd, 0, 0, fd, 0, 0);
       // Polar: el círculo entero cabe. Spilhaus: el océano llena la pantalla.
       fit = frame.id === 'polar' ? Math.min(w, h) / (2 * frame.half) * (w < 768 ? 1 : 0.94) : Math.max(w, h) / (2 * frame.half);
@@ -492,7 +494,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     const EDGE_WIND = toPolar(0, -60)[1], FADE = toPolar(0, -58)[1] - toPolar(0, -60)[1]; // solo el plano polar tiene borde circular
     // El fluido se redibuja en cada cuadro porque sigue al mapa; en equipos lentos baja de resolución, no de dato.
     const drawFluid = (ms: number) => {
-      const want = !!fluidView && shown('currents'); if (!want) { if (fluidOn) { fluidView!.hide(); fluidOn = false; } return; }
+      const want = !!fluidView && !fluidView.lost && shown('currents'); if (!want) { if (fluidOn) { if (!fluidView!.lost) fluidView!.hide(); fluidOn = false; } return; }
       fluidOn = true; fluidView!.draw(w, h, scale, cx, cy, ms, quality > .8 ? 1 : quality > .5 ? .7 : .5);
     };
     const drawFlow = (dt: number) => {
@@ -510,7 +512,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
         at[0] = tracers.x[i]; at[1] = tracers.y[i]; tracers.age[i] += dt;
         // Acelerado para que se vea: 1 m/s de agua = 3 px por fotograma; el viento, 25 veces menos.
         if (tracers.age[i] > tracers.life[i] || !advect(f, at, (wind ? 0.12 : 3) * dt / scale, step)) { spawn(i); continue; }
-        if (!wind && fluidOn && samplePlane(fluid!.field, at[0], at[1], probe)) { tracers.x[i] = at[0]; tracers.y[i] = at[1]; continue; } // ahí ya se ve el fluido medido
+        if (!wind && fluidOn && !space && samplePlane(fluid!.field, at[0], at[1], probe)) { tracers.x[i] = at[0]; tracers.y[i] = at[1]; continue; } // ahí ya se ve el fluido medido, salvo que lo tape una imagen de satélite
         const speed = Math.hypot(step[0], step[1]), r = frame.id === 'polar' ? Math.hypot(at[0], at[1]) : 0;
         let alpha = tracerAlpha(tracers.age[i], tracers.life[i], r, wind ? EDGE_WIND : frame.half, FADE);
         // Sobre hielo compacto los trazadores se atenúan para no tapar la concentración medida.
@@ -805,9 +807,10 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
         orbits = m; setTimes(s => ({ ...s, satellites: catalogDate ?? '' })); return '';
       },
       vessels: async () => {
-        const { fetchOpenVessels } = await import('../lib/open-vessel-feed'), { data } = await fetchOpenVessels(86_400);
-        await readTracks();
-        ships = data.features.map(f => {
+        const { fetchOpenVessels } = await import('../lib/open-vessel-feed');
+        // Si la red AIS abierta no responde, quedan los barcos que publica el colector propio.
+        const [open] = await Promise.allSettled([fetchOpenVessels(86_400), readTracks()]); if (open.status === 'rejected' && !reported.length) throw open.reason;
+        if (open.status === 'fulfilled') ships = open.value.data.features.map(f => {
           const p = f.properties as Props, [lon, lat] = (f.geometry as unknown as { coordinates: XY }).coordinates, course = Number(p.heading ?? p.cog ?? p.course);
           return { at: frame.forward(lon, lat), title: String(p.name || `MMSI ${p.mmsi}`), layer: shipLayer, props: p, follow: '', photo: photoOf(shipLayer, p), heading: Number.isFinite(course) && course < 361 ? course * Math.PI / 180 + frame.turn(lon, lat) : 0 };
         });
@@ -891,7 +894,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       }
       still.c.width = still.c.width; top.width = top.width; // eslint-disable-line no-self-assign
       paintStill(); paintUnder(); drawBase(); c.width = w * dpr; c.height = h * dpr;
-      g.drawImage(base, 0, 0); if (fluidView && shown('currents')) { fluidView.draw(w, h, scale, cx, cy, 0, 1); g.drawImage(fluidRef.current!, 0, 0, c.width, c.height); } if (whole) g.drawImage(water, 0, 0, c.width, c.height);
+      g.drawImage(base, 0, 0); if (fluidView && !fluidView.lost && shown('currents')) { fluidView.draw(w, h, scale, cx, cy, 0, 1); g.drawImage(fluidRef.current!, 0, 0, c.width, c.height); } g.drawImage(over, 0, 0); if (whole) g.drawImage(water, 0, 0, c.width, c.height);
       tc.setTransform(dpr, 0, 0, dpr, 0, 0); tc.save(); placeFrozen(tc); tc.drawImage(still.c, 0, 0, w, h); tc.restore();
       heads = []; if (shown('migrations')) drawAnimals(); if (shown('satellites')) drawSatellites(); drawVessels(); g.drawImage(top, 0, 0);
       if (!whole) { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.beginPath(); zone.forEach(([x, y], i) => { if (i) g.lineTo(sx(x), sy(y)); else g.moveTo(sx(x), sy(y)); }); g.closePath(); g.lineWidth = 2; g.strokeStyle = '#fde047'; g.stroke(); }
@@ -946,7 +949,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
   const date = new Date(Date.UTC(2026, 0, 1 + day));
   const label = `${date.getUTCDate()} ${(english ? MONTHS_EN : MONTHS_ES)[date.getUTCMonth()]}`;
   return <section className="living-map" aria-label={english ? 'Living map of Antarctica' : 'Mapa vivo de la Antártida'}>
-    <canvas ref={relief} aria-hidden="true" /><canvas ref={fluidRef} aria-hidden="true" /><canvas ref={flow} aria-hidden="true" />
+    <canvas ref={relief} aria-hidden="true" /><canvas ref={fluidRef} aria-hidden="true" /><canvas ref={overRef} aria-hidden="true" /><canvas ref={flow} aria-hidden="true" />
     <canvas ref={marks} tabIndex={0} role="application" data-testid="living-map"
       aria-label={english ? 'Map. Drag to move, scroll to zoom, tap for details. Arrow keys, plus and minus also work.' : 'Mapa. Arrastra para mover, rueda para acercar, toca para ver detalles. También sirven las flechas, más y menos.'} />
     {only && <button type="button" className="living-only" onClick={() => setQuery(q => { const n = new URLSearchParams(q); n.delete('especie'); return n; }, { replace: true })}><b>{ONLY[only]?.[english ? 1 : 0] ?? (english ? 'Tracked animals' : 'Animales con rastreador')}</b><span>{english ? 'Show all' : 'Ver todo'}</span></button>}
