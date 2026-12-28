@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { LawFacts } from './LivingLaw';
 import { FLOW, GLYPHS, GROUPS, GUST, KIND_EN, formatNumber, formatTime, rampCss, type Catalog, type CatalogLayer } from '../lib/living/catalog';
 
-export type Preset = 'balanced' | 'all' | 'heat' | 'geo' | 'sky' | 'seabed' | 'geophysics' | 'none';
+export type Preset = 'balanced' | 'all' | 'heat' | 'geo' | 'sky' | 'seabed' | 'geophysics' | 'social' | 'none';
 
 /** El mismo dibujo que usa el mapa: glifo, línea, área, flecha o escala. */
 function Mark({ layer }: { layer: CatalogLayer }) {
@@ -57,6 +57,7 @@ export default function LivingPanel({ catalog, on, status, times, english, toggl
     <div className="living-buttons">
       <button type="button" onClick={() => preset('balanced')}>{t('Equilibrado', 'Balanced')}</button>
       <button type="button" onClick={() => preset('heat')}>{t('Mapas de calor', 'Heat maps')}</button>
+      <button type="button" onClick={() => preset('social')}>{t('Redes', 'Social')}</button>
       <button type="button" onClick={() => preset('sky')}>{t('Satélites y tráfico', 'Satellites and traffic')}</button>
       <button type="button" onClick={() => preset('seabed')}>{t('Batimetría', 'Bathymetry')}</button>
       <button type="button" onClick={() => preset('geophysics')}>{t('Geofísica', 'Geophysics')}</button>

@@ -20,6 +20,7 @@
     "@deck.gl/core": "9.4.0",
     "@deck.gl/layers": "9.4.0",
     "@deck.gl/maplibre": "9.4.0",
+    "@huggingface/transformers": "^4.3.2",
     "@mapbox/vector-tile": "3.0.0",
     "@sparkjsdev/spark": "2.4.0",
     "@turf/turf": "^7.4.0",

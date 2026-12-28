@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 import { useState } from 'react';
+import { MORE_CAMERAS } from '../lib/living/more-cameras';
 import { KIND_EN, formatTime, type CatalogLayer } from '../lib/living/catalog';
 import { showKey, showValue, type Props } from '../lib/living/store';
 import { ago } from '../lib/living/bases';
@@ -31,8 +32,8 @@ function Body({ hit, english, times, following, follow }: { hit: Hit; english: b
   </>;
 }
 
-export default function LivingCard({ picked, english, times, following, follow, close, openSea, openStudio, openCamera }: {
-  picked: Picked; openSea?: () => void; openStudio: (id: string) => void; openCamera: (key: string) => void; english: boolean; times: Record<string, string>; following: string | null; follow: (id: string | null) => void; close: () => void;
+export default function LivingCard({ picked, english, times, following, follow, close, openSea, openStudio, openCamera, openBridge }: {
+  openBridge: (id: string) => void; picked: Picked; openSea?: () => void; openStudio: (id: string) => void; openCamera: (key: string) => void; english: boolean; times: Record<string, string>; following: string | null; follow: (id: string | null) => void; close: () => void;
 }) {
   const [first, ...rest] = picked.hits, [limit, setLimit] = useState(12);
   const place = `${Math.abs(picked.lat).toFixed(3)}° ${picked.lat < 0 ? 'S' : 'N'}, ${Math.abs(picked.lon).toFixed(3)}° ${picked.lon < 0 ? (english ? 'W' : 'O') : 'E'}`;
@@ -43,6 +44,8 @@ export default function LivingCard({ picked, english, times, following, follow, 
     <h2>{first ? first.title : place}</h2>
     {first && <p className="living-layer">{english ? first.layer.en : first.layer.es}</p>}
     {station && nearby}
+    {first?.layer.id === 'vessels' && Number.isFinite(first.props.speed_kt) && <button type="button" className="living-follow" onClick={() => openBridge(String(first.props.id))}>{english ? 'See it from the bridge' : 'Ver desde el puente'}</button>}
+    {first?.layer.id === 'vessels' && MORE_CAMERAS.filter(m => m.ship?.test(first.title)).map(m => <a key={m.name} href={m.url} target="_blank" rel="noreferrer">{english ? 'Live camera on this ship' : 'Cámara en vivo de este barco'}</a>)}
     {first && <Body key={first.title + JSON.stringify(first.props).length} hit={first} english={english} times={times} following={following} follow={follow} />}
     {first?.layer.id === 'cameras' && <button type="button" className="living-follow" onClick={() => openCamera(String(first.props.key))}>{english ? 'Open the camera' : 'Abrir la cámara'}</button>}
     {first?.layer.id === 'colombia' && <button type="button" className="living-follow" onClick={() => openStudio(String(first.props.obra))}>{english ? 'See its 4D artwork' : 'Ver su obra 4D'}</button>}

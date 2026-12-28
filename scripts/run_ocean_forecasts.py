@@ -56,7 +56,8 @@ def scene_4d(out: Path):
             return
         meta = {"key": cam.key, "name": cam.name, "operator": cam.operator, "lat": cam.lat, "lon": cam.lon, "page": cam.page,
                 "credit": entry["credit"], "licence": entry["licence"]}
-        camera_4d.publish_frame(out, meta, data, entry["sha256"], entry["checked_utc"], depth)
+        camera_4d.publish_frame(out, meta, data, entry["sha256"], entry["checked_utc"], depth,
+                                (entry["analysis"].get("detection") or {}).get("objects"))
 
     return on_frame
 
@@ -108,6 +109,9 @@ def main() -> int:
                     if (out / "4d" / c["key"] / "scene.json").exists():
                         c["scene_4d"] = f"4d/{c['key']}/scene.json"
                 publish(job, "cameras.json", product)
+                if not args.no_detect:
+                    from app.ocean import camera_4d, vision
+                    print("4D frames recognised:", camera_4d.label_frames(out, vision.detect_objects))
                 publish(job, "cameras_history.json", {"generated_utc": iso(now), **history})
             elif job == "anomalies":
                 detail, geojson = sea_level_anomaly.run(args.cache, now)

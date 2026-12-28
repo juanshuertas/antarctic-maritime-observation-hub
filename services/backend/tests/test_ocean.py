@@ -278,3 +278,11 @@ def test_4d_frames_only_from_cameras_that_allow_it():
     pages = lambda url, params=None, **kw: _picture((1, 2, 3)) if url.endswith(".jpg") else html
     entry = cameras.check_camera(casey, now, None, detect=False, getter=pages, on_frame=lambda *a: seen.append(a[0].key))
     assert seen == ["usap_palmer"] and entry["status"] == "live" and "sin alterar" in entry["licence"]
+
+
+def test_vision_tidy_keeps_one_box_per_object_and_drops_group_boxes():
+    from app.ocean import vision
+    a, b = [0.10, 0.1, 0.2, 0.3], [0.30, 0.1, 0.4, 0.3]
+    found = [{"label": "pingüino", "score": s, "box_rel": q} for s, q in ((0.9, a), (0.6, [0.11, 0.1, 0.2, 0.3]), (0.8, b), (0.4, [0.05, 0.05, 0.45, 0.35]))]
+    assert [q["box_rel"] for q in vision.tidy(found)] == [a, b]
+    assert "persona" not in {v[0] for v in vision.OBJECTS.values()}

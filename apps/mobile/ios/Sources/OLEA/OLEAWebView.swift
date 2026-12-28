@@ -21,6 +21,7 @@ final class OLEABrowser: NSObject, ObservableObject {
     @Published var isLoading = false
 
     let webView: WKWebView
+    private let card = OLEACard()
 
     private var homeURL: URL? {
         Bundle.module.url(forResource: "index", withExtension: "html", subdirectory: "www")
@@ -32,6 +33,8 @@ final class OLEABrowser: NSObject, ObservableObject {
         config.websiteDataStore = .default()
         config.defaultWebpagePreferences.allowsContentJavaScript = true
 
+        config.userContentController.add(card, name: "olea")
+
         webView = WKWebView(frame: .zero, configuration: config)
         webView.isOpaque = false
         webView.backgroundColor = UIColor(red: 2 / 255, green: 6 / 255, blue: 12 / 255, alpha: 1)
@@ -41,6 +44,7 @@ final class OLEABrowser: NSObject, ObservableObject {
         super.init()
         webView.navigationDelegate = self
         webView.uiDelegate = self
+        card.webView = webView
         if startAtHome { goHome() }
     }
 

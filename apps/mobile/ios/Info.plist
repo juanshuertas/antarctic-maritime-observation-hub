@@ -24,5 +24,7 @@
 	<string>O.L.E.A. usa la cámara solo para fotografiar una observación de campo que tú decidas enviar.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>O.L.E.A. abre tus fotos solo para adjuntar la que elijas a una observación de campo.</string>
+	<key>NFCReaderUsageDescription</key>
+	<string>O.L.E.A. usa NFC solo cuando tocas «Grabar» o «Leer» tu tarjeta de campo.</string>
 </dict>
 </plist>

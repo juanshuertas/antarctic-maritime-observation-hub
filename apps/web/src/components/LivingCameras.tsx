@@ -4,6 +4,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { DATA } from '../lib/living/store';
 import { formatTime } from '../lib/living/catalog';
+import { countLabels } from '../lib/detect';
+import { MORE_CAMERAS, liveEmbed, type MoreCamera } from '../lib/living/more-cameras';
 import { Camera4D, readScene, type Scene4D } from '../lib/living/camera4d';
 
 interface Row { key: string; name: string; operator: string; status: string; lat: number | null; lon: number | null; page: string; image_time_utc?: string | null; unchanged_since?: string; licence: string; reason?: string; scene_4d?: string }
@@ -11,7 +13,7 @@ const COLAB = 'https://colab.research.google.com/github/juanshuertas/antarctic-m
 
 function Viewer({ scene, english }: { scene: Scene4D; english: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null), at = useRef(0), pose = useRef({ yaw: 0, pitch: 0, push: 0, touched: 0 });
-  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches), [shown, setShown] = useState(0), [state, setState] = useState<'loading' | 'ok' | 'bad'>('loading');
+  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches), [shown, setShown] = useState(0), [boxes, setBoxes] = useState(false), [state, setState] = useState<'loading' | 'ok' | 'bad'>('loading');
   const run = useRef(playing); run.current = playing;
   const last = scene.frames.length - 1, t = (es: string, en: string) => (english ? en : es);
   useEffect(() => {
@@ -36,13 +38,17 @@ function Viewer({ scene, english }: { scene: Scene4D; english: boolean }) {
     el.addEventListener('pointerdown', down); el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('wheel', wheel, { passive: false }); el.addEventListener('keydown', key);
     return () => { cancelAnimationFrame(frame); engine.dispose(); el.removeEventListener('pointerdown', down); el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); el.removeEventListener('wheel', wheel); el.removeEventListener('keydown', key); };
   }, [scene, last]);
+  const seen = scene.frames[shown].objects;
   const minutes = last ? (Date.parse(scene.frames[last].t) - Date.parse(scene.frames[0].t)) / 60_000 : 0, span = minutes ? minutes < 120 ? `${Math.round(minutes)} min` : `${Math.round(minutes / 60)} h` : '';
   return <div className="cam4d">
     <div className="cam4d-stage"><canvas ref={canvas} tabIndex={0} role="img" aria-label={`${scene.name}. ${t('Arrastra para girar unos grados; la rueda acerca.', 'Drag to turn a few degrees; scroll to move closer.')}`} />
+      {boxes && seen && <div className="cam4d-boxes"><img src={scene.frames[shown].image} alt="" />{seen.map((o, i) => <i key={i} style={{ left: `${o.box_rel[0] * 100}%`, top: `${o.box_rel[1] * 100}%`, width: `${(o.box_rel[2] - o.box_rel[0]) * 100}%`, height: `${(o.box_rel[3] - o.box_rel[1]) * 100}%` }}>{(o.box_rel[2] - o.box_rel[0] > .07 || seen.length < 6) && <span>{o.label} {Math.round(o.score * 100)} %</span>}</i>)}</div>}
       {state !== 'ok' && <p role="status">{state === 'bad' ? t('No se pudo abrir la escena en este equipo.', 'The scene could not be opened on this device.') : t('Abriendo la escena…', 'Opening the scene…')}</p>}</div>
     <div className="cam4d-time"><button type="button" onClick={() => setPlaying(!playing)}>{playing ? t('Pausar', 'Pause') : t('Reproducir', 'Play')}</button>
       {last > 0 && <input type="range" min="0" max={last} step="1" value={shown} aria-label={t('Hora de la foto', 'Time of the picture')} aria-valuetext={formatTime(scene.frames[shown].t)} onChange={e => { setPlaying(false); at.current = Number(e.target.value); }} />}
-      <strong>{formatTime(scene.frames[shown].t)}</strong></div>
+      <strong>{formatTime(scene.frames[shown].t)}</strong>
+      {seen && <button type="button" aria-pressed={boxes} onClick={() => { setBoxes(!boxes); if (!boxes) setPlaying(false); }}>{t('Qué reconoce', 'What it recognises')}</button>}</div>
+    {boxes && seen && <p>{seen.length ? `${countLabels(seen).join(', ')}. ` : t('No reconoce nada en esta foto. ', 'It recognises nothing in this picture. ')}{t('Es un conteo automático sin confirmar: un animal tapado por otro no se cuenta. Nunca busca personas.', 'An automatic, unconfirmed count: hidden animals are missed. It never looks for people.')}</p>}
     <p>{t(`${scene.frames.length} ${last ? 'fotos reales' : 'foto real'}${span ? ` en ${span}` : ''}.`, `${scene.frames.length} real picture${last ? 's' : ''}${span ? ` over ${span}` : ''}.`)} {t('El relieve lo estima un modelo a partir de cada foto: no tiene escala en metros y lo que la cámara no ve queda vacío. La hora es la de consulta a la cámara.', 'A model estimates the relief from each picture: it has no scale in metres, and what the camera cannot see stays empty. Times are when the camera was queried.')}</p>
     <p className="living-source">{scene.credit} · {scene.licence} · {scene.depth_model}{scene.page && <> · <a href={scene.page} target="_blank" rel="noreferrer">{t('Cámara del operador', 'Operator’s camera')}</a></>}</p>
   </div>;
@@ -50,7 +56,7 @@ function Viewer({ scene, english }: { scene: Scene4D; english: boolean }) {
 
 export default function LivingCameras({ first, english, close, show }: { first?: string; english: boolean; close: () => void; show: (lon: number, lat: number) => void }) {
   const t = (es: string, en: string) => (english ? en : es);
-  const [rows, setRows] = useState<Row[] | null>(null), [scenes, setScenes] = useState<Record<string, Scene4D>>({}), [open, setOpen] = useState<Scene4D | null>(null), [problem, setProblem] = useState('');
+  const [rows, setRows] = useState<Row[] | null>(null), [scenes, setScenes] = useState<Record<string, Scene4D>>({}), [open, setOpen] = useState<Scene4D | null>(null), [problem, setProblem] = useState(''), [tube, setTube] = useState<MoreCamera | null>(null);
   useEffect(() => {
     let gone = false; const folder = `${DATA}live/ocean/`;
     fetch(folder + 'cameras.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(async d => {
@@ -76,11 +82,13 @@ export default function LivingCameras({ first, english, close, show }: { first?:
     <div className="cam-body"><nav aria-label={t('Lista de cámaras', 'List of cameras')}>
       {[...live, ...rest].map(c => <div key={c.key} className="cam-row" aria-current={open?.key === c.key || undefined}>
         <b>{c.name}</b><small>{c.operator} · {c.status !== 'live' ? t('fuera de servicio', 'offline') : c.unchanged_since ? `${t('misma imagen desde', 'same picture since')} ${formatTime(c.unchanged_since)}` : t('activa', 'active')}</small>
-        <span>{scenes[c.key] && <button type="button" onClick={() => setOpen(scenes[c.key])}>{t('Ver en 4D', 'See in 4D')}</button>}
+        <span>{scenes[c.key] && <button type="button" onClick={() => { setTube(null); setOpen(scenes[c.key]); }}>{t('Ver en 4D', 'See in 4D')}</button>}
           <a href={c.page} target="_blank" rel="noreferrer">{t('Imagen en vivo', 'Live picture')}</a>
           {c.lat !== null && c.lon !== null && <button type="button" onClick={() => show(c.lon!, c.lat!)}>{t('En el mapa', 'On the map')}</button>}</span></div>)}
       {!rows && <p role="status">{t('Consultando…', 'Checking…')}</p>}
       {rows && rows.length > 0 && <p className="living-source">{t('Solo hay 4D donde el operador permite usar la imagen (cámaras de usap.gov). Las australianas solo admiten copias sin alterar: aquí se enlazan. Ninguna se usa para reconocer personas.', '4D only where the operator allows use of the picture (usap.gov cameras). The Australian ones only allow unaltered copies, so they are linked. None is used to recognise people.')}</p>}
-    </nav><main>{open ? <><h3>{open.name}</h3><Viewer key={open.key + open.frames.length + open.frames[0].t} scene={open} english={english} /></> : rows && <p className="living-facts">{t('Todavía no hay escenas 4D publicadas. Elige una cámara para ver su imagen en vivo.', 'No 4D scenes published yet. Choose a camera to see its live picture.')}</p>}</main></div>
+      {(['barco', 'base', 'youtube'] as const).map(k => <section key={k}><h3>{k === 'barco' ? t('Barcos polares', 'Polar ships') : k === 'base' ? t('Otras bases', 'Other stations') : 'YouTube'}</h3>{MORE_CAMERAS.filter(m => m.kind === k).map(m => <div key={m.name} className="cam-row" aria-current={tube?.name === m.name || undefined}><b>{m.name}</b><small>{m.operator}. {english ? m.en : m.es}</small><span>{m.channel && <button type="button" onClick={() => setTube(m)}>{t('Ver aquí', 'Watch here')}</button>}<a href={m.url} target="_blank" rel="noreferrer">{t('Abrir la cámara', 'Open the camera')}</a></span></div>)}</section>)}
+      <p className="living-source">{t('Los barcos navegan por todo el mundo: su cámara no siempre muestra la Antártida. OLEA solo enlaza estas cámaras.', 'These ships sail worldwide, so the camera may not show Antarctica. OLEA only links to these cameras.')}</p>
+    </nav><main>{tube ? <><h3>{tube.name}</h3><div className="cam-tube"><iframe title={tube.name} src={liveEmbed(tube.channel!)} allow="fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" /></div><p>{t('Si el canal no está transmitiendo, YouTube dirá que el video no está disponible.', 'If the channel is not streaming, YouTube will say the video is unavailable.')} <a href={`https://www.youtube.com/channel/${tube.channel}`} target="_blank" rel="noreferrer">{t('Ver el canal', 'See the channel')}</a></p></> : open ? <><h3>{open.name}</h3><Viewer key={open.key + open.frames.length + open.frames[0].t} scene={open} english={english} /></> : rows && <p className="living-facts">{t('Todavía no hay escenas 4D publicadas. Elige una cámara para ver su imagen en vivo.', 'No 4D scenes published yet. Choose a camera to see its live picture.')}</p>}</main></div>
   </div>;
 }

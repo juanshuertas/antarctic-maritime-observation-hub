@@ -15,6 +15,7 @@ const MapPage = lazy(() => import('./pages/MapPage'));
 const FieldFly = lazy(() => import('./pages/FieldFly'));
 const MobileContribute = lazy(() => import('./pages/MobileContribute'));
 const ExpeditionsPage = lazy(() => import('./pages/ExpeditionsPage'));
+const BrandPage = lazy(() => import('./pages/BrandPage'));
 const PhonePage = lazy(() => import('./pages/PhonePage'));
 const Core11Page = lazy(() => import('./pages/Core11Page'));
 const Credits = lazy(() => import('./pages/Credits'));
@@ -139,6 +140,7 @@ export default function App() {
 
           {/* Pasaporte científico de campo: una sola página. */}
           <Route path="/passport" element={<PassportPage />} />
+          <Route path="/marca" element={<BrandPage />} />
           <Route path="/telefono" element={<PhonePage />} />
           <Route path="/core11" element={<Core11Page />} />
           <Route path="/rov" element={<Navigate to="/core11" replace />} />

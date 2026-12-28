@@ -14,6 +14,9 @@ import {
   X, MapPin, Camera, Image as ImageIcon, Sparkles, Trash2,
   CheckCircle2, AlertTriangle, Loader2, RefreshCw, CloudUpload, Scan,
 } from 'lucide-react';
+import { checkPhoto, labelPhoto, sealRecord } from '../lib/photo-check';
+import AutoLabels from './AutoLabels';
+import { KINDS, countLabels, type Reading } from '../lib/detect';
 import {
   identifyPhoto, shrinkImage, uploadObservationPhoto, createPublicObservation,
   type VisionResult,
@@ -88,9 +91,16 @@ interface Shot {
   id: string;
   blob: Blob;
   url: string;
+  sha256?: string;
+  hint?: string;
 }
 
-export default function ObservationModal({ isOpen, onClose, onSave }: ObservationModalProps) {
+/** Se monta solo cuando está abierto: así los hooks no cambian de orden y la cámara se apaga al cerrar. */
+export default function ObservationModal(props: ObservationModalProps) {
+  return props.isOpen ? <OpenModal {...props} /> : null;
+}
+
+function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
   const [group, setGroup] = useState(CATALOG[0].group);
   const [kind, setKind] = useState(CATALOG[0].items[0]);
   const [notes, setNotes] = useState('');
@@ -111,6 +121,8 @@ export default function ObservationModal({ isOpen, onClose, onSave }: Observatio
   const [aiBusy, setAiBusy] = useState(false);
 
   // Modo "lente": el modelo va mirando mientras apuntas, sin obturador.
+  const [autoOn, setAutoOn] = useState(false);
+  const reading = useRef<Reading | null>(null);
   const [liveOn, setLiveOn] = useState(false);
   const [liveResult, setLiveResult] = useState<VisionResult | null>(null);
   const [liveNote, setLiveNote] = useState<string | null>(null);
@@ -133,15 +145,18 @@ export default function ObservationModal({ isOpen, onClose, onSave }: Observatio
     streamRef.current = null;
     setCamOpen(false);
     setLiveOn(false);
+    setAutoOn(false);
     lastSig.current = null;
   };
 
   // La camara no puede quedar encendida si el modal se cierra.
   useEffect(() => () => stopCamera(), []);
   useEffect(() => { if (!isOpen) stopCamera(); }, [isOpen]);
-  useEffect(() => () => { shots.forEach((s) => URL.revokeObjectURL(s.url)); }, [shots]);
+  // Solo se sueltan al cerrar: las fotos siguen en pantalla mientras cambia la lista.
+  const urls = useRef<string[]>([]);
+  useEffect(() => { urls.current = shots.map((s) => s.url); }, [shots]);
+  useEffect(() => () => { urls.current.forEach((u) => URL.revokeObjectURL(u)); }, []);
 
-  if (!isOpen) return null;
 
   const openCamera = async () => {
     setCamError(null);
@@ -171,7 +186,10 @@ export default function ObservationModal({ isOpen, onClose, onSave }: Observatio
     if (shots.length >= MAX_PHOTOS) return;
     try {
       const { blob } = await shrinkImage(raw);
-      setShots((prev) => [...prev, { id: `${Date.now()}-${prev.length}`, blob, url: URL.createObjectURL(blob) }]);
+      const id = crypto.randomUUID();
+      setShots((prev) => [...prev, { id, blob, url: URL.createObjectURL(blob) }]);
+      const found = await checkPhoto(blob);
+      setShots((prev) => prev.map((s) => (s.id === id ? { ...s, ...found } : s)));
     } catch {
       setCamError('No se pudo procesar esa imagen.');
     }
@@ -187,6 +205,14 @@ export default function ObservationModal({ isOpen, onClose, onSave }: Observatio
     canvas.toBlob((b) => { if (b) void addBlob(b); }, 'image/jpeg', 0.92);
     // Lo que el lente venia leyendo es la identificacion de esa captura.
     if (liveResult?.ok && !ai) setAi(liveResult);
+    // Las etiquetas del aparato se proponen como nota: la persona las corrige antes de enviar.
+    const tracks = autoOn ? reading.current?.tracks ?? [] : [];
+    if (tracks.length) {
+      const text = `Reconocido por el teléfono, sin confirmar: ${countLabels(tracks).join(', ')}.`;
+      setNotes((n) => (n.includes(text) ? n : `${n.trim()}${n.trim() ? '\n' : ''}${text}`));
+      const guess = KINDS[[...tracks].sort((a, b) => b.score - a.score)[0].label];
+      if (guess && !notes.trim()) { setGroup(guess[0]); setKind(guess[1]); }
+    }
   };
 
   /** Firma barata de la escena (32x32 en gris) para no gastar cuota en fotogramas iguales. */
@@ -276,6 +302,19 @@ export default function ObservationModal({ isOpen, onClose, onSave }: Observatio
     return () => { stopped = true; clearInterval(id); };
   }, [liveOn, camOpen, kind, lat, lon]);
 
+  const [local, setLocal] = useState('');
+  const runLocal = async () => {
+    setLocal('Preparando el modelo…');
+    try {
+      const r = await labelPhoto(shots[shots.length - 1].blob, (p) => setLocal(`Descargando el modelo: ${p} %`));
+      setLocal(`${r.labels ? `Reconoce: ${r.labels}. Confírmalo tú.` : 'No reconoce nada de lo que sabe buscar: aves, barcos, aviones y vehículos.'}${r.people ? ' Hay personas en la foto: pide su permiso antes de enviarla.' : ''}`);
+      if (r.labels) {
+        const text = `Reconocido por el teléfono, sin confirmar: ${r.labels}.`;
+        setNotes((n) => (n.includes(text) ? n : `${n.trim()}${n.trim() ? '\n' : ''}${text}`));
+      }
+    } catch { setLocal('No se pudo usar el modelo en este aparato.'); }
+  };
+
   const runIdentify = async () => {
     if (!shots.length) return;
     setAiBusy(true);
@@ -307,6 +346,7 @@ export default function ObservationModal({ isOpen, onClose, onSave }: Observatio
     const parsedLon = lon.trim() !== '' ? parseFloat(lon) : null;
     const capturedAt = new Date().toISOString();
 
+    const seal = await sealRecord({ type: kind, notes: notes.trim(), captured_at_utc: capturedAt, latitude: parsedLat, longitude: parsedLon, photos: shots.map((s) => s.sha256 ?? null) });
     let cloudStatus: 'sent' | 'local_only' = 'local_only';
     try {
       const paths: string[] = [];
@@ -325,7 +365,7 @@ export default function ObservationModal({ isOpen, onClose, onSave }: Observatio
         observer_name: observer.trim() || null,
         photo_paths: paths,
         ai_identification: ai?.ok ? (ai as unknown as Record<string, unknown>) : {},
-        app_metadata: { group, user_agent: navigator.userAgent.slice(0, 180), photos: paths.length },
+        app_metadata: { group, user_agent: navigator.userAgent.slice(0, 180), photos: paths.length, photo_sha256: shots.map((s) => s.sha256 ?? null), seal },
       });
       cloudStatus = 'sent';
       setSent(true);
@@ -415,6 +455,7 @@ export default function ObservationModal({ isOpen, onClose, onSave }: Observatio
             {camOpen && (
               <div className="relative rounded-lg overflow-hidden border border-[#2c4551] mb-2 bg-black">
                 <video ref={videoRef} playsInline muted className="w-full max-h-64 object-contain" />
+                {autoOn && <AutoLabels media={videoRef} onRead={(r) => { reading.current = r; }} />}
                 {/* Lectura del lente sobre la propia imagen, como en una app de camara */}
                 {liveOn && (
                   <div className="absolute inset-x-0 top-0 p-2">
@@ -455,6 +496,14 @@ export default function ObservationModal({ isOpen, onClose, onSave }: Observatio
                     title="Identificación continua mientras apuntas"
                   >
                     <Scan className="w-3.5 h-3.5" />{liveOn ? 'Lente activo' : 'Lente'}
+                  </button>
+                  <button
+                    onClick={() => setAutoOn((v) => !v)}
+                    aria-pressed={autoOn}
+                    className={`px-2.5 py-1.5 rounded-full border text-[11px] ${autoOn ? 'bg-[#ffd54a] border-[#ffd54a] text-black' : 'bg-black/60 border-white/30 text-white/80'}`}
+                    title="Reconoce objetos en este aparato, sin enviar la imagen"
+                  >
+                    Etiquetas
                   </button>
                   <button onClick={shoot} className="w-12 h-12 rounded-full bg-white/95 border-4 border-[#58d5e3] active:scale-95 transition-transform" aria-label="Capturar" />
                   <button onClick={stopCamera} className="px-2.5 py-1.5 rounded-full bg-black/60 border border-white/30 text-[11px]">Cerrar</button>
@@ -499,11 +548,19 @@ export default function ObservationModal({ isOpen, onClose, onSave }: Observatio
                     >
                       <Trash2 className="w-3 h-3" />
                     </button>
+                    {s.hint && <p className="absolute inset-x-0 bottom-0 px-1.5 py-1 bg-black/75 text-[10.5px] leading-tight text-amber-200">{s.hint}</p>}
                   </div>
                 ))}
               </div>
             )}
           </div>
+
+          {shots.length > 0 && (
+            <div className="flex items-center gap-2.5">
+              <button onClick={() => void runLocal()} className="px-3 py-2 rounded-lg bg-[#0b1921] border border-[#2c4551] text-[12px] shrink-0">Reconocer en este teléfono</button>
+              <p role="status" className="text-[11.5px] opacity-80">{local || 'La foto no sale del aparato para esto.'}</p>
+            </div>
+          )}
 
           {/* ---- identificacion asistida ---- */}
           {shots.length > 0 && (
@@ -606,7 +663,7 @@ export default function ObservationModal({ isOpen, onClose, onSave }: Observatio
             {sending ? 'Enviando…' : sent ? 'Enviada' : sendError ? 'Reintentar envío' : 'Enviar observación'}
           </button>
           <p className="text-[10px] opacity-50 leading-snug">
-            Se envían las fotos, la posición si la confirmaste y tus notas. No se publican: quedan para revisión del equipo.
+            Se envían las fotos con su huella, la posición si la confirmaste, tus notas y la firma de este aparato, la misma de tu pasaporte. No se publican: quedan para revisión del equipo.
           </p>
         </div>
       </div>

@@ -130,7 +130,9 @@ def check_camera(cam: Camera, now: datetime, previous: dict[str, Any] | None, de
         data = getter(url, timeout=60)
         digest = sha256_bytes(data)
         entry.update({"media_url": url, "sha256": digest, "image_time_utc": image_time, "bytes": len(data)})
-        if previous and previous.get("sha256") == digest and previous.get("analysis"):
+        known = (previous or {}).get("analysis") or {}
+        # A frame analysed before the current detector existed is analysed again.
+        if known and previous.get("sha256") == digest and (not detect or "objects" in (known.get("detection") or {})):
             entry["analysis"] = previous["analysis"]
             entry["unchanged_since"] = previous.get("unchanged_since") or previous.get("checked_utc")
         else:
@@ -185,7 +187,7 @@ def update_history(history: dict[str, list[dict[str, Any]]], entries: list[dict[
         flag_persistent(e, rows)
         rows.append({"t": e["checked_utc"], "status": e["status"], "sha256": e.get("sha256"),
                      "brightness": d.get("brightness"), "haze": d.get("haze_index_dark_channel"),
-                     "white": d.get("white_pixel_share"), "candidates": det.get("candidate_count"),
+                     "white": d.get("white_pixel_share"), "candidates": det.get("candidate_count"), "counts": det.get("counts"),
                      "boxes": [c["box_rel"] for c in det.get("vessel_candidates", [])]})
         history[e["key"]] = rows
     return history
@@ -200,10 +202,10 @@ def run(now: datetime, previous_product: dict[str, Any] | None, history: dict[st
         "product": "olea_camera_monitor", "generated_utc": iso(now), "kind": "observation_metrics",
         "method": {
             "descriptors": "brillo, contraste, nitidez (varianza del laplaciano), fracción de píxeles blancos, índice de bruma por canal oscuro",
-            "detection": "torchvision Faster R-CNN MobileNetV3 (COCO) solo clase 'boat', umbral 0,5; nunca personas. "
-                         "Son CANDIDATOS sin validar: en la primera muestra (9 dic 2026) las 4 detecciones fueron falsos "
-                         "positivos (3 icebergs en Palmer, 1 tanque en McMurdo). Se marcan como objeto fijo los que "
-                         "reaparecen en el mismo sitio en >=4 fotogramas anteriores distintos.",
+            "detection": "OWLv2 base (Apache-2.0) con vocabulario abierto: pingüinos, focas, ballenas, aves, témpanos, "
+                         "barcos, botes, aeronaves y vehículos. Nunca personas. Son candidatos: falta comparar con conteos "
+                         "humanos, y un animal tapado por otro no se cuenta. Un barco que reaparece en el mismo sitio en "
+                         ">=4 fotogramas distintos se marca como objeto fijo.",
             "caveat": "Los descriptores miden la imagen, no la escena: 'blanco' puede ser nieve, hielo, nube o niebla.",
         },
         "cameras": entries,

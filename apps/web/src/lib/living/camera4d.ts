@@ -4,7 +4,8 @@
 // La cuarta dimensión son las fotos con su hora; entre dos fotos se funde, no se inventa movimiento.
 import * as THREE from 'three';
 
-export interface Shot { t: string; sha256: string; image: string; depth: string }
+export interface Seen { label: string; score: number; box_rel: [number, number, number, number] }
+export interface Shot { t: string; sha256: string; image: string; depth: string; objects?: Seen[] }
 export interface Scene4D {
   format: 'olea4d/1'; key: string; name: string; operator?: string; lat?: number; lon?: number; page?: string; credit: string; licence: string;
   fov_deg: number; far: number; depth_model: string; relief: string; note: string; frames: Shot[];
@@ -21,7 +22,7 @@ export function readScene(value: unknown, base: string | null): Scene4D {
     throw new Error('imagen');
   };
   const page = text(s.page) && /^https:\/\//.test(s.page!) ? s.page : undefined;
-  return { ...s, page, frames: s.frames.map(f => { if (!text(f.t, 40) || Number.isNaN(Date.parse(f.t))) throw new Error('hora'); return { t: f.t, sha256: String(f.sha256), image: picture(f.image), depth: picture(f.depth) }; }) };
+  return { ...s, page, frames: s.frames.map(f => { if (!text(f.t, 40) || Number.isNaN(Date.parse(f.t))) throw new Error('hora'); return { t: f.t, sha256: String(f.sha256), image: picture(f.image), depth: picture(f.depth), ...(Array.isArray(f.objects) ? { objects: f.objects.filter(o => text(o?.label, 40) && Array.isArray(o.box_rel) && o.box_rel.length === 4 && o.box_rel.every(v => v >= 0 && v <= 1)).slice(0, 300) } : {}) }; }) };
 }
 
 const VERTEX = `

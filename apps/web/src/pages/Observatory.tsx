@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import './observatory.css';
 import { SUPPORTED_LANGUAGES, useI18nStore } from '../lib/i18n';
+import { MARK_SMALL } from '../lib/brand';
 import { addRecord } from '../lib/field-records';
 import type { Start } from '../components/LivingMap';
 
@@ -17,9 +18,11 @@ const MENU: [string, string, [string, string, string, string][]][] = [
   ['Ver en el mapa', 'See on the map', [
     ['?ver=satelites', 'Satélites, aviones y barcos', 'Satellites, aircraft and ships', 'Con las rutas aéreas cercanas a la Antártida'],
     ['?ver=3d', 'Tierra 3D con órbitas', '3D Earth with orbits', 'Sigue un satélite o un avión'],
+    ['?ver=puente', 'Vista de puente', 'Bridge view', 'Un barco real desde atrás, con el fondo y la costa que tiene cerca'],
     ['?ver=batimetria', 'Batimetría', 'Bathymetry', 'Profundidades y nombres del fondo'],
     ['?ver=geofisica', 'Geofísica', 'Geophysics', 'Gravedad, sedimento, placas, fallas y sismos'],
-    ['?ver=camaras', 'Cámaras en vivo y 4D', 'Cameras, live and 4D', 'Palmer, McMurdo y las demás bases'],
+    ['?ver=redes', 'Actividad en redes', 'Social activity', 'Mapa de calor con lo publicado en los últimos 30 días'],
+    ['?ver=camaras', 'Cámaras en vivo y 4D', 'Cameras, live and 4D', 'Bases, barcos polares y YouTube, con lo que reconoce el modelo'],
     ['?ver=ods', 'Objetivos de Desarrollo Sostenible', 'Sustainable Development Goals', 'Qué capas responden a cada ODS'],
     ['?ver=datos', 'Datos y fuentes', 'Data and sources', 'Cada capa con su origen, licencia y huella'],
   ]],
@@ -43,10 +46,11 @@ const MENU: [string, string, [string, string, string, string][]][] = [
     ['inmersion/', 'Bajo el hielo', 'Under the ice', '39 especies antárticas'],
     ['/cobertura-ais-radar', 'AIS y radar en Livingston', 'AIS and radar, Livingston', 'Abre la salida del cuaderno'],
     ['/mapas-clasicos', 'Mapas anteriores', 'Earlier maps', 'Globo, satélite y Mercator'],
+    ['/marca', 'Marca', 'Brand', 'Logo, colores y archivos para descargar'],
     ['/credits', 'Créditos y licencias', 'Credits and licences', ''],
   ]],
 ];
-const STARTS = ['datos', 'reportes', 'camaras', 'obras', 'sala', 'ods', 'satelites', 'batimetria', 'geofisica'];
+const STARTS = ['datos', 'reportes', 'camaras', 'obras', 'sala', 'puente', 'ods', 'satelites', 'batimetria', 'geofisica', 'redes'];
 
 export default function Observatory() {
   const [params, setParams] = useSearchParams(), { language, setLanguage } = useI18nStore();
@@ -60,7 +64,7 @@ export default function Observatory() {
   const start = STARTS.includes(view) ? view as Start : undefined;
   return <div className="obs" onKeyDown={e => { if (e.key === 'Escape' && menu) close(); }}>
     <header>
-      <Link to="/observatory" className="obs-name"><img src={`${import.meta.env.BASE_URL}olea-symbol.svg`} alt="" /><b>OLEA</b><span>{t('Ojo Polar', 'Polar Eye')}</span></Link>
+      <Link to="/observatory" className="obs-name"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d={MARK_SMALL} /></svg><b>OLEA</b><span>{t('Ojo Polar', 'Polar Eye')}</span></Link>
       <div role="group" aria-label={t('Vista', 'View')} className="obs-views">
         <button type="button" aria-pressed={plane === 'polar' && view !== '3d'} onClick={() => { setParams({}, { replace: true }); }}>Polar</button>
         <button type="button" aria-pressed={plane === 'spilhaus' && view !== '3d'} onClick={() => { setParams({ plano: 'spilhaus' }, { replace: true }); }} title="Spilhaus · ESRI:54099">{t('Un océano', 'One ocean')}</button>

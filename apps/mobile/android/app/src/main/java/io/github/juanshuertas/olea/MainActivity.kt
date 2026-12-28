@@ -6,10 +6,19 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.nfc.FormatException
+import android.nfc.NdefMessage
+import android.nfc.NdefRecord
+import android.nfc.NfcAdapter
+import android.nfc.Tag
+import android.nfc.TagLostException
+import android.nfc.tech.Ndef
+import android.nfc.tech.NdefFormatable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.ViewGroup
 import android.webkit.GeolocationPermissions
+import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -31,6 +40,8 @@ import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewClientCompat
+import java.io.IOException
+import org.json.JSONObject
 
 /**
  * O.L.E.A. para Android (Samsung y demás).
@@ -54,6 +65,7 @@ class MainActivity : ComponentActivity() {
     private var pendingGeoOrigin: String? = null
     private var pendingGeoCallback: GeolocationPermissions.Callback? = null
     private var pendingWebPermission: PermissionRequest? = null
+    private val nfc: NfcAdapter? by lazy { NfcAdapter.getDefaultAdapter(this) }
 
     private val fileChooser =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -105,6 +117,7 @@ class MainActivity : ComponentActivity() {
             settings.setSupportMultipleWindows(false)
             webViewClient = OleaClient()
             webChromeClient = OleaChromeClient()
+            addJavascriptInterface(OleaCard(), "OleaNative")
         }
         root.addView(webView, FrameLayout.LayoutParams(MATCH, MATCH))
 
@@ -160,6 +173,11 @@ class MainActivity : ComponentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         webView.saveState(outState)
+    }
+
+    override fun onPause() {
+        super.onPause()
+        nfc?.disableReaderMode(this)
     }
 
     override fun onDestroy() {
@@ -277,6 +295,88 @@ class MainActivity : ComponentActivity() {
                 pendingWebPermission = request
                 cameraPermission.launch(Manifest.permission.CAMERA)
             }
+        }
+    }
+
+    /**
+     * Puente con el chip NFC. La página pide «write» o «read» y la respuesta vuelve por
+     * `window.oleaNfcResult(ok, texto)`. En la tarjeta solo se graba un enlace de verificación.
+     */
+    private inner class OleaCard {
+
+        @JavascriptInterface
+        fun nfc(action: String, url: String) {
+            runOnUiThread { start(action, url) }
+        }
+
+        private fun start(action: String, url: String) {
+            // Solo la página de O.L.E.A. puede usarlo, y solo para sus propias credenciales.
+            if (webView.url?.startsWith(SITE) != true) return
+            val adapter = nfc
+            when {
+                adapter == null -> return answer(false, "Este teléfono no tiene NFC.")
+                !adapter.isEnabled -> return answer(false, "Activa NFC en los ajustes del teléfono.")
+                action == "write" && (!url.startsWith("${SITE}verificar#") || url.length > 480) ->
+                    return answer(false, "Ese enlace no es una credencial de O.L.E.A.")
+            }
+            val flags = NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or
+                NfcAdapter.FLAG_READER_NFC_F or NfcAdapter.FLAG_READER_NFC_V
+            adapter?.enableReaderMode(
+                this@MainActivity,
+                { tag ->
+                    val (ok, text) = try {
+                        if (action == "write") write(tag, url) else read(tag)
+                    } catch (_: TagLostException) {
+                        false to "La tarjeta se alejó antes de terminar."
+                    } catch (_: IOException) {
+                        false to "No se pudo leer la tarjeta."
+                    } catch (_: FormatException) {
+                        false to "La tarjeta tiene un formato que no se reconoce."
+                    }
+                    runOnUiThread {
+                        adapter.disableReaderMode(this@MainActivity)
+                        answer(ok, text)
+                    }
+                },
+                flags,
+                null,
+            )
+        }
+
+        private fun write(tag: Tag, url: String): Pair<Boolean, String> {
+            val message = NdefMessage(NdefRecord.createUri(url))
+            val ndef = Ndef.get(tag)
+            if (ndef == null) {
+                val blank = NdefFormatable.get(tag) ?: return false to "La tarjeta no admite este formato."
+                blank.use { it.connect(); it.format(message) }
+                return true to ""
+            }
+            return ndef.use {
+                it.connect()
+                when {
+                    !it.isWritable -> false to "La tarjeta está bloqueada."
+                    it.maxSize < message.toByteArray().size ->
+                        false to "La tarjeta es muy pequeña. Usa una NTAG215 o NTAG216."
+                    else -> {
+                        it.writeNdefMessage(message)
+                        true to ""
+                    }
+                }
+            }
+        }
+
+        private fun read(tag: Tag): Pair<Boolean, String> {
+            val message = Ndef.get(tag)?.use { it.connect(); it.ndefMessage }
+            val uri = message?.records?.firstNotNullOfOrNull { it.toUri() }
+                ?: return false to "La tarjeta no tiene una credencial de O.L.E.A."
+            return true to uri.toString()
+        }
+
+        private fun answer(ok: Boolean, text: String) {
+            webView.evaluateJavascript(
+                "window.oleaNfcResult && window.oleaNfcResult($ok, ${JSONObject.quote(text)})",
+                null,
+            )
         }
     }
 

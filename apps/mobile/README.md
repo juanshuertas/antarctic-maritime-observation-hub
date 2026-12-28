@@ -86,3 +86,13 @@ pero puede que pidan más funciones nativas antes de aprobarla.
 Edita `shared/www/` y vuelve a compilar: Android la toma de ahí directamente y iPhone a través del
 enlace `ios/Sources/OLEA/www`. Las direcciones del sitio están en `shared/www/app.js` (`SITE`),
 `ios/Sources/OLEA/OLEAWebView.swift` (`OLEASite`) y `android/.../MainActivity.kt` (`SITE`).
+
+
+## Tarjeta NFC
+
+La página del pasaporte puede grabar y leer la tarjeta desde la app (`OleaCard` en Android, `OLEACard.swift`
+en iPhone). En la tarjeta solo va el enlace de verificación firmado: ni nombre, ni foto, ni registros.
+
+- **Android:** funciona con cualquier teléfono con NFC.
+- **iPhone:** Apple solo da el permiso de NFC a cuentas de desarrollador de pago. Cuando la tengas, quita el
+  `#` de `entitlementsPath` en `ios/xtool.yml`. Sin ese permiso la app avisa y el resto funciona igual.
