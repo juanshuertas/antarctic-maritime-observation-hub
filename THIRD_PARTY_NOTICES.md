@@ -61,3 +61,4 @@ licencias, listadas en `pnpm-lock.yaml`.
 - **Cifras de sectores** (`sector_trends.json`): IAATO, CCRVMA, UICN, NASA y Ministerio de Relaciones Exteriores de Japón. Cada una lleva su enlace.
 - **Letra**: Jost (OFL). Futura no se distribuye con OLEA.
 - La paleta parte del manual de Marca País Colombia. No se usan su logotipo ni sus ilustraciones.
+- **Expediciones del mundo**: Wikipedia, «List of Antarctic expeditions» (CC BY-SA 4.0), Wikidata (CC0), miembros de COMNAP y Comisión Colombiana del Océano.

@@ -125,8 +125,11 @@ jobs:
             mkdir -p "pages/olea/$(dirname "$route")"
             cp dist-pages-olea/index.html "pages/olea/$route"
           done < "$RUNNER_TEMP/olea-routes.txt"
-          mkdir -p pages/olea/fieldfly
-          cp dist-pages-olea/index.html pages/olea/fieldfly/index.html
+          # Páginas que se abren desde un enlace o un código QR: responden 200 y no dependen del 404.
+          for route in fieldfly marca revistas logros telefono verificar core11 pronostico mapas-clasicos cobertura-ais-radar passport opportunities expeditions credits field/device-test; do
+            mkdir -p "pages/olea/$route"
+            cp dist-pages-olea/index.html "pages/olea/$route/index.html"
+          done
           cp dist-pages-olea/index.html pages/olea/404.html
           test -s pages/olea/index.html
           test -s pages/olea/observatory/index.html

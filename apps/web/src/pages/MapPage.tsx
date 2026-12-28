@@ -4565,7 +4565,7 @@ const activeSdgCount = useMemo(() => {
           </select>
         </label>
         {!mapUnavailable && <button type="button" className="absolute top-11 right-3 z-[230] rounded-full border border-cyan-800 bg-[#08123af5] px-3 py-1.5 text-xs text-white" onClick={() => setVisor3d(true)}>
-          {englishCanvas ? '3D viewer · relief, satellites, ROV' : 'Visor 3D · relieve, satélites, ROV'}
+          {englishCanvas ? '3D viewer' : 'Visor 3D'}
         </button>}
         {oceanWaves && (
           <Suspense fallback={null}><OceanWaves english={englishCanvas} lon={seaPoint.current[0]} lat={seaPoint.current[1]} onClose={() => setOceanWaves(false)} /></Suspense>

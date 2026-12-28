@@ -34,9 +34,9 @@ interface Placed { x: number; y: number; layer: CatalogLayer; rows: number[]; ph
 interface Mover { at: XY; title: string; layer: CatalogLayer; props: Props; follow: string; photo?: Photo; heading?: number; horizonKm?: number; color?: string }
 
 const GEOPOLITICS = ['grey_zones', 'ccamlr_areas', 'mpa', 'claims', 'treaty_presence', 'treaty_inspections', 'colombia'];
-const BALANCED = ['currents', 'migrations', 'satellites', 'vessels', 'aircraft', 'air_routes', 'photos', 'heat_all_antarctic_species', 'bases', 'cables', 'minerals', 'colombia'];
+const BALANCED = ['currents', 'migrations', 'satellites', 'vessels', 'aircraft', 'photos', 'heat_all_antarctic_species', 'bases', 'cables', 'minerals', 'colombia'];
 const PRESETS: Record<string, string[]> = {
-  sky: ['bases', 'air_routes', 'orbits', 'vessels', 'aircraft', 'satellites'], seabed: ['isobaths', 'name_lines', 'coast', 'names'],
+  sky: ['bases', 'orbits', 'vessels', 'aircraft', 'satellites'], seabed: ['isobaths', 'name_lines', 'coast', 'names'],
   social: ['social', 'recent_media', 'cameras', 'bases'],
   geophysics: ['sediment', 'gravity', 'plates', 'faults', 'vents', 'drilling', 'quakes'],
 };
@@ -576,7 +576,8 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     const drawVessels = () => {
       const near = traffic();
       tc.lineWidth = 1.4; tc.lineCap = 'round';
-      for (const s of near) { // estela: solo posiciones observadas en corridas anteriores
+      for (const s of near) { // estela: solo posiciones observadas en corridas anteriores. De los aviones, solo el avión.
+        if (s.layer.id === 'aircraft') continue;
         const line = trails[`${s.props.kind}:${s.props.id}`]; if (!line || line.length < 2) continue;
         tc.beginPath(); line.forEach(([, lon, lat], i) => { const [a, b] = frame.forward(lon, lat); if (i) tc.lineTo(sx(a), sy(b)); else tc.moveTo(sx(a), sy(b)); }); tc.strokeStyle = s.layer.color!; tc.globalAlpha = .6; tc.stroke(); tc.globalAlpha = 1;
       }
