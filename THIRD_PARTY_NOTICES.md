@@ -87,7 +87,9 @@ licencias, listadas en `pnpm-lock.yaml`.
 
 ## Video de la tienda
 
-- `apps/web/public/marca/tienda.mp4` lo arma `brand/video_tienda.py --voz`. La voz de esta versión es sintética: piper v0.0.2
-  (MIT, Rhasspy) con `es-carlfm-x-low`, entrenada con datos de dominio público (https://github.com/carlfm01/my-speech-datasets).
-  Se cambia por la narración final cuando esté. El acorde de fondo se genera en el mismo script. Letra Jost (SIL OFL 1.1).
-  Las fotos son las de `apps/web/public/marca/merch/`.
+- `apps/web/public/marca/tienda.mp4` lo arma `brand/video_tienda.py --voz`. La voz se hizo en dos pasos: texto a voz con
+  piper v0.0.2 (MIT, Rhasspy) y la voz `es-carlfm-x-low`, entrenada con datos de dominio público
+  (https://github.com/carlfm01/my-speech-datasets); después, conversión al timbre de Juan Sebastian Huertas Olea, con su
+  permiso y a partir de una grabación suya, con FreeVC (MIT, https://github.com/OlaWod/FreeVC) y WavLM-Large (MIT, Microsoft),
+  en la versión que publica coqui-ai/TTS. La grabación no está en el repositorio. El acorde de fondo se genera en el mismo
+  script. Letra Jost (SIL OFL 1.1). Las fotos son las de `apps/web/public/marca/merch/`.

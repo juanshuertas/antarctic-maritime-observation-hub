@@ -4,9 +4,11 @@
 Uso:
   python3 brand/video_tienda.py --voz CARPETA --salida apps/web/public/marca/tienda.mp4
 
-CARPETA trae un WAV por frase de GUION (00.wav, 01.wav, ...). La voz de hoy es sintética: piper v0.0.2 (MIT) con la
-voz es-carlfm-x-low (datos de dominio público, https://github.com/rhasspy/piper/releases/tag/v0.0.2):
-  echo "FRASE" | piper -m es-carlfm-x-low.onnx --length_scale 1.3 --noise_scale 0.5 --noise_w 0.6 -f CARPETA/00.wav
+CARPETA trae un WAV por frase de GUION (00.wav, 01.wav, ...). Cómo se hizo la voz publicada:
+  1. Texto a voz: piper v0.0.2 (MIT) con es-carlfm-x-low (datos de dominio público),
+     echo "FRASE" | piper -m es-carlfm-x-low.onnx --length_scale 1.3 --noise_scale 0.5 --noise_w 0.6 -f fuente/00.wav
+  2. Conversión al timbre de Sebastian con FreeVC 24 kHz (MIT, OlaWod; pesos de coqui-ai/TTS v0.13.0_models) y WavLM-Large
+     (MIT, Microsoft), tomando como referencia una nota de voz suya de 25 s que no se guarda en el repositorio.
 Con una sola grabación (tu voz, cualquier formato que lea ffmpeg): --narracion ARCHIVO. Las piezas se reparten a lo
 largo de la grabación y, como el texto no se conoce, el subtítulo es el nombre y la frase de cada pieza.
 Pide Pillow, numpy, cairosvg, fontTools y ffmpeg. Letra: Jost (SIL OFL 1.1), como manda el manual cuando no hay Futura.
@@ -35,8 +37,8 @@ LINEA = [(0, (255, 195, 12)), (.3, (228, 21, 76)), (.52, (154, 22, 111)), (.76, 
 GUION: list[tuple[str, list[str]]] = [
     ('Cosas con sur.', []),
     ('Objetos de OLEA, pensados para hacerse con plástico que ya estuvo en el mar.', ['bandeja', 'tope', 'botella']),
-    ('Muchos llevan datos reales de la Antártida.', ['reloj90', 'radio', 'tempano']),
-    ('Un kril que brilla. Un robot de bolsillo. Un paraguas con un agujero, a propósito.', ['kril', 'rov', 'paraguas']),
+    ('Muchos llevan datos reales de la Antártida.', ['reloj90', 'radio', 'pisapapeles']),
+    ('Un kril que brilla. Un robot de bolsillo. Una lámpara que alumbra lo que nadie ve.', ['kril', 'rov', 'tempano']),
     ('Y joyas con esmeralda colombiana y nácar.', ['anillo', 'collar', 'buzo']),
     ('Nada está a la venta todavía. Entra a la tienda y dinos qué quieres primero.', ['pinguinos', 'pines']),
     ('OLEA. Al sur de todo.', []),
@@ -44,7 +46,7 @@ GUION: list[tuple[str, list[str]]] = [
 NOMBRES = {'bandeja': 'Bandeja Plataforma', 'tope': 'Tope Témpano', 'botella': 'Botella Guacamaya', 'reloj90': 'Reloj 90 Sur',
            'radio': 'Radio Témpano', 'tempano': 'Lámpara Témpano', 'kril': 'Kril de escritorio', 'rov': 'Core 11 de bolsillo',
            'paraguas': 'Paraguas Ozono', 'anillo': 'Anillo Borde', 'collar': 'Dije La O', 'buzo': 'Reloj Fosa',
-           'pinguinos': 'Pila de pingüinos', 'pines': 'Pines de esmalte'}
+           'pinguinos': 'Pila de pingüinos', 'pines': 'Pines de esmalte', 'pisapapeles': 'Pisapapeles 60 Sur'}
 # Las frases de la tienda (apps/web/src/lib/shop.ts), para el video narrado.
 LINEAS = {'bandeja': 'Deja las llaves en el fondo del mar.', 'tope': 'El problema grande está debajo de la puerta.',
           'botella': 'Llénala. Vacíala. No compres otra.', 'reloj90': 'Gordito, ruidoso y feliz. Como los sábados por la mañana.',
@@ -52,7 +54,8 @@ LINEAS = {'bandeja': 'Deja las llaves en el fondo del mar.', 'tope': 'El problem
           'kril': 'Sin él no hay ballenas. Sin ti, hay una reunión menos.', 'rov': 'El robot submarino. Este no se pierde a 600 metros.',
           'paraguas': 'Tiene un agujero. Lo hicimos nosotros. Se está cerrando.', 'anillo': 'Un continente que cabe en el dedo.',
           'collar': 'Lo que falta en el centro es lo que cuidamos.', 'buzo': 'Marca la hora y la profundidad del problema.',
-          'pinguinos': 'Se caen. Se levantan. Como en la vida real.', 'pines': 'Pequeños. Pero opinan.'}
+          'pinguinos': 'Se caen. Se levantan. Como en la vida real.', 'pines': 'Pequeños. Pero opinan.',
+          'pisapapeles': 'Sostiene papeles. Y conversaciones.'}
 
 
 def jost(size: int, weight: int, cache: dict = {}) -> ImageFont.FreeTypeFont:
