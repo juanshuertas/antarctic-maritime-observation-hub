@@ -43,19 +43,19 @@ export default function ExpeditionSync(): ReactNode {
   return (
     <div className="space-y-6 font-mono">
       {/* Header */}
-      <div className="border-b border-[#1b3543] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="border-b border-[#1b2c66] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <RefreshCw className={`w-5 h-5 text-[#00e5ff] ${syncing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-5 h-5 text-[#a3d1fe] ${syncing ? 'animate-spin' : ''}`} />
             <span>Sincronización Edge & Nodo a Bordo</span>
           </h2>
-          <p className="text-xs text-[#8faab5] mt-0.5">
+          <p className="text-xs text-[#9ba5bc] mt-0.5">
             Gestión de colas de datos sin conexión en aguas polares y retransmisión oportuna a la nube.
           </p>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#081824] border border-[#1d3d52] text-xs text-[#72e0b5]">
+          <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#08113a] border border-[#22346f] text-xs text-[#a8d887]">
             <Radio className="w-3.5 h-3.5 animate-pulse" />
             <span>{syncState.shipEdgeIp} (LAN Activa)</span>
           </span>
@@ -63,8 +63,8 @@ export default function ExpeditionSync(): ReactNode {
       </div>
 
       {/* 1. VISUAL OFFLINE STATE MACHINE PIPELINE */}
-      <div className="p-6 rounded-3xl border border-[#1b3543] bg-[#081724] space-y-4 shadow-xl">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-[#8faab5]">
+      <div className="p-6 rounded-3xl border border-[#1b2c66] bg-[#071139] space-y-4 shadow-xl">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-[#9ba5bc]">
           Máquina de Estados de Datos de Campo
         </h3>
 
@@ -74,15 +74,15 @@ export default function ExpeditionSync(): ReactNode {
               key={st.id}
               className={`p-3.5 rounded-2xl border text-center space-y-1.5 transition-all ${
                 idx <= 3
-                  ? 'bg-[#0a2132] border-[#00e5ff] text-white'
-                  : 'bg-[#050f16] border-[#152a38] text-[#6b8594]'
+                  ? 'bg-[#0e1a48] border-[#a3d1fe] text-white'
+                  : 'bg-[#03092b] border-[#142255] text-[#788096]'
               }`}
             >
-              <div className="text-[10px] font-bold uppercase text-[#00e5ff]">
+              <div className="text-[10px] font-bold uppercase text-[#a3d1fe]">
                 0{idx + 1}
               </div>
               <div className="text-xs font-bold truncate">{st.label}</div>
-              <div className="text-[10px] text-[#8faab5] truncate font-sans">
+              <div className="text-[10px] text-[#9ba5bc] truncate font-sans">
                 {st.desc}
               </div>
             </div>
@@ -94,34 +94,34 @@ export default function ExpeditionSync(): ReactNode {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: Metrics & Queue Status (7 Cols) */}
         <div className="lg:col-span-7 space-y-4">
-          <div className="p-6 rounded-3xl border border-[#1b3543] bg-[#081724] space-y-4">
+          <div className="p-6 rounded-3xl border border-[#1b2c66] bg-[#071139] space-y-4">
             <h3 className="text-xs font-bold uppercase text-white flex items-center gap-2">
-              <Database className="w-4 h-4 text-[#38bdf8]" />
+              <Database className="w-4 h-4 text-[#64b5ff]" />
               <span>Estado de la Cola Local DuckDB</span>
             </h3>
 
             <div className="grid grid-cols-3 gap-3 text-center">
-              <div className="p-3.5 rounded-2xl bg-[#050f16] border border-[#142836]">
-                <span className="text-[10px] text-[#8faab5] block">Registros Locales</span>
+              <div className="p-3.5 rounded-2xl bg-[#03092b] border border-[#132053]">
+                <span className="text-[10px] text-[#9ba5bc] block">Registros Locales</span>
                 <span className="text-lg font-bold text-white">{syncState.localRecordsCount}</span>
               </div>
-              <div className="p-3.5 rounded-2xl bg-[#050f16] border border-[#142836]">
-                <span className="text-[10px] text-[#8faab5] block">En Cola de Envío</span>
-                <span className="text-lg font-bold text-[#f59e0b]">{syncState.queuedCount}</span>
+              <div className="p-3.5 rounded-2xl bg-[#03092b] border border-[#132053]">
+                <span className="text-[10px] text-[#9ba5bc] block">En Cola de Envío</span>
+                <span className="text-lg font-bold text-[#fe972f]">{syncState.queuedCount}</span>
               </div>
-              <div className="p-3.5 rounded-2xl bg-[#050f16] border border-[#142836]">
-                <span className="text-[10px] text-[#8faab5] block">En Nube AMOH</span>
-                <span className="text-lg font-bold text-[#72e0b5]">{syncState.syncedCount}</span>
+              <div className="p-3.5 rounded-2xl bg-[#03092b] border border-[#132053]">
+                <span className="text-[10px] text-[#9ba5bc] block">En Nube AMOH</span>
+                <span className="text-lg font-bold text-[#a8d887]">{syncState.syncedCount}</span>
               </div>
             </div>
 
-            <div className="p-3 rounded-xl bg-[#050e14] border border-[#132734] text-xs text-[#8faab5] flex items-center justify-between">
+            <div className="p-3 rounded-xl bg-[#03082a] border border-[#121f51] text-xs text-[#9ba5bc] flex items-center justify-between">
               <span>Última sincronización satelital:</span>
               <strong className="text-white">{syncState.lastSyncUtc}</strong>
             </div>
 
             {feedback && (
-              <div className="p-3 rounded-xl bg-[#72e0b5]/15 border border-[#72e0b5]/40 text-[#72e0b5] text-xs flex items-center gap-2">
+              <div className="p-3 rounded-xl bg-[#a8d887]/15 border border-[#a8d887]/40 text-[#a8d887] text-xs flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
                 <span>{feedback}</span>
               </div>
@@ -131,23 +131,23 @@ export default function ExpeditionSync(): ReactNode {
 
         {/* Right: Actions & Satellite Bandwidth Saver (5 Cols) */}
         <div className="lg:col-span-5 space-y-4">
-          <div className="p-6 rounded-3xl border border-[#1b3543] bg-[#081724] space-y-4">
+          <div className="p-6 rounded-3xl border border-[#1b2c66] bg-[#071139] space-y-4">
             <h3 className="text-xs font-bold uppercase text-white flex items-center gap-2">
-              <Cloud className="w-4 h-4 text-[#00e5ff]" />
+              <Cloud className="w-4 h-4 text-[#a3d1fe]" />
               <span>Optimización de Enlace Satelital</span>
             </h3>
 
-            <div className="p-3.5 rounded-2xl bg-[#050f16] border border-[#142836] space-y-2 text-xs">
+            <div className="p-3.5 rounded-2xl bg-[#03092b] border border-[#132053] space-y-2 text-xs">
               <div className="flex items-center justify-between">
                 <span className="text-white font-bold">Solo Datos Esenciales (JSON/Parquet)</span>
                 <input
                   type="checkbox"
                   checked={onlyEssential}
                   onChange={(e) => setOnlyEssential(e.target.checked)}
-                  className="rounded accent-[#00e5ff] w-4 h-4 cursor-pointer"
+                  className="rounded accent-[#a3d1fe] w-4 h-4 cursor-pointer"
                 />
               </div>
-              <p className="text-[11px] text-[#8faab5] font-sans">
+              <p className="text-[11px] text-[#9ba5bc] font-sans">
                 Ahorra hasta el 98% del ancho de banda satelital (Iridium/Starlink). Posterga la descarga de fotos raw y escenas radar pesadas hasta llegar a puerto en Ushuaia.
               </p>
             </div>
@@ -158,7 +158,7 @@ export default function ExpeditionSync(): ReactNode {
                 type="button"
                 onClick={() => handleTriggerSync('DATOS_ESENCIALES')}
                 disabled={syncing}
-                className="w-full py-2.5 rounded-xl bg-[#00e5ff] text-[#050e14] font-bold text-xs hover:bg-[#38bdf8] transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-50"
+                className="w-full py-2.5 rounded-xl bg-[#a3d1fe] text-[#03082a] font-bold text-xs hover:bg-[#64b5ff] transition-all flex items-center justify-center gap-2 shadow-md disabled:opacity-50"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
                 <span>Sincronizar Datos Esenciales Ahora</span>
@@ -168,7 +168,7 @@ export default function ExpeditionSync(): ReactNode {
                 type="button"
                 onClick={() => handleTriggerSync('SOLO_VALIDADOS')}
                 disabled={syncing}
-                className="w-full py-2.5 rounded-xl bg-[#0c1f2d] border border-[#213f4f] text-[#72e0b5] hover:text-white text-xs font-bold transition-all flex items-center justify-center gap-2"
+                className="w-full py-2.5 rounded-xl bg-[#0c1845] border border-[#243671] text-[#a8d887] hover:text-white text-xs font-bold transition-all flex items-center justify-center gap-2"
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>Sincronizar Solo Registros Validados</span>

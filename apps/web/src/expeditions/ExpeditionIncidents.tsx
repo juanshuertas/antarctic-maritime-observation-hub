@@ -31,13 +31,13 @@ export default function ExpeditionIncidents(): ReactNode {
   const getSeverityBadge = (sev: IncidentRecord['severity']) => {
     switch (sev) {
       case 'CRITICAL':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#ef4444]/20 text-[#ef4444] border border-[#ef4444]/40">CRÍTICO</span>;
+        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#ee415e]/20 text-[#ee415e] border border-[#ee415e]/40">CRÍTICO</span>;
       case 'HIGH':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#f97316]/20 text-[#f97316] border border-[#f97316]/40">ALTO</span>;
+        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#e98200]/20 text-[#e98200] border border-[#e98200]/40">ALTO</span>;
       case 'MEDIUM':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#f59e0b]/20 text-[#f59e0b] border border-[#f59e0b]/40">MEDIO</span>;
+        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#fe972f]/20 text-[#fe972f] border border-[#fe972f]/40">MEDIO</span>;
       case 'LOW':
-        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#10b981]/20 text-[#10b981] border border-[#10b981]/40">LEVE</span>;
+        return <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#76b049]/20 text-[#76b049] border border-[#76b049]/40">LEVE</span>;
     }
   };
 
@@ -45,28 +45,28 @@ export default function ExpeditionIncidents(): ReactNode {
     switch (status) {
       case 'CONFIRMED':
         return (
-          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#10b981]/15 text-[#10b981] border border-[#10b981]/30 flex items-center gap-1">
+          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#76b049]/15 text-[#76b049] border border-[#76b049]/30 flex items-center gap-1">
             <CheckCircle2 className="w-3 h-3" />
             <span>CONFIRMADO</span>
           </span>
         );
       case 'UNCONFIRMED':
         return (
-          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#f59e0b]/15 text-[#f59e0b] border border-[#f59e0b]/30 flex items-center gap-1">
+          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#fe972f]/15 text-[#fe972f] border border-[#fe972f]/30 flex items-center gap-1">
             <HelpCircle className="w-3 h-3" />
             <span>NO CONFIRMADO (RUMOR / PENDIENTE)</span>
           </span>
         );
       case 'RESOLVED':
         return (
-          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#00e5ff]/15 text-[#00e5ff] border border-[#00e5ff]/30 flex items-center gap-1">
+          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#a3d1fe]/15 text-[#a3d1fe] border border-[#a3d1fe]/30 flex items-center gap-1">
             <FileCheck className="w-3 h-3" />
             <span>RESUELTO</span>
           </span>
         );
       case 'UNDER_REVIEW':
         return (
-          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#a855f7]/15 text-[#a855f7] border border-[#a855f7]/30 flex items-center gap-1">
+          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#e133a6]/15 text-[#e133a6] border border-[#e133a6]/30 flex items-center gap-1">
             <Clock className="w-3 h-3" />
             <span>EN REVISIÓN</span>
           </span>
@@ -103,21 +103,21 @@ export default function ExpeditionIncidents(): ReactNode {
   return (
     <div className="space-y-6">
       {/* Top Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl bg-[#091b29] border border-[#1b3543]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl bg-[#0a143f] border border-[#1b2c66]">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
-            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#f97316]/15 text-[#f97316] border border-[#f97316]/30 flex items-center gap-1">
+            <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#e98200]/15 text-[#e98200] border border-[#e98200]/30 flex items-center gap-1">
               <AlertTriangle className="w-3 h-3" />
               <span>GESTIÓN DE INCIDENTES & CONTINGENCIAS</span>
             </span>
-            <span className="text-[#8faab5] text-xs">
+            <span className="text-[#9ba5bc] text-xs">
               Expedición: {expedition.title}
             </span>
           </div>
           <h2 className="text-xl font-bold text-white font-sans">
             Bitácora de Novedades, Incidentes y Regla 49 de Telemetría
           </h2>
-          <p className="text-xs text-[#8faab5] max-w-3xl mt-1">
+          <p className="text-xs text-[#9ba5bc] max-w-3xl mt-1">
             Diferenciación estricta entre incidentes confirmados y no confirmados. Trazabilidad inmutable y principio polar: la pérdida de localización no es rescate hasta ser verificada.
           </p>
         </div>
@@ -125,7 +125,7 @@ export default function ExpeditionIncidents(): ReactNode {
         <div className="flex items-center gap-2 self-start md:self-auto">
           <button
             onClick={() => setShowNewModal(true)}
-            className="px-3.5 py-2 rounded-xl bg-[#f97316] hover:bg-[#ea580c] text-white font-bold text-xs flex items-center gap-1.5 transition-colors shadow-md"
+            className="px-3.5 py-2 rounded-xl bg-[#e98200] hover:bg-[#ce740a] text-white font-bold text-xs flex items-center gap-1.5 transition-colors shadow-md"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Registrar Novedad</span>
@@ -133,35 +133,35 @@ export default function ExpeditionIncidents(): ReactNode {
 
           <Link
             to={`/expeditions/${expeditionId}/readiness`}
-            className="px-3.5 py-2 rounded-xl bg-[#0d2334] border border-[#1e3b50] hover:border-[#00e5ff]/50 text-xs text-[#d8e7ee] flex items-center gap-2 transition-colors"
+            className="px-3.5 py-2 rounded-xl bg-[#0f1c4b] border border-[#21326d] hover:border-[#a3d1fe]/50 text-xs text-[#dfe4f1] flex items-center gap-2 transition-colors"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-[#00e5ff]" />
+            <ArrowLeft className="w-3.5 h-3.5 text-[#a3d1fe]" />
             <span>Volver a Matriz</span>
           </Link>
         </div>
       </div>
 
       {/* REGLA 49: LOCATION LOSS != MISSING PERSON BANNER */}
-      <div className="p-4 rounded-xl bg-[#081f2f] border-2 border-[#00e5ff]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-4 rounded-xl bg-[#0c1844] border-2 border-[#a3d1fe]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <div className="text-xs font-black text-[#00e5ff] tracking-wider uppercase flex items-center gap-2">
-            <Compass className="w-4 h-4 text-[#00e5ff]" />
+          <div className="text-xs font-black text-[#a3d1fe] tracking-wider uppercase flex items-center gap-2">
+            <Compass className="w-4 h-4 text-[#a3d1fe]" />
             <span>REGLA 49 AMOH: LOCATION LOSS != MISSING PERSON (PÉRDIDA DE TELEMETRÍA NO ES EXTRAVÍO)</span>
           </div>
-          <p className="text-xs text-[#b8d4e3] font-sans leading-relaxed">
+          <p className="text-xs text-[#c9cfde] font-sans leading-relaxed">
             La pérdida momentánea de señal GPS o enlace celular/satelital en fiordos y canales polares es un comportamiento electromagnético previsto por sombras orográficas. El sistema clasifica estos eventos como <code>COMMUNICATION_LOSS</code> y nunca activa alertas de emergencia SAR a menos que se incumpla el intervalo de reporte obligatorio en radio marina VHF.
           </p>
         </div>
       </div>
 
       {/* Incident List */}
-      <div className="p-5 rounded-2xl bg-[#081824] border border-[#173042] space-y-4">
+      <div className="p-5 rounded-2xl bg-[#08113a] border border-[#18285f] space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-white font-sans flex items-center gap-2">
-            <AlertTriangle className="w-4 h-4 text-[#f97316]" />
+            <AlertTriangle className="w-4 h-4 text-[#e98200]" />
             <span>Historial de Novedades Registradas ({incidents.length})</span>
           </h3>
-          <span className="text-xs text-[#8faab5]">
+          <span className="text-xs text-[#9ba5bc]">
             Auditoría inmutable para reporte de cierre
           </span>
         </div>
@@ -170,14 +170,14 @@ export default function ExpeditionIncidents(): ReactNode {
           {incidents.map((inc) => (
             <div
               key={inc.incidentId}
-              className="p-5 rounded-2xl bg-[#081824] border border-[#173042] hover:border-[#22445c] transition-all space-y-3"
+              className="p-5 rounded-2xl bg-[#08113a] border border-[#18285f] hover:border-[#293b77] transition-all space-y-3"
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     {getSeverityBadge(inc.severity)}
                     {getStatusBadge(inc.status)}
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#00e5ff]/15 text-[#00e5ff] border border-[#00e5ff]/30">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#a3d1fe]/15 text-[#a3d1fe] border border-[#a3d1fe]/30">
                       {inc.category}
                     </span>
                   </div>
@@ -186,25 +186,25 @@ export default function ExpeditionIncidents(): ReactNode {
                   </h4>
                 </div>
 
-                <div className="text-[11px] text-[#6b8c9c] font-mono self-start">
+                <div className="text-[11px] text-[#7d869c] font-mono self-start">
                   {new Date(inc.reportedAtUtc).toLocaleString()} UTC
                 </div>
               </div>
 
-              <p className="text-xs text-[#8faab5] leading-relaxed">
+              <p className="text-xs text-[#9ba5bc] leading-relaxed">
                 {inc.description}
               </p>
 
               {inc.immediateActionTaken && (
-                <div className="p-3 rounded-xl bg-[#050f16] border border-[#122432] text-xs space-y-1">
-                  <span className="text-[10px] font-bold text-[#10b981] uppercase">
+                <div className="p-3 rounded-xl bg-[#03092b] border border-[#101d4d] text-xs space-y-1">
+                  <span className="text-[10px] font-bold text-[#76b049] uppercase">
                     Acción Inmediata / Resolución:
                   </span>
-                  <p className="text-[#8faab5]">{inc.immediateActionTaken}</p>
+                  <p className="text-[#9ba5bc]">{inc.immediateActionTaken}</p>
                 </div>
               )}
 
-              <div className="flex items-center justify-between text-[11px] text-[#5c7f91] pt-1 border-t border-[#122837]">
+              <div className="flex items-center justify-between text-[11px] text-[#637c95] pt-1 border-t border-[#122052]">
                 <span>Reportado por: <strong className="text-white">{inc.reportedBy}</strong></span>
                 <span>Ubicación: <strong className="text-white">{inc.location}</strong></span>
               </div>
@@ -216,18 +216,18 @@ export default function ExpeditionIncidents(): ReactNode {
       {/* New Incident Modal */}
       {showNewModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-          <div className="w-full max-w-lg bg-[#091b29] border border-[#1b3543] rounded-2xl p-6 space-y-4 text-xs">
+          <div className="w-full max-w-lg bg-[#0a143f] border border-[#1b2c66] rounded-2xl p-6 space-y-4 text-xs">
             <h3 className="text-sm font-bold text-white font-sans">
               Registrar Nueva Novedad Operacional
             </h3>
 
             <form onSubmit={handleAddIncident} className="space-y-3">
               <div>
-                <label className="block text-[#8faab5] mb-1">Categoría</label>
+                <label className="block text-[#9ba5bc] mb-1">Categoría</label>
                 <select
                   value={newCategory}
                   onChange={(e) => setNewCategory(e.target.value as IncidentRecord['category'])}
-                  className="w-full p-2.5 rounded-xl bg-[#050f16] border border-[#1d3c50] text-white"
+                  className="w-full p-2.5 rounded-xl bg-[#03092b] border border-[#21336e] text-white"
                 >
                   <option value="COMMUNICATION_LOSS">COMMUNICATION_LOSS (Pérdida de Telemetría)</option>
                   <option value="WEATHER_HAZARD">WEATHER_HAZARD (Alerta Meteorológica)</option>
@@ -239,45 +239,45 @@ export default function ExpeditionIncidents(): ReactNode {
               </div>
 
               <div>
-                <label className="block text-[#8faab5] mb-1">Ubicación</label>
+                <label className="block text-[#9ba5bc] mb-1">Ubicación</label>
                 <input
                   type="text"
                   value={newLocation}
                   onChange={(e) => setNewLocation(e.target.value)}
-                  className="w-full p-2.5 rounded-xl bg-[#050f16] border border-[#1d3c50] text-white"
+                  className="w-full p-2.5 rounded-xl bg-[#03092b] border border-[#21336e] text-white"
                 />
               </div>
 
               <div>
-                <label className="block text-[#8faab5] mb-1">Descripción de los Hechos</label>
+                <label className="block text-[#9ba5bc] mb-1">Descripción de los Hechos</label>
                 <textarea
                   rows={3}
                   value={newDesc}
                   onChange={(e) => setNewDesc(e.target.value)}
                   placeholder="Detallar condiciones observadas, personal involucrado y estado actual..."
-                  className="w-full p-2.5 rounded-xl bg-[#050f16] border border-[#1d3c50] text-white"
+                  className="w-full p-2.5 rounded-xl bg-[#03092b] border border-[#21336e] text-white"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-[#8faab5] mb-1">Acción Inmediata Adoptada</label>
+                <label className="block text-[#9ba5bc] mb-1">Acción Inmediata Adoptada</label>
                 <input
                   type="text"
                   value={newImmediateAction}
                   onChange={(e) => setNewImmediateAction(e.target.value)}
                   placeholder="e.g. Resguardo de personal en puente, verificación de canal VHF..."
-                  className="w-full p-2.5 rounded-xl bg-[#050f16] border border-[#1d3c50] text-white"
+                  className="w-full p-2.5 rounded-xl bg-[#03092b] border border-[#21336e] text-white"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[#8faab5] mb-1">Severidad</label>
+                  <label className="block text-[#9ba5bc] mb-1">Severidad</label>
                   <select
                     value={newSeverity}
                     onChange={(e) => setNewSeverity(e.target.value as IncidentRecord['severity'])}
-                    className="w-full p-2.5 rounded-xl bg-[#050f16] border border-[#1d3c50] text-white"
+                    className="w-full p-2.5 rounded-xl bg-[#03092b] border border-[#21336e] text-white"
                   >
                     <option value="LOW">LEVE (LOW)</option>
                     <option value="MEDIUM">MEDIO (MEDIUM)</option>
@@ -287,11 +287,11 @@ export default function ExpeditionIncidents(): ReactNode {
                 </div>
 
                 <div>
-                  <label className="block text-[#8faab5] mb-1">Estado de Confirmación</label>
+                  <label className="block text-[#9ba5bc] mb-1">Estado de Confirmación</label>
                   <select
                     value={newStatus}
                     onChange={(e) => setNewStatus(e.target.value as IncidentRecord['status'])}
-                    className="w-full p-2.5 rounded-xl bg-[#050f16] border border-[#1d3c50] text-white"
+                    className="w-full p-2.5 rounded-xl bg-[#03092b] border border-[#21336e] text-white"
                   >
                     <option value="CONFIRMED">CONFIRMADO</option>
                     <option value="UNCONFIRMED">NO CONFIRMADO (RUMOR)</option>
@@ -305,13 +305,13 @@ export default function ExpeditionIncidents(): ReactNode {
                 <button
                   type="button"
                   onClick={() => setShowNewModal(false)}
-                  className="px-3 py-1.5 rounded-lg bg-[#0e2738] text-[#8faab5] hover:text-white"
+                  className="px-3 py-1.5 rounded-lg bg-[#121f51] text-[#9ba5bc] hover:text-white"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-lg bg-[#f97316] text-white font-bold hover:bg-[#ea580c]"
+                  className="px-4 py-1.5 rounded-lg bg-[#e98200] text-white font-bold hover:bg-[#ce740a]"
                 >
                   Asentar en Bitácora
                 </button>

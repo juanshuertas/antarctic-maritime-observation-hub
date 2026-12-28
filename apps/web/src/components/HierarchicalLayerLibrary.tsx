@@ -557,7 +557,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-      color: '#00e5ff',
+      color: '#a3d1fe',
 
 
 
@@ -677,7 +677,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-      color: '#ef4444',
+      color: '#ee415e',
 
 
 
@@ -765,7 +765,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-      color: '#10b981',
+      color: '#76b049',
 
 
 
@@ -877,7 +877,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-      color: '#38bdf8',
+      color: '#64b5ff',
 
 
 
@@ -1273,7 +1273,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-        ? "relative w-full min-h-[520px] bg-transparent text-[#edf5f5] flex flex-col select-none"
+        ? "relative w-full min-h-[520px] bg-transparent text-[#f1f3f9] flex flex-col select-none"
 
 
 
@@ -1281,7 +1281,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-        : "fixed inset-y-0 right-0 z-[250] w-[440px] max-w-full bg-[#05111b]/95 backdrop-blur-xl border-l border-[#1f3947] text-[#edf5f5] shadow-2xl flex flex-col select-none animate-in slide-in-from-right-5 duration-200"}
+        : "fixed inset-y-0 right-0 z-[250] w-[440px] max-w-full bg-[#040b2f]/95 backdrop-blur-xl border-l border-[#1f306b] text-[#f1f3f9] shadow-2xl flex flex-col select-none animate-in slide-in-from-right-5 duration-200"}
 
 
 
@@ -1313,7 +1313,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-      <div className="px-5 py-4 border-b border-[#1f3947] bg-[#030c14] flex items-center justify-between">
+      <div className="px-5 py-4 border-b border-[#1f306b] bg-[#030627] flex items-center justify-between">
 
 
 
@@ -1329,7 +1329,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-          <div className="w-8 h-8 rounded-lg bg-[#00e5ff]/15 border border-[#00e5ff]/30 flex items-center justify-center text-[#00e5ff]">
+          <div className="w-8 h-8 rounded-lg bg-[#a3d1fe]/15 border border-[#a3d1fe]/30 flex items-center justify-center text-[#a3d1fe]">
 
 
 
@@ -1377,7 +1377,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/30 font-bold">
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#a3d1fe]/20 text-[#a3d1fe] border border-[#a3d1fe]/30 font-bold">
 
 
 
@@ -1409,7 +1409,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-            <p className="text-[11px] font-mono text-[#8faab5]">
+            <p className="text-[11px] font-mono text-[#9ba5bc]">
 
 
 
@@ -1473,7 +1473,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-          className="p-1.5 rounded-lg bg-[#0d2232] hover:bg-[#1a384f] text-[#8faab5] hover:text-white transition-colors"
+          className="p-1.5 rounded-lg bg-[#0e1b49] hover:bg-[#1e2f6a] text-[#9ba5bc] hover:text-white transition-colors"
 
 
 
@@ -1545,7 +1545,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-      <div className="px-5 py-2 border-b border-[#1f3947] bg-[#071724] flex items-center gap-3">
+      <div className="px-5 py-2 border-b border-[#1f306b] bg-[#071038] flex items-center gap-3">
 
 
 
@@ -1585,7 +1585,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-              ? 'bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/40 shadow-sm'
+              ? 'bg-[#a3d1fe]/20 text-[#a3d1fe] border border-[#a3d1fe]/40 shadow-sm'
 
 
 
@@ -1593,7 +1593,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-              : 'text-[#8faab5] hover:text-white'
+              : 'text-[#9ba5bc] hover:text-white'
 
 
 
@@ -1665,7 +1665,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-              ? 'bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/40 shadow-sm'
+              ? 'bg-[#a3d1fe]/20 text-[#a3d1fe] border border-[#a3d1fe]/40 shadow-sm'
 
 
 
@@ -1673,7 +1673,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-              : 'text-[#8faab5] hover:text-white'
+              : 'text-[#9ba5bc] hover:text-white'
 
 
 
@@ -1705,7 +1705,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-          <span className="px-1.5 py-0.2 text-[10px] rounded-full bg-[#00e5ff] text-black font-bold">
+          <span className="px-1.5 py-0.2 text-[10px] rounded-full bg-[#a3d1fe] text-black font-bold">
 
 
 
@@ -1761,7 +1761,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-      <div className="px-4 py-2 border-b border-[#1f3947] bg-[#040e16]">
+      <div className="px-4 py-2 border-b border-[#1f306b] bg-[#03082a]">
 
 
 
@@ -1809,7 +1809,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-          className="w-full bg-[#091b29] border border-[#1d3a4d] rounded-lg px-3 py-1.5 text-xs text-white placeholder-[#5a7d91] focus:outline-none focus:border-[#00e5ff]/60 font-mono"
+          className="w-full bg-[#0a143f] border border-[#20316c] rounded-lg px-3 py-1.5 text-xs text-white placeholder-[#607b94] focus:outline-none focus:border-[#a3d1fe]/60 font-mono"
 
 
 
@@ -1849,7 +1849,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-      <div className="px-4 py-2 border-b border-[#1f3947] bg-[#020b12] flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden scrollbar-none text-[11px]">
+      <div className="px-4 py-2 border-b border-[#1f306b] bg-[#020525] flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden scrollbar-none text-[11px]">
 
 
 
@@ -1857,7 +1857,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-        <span className="text-[10px] font-mono text-[#5a7d91] uppercase tracking-wider flex-shrink-0 mr-1">
+        <span className="text-[10px] font-mono text-[#607b94] uppercase tracking-wider flex-shrink-0 mr-1">
 
 
 
@@ -1913,7 +1913,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-            className="px-2 py-1 rounded-md bg-[#0b2131] hover:bg-[#123147] border border-[#1a384f] hover:border-[#00e5ff]/60 text-white font-medium flex-shrink-0 transition-all flex items-center gap-1 shadow-sm active:scale-95"
+            className="px-2 py-1 rounded-md bg-[#0e1a48] hover:bg-[#192860] border border-[#1e2f6a] hover:border-[#a3d1fe]/60 text-white font-medium flex-shrink-0 transition-all flex items-center gap-1 shadow-sm active:scale-95"
 
 
 
@@ -1977,7 +1977,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-          className="px-2 py-1 rounded-md bg-[#1e131d] hover:bg-[#34162a] border border-[#ef4444]/30 hover:border-[#ef4444]/60 text-[#fca5a5] flex-shrink-0 transition-all active:scale-95"
+          className="px-2 py-1 rounded-md bg-[#08123b] hover:bg-[#351628] border border-[#ee415e]/30 hover:border-[#ee415e]/60 text-[#fca5a9] flex-shrink-0 transition-all active:scale-95"
 
 
 
@@ -2041,7 +2041,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-      <div className="px-4 py-2 border-b border-[#1f3947] bg-[#051420] flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden scrollbar-none text-xs">
+      <div className="px-4 py-2 border-b border-[#1f306b] bg-[#060d33] flex items-center gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden scrollbar-none text-xs">
 
 
 
@@ -2081,7 +2081,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-              ? 'bg-[#00e5ff] text-black font-bold shadow-sm'
+              ? 'bg-[#a3d1fe] text-black font-bold shadow-sm'
 
 
 
@@ -2089,7 +2089,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-              : 'bg-[#091b29] text-[#8faab5] hover:text-white border border-[#1a3547]'
+              : 'bg-[#0a143f] text-[#9ba5bc] hover:text-white border border-[#1c2c66]'
 
 
 
@@ -2209,7 +2209,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                  ? 'bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff] font-bold'
+                  ? 'bg-[#a3d1fe]/20 text-[#a3d1fe] border border-[#a3d1fe] font-bold'
 
 
 
@@ -2217,7 +2217,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                  : 'bg-[#091b29] text-[#8faab5] hover:text-white border border-[#1a3547]'
+                  : 'bg-[#0a143f] text-[#9ba5bc] hover:text-white border border-[#1c2c66]'
 
 
 
@@ -2506,7 +2506,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                  className="rounded-xl border border-[#1a3344] bg-[#081722]/80 overflow-hidden"
+                  className="rounded-xl border border-[#1a2a63] bg-[#071038]/80 overflow-hidden"
 
 
 
@@ -2546,7 +2546,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                    className="px-3.5 py-2.5 bg-[#0a1e2d] hover:bg-[#0e273a] cursor-pointer flex items-center justify-between border-b border-[#162d3c] transition-colors"
+                    className="px-3.5 py-2.5 bg-[#0c1743] hover:bg-[#121f51] cursor-pointer flex items-center justify-between border-b border-[#16255a] transition-colors"
 
 
 
@@ -2570,7 +2570,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                      <span className="text-[#8faab5]">
+                      <span className="text-[#9ba5bc]">
 
 
 
@@ -2674,7 +2674,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                      <span className="text-[10px] font-mono text-[#8faab5]">
+                      <span className="text-[10px] font-mono text-[#9ba5bc]">
 
 
 
@@ -2810,7 +2810,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                            ? 'bg-[#00e5ff] border-[#00e5ff] text-black font-bold'
+                            ? 'bg-[#a3d1fe] border-[#a3d1fe] text-black font-bold'
 
 
 
@@ -2826,7 +2826,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                            ? 'bg-[#00e5ff]/30 border-[#00e5ff]/60 text-[#00e5ff]'
+                            ? 'bg-[#a3d1fe]/30 border-[#a3d1fe]/60 text-[#a3d1fe]'
 
 
 
@@ -2834,7 +2834,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                            : 'border-[#2d495b] text-transparent hover:border-[#8faab5]'
+                            : 'border-[#2d417d] text-transparent hover:border-[#9ba5bc]'
 
 
 
@@ -2922,7 +2922,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                    <div className="p-2.5 space-y-3 bg-[#06121a]">
+                    <div className="p-2.5 space-y-3 bg-[#050b30]">
 
 
 
@@ -2941,7 +2941,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                        <div key={sub.id} className="space-y-1.5 pl-2 border-l-2 border-[#193547]">
+                        <div key={sub.id} className="space-y-1.5 pl-2 border-l-2 border-[#1b2c66]">
 
 
 
@@ -2949,7 +2949,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                          <div className="text-[11px] font-semibold text-[#8faab5] uppercase tracking-wider px-1">
+                          <div className="text-[11px] font-semibold text-[#9ba5bc] uppercase tracking-wider px-1">
 
 
 
@@ -3069,7 +3069,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                                      ? 'bg-[#0a202e] border-[#00e5ff]/30 shadow-sm'
+                                      ? 'bg-[#0d1846] border-[#a3d1fe]/30 shadow-sm'
 
 
 
@@ -3077,7 +3077,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                                      : 'bg-[#06141f] border-[#142938] opacity-75 hover:opacity-100'
+                                      : 'bg-[#060d33] border-[#132154] opacity-75 hover:opacity-100'
 
 
 
@@ -3189,7 +3189,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                                        className="w-4 h-4 rounded shrink-0 object-contain p-0.5 bg-[#030e17] border border-[#1b3b4f]"
+                                        className="w-4 h-4 rounded shrink-0 object-contain p-0.5 bg-[#03082a] border border-[#20326d]"
 
 
 
@@ -3541,7 +3541,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                                            ? 'bg-[#ff754b] border-[#ff754b] text-black font-bold'
+                                            ? 'bg-[#ef8600] border-[#ef8600] text-black font-bold'
 
 
 
@@ -3549,7 +3549,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                                            : 'border-[#203a4b] text-[#8faab5] hover:text-white hover:border-[#8faab5]'
+                                            : 'border-[#20316c] text-[#9ba5bc] hover:text-white hover:border-[#9ba5bc]'
 
 
 
@@ -3629,7 +3629,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                                        className="p-1 rounded text-[#8faab5] hover:text-white hover:bg-[#132c3f]"
+                                        className="p-1 rounded text-[#9ba5bc] hover:text-white hover:bg-[#152459]"
 
 
 
@@ -3717,7 +3717,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                                            ? 'bg-[#00e5ff]/20 border-[#00e5ff] text-[#00e5ff]'
+                                            ? 'bg-[#a3d1fe]/20 border-[#a3d1fe] text-[#a3d1fe]'
 
 
 
@@ -3725,7 +3725,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                                            : 'border-[#223d4e] text-[#526f80] hover:text-[#8faab5]'
+                                            : 'border-[#22346f] text-[#626a7f] hover:text-[#9ba5bc]'
 
 
 
@@ -3829,7 +3829,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                                    <div className="mt-2 pt-1.5 border-t border-[#132938] flex items-center justify-between text-[10px] font-mono text-[#8faab5]">
+                                    <div className="mt-2 pt-1.5 border-t border-[#132154] flex items-center justify-between text-[10px] font-mono text-[#9ba5bc]">
 
 
 
@@ -3845,7 +3845,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                                        <span className="text-[#00e676] font-semibold">
+                                        <span className="text-[#85dc2e] font-semibold">
 
 
 
@@ -3981,7 +3981,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                                          className="w-14 h-1 bg-[#1a384f] rounded-lg appearance-none cursor-pointer accent-[#00e5ff]"
+                                          className="w-14 h-1 bg-[#1e2f6a] rounded-lg appearance-none cursor-pointer accent-[#a3d1fe]"
 
 
 
@@ -4141,7 +4141,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-            <div className="flex items-center justify-between text-xs text-[#8faab5] px-1 font-mono">
+            <div className="flex items-center justify-between text-xs text-[#9ba5bc] px-1 font-mono">
 
 
 
@@ -4189,7 +4189,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-              <div className="p-8 text-center text-xs font-mono text-[#627d8e] border border-dashed border-[#1f3947] rounded-xl">
+              <div className="p-8 text-center text-xs font-mono text-[#70788e] border border-dashed border-[#1f306b] rounded-xl">
 
 
 
@@ -4245,7 +4245,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                  className="p-3 rounded-lg border border-[#00e5ff]/30 bg-[#0a202e] flex items-center justify-between gap-3 shadow-md"
+                  className="p-3 rounded-lg border border-[#a3d1fe]/30 bg-[#0d1846] flex items-center justify-between gap-3 shadow-md"
 
 
 
@@ -4269,7 +4269,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#102a3d] text-[#8faab5]">
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#142256] text-[#9ba5bc]">
 
 
 
@@ -4341,7 +4341,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                      <div className="text-[10px] font-mono text-[#8faab5]">{leaf.provider}</div>
+                      <div className="text-[10px] font-mono text-[#9ba5bc]">{leaf.provider}</div>
 
 
 
@@ -4397,7 +4397,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                      className="p-1 rounded bg-[#1a384f] hover:bg-[#ef4444]/20 hover:text-[#ef4444] text-[#8faab5] transition-colors"
+                      className="p-1 rounded bg-[#1e2f6a] hover:bg-[#ee415e]/20 hover:text-[#ee415e] text-[#9ba5bc] transition-colors"
 
 
 

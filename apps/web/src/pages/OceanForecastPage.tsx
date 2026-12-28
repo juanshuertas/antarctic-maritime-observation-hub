@@ -54,14 +54,14 @@ function LevelChart({ gauge }: { gauge: Json }) {
     fc.slice().reverse().map(f => `${x(Date.parse(f.time)).toFixed(1)},${y(f.p10_m ?? f.level_m).toFixed(1)}`).join('L') + 'Z' : '';
   const now = fc.length ? Date.parse(fc[0].time) : t1;
   return <svg viewBox={`0 0 ${w} ${h}`} className="h-auto w-full" role="img" aria-label={`Nivel del mar en ${gauge.name}`}>
-    <line x1={x(now)} x2={x(now)} y1={pad / 2} y2={h - pad} stroke="#475569" strokeDasharray="3 3" />
-    {band && <path d={band} fill="#38bdf833" stroke="none" />}
-    {obs.length > 1 && <path d={line(obs.map(o => ({ t: Date.parse(o.time), y: o.level_m })))} fill="none" stroke="#e2e8f0" strokeWidth={1.5} />}
-    {fc.length > 1 && <path d={line(fc.map(f => ({ t: Date.parse(f.time), y: f.level_m })))} fill="none" stroke="#38bdf8" strokeWidth={2} />}
-    {fc.length > 1 && <path d={line(fc.map(f => ({ t: Date.parse(f.time), y: f.tide_m })))} fill="none" stroke="#a78bfa" strokeWidth={1} strokeDasharray="4 3" />}
-    <text x={pad} y={12} fill="#94a3b8" fontSize={10}>{fmt(y1, 2)} m</text>
-    <text x={pad} y={h - 8} fill="#94a3b8" fontSize={10}>{fmt(y0, 2)} m</text>
-    <text x={x(now) + 4} y={12} fill="#94a3b8" fontSize={10}>ahora</text>
+    <line x1={x(now)} x2={x(now)} y1={pad / 2} y2={h - pad} stroke="#4c5468" strokeDasharray="3 3" />
+    {band && <path d={band} fill="#64b5ff33" stroke="none" />}
+    {obs.length > 1 && <path d={line(obs.map(o => ({ t: Date.parse(o.time), y: o.level_m })))} fill="none" stroke="#e4e7f0" strokeWidth={1.5} />}
+    {fc.length > 1 && <path d={line(fc.map(f => ({ t: Date.parse(f.time), y: f.level_m })))} fill="none" stroke="#64b5ff" strokeWidth={2} />}
+    {fc.length > 1 && <path d={line(fc.map(f => ({ t: Date.parse(f.time), y: f.tide_m })))} fill="none" stroke="#e574b6" strokeWidth={1} strokeDasharray="4 3" />}
+    <text x={pad} y={12} fill="#98a1b8" fontSize={10}>{fmt(y1, 2)} m</text>
+    <text x={pad} y={h - 8} fill="#98a1b8" fontSize={10}>{fmt(y0, 2)} m</text>
+    <text x={x(now) + 4} y={12} fill="#98a1b8" fontSize={10}>ahora</text>
   </svg>;
 }
 
@@ -72,15 +72,15 @@ function WaveMap({ grid, step }: { grid: Json; step: number }) {
     const r = (90 + lat) * scale, a = lon * Math.PI / 180;
     return [c + r * Math.sin(a), c + r * Math.cos(a)];
   };
-  const color = (hs: number | null) => hs === null ? 'transparent' : hs >= 9 ? '#be123c' : hs >= 6 ? '#f97316' : hs >= 4 ? '#facc15' : hs >= 2.5 ? '#38bdf8' : '#1e3a8a';
+  const color = (hs: number | null) => hs === null ? 'transparent' : hs >= 9 ? '#be123e' : hs >= 6 ? '#e98200' : hs >= 4 ? '#fec943' : hs >= 2.5 ? '#64b5ff' : '#004575';
   return <svg viewBox={`0 0 ${size} ${size}`} className="mx-auto h-auto w-full max-w-sm" role="img" aria-label="Altura significativa de ola, océano Austral">
-    <circle cx={c} cy={c} r={(90 - 45) * scale + 4} fill="#020617" stroke="#1e293b" />
-    {[60, 70].map(lat => <circle key={lat} cx={c} cy={c} r={(90 - lat) * scale} fill="none" stroke="#1e293b" strokeDasharray="2 3" />)}
+    <circle cx={c} cy={c} r={(90 - 45) * scale + 4} fill="#010320" stroke="#152357" />
+    {[60, 70].map(lat => <circle key={lat} cx={c} cy={c} r={(90 - lat) * scale} fill="none" stroke="#152357" strokeDasharray="2 3" />)}
     {(grid.cells as Json[]).map((cell, i) => {
       const [px, py] = xy(cell.lon, cell.lat);
       return <circle key={i} cx={px} cy={py} r={4.2} fill={color(cell.hs_m[step])}><title>{`${cell.lat}°, ${cell.lon}° · Hs ${fmt(cell.hs_m[step])} m · viento ${fmt(cell.wind_kn[step], 0)} kn`}</title></circle>;
     })}
-    <circle cx={c} cy={c} r={(90 - 63) * scale * 0.2} fill="#cbd5e1" opacity={0.15} />
+    <circle cx={c} cy={c} r={(90 - 63) * scale * 0.2} fill="#ced4e1" opacity={0.15} />
   </svg>;
 }
 

@@ -156,42 +156,42 @@ export default function ExploreOceanopolitics() {
   return (
     <div className="space-y-6">
       {/* Header Banner */}
-      <div className="p-5 rounded-2xl bg-gradient-to-r from-[#101626] via-[#0b172a] to-[#080e19] border border-[#24344d] shadow-xl">
+      <div className="p-5 rounded-2xl bg-gradient-to-r from-[#08113a] via-[#08123b] to-[#04092c] border border-[#1d2e68] shadow-xl">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#f4b400]" />
-              <span className="text-[10px] font-mono tracking-wider text-[#f4b400] uppercase font-bold">
+              <span className="w-2 h-2 rounded-full bg-[#efb70f]" />
+              <span className="text-[10px] font-mono tracking-wider text-[#efb70f] uppercase font-bold">
                 Oceanopolitics Decision Studio · Tratado Antártico & CCAMLR
               </span>
             </div>
             <h2 className="text-xl font-bold text-white tracking-tight">
               Dossiers de Decisión Basados en Evidencia Objetiva
             </h2>
-            <p className="text-xs text-[#8fa3bd] max-w-3xl">
+            <p className="text-xs text-[#98a1b8] max-w-3xl">
               Informes analíticos estructurados que separan hechos comprobados, incertidumbres científicas, vacíos de datos y opciones deliberativas. La autoridad decisional permanece exclusivamente en las delegaciones humanas soberanas.
             </p>
           </div>
 
-          <div className="p-3 rounded-xl bg-[#080e19]/80 border border-[#1c2940] shrink-0 text-center">
-            <span className="text-[10px] font-mono text-[#72e0b5] block font-semibold">PRINCIPIO FUNDAMENTAL</span>
+          <div className="p-3 rounded-xl bg-[#04092c]/80 border border-[#152358] shrink-0 text-center">
+            <span className="text-[10px] font-mono text-[#a8d887] block font-semibold">PRINCIPIO FUNDAMENTAL</span>
             <span className="text-xs font-bold text-white flex items-center justify-center gap-1.5 mt-0.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#72e0b5]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-[#a8d887]" />
               Preservación de Autoridad Humana
             </span>
           </div>
         </div>
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 mt-4 pt-3 border-t border-[#1c2940]/80">
+        <div className="flex items-center gap-1.5 mt-4 pt-3 border-t border-[#152358]/80">
           {(['TODOS', 'ATCM', 'CCAMLR', 'CEP', 'COMNAP'] as const).map((forum) => (
             <button
               key={forum}
               onClick={() => setActiveForum(forum)}
               className={`px-3 py-1 rounded-lg text-xs font-mono font-semibold transition-all ${
                 activeForum === forum
-                  ? 'bg-[#24344d] text-white shadow-sm'
-                  : 'text-[#8fa3bd] hover:text-white hover:bg-white/5'
+                  ? 'bg-[#1d2e68] text-white shadow-sm'
+                  : 'text-[#98a1b8] hover:text-white hover:bg-white/5'
               }`}
             >
               {forum}
@@ -204,7 +204,7 @@ export default function ExploreOceanopolitics() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: List of Briefs */}
         <div className="lg:col-span-5 space-y-3">
-          <div className="text-[10px] font-mono uppercase tracking-wider text-[#8fa3bd]">
+          <div className="text-[10px] font-mono uppercase tracking-wider text-[#98a1b8]">
             Dossiers Disponibles ({filteredBriefs.length})
           </div>
           {filteredBriefs.map((brief) => {
@@ -215,16 +215,16 @@ export default function ExploreOceanopolitics() {
                 onClick={() => setSelectedBrief(brief)}
                 className={`p-4 rounded-xl border transition-all cursor-pointer space-y-2 ${
                   isSelected
-                    ? 'bg-[#101626] border-[#35c3c8] shadow-md shadow-[#35c3c8]/10'
-                    : 'bg-[#080e19] border-[#1c2940] hover:border-[#24344d]'
+                    ? 'bg-[#08113a] border-[#6fb3f3] shadow-md shadow-[#6fb3f3]/10'
+                    : 'bg-[#04092c] border-[#152358] hover:border-[#1d2e68]'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#1c2940] text-[#35c3c8] font-bold">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#152358] text-[#6fb3f3] font-bold">
                     {brief.code}
                   </span>
-                  <span className="text-[10px] font-mono text-[#8fa3bd] flex items-center gap-1">
-                    <Landmark className="w-3 h-3 text-[#f4b400]" />
+                  <span className="text-[10px] font-mono text-[#98a1b8] flex items-center gap-1">
+                    <Landmark className="w-3 h-3 text-[#efb70f]" />
                     {brief.forum}
                   </span>
                 </div>
@@ -233,11 +233,11 @@ export default function ExploreOceanopolitics() {
                   {brief.title}
                 </h3>
 
-                <p className="text-[11px] text-[#8fa3bd] line-clamp-2">
+                <p className="text-[11px] text-[#98a1b8] line-clamp-2">
                   {brief.summary}
                 </p>
 
-                <div className="text-[9px] font-mono text-[#72e0b5] pt-1">
+                <div className="text-[9px] font-mono text-[#a8d887] pt-1">
                   {brief.legalAnchor}
                 </div>
               </div>
@@ -247,33 +247,33 @@ export default function ExploreOceanopolitics() {
 
         {/* Right Column: Detailed Decision Dossier */}
         <div className="lg:col-span-7">
-          <div className="p-6 rounded-2xl bg-[#080e19] border border-[#24344d] space-y-5">
+          <div className="p-6 rounded-2xl bg-[#04092c] border border-[#1d2e68] space-y-5">
             {/* Dossier Header */}
-            <div className="space-y-2 border-b border-[#1c2940] pb-4">
+            <div className="space-y-2 border-b border-[#152358] pb-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono font-bold text-[#35c3c8]">
+                <span className="text-xs font-mono font-bold text-[#6fb3f3]">
                   {selectedBrief.code} · {selectedBrief.session}
                 </span>
-                <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-[#24344d] text-white">
+                <span className="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-[#1d2e68] text-white">
                   Dossier Técnico Neutral
                 </span>
               </div>
               <h2 className="text-base font-bold text-white">
                 {selectedBrief.title}
               </h2>
-              <div className="text-xs text-[#8fa3bd] flex items-center gap-2">
-                <Scale className="w-3.5 h-3.5 text-[#f4b400] shrink-0" />
+              <div className="text-xs text-[#98a1b8] flex items-center gap-2">
+                <Scale className="w-3.5 h-3.5 text-[#efb70f] shrink-0" />
                 <span>Base Jurídica: <strong className="text-white">{selectedBrief.legalAnchor}</strong></span>
               </div>
             </div>
 
             {/* Section 1: Facts Verified */}
             <div className="space-y-2">
-              <div className="flex items-center gap-1.5 text-xs font-mono text-[#72e0b5] font-bold uppercase">
+              <div className="flex items-center gap-1.5 text-xs font-mono text-[#a8d887] font-bold uppercase">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>1. Hechos Científicos y Operativos Comprobados</span>
               </div>
-              <ul className="space-y-1.5 pl-4 list-disc text-xs text-[#cad5e2]">
+              <ul className="space-y-1.5 pl-4 list-disc text-xs text-[#ced4e3]">
                 {selectedBrief.facts.map((fact, idx) => (
                   <li key={idx} className="leading-relaxed">{fact}</li>
                 ))}
@@ -281,13 +281,13 @@ export default function ExploreOceanopolitics() {
             </div>
 
             {/* Section 2: Uncertainties & Data Gaps */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-[#101626] border border-[#1c2940]">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 rounded-xl bg-[#08113a] border border-[#152358]">
               <div className="space-y-2">
-                <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#ff8a4c] font-bold uppercase">
+                <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#f7922d] font-bold uppercase">
                   <HelpCircle className="w-3.5 h-3.5" />
                   <span>Incertidumbres Científicas</span>
                 </div>
-                <ul className="space-y-1 pl-3 list-disc text-[11px] text-[#8fa3bd]">
+                <ul className="space-y-1 pl-3 list-disc text-[11px] text-[#98a1b8]">
                   {selectedBrief.uncertainties.map((u, idx) => (
                     <li key={idx}>{u}</li>
                   ))}
@@ -295,11 +295,11 @@ export default function ExploreOceanopolitics() {
               </div>
 
               <div className="space-y-2">
-                <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#ff827d] font-bold uppercase">
+                <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#fe818c] font-bold uppercase">
                   <AlertTriangle className="w-3.5 h-3.5" />
                   <span>Vacíos de Datos (Data Gaps)</span>
                 </div>
-                <ul className="space-y-1 pl-3 list-disc text-[11px] text-[#8fa3bd]">
+                <ul className="space-y-1 pl-3 list-disc text-[11px] text-[#98a1b8]">
                   {selectedBrief.dataGaps.map((g, idx) => (
                     <li key={idx}>{g}</li>
                   ))}
@@ -309,7 +309,7 @@ export default function ExploreOceanopolitics() {
 
             {/* Section 3: Policy Options and Trade-offs */}
             <div className="space-y-3">
-              <div className="flex items-center gap-1.5 text-xs font-mono text-[#4da8ff] font-bold uppercase">
+              <div className="flex items-center gap-1.5 text-xs font-mono text-[#46a9fe] font-bold uppercase">
                 <Scale className="w-3.5 h-3.5" />
                 <span>2. Opciones de Acción y Compensaciones (Trade-offs)</span>
               </div>
@@ -317,13 +317,13 @@ export default function ExploreOceanopolitics() {
                 {selectedBrief.options.map((opt, idx) => (
                   <div
                     key={idx}
-                    className="p-3.5 rounded-xl bg-[#101626] border border-[#24344d] space-y-1.5"
+                    className="p-3.5 rounded-xl bg-[#08113a] border border-[#1d2e68] space-y-1.5"
                   >
                     <div className="text-xs font-bold text-white">{opt.title}</div>
-                    <p className="text-[11px] text-[#cad5e2] leading-relaxed">
+                    <p className="text-[11px] text-[#ced4e3] leading-relaxed">
                       {opt.description}
                     </p>
-                    <div className="text-[10px] text-[#ff8a4c] bg-[#ff8a4c]/10 border border-[#ff8a4c]/20 p-2 rounded-lg">
+                    <div className="text-[10px] text-[#f7922d] bg-[#f7922d]/10 border border-[#f7922d]/20 p-2 rounded-lg">
                       <strong>Trade-off:</strong> {opt.tradeoffs}
                     </div>
                   </div>
@@ -332,9 +332,9 @@ export default function ExploreOceanopolitics() {
             </div>
 
             {/* Section 4: Human Authority Clause */}
-            <div className="p-3.5 rounded-xl bg-[#0b172a] border border-[#35c3c8]/30 flex items-start gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-[#35c3c8] shrink-0 mt-0.5" />
-              <div className="text-[11px] text-[#8fa3bd] leading-relaxed">
+            <div className="p-3.5 rounded-xl bg-[#08123b] border border-[#6fb3f3]/30 flex items-start gap-2.5">
+              <ShieldCheck className="w-4 h-4 text-[#6fb3f3] shrink-0 mt-0.5" />
+              <div className="text-[11px] text-[#98a1b8] leading-relaxed">
                 <strong className="text-white">Cláusula de Autoridad Humana: </strong>
                 {selectedBrief.humanAuthorityNote}
               </div>

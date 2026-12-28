@@ -44,7 +44,7 @@ export default function LayerDataCoverage({ layerId, label, provider, recordCoun
       ? 'text-emerald-200 border-emerald-400/25 bg-emerald-400/[0.05]'
       : state === 'RUNTIME'
       ? 'text-cyan-200 border-cyan-400/25 bg-cyan-400/[0.05]'
-      : 'text-[#8299a3] border-white/10 bg-white/[0.02]';
+      : 'text-[#8b94ab] border-white/10 bg-white/[0.02]';
 
   return (
     <details className="mt-1.5 rounded-md border border-white/[0.05] bg-black/10 overflow-hidden">
@@ -53,11 +53,11 @@ export default function LayerDataCoverage({ layerId, label, provider, recordCoun
           <span className={`px-1.5 py-0.5 rounded border text-[6px] font-mono font-bold ${stateClass}`}>
             {state}
           </span>
-          <span className="text-[7px] font-mono text-[#7f98a2]">
+          <span className="text-[7px] font-mono text-[#8a93aa]">
             {rows.length} {rows.length === 1 ? 'fuente' : 'fuentes'}
           </span>
         </div>
-        <span className="text-[7px] font-mono text-[#617984]">
+        <span className="text-[7px] font-mono text-[#6c748a]">
           {total > 0 ? `${fmt(total)} ${unit || 'reg.'}` : 'datos'}
         </span>
       </summary>
@@ -65,14 +65,14 @@ export default function LayerDataCoverage({ layerId, label, provider, recordCoun
       <div className="px-2 pb-2 space-y-1">
         {rows.map((row, index) => (
           <div key={`${row.canonicalId}-${index}`} className="border-t border-white/[0.04] pt-1.5">
-            <div className="text-[8px] text-[#cfdbdf]">{row.displayName}</div>
-            <div className="text-[6px] font-mono text-[#68818b] mt-0.5">
+            <div className="text-[8px] text-[#d4d8e2]">{row.displayName}</div>
+            <div className="text-[6px] font-mono text-[#737c92] mt-0.5">
               {row.provider || provider || 'Proveedor no declarado'}
               {row.recordCount ? ` · ${fmt(row.recordCount)} reg.` : ''}
               {row.featureCount ? ` · ${fmt(row.featureCount)} feat.` : ''}
             </div>
             {(row.integrationStatus || row.datasetRole) && (
-              <div className="text-[6px] font-mono text-[#78909a] mt-0.5">
+              <div className="text-[6px] font-mono text-[#828ba2] mt-0.5">
                 {row.integrationStatus || row.datasetRole}
                 {row.provenanceStatus ? ` · PROV ${row.provenanceStatus}` : ''}
                 {row.qualityStatus ? ` · QA ${row.qualityStatus}` : ''}
@@ -80,12 +80,12 @@ export default function LayerDataCoverage({ layerId, label, provider, recordCoun
             )}
             {row.localPaths.length > 0 && (
               <details className="mt-1">
-                <summary className="cursor-pointer text-[6px] font-mono text-[#5f7b86]">
+                <summary className="cursor-pointer text-[6px] font-mono text-[#6d768b]">
                   archivos ({row.localPaths.length})
                 </summary>
                 <div className="mt-1 max-h-28 overflow-y-auto space-y-0.5">
                   {row.localPaths.map((path) => (
-                    <div key={path} className="text-[6px] font-mono text-[#60737b] truncate" title={path}>
+                    <div key={path} className="text-[6px] font-mono text-[#676f85] truncate" title={path}>
                       {path}
                     </div>
                   ))}

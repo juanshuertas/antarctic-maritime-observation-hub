@@ -43,7 +43,7 @@ export default function AntarcticaNowStrip({ onOpenPythia }: AntarcticaNowStripP
 
   return (
     <div
-      className="flex items-center gap-3 px-4 py-1.5 rounded-full bg-[#05131d]/90 border border-cyan-500/30 shadow-md backdrop-blur-xl text-xs font-mono text-[#8faab5] select-none hover:border-cyan-400/60 transition-all cursor-pointer group"
+      className="flex items-center gap-3 px-4 py-1.5 rounded-full bg-[#050c32]/90 border border-cyan-500/30 shadow-md backdrop-blur-xl text-xs font-mono text-[#9ba5bc] select-none hover:border-cyan-400/60 transition-all cursor-pointer group"
       onClick={onOpenPythia}
       title={validAt ? `Pronóstico Open-Meteo ${weather[0]?.delivery === 'snapshot' ? '· copia fechada' : '· consulta directa'}, válido ${validAt} · modelo, no observación in situ` : 'Pronóstico polar no disponible · consultar Pythia'}
     >
@@ -54,23 +54,23 @@ export default function AntarcticaNowStrip({ onOpenPythia }: AntarcticaNowStripP
 
       <span className="text-cyan-900/80">·</span>
 
-      <div className="flex items-center gap-1.5 text-[#caf9f7]">
-        <Thermometer className="w-3.5 h-3.5 text-[#38bdf8]" />
+      <div className="flex items-center gap-1.5 text-[#e2f0fe]">
+        <Thermometer className="w-3.5 h-3.5 text-[#64b5ff]" />
         <span className="text-white/70">Temp:</span>
         <span className="font-bold text-white" title={coldest ? `${coldest.station} · ${coldest.validAt} · Open-Meteo` : undefined}>{coldest?.temperatureC == null ? '—' : `${formatTemp(coldest.temperatureC)}°C · ${coldest.station}`}</span>
       </div>
 
       <span className="text-cyan-900/80">·</span>
 
-      <div className="flex items-center gap-1.5 text-[#caf9f7]">
-        <Wind className="w-3.5 h-3.5 text-[#58d5e3]" />
+      <div className="flex items-center gap-1.5 text-[#e2f0fe]">
+        <Wind className="w-3.5 h-3.5 text-[#8cc7fe]" />
         <span className="text-white/70">Viento:</span>
         <span className="font-bold text-white" title={strongestWind ? `${strongestWind.station} · ${strongestWind.validAt} · Open-Meteo` : undefined}>{strongestWind?.windKts == null ? '—' : `${strongestWind.windKts.toFixed(0)} kts · ${strongestWind.station}`}</span>
       </div>
 
       <span className="text-cyan-900/80">·</span>
 
-      <div className="flex items-center gap-1.5 text-[#caf9f7]">
+      <div className="flex items-center gap-1.5 text-[#e2f0fe]">
         <Mountain className="w-3.5 h-3.5 text-amber-300" />
         <span className="text-white/70">Icebergs:</span>
         <span className="font-bold text-amber-300">

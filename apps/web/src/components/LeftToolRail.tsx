@@ -38,7 +38,7 @@ interface LeftToolRailProps {
 
 export default function LeftToolRail({ activeTool, onSelectTool }: LeftToolRailProps) {
   const tools: { id: LeftToolId; label: string; icon: React.ReactNode; badge?: string }[] = [
-    { id: 'LIVE', label: 'Telemetría en Vivo (Pythia)', icon: <Radio className="w-5 h-5 text-[#00e676]" />, badge: 'LIVE' },
+    { id: 'LIVE', label: 'Telemetría en Vivo (Pythia)', icon: <Radio className="w-5 h-5 text-[#85dc2e]" />, badge: 'LIVE' },
     { id: 'LAYERS', label: 'Capas OSIRIS (14)', icon: <Layers className="w-5 h-5" />, badge: '14' },
     { id: 'VESSELS', label: 'Flota AIS Polar', icon: <Ship className="w-5 h-5" /> },
     { id: 'FISHERIES', label: 'Pesquerías GFW & CCAMLR', icon: <Fish className="w-5 h-5" />, badge: 'GFW' },
@@ -54,7 +54,7 @@ export default function LeftToolRail({ activeTool, onSelectTool }: LeftToolRailP
   ];
 
   return (
-    <aside className="w-14 h-full bg-[#050e14]/95 border-r border-[#1b3543] flex flex-col items-center py-2 z-[250] select-none text-[#8aa5af]">
+    <aside className="w-14 h-full bg-[#03082a]/95 border-r border-[#1b2c66] flex flex-col items-center py-2 z-[250] select-none text-[#96a0b6]">
       <div className="flex-1 flex flex-col gap-1 w-full px-1.5 overflow-y-auto overflow-x-hidden no-scrollbar">
         {tools.map((t) => {
           const isActive = activeTool === t.id;
@@ -65,13 +65,13 @@ export default function LeftToolRail({ activeTool, onSelectTool }: LeftToolRailP
               title={t.label}
               className={`relative w-full h-10 rounded-lg flex items-center justify-center transition-all ${
                 isActive
-                  ? 'bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/60 shadow-lg'
-                  : 'hover:bg-[#0c202c] hover:text-[#edf5f5]'
+                  ? 'bg-[#a3d1fe]/20 text-[#a3d1fe] border border-[#a3d1fe]/60 shadow-lg'
+                  : 'hover:bg-[#0d1845] hover:text-[#f1f3f9]'
               }`}
             >
               {t.icon}
               {t.badge && (
-                <span className="absolute top-1 right-1 px-1 text-[8px] font-mono rounded bg-[#091b24] text-[#8de8cd] border border-[#213f4f]">
+                <span className="absolute top-1 right-1 px-1 text-[8px] font-mono rounded bg-[#09133d] text-[#b0d8ff] border border-[#243671]">
                   {t.badge}
                 </span>
               )}

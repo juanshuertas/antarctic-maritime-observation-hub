@@ -28,7 +28,7 @@ export default function StatusBar({ expeditionId, dataMode, utc }: { expeditionI
   return (
     <div
       className="absolute left-0 right-0 bottom-0 z-[200] flex items-center justify-between px-3 py-1.5 text-[10.5px] border-t gap-3"
-      style={{ borderColor: 'var(--wod-border-grid)', background: 'rgba(16,22,38,0.88)', backdropFilter: 'blur(8px)', fontFamily: 'var(--wod-font-mono)', color: 'var(--wod-text-main)' }}
+      style={{ borderColor: 'var(--wod-border-grid)', background: 'rgba(8,17,58,0.88)', backdropFilter: 'blur(8px)', fontFamily: 'var(--wod-font-mono)', color: 'var(--wod-text-main)' }}
     >
       <span className="flex items-center gap-2">
         <span aria-hidden className="w-1.5 h-1.5 rounded-full" style={{ background: MODE_COLOR[dataMode] }} />

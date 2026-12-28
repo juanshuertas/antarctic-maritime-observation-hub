@@ -83,11 +83,11 @@ export default function ExpeditionPythiaModal({ isOpen, onClose, expeditionTitle
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-      <div className="w-full max-w-2xl bg-[#091824] border border-[#00e5ff]/40 rounded-2xl shadow-2xl flex flex-col max-h-[85vh] overflow-hidden text-[#edf5f5] font-mono">
+      <div className="w-full max-w-2xl bg-[#08113a] border border-[#a3d1fe]/40 rounded-2xl shadow-2xl flex flex-col max-h-[85vh] overflow-hidden text-[#f1f3f9] font-mono">
         {/* Modal Header */}
-        <div className="px-5 py-4 border-b border-[#1b3543] bg-[#0c2233] flex items-center justify-between">
+        <div className="px-5 py-4 border-b border-[#1b2c66] bg-[#0e1b49] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-[#00e5ff]/20 border border-[#00e5ff]/50 flex items-center justify-center text-[#00e5ff]">
+            <div className="w-9 h-9 rounded-xl bg-[#a3d1fe]/20 border border-[#a3d1fe]/50 flex items-center justify-center text-[#a3d1fe]">
               <Bot className="w-5 h-5 animate-pulse" />
             </div>
             <div>
@@ -95,25 +95,25 @@ export default function ExpeditionPythiaModal({ isOpen, onClose, expeditionTitle
                 <h3 className="text-sm font-bold text-white tracking-wide font-sans">
                   Pythia PAC — Asistente de Operaciones Polares
                 </h3>
-                <span className="px-2 py-0.5 rounded text-[10px] bg-[#00e5ff]/15 text-[#00e5ff] border border-[#00e5ff]/30 font-bold">
+                <span className="px-2 py-0.5 rounded text-[10px] bg-[#a3d1fe]/15 text-[#a3d1fe] border border-[#a3d1fe]/30 font-bold">
                   MODO DE REFERENCIA
                 </span>
               </div>
-              <p className="text-[11px] text-[#8faab5]">
+              <p className="text-[11px] text-[#9ba5bc]">
                 Conocimiento operacional, Tratado Antártico y soporte de sensores de campo
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-[#8faab5] hover:text-white hover:bg-[#183140] transition-colors"
+            className="p-1.5 rounded-lg text-[#9ba5bc] hover:text-white hover:bg-[#192860] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Mandatory Safety Guardrail Warning */}
-        <div className="px-5 py-2.5 bg-[#f59e0b]/10 border-b border-[#f59e0b]/30 flex items-start gap-2.5 text-[11px] text-[#f59e0b]">
+        <div className="px-5 py-2.5 bg-[#fe972f]/10 border-b border-[#fe972f]/30 flex items-start gap-2.5 text-[11px] text-[#fe972f]">
           <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
           <span>
             <strong>ADVERTENCIA OPERACIONAL:</strong> Pythia PAC es una herramienta de asistencia y consulta científica.
@@ -122,13 +122,13 @@ export default function ExpeditionPythiaModal({ isOpen, onClose, expeditionTitle
         </div>
 
         {/* Suggested Quick Questions */}
-        <div className="px-5 py-2 bg-[#071520] border-b border-[#152936] flex items-center gap-2 overflow-x-auto text-[11px] no-scrollbar">
-          <span className="text-[#8faab5] text-[10px] font-bold uppercase shrink-0">Consultas Rápidas:</span>
+        <div className="px-5 py-2 bg-[#060e35] border-b border-[#132154] flex items-center gap-2 overflow-x-auto text-[11px] no-scrollbar">
+          <span className="text-[#9ba5bc] text-[10px] font-bold uppercase shrink-0">Consultas Rápidas:</span>
           {DEFAULT_QA.map((item, idx) => (
             <button
               key={idx}
               onClick={() => handleSend(item.prompt)}
-              className="px-2.5 py-1 rounded-lg bg-[#0e2738] hover:bg-[#13344b] border border-[#1f3f52] hover:border-[#00e5ff]/50 text-[#c7dbe6] whitespace-nowrap transition-colors text-[10px]"
+              className="px-2.5 py-1 rounded-lg bg-[#121f51] hover:bg-[#1b2b65] border border-[#243671] hover:border-[#a3d1fe]/50 text-[#d1d7e7] whitespace-nowrap transition-colors text-[10px]"
             >
               {item.tag}
             </button>
@@ -142,13 +142,13 @@ export default function ExpeditionPythiaModal({ isOpen, onClose, expeditionTitle
               key={index}
               className={`flex flex-col ${msg.sender === 'user' ? 'items-end' : 'items-start'}`}
             >
-              <div className="flex items-center gap-1.5 mb-1 text-[10px] text-[#8faab5]">
+              <div className="flex items-center gap-1.5 mb-1 text-[10px] text-[#9ba5bc]">
                 {msg.sender === 'pythia' ? (
                   <>
-                    <Sparkles className="w-3 h-3 text-[#00e5ff]" />
-                    <span className="text-[#00e5ff] font-bold">Pythia PAC</span>
+                    <Sparkles className="w-3 h-3 text-[#a3d1fe]" />
+                    <span className="text-[#a3d1fe] font-bold">Pythia PAC</span>
                     {msg.tag && (
-                      <span className="px-1.5 py-0.2 rounded bg-[#00e5ff]/10 text-[#00e5ff] border border-[#00e5ff]/20 text-[9px]">
+                      <span className="px-1.5 py-0.2 rounded bg-[#a3d1fe]/10 text-[#a3d1fe] border border-[#a3d1fe]/20 text-[9px]">
                         {msg.tag}
                       </span>
                     )}
@@ -161,8 +161,8 @@ export default function ExpeditionPythiaModal({ isOpen, onClose, expeditionTitle
               <div
                 className={`p-3.5 rounded-xl max-w-[85%] leading-relaxed ${
                   msg.sender === 'user'
-                    ? 'bg-[#00e5ff]/20 border border-[#00e5ff]/40 text-white rounded-tr-none'
-                    : 'bg-[#0f2838] border border-[#213f50] text-[#e0ecf2] rounded-tl-none font-sans'
+                    ? 'bg-[#a3d1fe]/20 border border-[#a3d1fe]/40 text-white rounded-tr-none'
+                    : 'bg-[#122052] border border-[#243671] text-[#e5eaf4] rounded-tl-none font-sans'
                 }`}
               >
                 {msg.text}
@@ -172,7 +172,7 @@ export default function ExpeditionPythiaModal({ isOpen, onClose, expeditionTitle
         </div>
 
         {/* Input Bar */}
-        <div className="p-4 border-t border-[#1b3543] bg-[#0c2233]">
+        <div className="p-4 border-t border-[#1b2c66] bg-[#0e1b49]">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -185,23 +185,23 @@ export default function ExpeditionPythiaModal({ isOpen, onClose, expeditionTitle
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder="Pregunta a Pythia sobre el protocolo PAC, bioseguridad, equipo..."
-              className="flex-1 bg-[#06141e] border border-[#1b3543] focus:border-[#00e5ff] rounded-xl px-4 py-2.5 text-xs text-white placeholder-[#5a7b8c] focus:outline-none transition-colors"
+              className="flex-1 bg-[#060d33] border border-[#1b2c66] focus:border-[#a3d1fe] rounded-xl px-4 py-2.5 text-xs text-white placeholder-[#607990] focus:outline-none transition-colors"
             />
             <button
               type="submit"
               disabled={!inputText.trim()}
-              className="p-2.5 rounded-xl bg-[#00e5ff] text-[#050e14] font-bold hover:bg-[#33ebff] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="p-2.5 rounded-xl bg-[#a3d1fe] text-[#03082a] font-bold hover:bg-[#add7fe] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               <Send className="w-4 h-4" />
             </button>
           </form>
-          <div className="mt-2 flex items-center justify-between text-[10px] text-[#698897]">
+          <div className="mt-2 flex items-center justify-between text-[10px] text-[#7a8298]">
             <span className="flex items-center gap-1">
-              <ThermometerSnowflake className="w-3 h-3 text-[#00e5ff]" />
+              <ThermometerSnowflake className="w-3 h-3 text-[#a3d1fe]" />
               Contexto activo: Protocolo AMOH v1.1-PAC
             </span>
             <span className="flex items-center gap-1">
-              <Anchor className="w-3 h-3 text-[#72e0b5]" />
+              <Anchor className="w-3 h-3 text-[#a8d887]" />
               Base de conocimiento offline integrada
             </span>
           </div>

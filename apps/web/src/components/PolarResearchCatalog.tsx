@@ -7,7 +7,7 @@ export default function PolarResearchCatalog({ query }: { query: string }) {
   if (!repositories.length) return null;
 
   return (
-    <details open={query ? true : undefined} className="rounded-lg border border-sky-400/20 bg-[#071721] text-[#b9ccd3]">
+    <details open={query ? true : undefined} className="rounded-lg border border-sky-400/20 bg-[#071038] text-[#c2c8d7]">
       <summary className="cursor-pointer px-2.5 py-2 text-xs font-semibold">Modelos y herramientas polares</summary>
       <div className="space-y-2 px-2.5 pb-2.5 text-xs">
         <ul className="space-y-2">

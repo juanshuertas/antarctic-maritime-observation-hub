@@ -109,7 +109,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
   const [failed, setFailed] = useState(false);
   const [drawer, setDrawer] = useState(false), [cams, setCams] = useState<string | null>(null), [goals, setGoals] = useState(false), [gallery, setGallery] = useState(false), [hall, setHall] = useState(false), [bridge, setBridge] = useState<string | null>(null), [painting, setPainting] = useState(''), [studio, setStudio] = useState(''), [reports, setReports] = useState<Omit<ComponentProps<typeof ReportCenter>, 'drawn' | 'english' | 'conditionsAt' | 'capture' | 'close' | 'draw' | 'activate'> | null>(null), [drawing, setDrawing] = useState(false), [drawn, setDrawn] = useState<Area | null>(null), [corners, setCorners] = useState(0);
   const [following, setFollowing] = useState<string | null>(null);
-  const [feed, setFeed] = useState(() => window.innerWidth >= 1200), [items, setItems] = useState<FeedItem[]>([]), [tracks, setTracks] = useState<TrackStatus | null>(null);
+  const [feed, setFeed] = useState(false), [items, setItems] = useState<FeedItem[]>([]), [tracks, setTracks] = useState<TrackStatus | null>(null);
   const [baseFilter, setBaseFilter] = useState<BaseFilter>(ANY_BASE), [trafficFilter, setTrafficFilter] = useState<TrafficFilter>('all');
   const live = useRef({ on, playing, english, labels, photos, measuring, following, feed, baseFilter, trafficFilter, drawing });
   live.current = { on, playing, english, labels, photos, measuring, following, feed, baseFilter, trafficFilter, drawing };

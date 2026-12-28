@@ -193,7 +193,7 @@ export default function OnboardAppPage() {
             QRCode.toDataURL(realUrl, {
               margin: 1.5,
               width: 260,
-              color: { dark: '#0A2A4A', light: '#FFFFFF' },
+              color: { dark: '#152358', light: '#ffffff' },
             })
               .then((url) => setQrDataUrl(url))
               .catch((e) => console.warn('QR error:', e));
@@ -205,7 +205,7 @@ export default function OnboardAppPage() {
           QRCode.toDataURL(fallback, {
             margin: 1.5,
             width: 260,
-            color: { dark: '#0A2A4A', light: '#FFFFFF' },
+            color: { dark: '#152358', light: '#ffffff' },
           }).then((url) => setQrDataUrl(url));
         });
     };
@@ -400,7 +400,7 @@ export default function OnboardAppPage() {
         particleCount: 50,
         spread: 60,
         origin: { y: 0.8 },
-        colors: ['#FFCC00', '#00E5FF', '#FFFFFF', '#38BDF8'],
+        colors: ['#fecb4d', '#a3d1fe', '#ffffff', '#64b5ff'],
       });
     } catch {
       // ignore
@@ -521,7 +521,7 @@ export default function OnboardAppPage() {
             source: 'route-ushuaia-drake',
             layout: { 'line-join': 'round', 'line-cap': 'round' },
             paint: {
-              'line-color': '#ffcc00',
+              'line-color': '#fecb4d',
               'line-width': 3,
               'line-dasharray': [3, 1],
             },
@@ -536,15 +536,15 @@ export default function OnboardAppPage() {
 
     // Add Ushuaia marker
     const ushEl = document.createElement('div');
-    ushEl.className = 'w-7 h-7 rounded-full flex items-center justify-center text-sm shadow-xl border-2 border-[#ffcc00] bg-[#0c1e30] cursor-pointer';
+    ushEl.className = 'w-7 h-7 rounded-full flex items-center justify-center text-sm shadow-xl border-2 border-[#fecb4d] bg-[#0c1844] cursor-pointer';
     ushEl.innerText = '🇦🇷';
     const ushMarker = new maplibregl.Marker({ element: ushEl })
       .setLngLat([-68.303, -54.807])
       .setPopup(
         new maplibregl.Popup({ offset: 16 }).setHTML(`
-          <div style="font-family:sans-serif;color:#0f172a;padding:4px;font-size:12px;line-height:1.4;">
-            <strong style="color:#0f172a;">🇦🇷 Puerto de Ushuaia</strong><br/>
-            <span style="color:#d97706;font-size:10px;">Punto de Zarpe</span>
+          <div style="font-family:sans-serif;color:#09133c;padding:4px;font-size:12px;line-height:1.4;">
+            <strong style="color:#09133c;">🇦🇷 Puerto de Ushuaia</strong><br/>
+            <span style="color:#d77908;font-size:10px;">Punto de Zarpe</span>
           </div>
         `)
       )
@@ -556,14 +556,14 @@ export default function OnboardAppPage() {
       el.className = 'w-7 h-7 rounded-full flex items-center justify-center text-sm shadow-xl border-2 border-white cursor-pointer transition-transform hover:scale-125';
       const bg =
         s.category === 'whale'
-          ? '#0284c7'
+          ? '#2681ca'
           : s.category === 'iceberg'
-          ? '#06b6d4'
+          ? '#5da9ed'
           : s.category === 'penguin'
-          ? '#10b981'
+          ? '#76b049'
           : s.category === 'ship'
-          ? '#f59e0b'
-          : '#8b5cf6';
+          ? '#fe972f'
+          : '#d5359d';
       el.style.backgroundColor = bg;
       el.innerText =
         s.category === 'whale'
@@ -580,11 +580,11 @@ export default function OnboardAppPage() {
         .setLngLat([s.longitude, s.latitude])
         .setPopup(
           new maplibregl.Popup({ offset: 16 }).setHTML(`
-            <div style="font-family:sans-serif;color:#0f172a;padding:4px;font-size:12px;line-height:1.4;">
-              <strong style="color:#0284c7;">${s.title}</strong><br/>
+            <div style="font-family:sans-serif;color:#09133c;padding:4px;font-size:12px;line-height:1.4;">
+              <strong style="color:#2681ca;">${s.title}</strong><br/>
               <span>${s.quantity}</span><br/>
               <em>"${s.notes}"</em><br/>
-              <span style="font-size:10px;color:#64748b;">${new Date(s.timestamp).toLocaleTimeString()}</span>
+              <span style="font-size:10px;color:#6a7388;">${new Date(s.timestamp).toLocaleTimeString()}</span>
             </div>
           `)
         )
@@ -603,21 +603,21 @@ export default function OnboardAppPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#07131e] text-[#f1f5f9] flex flex-col items-center justify-start select-none font-sans antialiased pb-20">
+    <div className="min-h-screen bg-[#050d32] text-[#f2f4f9] flex flex-col items-center justify-start select-none font-sans antialiased pb-20">
       {/* PHONE-WIDTH FRAME CONTAINER (MAX 440PX) */}
-      <div className="w-full max-w-md min-h-screen bg-[#0a1827] flex flex-col shadow-2xl relative border-x border-[#1a2c3f]/50">
+      <div className="w-full max-w-md min-h-screen bg-[#08123b] flex flex-col shadow-2xl relative border-x border-[#16255a]/50">
         {/* 1. CRUISE TOP APP BAR (Royal Caribbean Style) */}
-        <header className="bg-gradient-to-b from-[#0e2238] to-[#0a1827] border-b border-[#1b2f44] px-4 pt-3 pb-3 sticky top-0 z-40 shadow-sm">
+        <header className="bg-gradient-to-b from-[#0f1c4b] to-[#08123b] border-b border-[#18285f] px-4 pt-3 pb-3 sticky top-0 z-40 shadow-sm">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#ffcc00] animate-pulse" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#fecb4d] animate-pulse" />
               <div>
-                <div className="text-[10px] tracking-widest uppercase font-mono text-[#ffcc00] font-semibold">
+                <div className="text-[10px] tracking-widest uppercase font-mono text-[#fecb4d] font-semibold">
                   AMOH COMPANION
                 </div>
                 <h1 className="text-sm font-bold text-white tracking-tight flex items-center gap-1.5">
                   <span>{vessel.split(' ')[0]}</span>
-                  <span className="text-xs font-normal text-[#94a9be]">
+                  <span className="text-xs font-normal text-[#9da6bd]">
                     {vessel.includes('Resolution') ? 'Resolution' : 'Bolívar'}
                   </span>
                 </h1>
@@ -627,23 +627,23 @@ export default function OnboardAppPage() {
             {/* Quick Share / QR Button */}
             <button
               onClick={() => setQrModalOpen(true)}
-              className="p-2 rounded-xl bg-[#14263b] hover:bg-[#1d3552] border border-[#233f61] text-[#93b3d2] hover:text-white transition-all flex items-center gap-1.5 text-xs"
+              className="p-2 rounded-xl bg-[#121f52] hover:bg-[#1d2e69] border border-[#263974] text-[#93b3d2] hover:text-white transition-all flex items-center gap-1.5 text-xs"
               title="Compartir por QR para abrir en celular"
             >
-              <Share2 className="w-3.5 h-3.5 text-[#ffcc00]" />
+              <Share2 className="w-3.5 h-3.5 text-[#fecb4d]" />
               <span className="text-[11px] font-mono">QR</span>
             </button>
           </div>
 
           {/* Cruise Leg Status Bar */}
-          <div className="mt-2.5 p-2 rounded-xl bg-[#0e1d2e] border border-[#1b2d42] flex items-center justify-between text-xs">
-            <div className="flex items-center gap-1.5 text-[#e2e8f0]">
-              <Compass className="w-3.5 h-3.5 text-[#00e5ff]" />
+          <div className="mt-2.5 p-2 rounded-xl bg-[#0c1743] border border-[#17265d] flex items-center justify-between text-xs">
+            <div className="flex items-center gap-1.5 text-[#e4e7f0]">
+              <Compass className="w-3.5 h-3.5 text-[#a3d1fe]" />
               <span className="font-medium text-[11px]">Día 3 · Zarpe Ushuaia ➔ Estrecho de Gerlache</span>
             </div>
 
-            <div className="flex items-center gap-3 font-mono text-[10px] text-[#8fa7be]">
-              <span className="text-[#ffcc00] font-semibold">-1.2°C ⛅</span>
+            <div className="flex items-center gap-3 font-mono text-[10px] text-[#9aa4bb]">
+              <span className="text-[#fecb4d] font-semibold">-1.2°C ⛅</span>
               <span>18 kts SW</span>
               <span>{shipTime}</span>
             </div>
@@ -656,15 +656,15 @@ export default function OnboardAppPage() {
           {activeTab === 'HOY' && (
             <div className="space-y-4 animate-in fade-in duration-200">
               {/* Shipboard Wi-Fi & Live Sensor Mesh Badge */}
-              <div className="p-3 rounded-2xl bg-[#081827] border border-[#1b3b5c] flex items-center justify-between text-xs font-mono shadow-sm">
+              <div className="p-3 rounded-2xl bg-[#08123a] border border-[#22346f] flex items-center justify-between text-xs font-mono shadow-sm">
                 <div className="flex items-center gap-2.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
                   <div>
                     <div className="text-[11px] font-bold text-white flex items-center gap-1.5">
-                      <Wifi className="w-3.5 h-3.5 text-[#00e5ff]" />
+                      <Wifi className="w-3.5 h-3.5 text-[#a3d1fe]" />
                       <span>{shipWifiSsid}</span>
                     </div>
-                    <div className="text-[10px] text-[#8fa7be]">
+                    <div className="text-[10px] text-[#9aa4bb]">
                       IP Buque: {lanIp} · {activeDevicesCount} Móviles en Red
                     </div>
                   </div>
@@ -677,15 +677,15 @@ export default function OnboardAppPage() {
               </div>
 
               {/* Hero Banner: Mi Día en la Antártida */}
-              <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#0c2e4e] via-[#0a233b] to-[#071728] p-4 border border-[#204369] shadow-lg">
+              <div className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#18275e] via-[#101c4c] to-[#081139] p-4 border border-[#2a3c79] shadow-lg">
                 <div className="relative z-10 space-y-1.5">
-                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#ffcc00]/20 text-[#ffcc00] text-[10px] font-semibold tracking-wider uppercase border border-[#ffcc00]/40">
+                  <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#fecb4d]/20 text-[#fecb4d] text-[10px] font-semibold tracking-wider uppercase border border-[#fecb4d]/40">
                     <Sparkles className="w-3 h-3" /> Antártida Hoy
                   </div>
                   <h2 className="text-base font-bold text-white leading-snug">
                     ¿Qué ves desde la cubierta?
                   </h2>
-                  <p className="text-xs text-[#b3c9de] leading-relaxed">
+                  <p className="text-xs text-[#c0c6d5] leading-relaxed">
                     Registra cualquier avistamiento en 1 toque. Tu reporte se sincroniza con los científicos a bordo.
                   </p>
                 </div>
@@ -694,85 +694,85 @@ export default function OnboardAppPage() {
               {/* 1-TAP QUICK SIGHTING BUTTONS (BIG TACTILE CARDS) */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between px-1">
-                  <span className="text-xs font-bold text-[#8fa5bb] uppercase tracking-wider">
+                  <span className="text-xs font-bold text-[#99a2b9] uppercase tracking-wider">
                     Registrar en 1 Toque
                   </span>
-                  <span className="text-[10px] font-mono text-[#00e5ff]">5 Segundos</span>
+                  <span className="text-[10px] font-mono text-[#a3d1fe]">5 Segundos</span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2.5">
                   {/* Whales */}
                   <button
                     onClick={() => openQuickLog('whale')}
-                    className="p-3.5 rounded-2xl bg-gradient-to-b from-[#112940] to-[#0d1e30] border border-[#203f62] hover:border-[#38bdf8] text-left transition-all active:scale-95 shadow-md group flex flex-col justify-between h-24"
+                    className="p-3.5 rounded-2xl bg-gradient-to-b from-[#142255] to-[#0c1844] border border-[#263874] hover:border-[#64b5ff] text-left transition-all active:scale-95 shadow-md group flex flex-col justify-between h-24"
                   >
                     <div className="flex items-center justify-between w-full">
                       <span className="text-2xl group-hover:scale-110 transition-transform">🐋</span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#38bdf8]/20 text-[#38bdf8] font-mono">Fauna</span>
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#64b5ff]/20 text-[#64b5ff] font-mono">Fauna</span>
                     </div>
                     <div>
                       <div className="text-xs font-bold text-white">Ballena o Foca</div>
-                      <div className="text-[10px] text-[#8fa7be]">Soplos, colas, saltos</div>
+                      <div className="text-[10px] text-[#9aa4bb]">Soplos, colas, saltos</div>
                     </div>
                   </button>
 
                   {/* Iceberg */}
                   <button
                     onClick={() => openQuickLog('iceberg')}
-                    className="p-3.5 rounded-2xl bg-gradient-to-b from-[#0f2c3b] to-[#0c202d] border border-[#1d475c] hover:border-[#00e5ff] text-left transition-all active:scale-95 shadow-md group flex flex-col justify-between h-24"
+                    className="p-3.5 rounded-2xl bg-gradient-to-b from-[#152357] to-[#0d1846] border border-[#2a3d79] hover:border-[#a3d1fe] text-left transition-all active:scale-95 shadow-md group flex flex-col justify-between h-24"
                   >
                     <div className="flex items-center justify-between w-full">
                       <span className="text-2xl group-hover:scale-110 transition-transform">🧊</span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#00e5ff]/20 text-[#00e5ff] font-mono">Hielo</span>
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#a3d1fe]/20 text-[#a3d1fe] font-mono">Hielo</span>
                     </div>
                     <div>
                       <div className="text-xs font-bold text-white">Iceberg o Hielo</div>
-                      <div className="text-[10px] text-[#8fa7be]">Témpanos, growlers</div>
+                      <div className="text-[10px] text-[#9aa4bb]">Témpanos, growlers</div>
                     </div>
                   </button>
 
                   {/* Penguins */}
                   <button
                     onClick={() => openQuickLog('penguin')}
-                    className="p-3.5 rounded-2xl bg-gradient-to-b from-[#122e2b] to-[#0c2220] border border-[#1d4f48] hover:border-[#34d399] text-left transition-all active:scale-95 shadow-md group flex flex-col justify-between h-24"
+                    className="p-3.5 rounded-2xl bg-gradient-to-b from-[#152357] to-[#0d1846] border border-[#2d417d] hover:border-[#8dca5e] text-left transition-all active:scale-95 shadow-md group flex flex-col justify-between h-24"
                   >
                     <div className="flex items-center justify-between w-full">
                       <span className="text-2xl group-hover:scale-110 transition-transform">🐧</span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#34d399]/20 text-[#34d399] font-mono">Colonias</span>
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#8dca5e]/20 text-[#8dca5e] font-mono">Colonias</span>
                     </div>
                     <div>
                       <div className="text-xs font-bold text-white">Pingüinos</div>
-                      <div className="text-[10px] text-[#8fa7be]">Papúa, barbijo, hielo</div>
+                      <div className="text-[10px] text-[#9aa4bb]">Papúa, barbijo, hielo</div>
                     </div>
                   </button>
 
                   {/* Other Ship */}
                   <button
                     onClick={() => openQuickLog('ship')}
-                    className="p-3.5 rounded-2xl bg-gradient-to-b from-[#2e2614] to-[#20190c] border border-[#5c491b] hover:border-[#ffcc00] text-left transition-all active:scale-95 shadow-md group flex flex-col justify-between h-24"
+                    className="p-3.5 rounded-2xl bg-gradient-to-b from-[#202638] to-[#0a1540] border border-[#5c491b] hover:border-[#fecb4d] text-left transition-all active:scale-95 shadow-md group flex flex-col justify-between h-24"
                   >
                     <div className="flex items-center justify-between w-full">
                       <span className="text-2xl group-hover:scale-110 transition-transform">🚢</span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#ffcc00]/20 text-[#ffcc00] font-mono">Naves</span>
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#fecb4d]/20 text-[#fecb4d] font-mono">Naves</span>
                     </div>
                     <div>
                       <div className="text-xs font-bold text-white">Otro Barco</div>
-                      <div className="text-[10px] text-[#8fa7be]">Crucero, pesquero</div>
+                      <div className="text-[10px] text-[#9aa4bb]">Crucero, pesquero</div>
                     </div>
                   </button>
                 </div>
               </div>
 
               {/* Crowdsourced Sensor Telemetry Card (Inclinometer & Wave-Motion) */}
-              <div className="p-3.5 rounded-2xl bg-gradient-to-r from-[#0c243b] to-[#091b2c] border border-[#1e4268] space-y-2.5 shadow-md">
+              <div className="p-3.5 rounded-2xl bg-gradient-to-r from-[#101d4e] to-[#0a153f] border border-[#293b77] space-y-2.5 shadow-md">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-[#ffcc00] animate-pulse" />
+                    <Activity className="w-4 h-4 text-[#fecb4d] animate-pulse" />
                     <div>
                       <h3 className="text-xs font-bold text-white uppercase tracking-wider">
                         Inclinómetro & Sensores del Móvil
                       </h3>
-                      <p className="text-[10px] text-[#8fa7be]">Aporte colectivo a la ciencia de a bordo</p>
+                      <p className="text-[10px] text-[#9aa4bb]">Aporte colectivo a la ciencia de a bordo</p>
                     </div>
                   </div>
                   <button
@@ -788,57 +788,57 @@ export default function OnboardAppPage() {
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 font-mono text-center">
-                  <div className="p-2 rounded-xl bg-[#061422] border border-[#142e47]">
-                    <div className="text-[9px] text-[#8fa7be] uppercase">Rolido (Roll)</div>
-                    <div className="text-xs font-bold text-[#00e5ff] mt-0.5">
+                  <div className="p-2 rounded-xl bg-[#060e34] border border-[#17275d]">
+                    <div className="text-[9px] text-[#9aa4bb] uppercase">Rolido (Roll)</div>
+                    <div className="text-xs font-bold text-[#a3d1fe] mt-0.5">
                       {roll > 0 ? `+${roll}°` : `${roll}°`}
                     </div>
                   </div>
-                  <div className="p-2 rounded-xl bg-[#061422] border border-[#142e47]">
-                    <div className="text-[9px] text-[#8fa7be] uppercase">Cabeceo (Pitch)</div>
-                    <div className="text-xs font-bold text-[#ffcc00] mt-0.5">
+                  <div className="p-2 rounded-xl bg-[#060e34] border border-[#17275d]">
+                    <div className="text-[9px] text-[#9aa4bb] uppercase">Cabeceo (Pitch)</div>
+                    <div className="text-xs font-bold text-[#fecb4d] mt-0.5">
                       {pitch > 0 ? `+${pitch}°` : `${pitch}°`}
                     </div>
                   </div>
-                  <div className="p-2 rounded-xl bg-[#061422] border border-[#142e47]">
-                    <div className="text-[9px] text-[#8fa7be] uppercase">Brújula / Proa</div>
+                  <div className="p-2 rounded-xl bg-[#060e34] border border-[#17275d]">
+                    <div className="text-[9px] text-[#9aa4bb] uppercase">Brújula / Proa</div>
                     <div className="text-xs font-bold text-white mt-0.5">
                       {Math.round(heading)}° {heading > 150 && heading < 210 ? 'S' : 'SW'}
                     </div>
                   </div>
                 </div>
 
-                <p className="text-[10px] text-[#7192b0] leading-tight">
+                <p className="text-[10px] text-[#7292b0] leading-tight">
                   Tu teléfono mide el balanceo y oleaje del buque de forma anónima, alimentando el modelo hidrodinámico en el Science Hub.
                 </p>
               </div>
 
               {/* ACTIVIDADES CIENTÍFICAS DE HOY (Royal Caribbean Cruise Compass) */}
-              <div className="p-3.5 rounded-2xl bg-[#0c1a29] border border-[#1d3148] space-y-2.5">
+              <div className="p-3.5 rounded-2xl bg-[#09143e] border border-[#1a2a63] space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-white uppercase tracking-wide">
-                    <Calendar className="w-3.5 h-3.5 text-[#ffcc00]" />
+                    <Calendar className="w-3.5 h-3.5 text-[#fecb4d]" />
                     <span>Agenda a Bordo</span>
                   </div>
-                  <span className="text-[10px] font-mono text-[#8fa3b7]">Hoy</span>
+                  <span className="text-[10px] font-mono text-[#97a0b7]">Hoy</span>
                 </div>
 
                 <div className="space-y-2 text-xs">
-                  <div className="p-2.5 rounded-xl bg-[#112338] border border-[#1d3856] flex items-start gap-2.5">
-                    <span className="font-mono text-[11px] text-[#00e5ff] font-semibold shrink-0">11:30</span>
+                  <div className="p-2.5 rounded-xl bg-[#101d4d] border border-[#20316c] flex items-start gap-2.5">
+                    <span className="font-mono text-[11px] text-[#a3d1fe] font-semibold shrink-0">11:30</span>
                     <div>
                       <div className="font-semibold text-white">Charla: Match-up Satelital & Radar SAR</div>
-                      <div className="text-[11px] text-[#8fa7be]">
+                      <div className="text-[11px] text-[#9aa4bb]">
                         Por Juan Sebastian Huertas (Visiting Scientist) en Lounge Principal.
                       </div>
                     </div>
                   </div>
 
-                  <div className="p-2.5 rounded-xl bg-[#112338] border border-[#1d3856] flex items-start gap-2.5">
-                    <span className="font-mono text-[11px] text-[#ffcc00] font-semibold shrink-0">14:00</span>
+                  <div className="p-2.5 rounded-xl bg-[#101d4d] border border-[#20316c] flex items-start gap-2.5">
+                    <span className="font-mono text-[11px] text-[#fecb4d] font-semibold shrink-0">14:00</span>
                     <div>
                       <div className="font-semibold text-white">Desembarco en Zodiac — Neko Harbour</div>
-                      <div className="text-[11px] text-[#8fa7be]">
+                      <div className="text-[11px] text-[#9aa4bb]">
                         Operación en tierra y avistamiento de colonias de pingüinos papúa.
                       </div>
                     </div>
@@ -849,12 +849,12 @@ export default function OnboardAppPage() {
               {/* ÚLTIMOS AVISTAMIENTOS COMPARTIDOS */}
               <div className="space-y-2 pt-1">
                 <div className="flex items-center justify-between px-1">
-                  <span className="text-xs font-bold text-[#8fa5bb] uppercase tracking-wider">
+                  <span className="text-xs font-bold text-[#99a2b9] uppercase tracking-wider">
                     Avistamientos Recientes a Bordo
                   </span>
                   <button
                     onClick={() => setActiveTab('BITACORA')}
-                    className="text-[10px] text-[#38bdf8] flex items-center gap-0.5 hover:underline"
+                    className="text-[10px] text-[#64b5ff] flex items-center gap-0.5 hover:underline"
                   >
                     Ver todos ({sightings.length}) <ArrowRight className="w-3 h-3" />
                   </button>
@@ -864,7 +864,7 @@ export default function OnboardAppPage() {
                   {sightings.slice(0, 3).map((item) => (
                     <div
                       key={item.id}
-                      className="p-3 rounded-xl bg-[#0c1a29] border border-[#1c3046] flex items-center justify-between gap-3 text-xs"
+                      className="p-3 rounded-xl bg-[#09143e] border border-[#192961] flex items-center justify-between gap-3 text-xs"
                     >
                       <div className="flex items-center gap-2.5">
                         <span className="text-xl">
@@ -880,7 +880,7 @@ export default function OnboardAppPage() {
                         </span>
                         <div>
                           <div className="font-semibold text-white text-[11px]">{item.title}</div>
-                          <div className="text-[10px] text-[#8fa5bb]">{item.quantity} · {item.timeDisplay}</div>
+                          <div className="text-[10px] text-[#99a2b9]">{item.quantity} · {item.timeDisplay}</div>
                         </div>
                       </div>
                       <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-950/60 text-emerald-400 border border-emerald-500/30">
@@ -899,23 +899,23 @@ export default function OnboardAppPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-sm font-bold text-white">Derrota del Buque</h2>
-                  <p className="text-[11px] text-[#8fa5bb]">Posición y avistamientos en el mapa polar</p>
+                  <p className="text-[11px] text-[#99a2b9]">Posición y avistamientos en el mapa polar</p>
                 </div>
-                <div className="text-[10px] font-mono text-[#00e5ff] bg-[#00e5ff]/10 px-2 py-0.5 rounded border border-[#00e5ff]/30">
+                <div className="text-[10px] font-mono text-[#a3d1fe] bg-[#a3d1fe]/10 px-2 py-0.5 rounded border border-[#a3d1fe]/30">
                   {sightings.length} Puntos
                 </div>
               </div>
 
               {/* Map Container */}
-              <div className="rounded-2xl overflow-hidden border border-[#223b57] bg-[#08121d] h-96 relative shadow-inner">
+              <div className="rounded-2xl overflow-hidden border border-[#22346f] bg-[#050c31] h-96 relative shadow-inner">
                 <div ref={mapContainerRef} className="w-full h-full" />
-                <div className="absolute bottom-2 left-2 right-2 bg-[#0c1a29]/90 backdrop-blur-md rounded-xl p-2 border border-[#1d3148] flex items-center justify-between text-[10px] font-mono text-[#94a9be]">
+                <div className="absolute bottom-2 left-2 right-2 bg-[#09143e]/90 backdrop-blur-md rounded-xl p-2 border border-[#1a2a63] flex items-center justify-between text-[10px] font-mono text-[#9da6bd]">
                   <span>📍 Zarpe Ushuaia ➔ Drake ➔ Gerlache</span>
-                  <span className="text-[#ffcc00] font-semibold">Ruta Completa</span>
+                  <span className="text-[#fecb4d] font-semibold">Ruta Completa</span>
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#0c1a29] border border-[#1d3148] text-xs text-[#94a9be] space-y-1">
+              <div className="p-3 rounded-xl bg-[#09143e] border border-[#1a2a63] text-xs text-[#9da6bd] space-y-1">
                 <div className="font-semibold text-white">ℹ️ Leyenda de Avistamientos y Ruta:</div>
                 <div className="flex flex-wrap gap-2 text-[10px]">
                   <span>🇦🇷 Zarpe Ushuaia</span>
@@ -934,19 +934,19 @@ export default function OnboardAppPage() {
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-sm font-bold text-white">Mi Bitácora Polar</h2>
-                  <p className="text-[11px] text-[#8fa5bb]">{sightings.length} registros guardados en tu teléfono</p>
+                  <p className="text-[11px] text-[#99a2b9]">{sightings.length} registros guardados en tu teléfono</p>
                 </div>
 
                 <button
                   onClick={() => openQuickLog('whale')}
-                  className="px-2.5 py-1.5 rounded-lg bg-[#ffcc00] text-black font-semibold text-xs flex items-center gap-1 shadow-md active:scale-95"
+                  className="px-2.5 py-1.5 rounded-lg bg-[#fecb4d] text-black font-semibold text-xs flex items-center gap-1 shadow-md active:scale-95"
                 >
                   <Plus className="w-3.5 h-3.5" /> Nuevo
                 </button>
               </div>
 
               {sightings.length === 0 ? (
-                <div className="text-center py-12 text-xs text-[#6e859b] space-y-2">
+                <div className="text-center py-12 text-xs text-[#798298] space-y-2">
                   <BookOpen className="w-8 h-8 mx-auto opacity-40" />
                   <p>Aún no tienes registros guardados.</p>
                 </div>
@@ -955,7 +955,7 @@ export default function OnboardAppPage() {
                   {sightings.map((s) => (
                     <div
                       key={s.id}
-                      className="p-3 rounded-xl bg-[#0c1a29] border border-[#1c3046] space-y-2 text-xs"
+                      className="p-3 rounded-xl bg-[#09143e] border border-[#192961] space-y-2 text-xs"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
@@ -972,7 +972,7 @@ export default function OnboardAppPage() {
                           </span>
                           <div>
                             <div className="font-semibold text-white">{s.title}</div>
-                            <div className="text-[10px] text-[#8fa5bb] font-mono">
+                            <div className="text-[10px] text-[#99a2b9] font-mono">
                               {new Date(s.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} · [{s.latitude.toFixed(2)}°, {s.longitude.toFixed(2)}°]
                             </div>
                           </div>
@@ -980,7 +980,7 @@ export default function OnboardAppPage() {
 
                         <button
                           onClick={() => removeSighting(s.id)}
-                          className="text-[#64748b] hover:text-red-400 p-1 transition-colors"
+                          className="text-[#6a7388] hover:text-red-400 p-1 transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -988,26 +988,26 @@ export default function OnboardAppPage() {
 
                       {/* Photo Thumbnail if captured */}
                       {s.photo && (
-                        <div className="rounded-xl overflow-hidden border border-[#1b344d] max-h-48 bg-black/40">
+                        <div className="rounded-xl overflow-hidden border border-[#1c2c67] max-h-48 bg-black/40">
                           <img src={s.photo} alt={s.title} className="w-full h-36 object-cover" />
                         </div>
                       )}
 
-                      <div className="p-2 rounded-lg bg-[#07131e] text-[11px] text-[#cbd5e1] leading-relaxed">
+                      <div className="p-2 rounded-lg bg-[#050d32] text-[11px] text-[#ced4e1] leading-relaxed">
                         "{s.notes}"
                       </div>
 
                       {/* Inclinometer readings at time of sighting */}
                       {s.pitch !== undefined && s.pitch !== null && (
-                        <div className="text-[10px] font-mono text-[#00e5ff] flex items-center gap-1.5">
-                          <Activity className="w-3 h-3 text-[#ffcc00]" />
+                        <div className="text-[10px] font-mono text-[#a3d1fe] flex items-center gap-1.5">
+                          <Activity className="w-3 h-3 text-[#fecb4d]" />
                           <span>
                             Inclinómetro: Rolido {s.roll && s.roll > 0 ? `+${s.roll}°` : `${s.roll}°`} · Cabeceo {s.pitch && s.pitch > 0 ? `+${s.pitch}°` : `${s.pitch}°`}
                           </span>
                         </div>
                       )}
 
-                      <div className="flex items-center justify-between text-[10px] text-[#7893a7]">
+                      <div className="flex items-center justify-between text-[10px] text-[#868fa5]">
                         <span>Cantidad: <strong className="text-white">{s.quantity}</strong></span>
                         <span className="font-mono text-emerald-400">
                           {s.synced ? '✓ En nodo de a bordo' : '💾 Guardado local'}
@@ -1025,12 +1025,12 @@ export default function OnboardAppPage() {
             <div className="space-y-3.5 animate-in fade-in duration-200 text-xs">
               <div>
                 <h2 className="text-sm font-bold text-white">El Buque & Red Local</h2>
-                <p className="text-[11px] text-[#8fa5bb]">Configuración del nodo local de la expedición y red Wi-Fi</p>
+                <p className="text-[11px] text-[#99a2b9]">Configuración del nodo local de la expedición y red Wi-Fi</p>
               </div>
 
               {/* Vessel Switcher */}
-              <div className="p-3.5 rounded-2xl bg-[#0c1a29] border border-[#1d3148] space-y-2">
-                <span className="text-[10px] font-bold text-[#8fa5bb] uppercase tracking-wider block">
+              <div className="p-3.5 rounded-2xl bg-[#09143e] border border-[#1a2a63] space-y-2">
+                <span className="text-[10px] font-bold text-[#99a2b9] uppercase tracking-wider block">
                   Plataforma Activa:
                 </span>
                 <div className="grid grid-cols-2 gap-2">
@@ -1038,33 +1038,33 @@ export default function OnboardAppPage() {
                     onClick={() => setVessel('National Geographic Resolution')}
                     className={`p-2.5 rounded-xl border text-left transition-all ${
                       vessel === 'National Geographic Resolution'
-                        ? 'bg-[#ffcc00]/15 border-[#ffcc00] text-white'
-                        : 'bg-[#102235] border-[#1d354f] text-[#8fa5bb]'
+                        ? 'bg-[#fecb4d]/15 border-[#fecb4d] text-white'
+                        : 'bg-[#0f1b4b] border-[#1d2e68] text-[#99a2b9]'
                     }`}
                   >
                     <div className="font-semibold text-xs">NG Resolution</div>
-                    <div className="text-[9px] text-[#ffcc00]">Visiting Scientist</div>
+                    <div className="text-[9px] text-[#fecb4d]">Visiting Scientist</div>
                   </button>
 
                   <button
                     onClick={() => setVessel('ARC Simón Bolívar')}
                     className={`p-2.5 rounded-xl border text-left transition-all ${
                       vessel === 'ARC Simón Bolívar'
-                        ? 'bg-[#00e5ff]/15 border-[#00e5ff] text-white'
-                        : 'bg-[#102235] border-[#1d354f] text-[#8fa5bb]'
+                        ? 'bg-[#a3d1fe]/15 border-[#a3d1fe] text-white'
+                        : 'bg-[#0f1b4b] border-[#1d2e68] text-[#99a2b9]'
                     }`}
                   >
                     <div className="font-semibold text-xs">ARC Simón Bolívar</div>
-                    <div className="text-[9px] text-[#00e5ff]">PAC Colombia</div>
+                    <div className="text-[9px] text-[#a3d1fe]">PAC Colombia</div>
                   </button>
                 </div>
               </div>
 
               {/* Wi-Fi & LAN Network Status Card */}
-              <div className="p-3.5 rounded-2xl bg-[#0c1a29] border border-[#1d3148] space-y-2.5">
+              <div className="p-3.5 rounded-2xl bg-[#09143e] border border-[#1a2a63] space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Wifi className="w-4 h-4 text-[#00e5ff]" />
+                    <Wifi className="w-4 h-4 text-[#a3d1fe]" />
                     <span className="font-bold text-white text-xs">Red Wi-Fi del Buque</span>
                   </div>
                   <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-mono font-bold">
@@ -1072,14 +1072,14 @@ export default function OnboardAppPage() {
                   </span>
                 </div>
 
-                <div className="space-y-1.5 font-mono text-[11px] text-[#8fa5bb] bg-[#07131e] p-2.5 rounded-xl border border-[#162a3f]">
+                <div className="space-y-1.5 font-mono text-[11px] text-[#99a2b9] bg-[#050d32] p-2.5 rounded-xl border border-[#152357]">
                   <div className="flex justify-between">
                     <span>SSID Wi-Fi:</span>
                     <strong className="text-white">{shipWifiSsid}</strong>
                   </div>
                   <div className="flex justify-between">
                     <span>IP Servidor LAN:</span>
-                    <strong className="text-[#ffcc00]">{lanIp}:5174</strong>
+                    <strong className="text-[#fecb4d]">{lanIp}:5174</strong>
                   </div>
                   <div className="flex justify-between">
                     <span>Móviles Conectados:</span>
@@ -1089,11 +1089,11 @@ export default function OnboardAppPage() {
               </div>
 
               {/* QR Code Share Card (Rule 22 Compliant LAN IP) */}
-              <div className="p-4 rounded-2xl bg-[#0c1a29] border border-[#1d3148] text-center space-y-3">
+              <div className="p-4 rounded-2xl bg-[#09143e] border border-[#1a2a63] text-center space-y-3">
                 <div className="text-xs font-bold text-white uppercase tracking-wider">
                   Escanea para unirte desde tu celular
                 </div>
-                <p className="text-[11px] text-[#8fa5bb]">
+                <p className="text-[11px] text-[#99a2b9]">
                   Cualquier persona conectada a la red Wi-Fi local del barco puede usar esta app sin necesidad de internet satelital.
                 </p>
 
@@ -1104,7 +1104,7 @@ export default function OnboardAppPage() {
                 )}
 
                 <div className="flex items-center justify-center gap-2">
-                  <div className="font-mono text-[11px] text-[#ffcc00] bg-[#112338] py-1.5 px-3 rounded-lg border border-[#1d3856] truncate max-w-[220px]">
+                  <div className="font-mono text-[11px] text-[#fecb4d] bg-[#101d4d] py-1.5 px-3 rounded-lg border border-[#20316c] truncate max-w-[220px]">
                     {onboardLanUrl}
                   </div>
                   <button
@@ -1113,7 +1113,7 @@ export default function OnboardAppPage() {
                       setCopiedLink(true);
                       setTimeout(() => setCopiedLink(false), 2000);
                     }}
-                    className="p-1.5 rounded-lg bg-[#14263b] hover:bg-[#1f3856] text-[#8fa5bb] hover:text-white border border-[#234368] transition-colors"
+                    className="p-1.5 rounded-lg bg-[#121f52] hover:bg-[#20316c] text-[#99a2b9] hover:text-white border border-[#2a3d79] transition-colors"
                     title="Copiar enlace"
                   >
                     {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
@@ -1122,7 +1122,7 @@ export default function OnboardAppPage() {
               </div>
 
               {/* Edge Node & Scientist Provenance */}
-              <div className="p-3 rounded-xl bg-[#0c1a29] border border-[#1d3148] space-y-1.5 text-[11px] text-[#8fa5bb]">
+              <div className="p-3 rounded-xl bg-[#09143e] border border-[#1a2a63] space-y-1.5 text-[11px] text-[#99a2b9]">
                 <div className="flex items-center justify-between">
                   <span>Modo Edge Node:</span>
                   <span className="text-emerald-400 font-mono font-bold">100% Offline Activo</span>
@@ -1141,13 +1141,13 @@ export default function OnboardAppPage() {
               <div className="pt-2 space-y-2">
                 <Link
                   to="/science-hub"
-                  className="block w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#ffcc00] to-[#ffa600] text-center text-xs font-bold text-black border border-[#ffcc00] shadow-md transition-all active:scale-98"
+                  className="block w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#fecb4d] to-[#ffa453] text-center text-xs font-bold text-black border border-[#fecb4d] shadow-md transition-all active:scale-98"
                 >
                   🖥️ Ver Science Hub Wall (Pantalla Gigante del Barco)
                 </Link>
                 <Link
                   to="/observatory"
-                  className="block w-full py-2.5 px-4 rounded-xl bg-[#14263b] hover:bg-[#1f3856] text-center text-xs font-semibold text-[#38bdf8] border border-[#234368] transition-colors"
+                  className="block w-full py-2.5 px-4 rounded-xl bg-[#121f52] hover:bg-[#20316c] text-center text-xs font-semibold text-[#64b5ff] border border-[#2a3d79] transition-colors"
                 >
                   Ir al Observatorio Cartográfico Completo
                 </Link>
@@ -1159,9 +1159,9 @@ export default function OnboardAppPage() {
         {/* 3. TACTILE BOTTOM SHEET MODAL (5-SECOND SIGHTING REGISTRATION) */}
         {modalOpen && (
           <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150">
-            <div className="w-full max-w-md bg-[#0a1b2d] border-t sm:border border-[#1e3a5a] rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto animate-in slide-in-from-bottom duration-200">
+            <div className="w-full max-w-md bg-[#0a1540] border-t sm:border border-[#22336e] rounded-t-3xl sm:rounded-3xl p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto animate-in slide-in-from-bottom duration-200">
               {/* Modal Header */}
-              <div className="flex items-center justify-between border-b border-[#1b2f44] pb-3">
+              <div className="flex items-center justify-between border-b border-[#18285f] pb-3">
                 <div className="flex items-center gap-2">
                   <span className="text-2xl">
                     {selectedCategory === 'whale'
@@ -1178,13 +1178,13 @@ export default function OnboardAppPage() {
                     <h3 className="text-sm font-bold text-white uppercase tracking-wide">
                       Registrar Avistamiento
                     </h3>
-                    <p className="text-[10px] text-[#8fa5bb] font-mono">Detección automática de posición</p>
+                    <p className="text-[10px] text-[#99a2b9] font-mono">Detección automática de posición</p>
                   </div>
                 </div>
 
                 <button
                   onClick={() => setModalOpen(false)}
-                  className="p-1 rounded-full bg-[#132336] text-[#8fa5bb] hover:text-white"
+                  className="p-1 rounded-full bg-[#101d4d] text-[#99a2b9] hover:text-white"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -1192,7 +1192,7 @@ export default function OnboardAppPage() {
 
               {/* Subtype selector pills */}
               <div className="space-y-1.5">
-                <label className="text-[10px] uppercase font-bold text-[#8fa5bb] tracking-wider block">
+                <label className="text-[10px] uppercase font-bold text-[#99a2b9] tracking-wider block">
                   ¿Qué estás viendo?
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -1211,8 +1211,8 @@ export default function OnboardAppPage() {
                       onClick={() => setSelectedSubtype(option)}
                       className={`text-xs px-2.5 py-1 rounded-xl border transition-all ${
                         selectedSubtype === option
-                          ? 'bg-[#ffcc00] text-black border-[#ffcc00] font-semibold'
-                          : 'bg-[#102338] text-[#cbd5e1] border-[#1d3856] hover:bg-[#162d47]'
+                          ? 'bg-[#fecb4d] text-black border-[#fecb4d] font-semibold'
+                          : 'bg-[#101d4d] text-[#ced4e1] border-[#20316c] hover:bg-[#17265d]'
                       }`}
                     >
                       {option}
@@ -1223,7 +1223,7 @@ export default function OnboardAppPage() {
 
               {/* Quantity selector pills */}
               <div className="space-y-1.5">
-                <label className="text-[10px] uppercase font-bold text-[#8fa5bb] tracking-wider block">
+                <label className="text-[10px] uppercase font-bold text-[#99a2b9] tracking-wider block">
                   ¿Cuántos observas?
                 </label>
                 <div className="grid grid-cols-4 gap-1.5">
@@ -1233,8 +1233,8 @@ export default function OnboardAppPage() {
                       onClick={() => setSelectedQty(qty)}
                       className={`text-xs py-1.5 rounded-xl border text-center transition-all ${
                         selectedQty === qty
-                          ? 'bg-[#00e5ff] text-black border-[#00e5ff] font-semibold'
-                          : 'bg-[#102338] text-[#cbd5e1] border-[#1d3856]'
+                          ? 'bg-[#a3d1fe] text-black border-[#a3d1fe] font-semibold'
+                          : 'bg-[#101d4d] text-[#ced4e1] border-[#20316c]'
                       }`}
                     >
                       {qty}
@@ -1244,23 +1244,23 @@ export default function OnboardAppPage() {
               </div>
 
               {/* Location & Inclinometer Badge */}
-              <div className="p-2.5 rounded-xl bg-[#091522] border border-[#1b2f46] space-y-1.5 text-xs font-mono">
+              <div className="p-2.5 rounded-xl bg-[#060f36] border border-[#192860] space-y-1.5 text-xs font-mono">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-[#38bdf8]">
+                  <div className="flex items-center gap-1.5 text-[#64b5ff]">
                     <MapPin className="w-3.5 h-3.5" />
                     <span>[{userCoords.lat.toFixed(3)}°, {userCoords.lng.toFixed(3)}°]</span>
                   </div>
                   <button
                     onClick={refreshLocation}
                     disabled={locating}
-                    className="text-[10px] text-[#ffcc00] hover:underline"
+                    className="text-[10px] text-[#fecb4d] hover:underline"
                   >
                     {locating ? 'GPS...' : 'Actualizar GPS'}
                   </button>
                 </div>
-                <div className="flex items-center justify-between text-[10px] text-[#8fa7be] border-t border-[#13283f] pt-1">
+                <div className="flex items-center justify-between text-[10px] text-[#9aa4bb] border-t border-[#132154] pt-1">
                   <span>📐 Inclinómetro Móvil:</span>
-                  <span className="text-[#00e5ff]">
+                  <span className="text-[#a3d1fe]">
                     Rolido {roll > 0 ? `+${roll}°` : `${roll}°`} · Cabeceo {pitch > 0 ? `+${pitch}°` : `${pitch}°`}
                   </span>
                 </div>
@@ -1268,7 +1268,7 @@ export default function OnboardAppPage() {
 
               {/* Photo Attachment (Optimized for Mobile Camera & Local Shipboard Wi-Fi) */}
               <div className="space-y-1.5">
-                <label className="text-[10px] uppercase font-bold text-[#8fa5bb] tracking-wider block">
+                <label className="text-[10px] uppercase font-bold text-[#99a2b9] tracking-wider block">
                   Foto / Evidencia Visual (Cámara del Celular):
                 </label>
                 <input
@@ -1280,7 +1280,7 @@ export default function OnboardAppPage() {
                   onChange={handlePhotoUpload}
                 />
                 {photoBase64 ? (
-                  <div className="relative rounded-2xl overflow-hidden border border-[#1e446d] bg-black/40 group">
+                  <div className="relative rounded-2xl overflow-hidden border border-[#2b3e7a] bg-black/40 group">
                     <img src={photoBase64} alt="Evidencia capturada" className="w-full h-36 object-cover" />
                     <button
                       type="button"
@@ -1298,9 +1298,9 @@ export default function OnboardAppPage() {
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="w-full py-2.5 px-3 rounded-xl border border-dashed border-[#1e446d] bg-[#0c1f33]/60 hover:bg-[#122b46] text-[#38bdf8] hover:text-white transition-all flex items-center justify-center gap-2 text-xs font-semibold cursor-pointer"
+                    className="w-full py-2.5 px-3 rounded-xl border border-dashed border-[#2b3e7a] bg-[#0d1946]/60 hover:bg-[#162459] text-[#64b5ff] hover:text-white transition-all flex items-center justify-center gap-2 text-xs font-semibold cursor-pointer"
                   >
-                    <Camera className="w-4 h-4 text-[#ffcc00]" />
+                    <Camera className="w-4 h-4 text-[#fecb4d]" />
                     <span>Tomar Foto con Cámara o Adjuntar Archivo</span>
                   </button>
                 )}
@@ -1308,7 +1308,7 @@ export default function OnboardAppPage() {
 
               {/* Optional Field Note */}
               <div>
-                <label className="text-[10px] uppercase font-bold text-[#8fa5bb] tracking-wider block mb-1">
+                <label className="text-[10px] uppercase font-bold text-[#99a2b9] tracking-wider block mb-1">
                   Nota rápida o detalle (opcional):
                 </label>
                 <input
@@ -1316,14 +1316,14 @@ export default function OnboardAppPage() {
                   value={customNotes}
                   onChange={(e) => setCustomNotes(e.target.value)}
                   placeholder="Ej. Visto a babor a unos 200 metros..."
-                  className="w-full bg-[#08121d] border border-[#1d3856] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#ffcc00]"
+                  className="w-full bg-[#050c31] border border-[#20316c] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-[#fecb4d]"
                 />
               </div>
 
               {/* Big Action Save Button */}
               <button
                 onClick={handleSaveSighting}
-                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#ffcc00] to-[#ffa600] text-black font-bold text-sm tracking-wide uppercase shadow-lg shadow-[#ffcc00]/20 hover:brightness-105 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#fecb4d] to-[#ffa453] text-black font-bold text-sm tracking-wide uppercase shadow-lg shadow-[#fecb4d]/20 hover:brightness-105 active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Check className="w-5 h-5 stroke-[2.5]" />
                 Guardar en la Bitácora del Barco
@@ -1343,20 +1343,20 @@ export default function OnboardAppPage() {
         {/* 5. SHARE QR MODAL */}
         {qrModalOpen && (
           <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="w-full max-w-xs bg-[#0b1c2e] border border-[#1d3b5c] rounded-3xl p-5 text-center space-y-3 shadow-2xl animate-in zoom-in-95 duration-150">
+            <div className="w-full max-w-xs bg-[#0b1641] border border-[#22346f] rounded-3xl p-5 text-center space-y-3 shadow-2xl animate-in zoom-in-95 duration-150">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-white uppercase tracking-wider">
                   Compartir con Celulares
                 </span>
                 <button
                   onClick={() => setQrModalOpen(false)}
-                  className="p-1 rounded-full bg-[#13263b] text-[#8fa5bb] hover:text-white"
+                  className="p-1 rounded-full bg-[#121f51] text-[#99a2b9] hover:text-white"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <p className="text-[11px] text-[#8fa5bb]">
+              <p className="text-[11px] text-[#99a2b9]">
                 Abre la cámara de tu smartphone para usar la app mientras caminas por la cubierta:
               </p>
 
@@ -1367,7 +1367,7 @@ export default function OnboardAppPage() {
               )}
 
               <div className="flex items-center justify-center gap-2">
-                <div className="text-[10px] font-mono text-[#ffcc00] bg-[#07131e] py-1 px-2.5 rounded-lg border border-[#1a3450] truncate max-w-[200px]">
+                <div className="text-[10px] font-mono text-[#fecb4d] bg-[#050d32] py-1 px-2.5 rounded-lg border border-[#1c2d67] truncate max-w-[200px]">
                   {onboardLanUrl}
                 </div>
                 <button
@@ -1376,7 +1376,7 @@ export default function OnboardAppPage() {
                     setCopiedLink(true);
                     setTimeout(() => setCopiedLink(false), 2000);
                   }}
-                  className="p-1 rounded-lg bg-[#14263b] text-[#8fa5bb] hover:text-white border border-[#234368]"
+                  className="p-1 rounded-lg bg-[#121f52] text-[#99a2b9] hover:text-white border border-[#2a3d79]"
                   title="Copiar"
                 >
                   {copiedLink ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
@@ -1387,12 +1387,12 @@ export default function OnboardAppPage() {
         )}
 
         {/* 6. CRUISE BOTTOM NAVIGATION BAR (ROYAL CARIBBEAN STYLE) */}
-        <nav className="fixed bottom-0 left-0 right-0 max-w-md mx-auto z-40 h-16 bg-[#081523]/95 backdrop-blur-xl border-t border-[#1b3149] flex items-center justify-around px-2 select-none shadow-2xl">
+        <nav className="fixed bottom-0 left-0 right-0 max-w-md mx-auto z-40 h-16 bg-[#060f36]/95 backdrop-blur-xl border-t border-[#1a2a63] flex items-center justify-around px-2 select-none shadow-2xl">
           {/* Tab Hoy */}
           <button
             onClick={() => setActiveTab('HOY')}
             className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
-              activeTab === 'HOY' ? 'text-[#ffcc00]' : 'text-[#8fa3ba] hover:text-white'
+              activeTab === 'HOY' ? 'text-[#fecb4d]' : 'text-[#97a1b7] hover:text-white'
             }`}
           >
             <Compass className="w-5 h-5 stroke-[2]" />
@@ -1403,7 +1403,7 @@ export default function OnboardAppPage() {
           <button
             onClick={() => setActiveTab('RUTA')}
             className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
-              activeTab === 'RUTA' ? 'text-[#00e5ff]' : 'text-[#8fa3ba] hover:text-white'
+              activeTab === 'RUTA' ? 'text-[#a3d1fe]' : 'text-[#97a1b7] hover:text-white'
             }`}
           >
             <MapIcon className="w-5 h-5 stroke-[2]" />
@@ -1416,10 +1416,10 @@ export default function OnboardAppPage() {
             className="flex flex-col items-center justify-center -mt-6 group focus:outline-none"
             aria-label="Registrar Avistamiento"
           >
-            <div className="w-13 h-13 rounded-full bg-gradient-to-tr from-[#ffcc00] to-[#ff9900] text-black flex items-center justify-center shadow-lg shadow-[#ffcc00]/30 group-hover:scale-105 active:scale-95 transition-all">
+            <div className="w-13 h-13 rounded-full bg-gradient-to-tr from-[#fecb4d] to-[#fe9835] text-black flex items-center justify-center shadow-lg shadow-[#fecb4d]/30 group-hover:scale-105 active:scale-95 transition-all">
               <Plus className="w-7 h-7 stroke-[2.8]" />
             </div>
-            <span className="text-[10px] font-bold text-[#ffcc00] mt-1 tracking-tight">
+            <span className="text-[10px] font-bold text-[#fecb4d] mt-1 tracking-tight">
               Registrar
             </span>
           </button>
@@ -1428,7 +1428,7 @@ export default function OnboardAppPage() {
           <button
             onClick={() => setActiveTab('BITACORA')}
             className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
-              activeTab === 'BITACORA' ? 'text-[#34d399]' : 'text-[#8fa3ba] hover:text-white'
+              activeTab === 'BITACORA' ? 'text-[#8dca5e]' : 'text-[#97a1b7] hover:text-white'
             }`}
           >
             <BookOpen className="w-5 h-5 stroke-[2]" />
@@ -1439,7 +1439,7 @@ export default function OnboardAppPage() {
           <button
             onClick={() => setActiveTab('BUQUE')}
             className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all ${
-              activeTab === 'BUQUE' ? 'text-[#c084fc]' : 'text-[#8fa3ba] hover:text-white'
+              activeTab === 'BUQUE' ? 'text-[#f071bd]' : 'text-[#97a1b7] hover:text-white'
             }`}
           >
             <Ship className="w-5 h-5 stroke-[2]" />

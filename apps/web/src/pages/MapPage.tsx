@@ -4351,7 +4351,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-      className="relative w-screen h-[100dvh] overflow-hidden flex flex-col select-none bg-[#050e14] text-[#edf5f5]"
+      className="relative w-screen h-[100dvh] overflow-hidden flex flex-col select-none bg-[#03082a] text-[#f1f3f9]"
 
 
 
@@ -4552,8 +4552,8 @@ const activeSdgCount = useMemo(() => {
             <FallbackProjection key={fallbackMode} mode={fallbackMode} english={englishCanvas} />
           </Suspense>
         )}
-        <label className="absolute top-2 right-3 z-[230] rounded-full border border-cyan-800 bg-[#071923f5] px-3 py-1.5 text-xs text-white">
-          <select aria-label={englishCanvas ? 'Projection' : 'Proyección'} className="bg-[#071923] text-white" value={spilhaus ? 'one-ocean' : activeMapMode==='GLOBE' ? 'globe' : 'classic'} onChange={e=>{
+        <label className="absolute top-2 right-3 z-[230] rounded-full border border-cyan-800 bg-[#08123af5] px-3 py-1.5 text-xs text-white">
+          <select aria-label={englishCanvas ? 'Projection' : 'Proyección'} className="bg-[#08123a] text-white" value={spilhaus ? 'one-ocean' : activeMapMode==='GLOBE' ? 'globe' : 'classic'} onChange={e=>{
             if(e.target.value==='one-ocean' || e.target.value==='living'){
               navigate(e.target.value==='living' ? '/observatory' : '/observatory?plano=spilhaus');
             } else handleSelectMapMode(e.target.value==='globe'?'GLOBE':'MAP');
@@ -4564,7 +4564,7 @@ const activeSdgCount = useMemo(() => {
             <option value="classic">{englishCanvas?'Classic Mercator':'Mercator clásico'}</option>
           </select>
         </label>
-        {!mapUnavailable && <button type="button" className="absolute top-11 right-3 z-[230] rounded-full border border-cyan-800 bg-[#071923f5] px-3 py-1.5 text-xs text-white" onClick={() => setVisor3d(true)}>
+        {!mapUnavailable && <button type="button" className="absolute top-11 right-3 z-[230] rounded-full border border-cyan-800 bg-[#08123af5] px-3 py-1.5 text-xs text-white" onClick={() => setVisor3d(true)}>
           {englishCanvas ? '3D viewer · relief, satellites, ROV' : 'Visor 3D · relieve, satélites, ROV'}
         </button>}
         {oceanWaves && (
@@ -4576,11 +4576,11 @@ const activeSdgCount = useMemo(() => {
           </Suspense>
         )}
         {showArchiveOrbits && (
-          <p role="status" className="absolute top-20 right-3 z-[230] max-w-[18rem] rounded-full border border-violet-500/40 bg-[#071923f5] px-3 py-1 text-xs text-violet-100">
+          <p role="status" className="absolute top-20 right-3 z-[230] max-w-[18rem] rounded-full border border-violet-500/40 bg-[#08123af5] px-3 py-1 text-xs text-violet-100">
             {englishCanvas ? 'SGP4 archive · 18 Dec 2026, 06:00–12:00 UTC · not live' : 'Archivo SGP4 · 18 dic 2026, 06:00–12:00 UTC · no en vivo'}
           </p>
         )}
-        {mapUnavailable && fallbackMode !== 'one-ocean' && <p role="status" className="absolute top-11 right-3 z-[230] rounded-full border border-cyan-800 bg-[#071923f5] px-3 py-1 text-xs text-white">
+        {mapUnavailable && fallbackMode !== 'one-ocean' && <p role="status" className="absolute top-11 right-3 z-[230] rounded-full border border-cyan-800 bg-[#08123af5] px-3 py-1 text-xs text-white">
           {englishCanvas ? 'Basemap only · WebGL unavailable' : 'Solo mapa base · WebGL no disponible'}
         </p>}
 
@@ -4600,27 +4600,27 @@ const activeSdgCount = useMemo(() => {
 
 
         {!mapUnavailable && !spilhaus && activeMapMode !== 'BATHYMETRY' && (
-          <div className="absolute top-20 left-1/2 -translate-x-1/2 z-[220] flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#051119ee] border border-[#35c3c8]/40 shadow-xl backdrop-blur-md text-[10px] font-mono text-[#caf9f7]">
+          <div className="absolute top-20 left-1/2 -translate-x-1/2 z-[220] flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#040a2eee] border border-[#6fb3f3]/40 shadow-xl backdrop-blur-md text-[10px] font-mono text-[#e2f0fe]">
             {activeMapMode === 'MAP' && (
               <>
-                <MapIcon aria-hidden="true" className="h-3.5 w-3.5 text-[#58d5e3]" />
-                <span className="font-bold text-[#58d5e3]">2D · CARTOGRAFÍA OCEÁNICA</span>
+                <MapIcon aria-hidden="true" className="h-3.5 w-3.5 text-[#8cc7fe]" />
+                <span className="font-bold text-[#8cc7fe]">2D · CARTOGRAFÍA OCEÁNICA</span>
                 <span className="opacity-40">·</span>
                 <span>Esri Ocean Base · GEBCO + IBCSO</span>
               </>
             )}
             {activeMapMode === 'GLOBE' && (
               <>
-                <Globe2 aria-hidden="true" className="h-3.5 w-3.5 text-[#58d5e3]" />
-                <span className="font-bold text-[#58d5e3]">GLOBO 3D</span>
+                <Globe2 aria-hidden="true" className="h-3.5 w-3.5 text-[#8cc7fe]" />
+                <span className="font-bold text-[#8cc7fe]">GLOBO 3D</span>
                 <span className="opacity-40">·</span>
                 <span>Mapterhorn DEM · GEBCO + IBCSO</span>
               </>
             )}
             {activeMapMode === 'SAT' && (
               <>
-                <Satellite aria-hidden="true" className="h-3.5 w-3.5 text-[#58d5e3]" />
-                <span className="font-bold text-[#58d5e3]">IMAGEN SATELITAL</span>
+                <Satellite aria-hidden="true" className="h-3.5 w-3.5 text-[#8cc7fe]" />
+                <span className="font-bold text-[#8cc7fe]">IMAGEN SATELITAL</span>
                 <span className="opacity-40">·</span>
                 <span>Esri World Imagery · Maxar</span>
               </>
@@ -4682,7 +4682,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#08192bdd]/90 border border-rose-500/40 text-[11px] font-semibold text-rose-200 hover:text-white hover:bg-rose-600/30 shadow-2xl backdrop-blur-xl transition-all active:scale-95 group"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#09133ddd]/90 border border-rose-500/40 text-[11px] font-semibold text-rose-200 hover:text-white hover:bg-rose-600/30 shadow-2xl backdrop-blur-xl transition-all active:scale-95 group"
 
 
 
@@ -5199,7 +5199,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-            className="absolute top-4 left-4 z-[235] flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#080e19ee] border border-cyan-500/30 text-[#b7c5d8] hover:text-white hover:bg-[#101c2e] hover:border-cyan-400/60 shadow-xl backdrop-blur-md transition-all group"
+            className="absolute top-4 left-4 z-[235] flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#04092cee] border border-cyan-500/30 text-[#bdc4d2] hover:text-white hover:bg-[#0b1642] hover:border-cyan-400/60 shadow-xl backdrop-blur-md transition-all group"
 
 
 
@@ -5291,7 +5291,7 @@ const activeSdgCount = useMemo(() => {
         {dockCollapsed && (
           <button
             onClick={() => setDockCollapsed(false)}
-            className="absolute bottom-[76px] md:bottom-5 left-1/2 -translate-x-1/2 z-[220] flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#061522f2] border border-[#1e4258] shadow-2xl backdrop-blur-xl pointer-events-auto text-[11px] font-mono text-[#8fd7e8] hover:text-white hover:border-[#38bdf8]/60 transition-all"
+            className="absolute bottom-[76px] md:bottom-5 left-1/2 -translate-x-1/2 z-[220] flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#060f35f2] border border-[#263974] shadow-2xl backdrop-blur-xl pointer-events-auto text-[11px] font-mono text-[#a3cff9] hover:text-white hover:border-[#64b5ff]/60 transition-all"
             title="Mostrar los controles del mapa"
           >
             <ChevronDown className="w-3.5 h-3.5 rotate-180" />
@@ -5300,17 +5300,17 @@ const activeSdgCount = useMemo(() => {
         )}
 
         {!mapUnavailable && !spilhaus && activeMapMode === 'BATHYMETRY' && (
-          <aside aria-label="Leyenda de batimetría antártica" className="absolute right-3 bottom-[132px] md:bottom-[82px] z-[220] max-w-[calc(100vw-1.5rem)] rounded-lg border border-[#1e4258] bg-[#061522f2] px-3 py-2 text-xs text-[#edf5f5]">
+          <aside aria-label="Leyenda de batimetría antártica" className="absolute right-3 bottom-[132px] md:bottom-[82px] z-[220] max-w-[calc(100vw-1.5rem)] rounded-lg border border-[#263974] bg-[#060f35f2] px-3 py-2 text-xs text-[#f1f3f9]">
             <div className="flex items-center gap-2 font-semibold">
               <Waves aria-hidden="true" className="h-4 w-4 text-cyan-300" />
               <p>GEBCO 2025 + IBCSO v2 · relieve del lecho</p>
             </div>
-            <p className="mt-1 text-[11px] text-[#adc5d0]">Elevación respecto al nivel del mar; bajo el hielo representa roca basal.</p>
-            <div aria-hidden="true" className="my-1.5 h-2 rounded" style={{ background: 'linear-gradient(to right, #050b2e, #144f9e, #3f93d3, #e6f5fb)' }} />
+            <p className="mt-1 text-[11px] text-[#bac0cf]">Elevación respecto al nivel del mar; bajo el hielo representa roca basal.</p>
+            <div aria-hidden="true" className="my-1.5 h-2 rounded" style={{ background: 'linear-gradient(to right, #040b2f, #00558f, #4692d4, #edf2ff)' }} />
             <div className="flex justify-between"><span>−8.000 m</span><span>0 m</span><span>+2.000 m</span></div>
-            <p className="mt-1 text-[11px] text-[#adc5d0]">Azules: bajo 0 m · pardos: sobre 0 m. Los vacíos muestran la base oceánica.</p>
-            <p className="mt-1 text-[11px] text-[#adc5d0]">GEBCO cubre 40–50° S; IBCSO llega a 85,05° S (z7). En IBCSO, el 23,79 % del fondo está medido; activa «IBCSO TID» para ver métodos y cobertura.</p>
-            <p className="mt-1 text-[#adc5d0]">
+            <p className="mt-1 text-[11px] text-[#bac0cf]">Azules: bajo 0 m · pardos: sobre 0 m. Los vacíos muestran la base oceánica.</p>
+            <p className="mt-1 text-[11px] text-[#bac0cf]">GEBCO cubre 40–50° S; IBCSO llega a 85,05° S (z7). En IBCSO, el 23,79 % del fondo está medido; activa «IBCSO TID» para ver métodos y cobertura.</p>
+            <p className="mt-1 text-[#bac0cf]">
               <a className="underline" href="https://doi.org/10.1594/PANGAEA.937574" target="_blank" rel="noreferrer">IBCSO v2 · CC BY 4.0</a>
               {' · '}
               <a className="underline" href="https://www.arcgis.com/home/item.html?id=048c8a152b764f61b626feff253b763e" target="_blank" rel="noreferrer">Esri Ocean</a>
@@ -5353,7 +5353,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-        <div className={`absolute bottom-[76px] md:bottom-5 left-1/2 -translate-x-1/2 z-[220] flex items-center gap-2.5 bg-[#061522f2] border border-[#1e4258] px-3.5 py-1.5 rounded-full shadow-2xl backdrop-blur-xl pointer-events-auto max-w-[95vw] overflow-x-auto scrollbar-none ${dockCollapsed ? 'hidden' : ''}`}>
+        <div className={`absolute bottom-[76px] md:bottom-5 left-1/2 -translate-x-1/2 z-[220] flex items-center gap-2.5 bg-[#060f35f2] border border-[#263974] px-3.5 py-1.5 rounded-full shadow-2xl backdrop-blur-xl pointer-events-auto max-w-[95vw] overflow-x-auto scrollbar-none ${dockCollapsed ? 'hidden' : ''}`}>
 
 
 
@@ -5363,7 +5363,7 @@ const activeSdgCount = useMemo(() => {
 
           <button
             onClick={() => setDockCollapsed(true)}
-            className="shrink-0 p-1 rounded-full text-[#6f8ba0] hover:text-white hover:bg-white/10 transition-colors"
+            className="shrink-0 p-1 rounded-full text-[#728aa1] hover:text-white hover:bg-white/10 transition-colors"
             title="Minimizar los controles del mapa"
             aria-label="Minimizar los controles del mapa"
           >
@@ -5377,7 +5377,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-          <div className="flex items-center gap-1 p-1 rounded-full bg-[#040e16] border border-[#152e3e]">
+          <div className="flex items-center gap-1 p-1 rounded-full bg-[#03082a] border border-[#17255b]">
 
 
 
@@ -5435,7 +5435,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                    ? 'bg-[#00e5ff] text-[#050e14] shadow-md font-bold'
+                    ? 'bg-[#a3d1fe] text-[#03082a] shadow-md font-bold'
 
 
 
@@ -5443,7 +5443,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                    : 'text-[#8faab5] hover:text-white hover:bg-white/5'
+                    : 'text-[#9ba5bc] hover:text-white hover:bg-white/5'
 
 
 
@@ -5493,14 +5493,14 @@ const activeSdgCount = useMemo(() => {
               aria-expanded={geophysicsOpen}
               aria-controls="marine-geophysics-panel"
               onClick={() => { setObservationAtlasOpen(false); setGeophysicsOpen((open) => !open); }}
-              className={`min-h-[34px] shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 font-mono text-xs font-semibold transition-colors ${geophysicsOpen ? 'bg-cyan-300/20 text-cyan-100' : 'text-[#8faab5] hover:bg-white/5 hover:text-white'}`}
+              className={`min-h-[34px] shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 font-mono text-xs font-semibold transition-colors ${geophysicsOpen ? 'bg-cyan-300/20 text-cyan-100' : 'text-[#9ba5bc] hover:bg-white/5 hover:text-white'}`}
             >
               Geofísica
             </button>
             <button
               type="button"
               onClick={() => setOceanWaves(true)}
-              className="min-h-[34px] shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 font-mono text-xs font-semibold text-[#8faab5] transition-colors hover:bg-white/5 hover:text-white"
+              className="min-h-[34px] shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 font-mono text-xs font-semibold text-[#9ba5bc] transition-colors hover:bg-white/5 hover:text-white"
             >
               {englishCanvas ? 'Waves' : 'Oleaje'}
             </button>
@@ -5520,7 +5520,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-          <span className="w-px h-5 bg-[#1a384b] hidden sm:block" />
+          <span className="w-px h-5 bg-[#1e2f6a] hidden sm:block" />
 
 
 
@@ -5544,7 +5544,7 @@ const activeSdgCount = useMemo(() => {
           </button>
           <button type="button" aria-label="Abrir tráfico polar y orbital"
             onClick={() => { WorkspaceStore.setControlCenterTab('NOW'); setIsControlCenterOpen(true); }}
-            className="shrink-0 rounded-lg px-2 py-1 text-xs text-[#adc5d0] hover:bg-white/10 hover:text-white">
+            className="shrink-0 rounded-lg px-2 py-1 text-xs text-[#bac0cf] hover:bg-white/10 hover:text-white">
             Tráfico
             <span className="ml-2 hidden font-mono lg:inline">
               Barcos {traffic.vessels.count ?? '—'} · Aviones {traffic.aircraft.count ?? '—'} · Satélites {traffic.satellites.count ?? '—'}
@@ -5565,7 +5565,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-          <span className="w-px h-5 bg-[#1a384b]" />
+          <span className="w-px h-5 bg-[#1e2f6a]" />
 
 
 
@@ -5621,7 +5621,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                ? 'bg-[#00e5ff]/20 text-[#00e5ff] border-[#00e5ff]/60'
+                ? 'bg-[#a3d1fe]/20 text-[#a3d1fe] border-[#a3d1fe]/60'
 
 
 
@@ -5629,7 +5629,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                : 'bg-[#091b29] text-[#8faab5] border-[#1d3d52] hover:bg-[#112d42] hover:text-white'
+                : 'bg-[#0a143f] text-[#9ba5bc] border-[#22346f] hover:bg-[#16255a] hover:text-white'
 
 
 
@@ -5661,7 +5661,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-            <Layers className="w-3.5 h-3.5 text-[#00e5ff]" />
+            <Layers className="w-3.5 h-3.5 text-[#a3d1fe]" />
 
 
 
@@ -5685,7 +5685,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-              <span className="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[#00e5ff] text-black">
+              <span className="px-1.5 py-0.5 rounded-full text-xs font-bold bg-[#a3d1fe] text-black">
 
 
 
@@ -5773,7 +5773,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                ? 'bg-[#ff9100] text-[#050e14] border-[#ffb049]'
+                ? 'bg-[#fe9115] text-[#03082a] border-[#ffae6a]'
 
 
 
@@ -5789,7 +5789,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                ? 'bg-[#ff9100]/25 text-[#ffb049] border-[#ff9100]'
+                ? 'bg-[#fe9115]/25 text-[#ffae6a] border-[#fe9115]'
 
 
 
@@ -5797,7 +5797,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                : 'bg-[#181109] text-[#ffd699] border-[#6b3a0e] hover:bg-[#281b0f] hover:border-[#ff9100]'
+                : 'bg-[#060d33] text-[#f8d998] border-[#6a3b0a] hover:bg-[#0d1946] hover:border-[#fe9115]'
 
 
 
@@ -5909,7 +5909,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                  ? 'bg-[#35c3c8] text-[#050e14] border-[#35c3c8]'
+                  ? 'bg-[#6fb3f3] text-[#03082a] border-[#6fb3f3]'
 
 
 
@@ -5917,7 +5917,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                  : 'bg-[#081a26] text-[#caf9f7] border-[#22475e] hover:bg-[#102d3f] hover:text-white'
+                  : 'bg-[#09133c] text-[#e2f0fe] border-[#2b3e7a] hover:bg-[#162459] hover:text-white'
 
 
 
@@ -6005,7 +6005,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-              <div className="absolute bottom-[48px] right-0 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 w-80 rounded-2xl bg-[#061522f8] border border-[#204961] shadow-2xl p-3 z-[300] backdrop-blur-2xl animate-in fade-in slide-in-from-bottom-2 duration-150">
+              <div className="absolute bottom-[48px] right-0 sm:right-auto sm:left-1/2 sm:-translate-x-1/2 w-80 rounded-2xl bg-[#060f35f8] border border-[#2c3f7c] shadow-2xl p-3 z-[300] backdrop-blur-2xl animate-in fade-in slide-in-from-bottom-2 duration-150">
 
 
 
@@ -6013,7 +6013,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                <div className="px-2 py-1 mb-2 text-xs font-mono uppercase tracking-wider text-[#72a1b5] border-b border-[#142e3f] font-bold flex items-center justify-between">
+                <div className="px-2 py-1 mb-2 text-xs font-mono uppercase tracking-wider text-[#7d9dbc] border-b border-[#17255b] font-bold flex items-center justify-between">
 
 
 
@@ -6029,7 +6029,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                  <button onClick={() => setToolsMenuOpen(false)} className="text-[#72a1b5] hover:text-white">✕</button>
+                  <button onClick={() => setToolsMenuOpen(false)} className="text-[#7d9dbc] hover:text-white">✕</button>
 
 
 
@@ -6109,7 +6109,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                    className="col-span-2 p-2.5 rounded-xl border bg-[#1a1505] border-[#FFCC00]/50 text-[#FFCC00] hover:bg-[#282007] flex items-center justify-between text-left transition-all"
+                    className="col-span-2 p-2.5 rounded-xl border bg-[#0f1525] border-[#fecb4d]/50 text-[#fecb4d] hover:bg-[#1a2032] flex items-center justify-between text-left transition-all"
 
 
 
@@ -6133,7 +6133,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                      <Film className="w-4 h-4 text-[#FFCC00]" />
+                      <Film className="w-4 h-4 text-[#fecb4d]" />
 
 
 
@@ -6157,7 +6157,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                    <span className="text-xs text-[#FFCC00] font-semibold">Activar →</span>
+                    <span className="text-xs text-[#fecb4d] font-semibold">Activar →</span>
 
 
 
@@ -6221,7 +6221,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                      faunaStripOpen ? 'bg-[#58d5e3]/20 border-[#58d5e3] text-[#58d5e3]' : 'bg-[#0a1e2d] border-[#183649] text-[#9bb5c2] hover:bg-[#102a3d] hover:text-white'
+                      faunaStripOpen ? 'bg-[#8cc7fe]/20 border-[#8cc7fe] text-[#8cc7fe]' : 'bg-[#0c1743] border-[#1c2d67] text-[#aab0bf] hover:bg-[#142256] hover:text-white'
 
 
 
@@ -6349,7 +6349,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                      geeAnalyticsOpen ? 'bg-[#38bdf8]/20 border-[#38bdf8] text-[#38bdf8]' : 'bg-[#0a1e2d] border-[#183649] text-[#9bb5c2] hover:bg-[#102a3d] hover:text-white'
+                      geeAnalyticsOpen ? 'bg-[#64b5ff]/20 border-[#64b5ff] text-[#64b5ff]' : 'bg-[#0c1743] border-[#1c2d67] text-[#aab0bf] hover:bg-[#142256] hover:text-white'
 
 
 
@@ -6429,7 +6429,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                    className="p-2.5 rounded-xl border bg-[#0a1e2d] border-[#183649] text-[#9bb5c2] hover:bg-[#102a3d] hover:text-white flex items-center gap-2 text-left transition-all"
+                    className="p-2.5 rounded-xl border bg-[#0c1743] border-[#1c2d67] text-[#aab0bf] hover:bg-[#142256] hover:text-white flex items-center gap-2 text-left transition-all"
 
 
 
@@ -6501,7 +6501,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                    className="p-2.5 rounded-xl border bg-[#0a1e2d] border-[#183649] text-[#9bb5c2] hover:bg-[#102a3d] hover:text-white flex items-center gap-2 text-left transition-all"
+                    className="p-2.5 rounded-xl border bg-[#0c1743] border-[#1c2d67] text-[#aab0bf] hover:bg-[#142256] hover:text-white flex items-center gap-2 text-left transition-all"
 
 
 
@@ -6605,7 +6605,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                      legendOpen ? 'bg-[#35c3c8]/20 border-[#35c3c8] text-[#35c3c8]' : 'bg-[#0a1e2d] border-[#183649] text-[#9bb5c2] hover:bg-[#102a3d] hover:text-white'
+                      legendOpen ? 'bg-[#6fb3f3]/20 border-[#6fb3f3] text-[#6fb3f3]' : 'bg-[#0c1743] border-[#1c2d67] text-[#aab0bf] hover:bg-[#142256] hover:text-white'
 
 
 
@@ -6685,7 +6685,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                    className="p-2.5 rounded-xl border bg-[#0a1e2d] border-[#183649] text-[#9bb5c2] hover:bg-[#102a3d] hover:text-white flex items-center gap-2 text-left transition-all"
+                    className="p-2.5 rounded-xl border bg-[#0c1743] border-[#1c2d67] text-[#aab0bf] hover:bg-[#142256] hover:text-white flex items-center gap-2 text-left transition-all"
 
 
 
@@ -6765,7 +6765,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-          <span className="w-px h-5 bg-[#1a384b]" />
+          <span className="w-px h-5 bg-[#1e2f6a]" />
 
 
 
@@ -6805,7 +6805,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#00e5ff] to-[#35c3c8] hover:from-[#35c3c8] hover:to-[#5eead4] text-[#050e14] font-mono font-bold text-xs shadow-md transition-all min-h-[34px] active:scale-95 shrink-0"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#a3d1fe] to-[#6fb3f3] hover:from-[#6fb3f3] hover:to-[#a9d4fe] text-[#03082a] font-mono font-bold text-xs shadow-md transition-all min-h-[34px] active:scale-95 shrink-0"
 
 
 
@@ -6885,7 +6885,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-          <div className="absolute bottom-16 right-4 sm:right-28 z-[300] bg-[#06141fee] border border-[#1e455e] rounded-2xl p-3 shadow-2xl backdrop-blur-xl font-mono text-xs w-72 animate-in fade-in slide-in-from-bottom-2 duration-150">
+          <div className="absolute bottom-16 right-4 sm:right-28 z-[300] bg-[#060d33ee] border border-[#293c78] rounded-2xl p-3 shadow-2xl backdrop-blur-xl font-mono text-xs w-72 animate-in fade-in slide-in-from-bottom-2 duration-150">
 
 
 
@@ -6893,7 +6893,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-            <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#163040]">
+            <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#18275e]">
 
 
 
@@ -6901,7 +6901,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-              <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#ff9100] uppercase">
+              <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#fe9115] uppercase">
 
 
 
@@ -6909,7 +6909,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                <Flame className="w-4 h-4 text-[#ff9100]" />
+                <Flame className="w-4 h-4 text-[#fe9115]" />
 
 
 
@@ -6950,7 +6950,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                className="p-1 rounded text-[#8faab5] hover:text-white hover:bg-white/10"
+                className="p-1 rounded text-[#9ba5bc] hover:text-white hover:bg-white/10"
 
 
 
@@ -7145,7 +7145,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                        ? 'bg-[#123348] border-[#38bdf8] text-white shadow-sm'
+                        ? 'bg-[#1a2a63] border-[#64b5ff] text-white shadow-sm'
 
 
 
@@ -7153,7 +7153,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                        : 'bg-[#081b27]/70 border-[#142e3f] text-[#8faab5] hover:bg-[#0c2434] hover:text-white'
+                        : 'bg-[#09143e]/70 border-[#17255b] text-[#9ba5bc] hover:bg-[#101c4c] hover:text-white'
 
 
 
@@ -7225,7 +7225,7 @@ const activeSdgCount = useMemo(() => {
 
 
 
-                        isActive ? 'bg-[#38bdf8] text-[#050e14]' : 'bg-[#142b3b] text-[#5a7788]'
+                        isActive ? 'bg-[#64b5ff] text-[#03082a]' : 'bg-[#152357] text-[#6a7288]'
 
 
 

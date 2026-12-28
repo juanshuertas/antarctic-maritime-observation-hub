@@ -5,11 +5,11 @@
   left: 16px;
   width: fit-content;
   max-width: calc(100vw - 32px);
-  color: #eafffb;
-  background: #071c25;
-  border: 1px solid #48777b;
-  border-radius: 10px;
-  font: 13px/1.45 system-ui, sans-serif;
+  color: #f7faff;
+  background: #0a143e;
+  border: 1px solid #56718b;
+  border-radius:3px;
+  font: 13px/1.45 var(--letra);
   box-shadow: 0 6px 24px #0006;
 }
 .olea-world-explorer summary {
@@ -35,8 +35,8 @@
 .olea-world-controls input,
 .olea-world-controls button {
   color: inherit;
-  background: #153742;
-  border: 1px solid #48777b;
+  background: #1c2c66;
+  border: 1px solid #56718b;
   border-radius: 5px;
   min-height: 34px;
   padding: 4px 7px;
@@ -44,7 +44,7 @@
 .olea-world-controls input { width: 100%; }
 .olea-world-controls button { cursor: pointer; }
 .olea-world-movement button { flex: 1; touch-action: none; }
-.olea-world-controls small { color: #b7d3d4; }
+.olea-world-controls small { color: #c6ccdc; }
 @media (max-width: 767px) {
   .olea-world-explorer { bottom: 160px; }
 }
@@ -63,7 +63,7 @@
 .olea-world-controls .olea-world-view input {
   width: auto;
   min-height: 0;
-  accent-color: #68ffd8;
+  accent-color: #cae4fe;
 }
 .olea-world-legend summary {
   padding: 4px 0;
@@ -89,7 +89,7 @@
 }
 .olea-world-legend li > [aria-hidden="true"] {
   text-align: center;
-  color: #8ee5df;
+  color: #afd8ff;
   font-size: 18px;
 }
 
@@ -104,9 +104,9 @@
   margin-top: 7px;
 }
 .olea-world-flight select {
-  background: #153742;
+  background: #1c2c66;
   color: inherit;
-  border: 1px solid #48777b;
+  border: 1px solid #56718b;
   border-radius: 5px;
   min-height: 34px;
 }
@@ -131,13 +131,13 @@
   width: auto;
   min-height: 0;
   padding: 0;
-  accent-color: #68ffd8;
+  accent-color: #cae4fe;
 }
 .olea-world-controls .olea-twin input[type="range"] { width: 100%; }
 .olea-twin select {
-  background: #153742;
+  background: #1c2c66;
   color: inherit;
-  border: 1px solid #48777b;
+  border: 1px solid #56718b;
   border-radius: 5px;
   min-height: 34px;
 }
@@ -146,12 +146,12 @@
   display: block;
   width: 100%;
   height: auto;
-  border: 1px solid #48777b;
-  border-radius: 6px;
+  border: 1px solid #56718b;
+  border-radius:3px;
 }
 .olea-twin-figure figcaption {
   margin-top: 5px;
-  color: #d9eef0;
+  color: #e3e9f9;
   font-size: 12px;
 }
 .olea-twin-key {

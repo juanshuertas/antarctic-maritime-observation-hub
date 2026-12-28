@@ -729,42 +729,42 @@ export const THEME_STYLES: Record<PhosphorTheme, {
   'ntsc-color': {
     name: 'NTSC FULL COLOR',
     badge: 'NTSC 3.58',
-    bodyClass: 'bg-[#060911] text-stone-200',
-    borderClass: 'border-[#1e293b]',
-    textGlow: 'drop-shadow-[0_0_8px_rgba(0,229,255,0.7)]',
+    bodyClass: 'bg-[#020524] text-stone-200',
+    borderClass: 'border-[#152357]',
+    textGlow: 'drop-shadow-[0_0_8px_rgba(163,209,254,0.7)]',
     phosphorFilter: 'contrast(1.15) saturate(1.2) brightness(0.95)',
-    osdColor: 'text-[#00ffcc]',
-    bgHex: '#060911'
+    osdColor: 'text-[#abf375]',
+    bgHex: '#020524'
   },
   'p1-green': {
     name: 'P1 PHOSPHOR GREEN',
     badge: 'MIL-SPEC GREEN',
-    bodyClass: 'bg-[#031206] text-[#33ff66]',
-    borderClass: 'border-[#1b4d24]',
-    textGlow: 'drop-shadow-[0_0_8px_rgba(51,255,102,0.8)]',
+    bodyClass: 'bg-[#080d1d] text-[#8ff60f]',
+    borderClass: 'border-[#2d4a15]',
+    textGlow: 'drop-shadow-[0_0_8px_rgba(143,246,15,0.8)]',
     phosphorFilter: 'sepia(1) hue-rotate(85deg) saturate(3.5) contrast(1.3) brightness(0.9)',
-    osdColor: 'text-[#33ff66]',
-    bgHex: '#031206'
+    osdColor: 'text-[#8ff60f]',
+    bgHex: '#080d1d'
   },
   'p3-amber': {
     name: 'P3 AMBER TERMINAL',
     badge: 'AMBER PHOSPHOR',
-    bodyClass: 'bg-[#140b02] text-[#ffb034]',
-    borderClass: 'border-[#553008]',
-    textGlow: 'drop-shadow-[0_0_8px_rgba(255,176,52,0.8)]',
+    bodyClass: 'bg-[#03082a] text-[#f0b927]',
+    borderClass: 'border-[#562f0a]',
+    textGlow: 'drop-shadow-[0_0_8px_rgba(240,185,39,0.8)]',
     phosphorFilter: 'sepia(1) hue-rotate(5deg) saturate(4) contrast(1.25) brightness(0.9)',
-    osdColor: 'text-[#ffb034]',
-    bgHex: '#140b02'
+    osdColor: 'text-[#f0b927]',
+    bgHex: '#03082a'
   },
   'cyber-cyan': {
     name: 'FLIR / SONAR CYAN',
     badge: 'FLIR INFRARED',
-    bodyClass: 'bg-[#021118] text-[#00f0ff]',
-    borderClass: 'border-[#0a4455]',
-    textGlow: 'drop-shadow-[0_0_8px_rgba(0,240,255,0.8)]',
+    bodyClass: 'bg-[#040a2d] text-[#b2d9ff]',
+    borderClass: 'border-[#263874]',
+    textGlow: 'drop-shadow-[0_0_8px_rgba(178,217,255,0.8)]',
     phosphorFilter: 'sepia(1) hue-rotate(145deg) saturate(3) contrast(1.35) brightness(0.9)',
-    osdColor: 'text-[#00f0ff]',
-    bgHex: '#021118'
+    osdColor: 'text-[#b2d9ff]',
+    bgHex: '#040a2d'
   },
   'mono-bw': {
     name: 'B&W CCTV SURVEILLANCE',
@@ -1054,7 +1054,7 @@ export default function CameraWall() {
         <div 
           className="pointer-events-none fixed inset-0 z-[9000] opacity-40 mix-blend-overlay"
           style={{
-            background: 'linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.75) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.04), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.04))',
+            background: 'linear-gradient(rgba(5,11,48, 0) 50%, rgba(0,0,0, 0.75) 50%), linear-gradient(90deg, rgba(250,9,82, 0.04), rgba(141,243,15, 0.02), rgba(0,89,149, 0.04))',
             backgroundSize: '100% 4px, 6px 100%'
           }}
         />
@@ -1266,7 +1266,7 @@ export default function CameraWall() {
                 setShowTunerModal(true);
                 if (soundEnabled) audioFX.playChannelSwitch();
               }}
-              className="px-3.5 py-1.5 rounded-lg bg-red-950/80 hover:bg-red-900 border-2 border-red-500 text-red-200 hover:text-white font-black text-xs flex items-center gap-2 shadow-[0_0_15px_rgba(239,68,68,0.4)] animate-pulse transition-all active:scale-95"
+              className="px-3.5 py-1.5 rounded-lg bg-red-950/80 hover:bg-red-900 border-2 border-red-500 text-red-200 hover:text-white font-black text-xs flex items-center gap-2 shadow-[0_0_15px_rgba(238,65,94,0.4)] animate-pulse transition-all active:scale-95"
               title="Sintonizador Libre de YouTube y Portales Abiertos"
             >
               <YouTubeIcon className="w-4 h-4 text-red-400" />
@@ -1309,7 +1309,7 @@ export default function CameraWall() {
                 onClick={() => switchChannel(c.channel_num || 1)}
                 className={`w-7 h-6 rounded flex items-center justify-center text-[10px] font-black tracking-tight border transition-all relative ${
                   activeChannel === c.channel_num
-                    ? 'bg-red-600 text-white border-red-400 shadow-[0_0_10px_rgba(255,0,0,0.8)] scale-110'
+                    ? 'bg-red-600 text-white border-red-400 shadow-[0_0_10px_rgba(250,9,82,0.8)] scale-110'
                     : 'bg-stone-900 text-stone-400 border-stone-800 hover:text-white hover:border-stone-600'
                 }`}
                 title={`Canal ${(c.channel_num || 1).toString().padStart(2, '0')}: ${c.title}`}
@@ -1433,7 +1433,7 @@ export default function CameraWall() {
           ========================================================================= */}
       {showTunerModal && (
         <div className="fixed inset-0 z-[9700] flex items-center justify-center p-3 md:p-6 bg-black/95 backdrop-blur-xl animate-in fade-in duration-200">
-          <div className="relative w-full max-w-5xl max-h-[92vh] bg-stone-950 rounded-2xl overflow-hidden border-4 border-red-600 shadow-[0_0_90px_rgba(239,68,68,0.35)] flex flex-col font-mono">
+          <div className="relative w-full max-w-5xl max-h-[92vh] bg-stone-950 rounded-2xl overflow-hidden border-4 border-red-600 shadow-[0_0_90px_rgba(238,65,94,0.35)] flex flex-col font-mono">
             
             {/* Modal Header */}
             <div className="flex justify-between items-center bg-stone-900 px-5 py-3 border-b-2 border-red-700 text-stone-200">
@@ -1544,7 +1544,7 @@ export default function CameraWall() {
                               }}
                               className={`p-1.5 rounded text-center text-xs font-black transition-all border relative ${
                                 tunerTargetChannel === ch
-                                  ? 'bg-red-600 text-white border-red-400 shadow-[0_0_10px_rgba(239,68,68,0.7)] scale-105'
+                                  ? 'bg-red-600 text-white border-red-400 shadow-[0_0_10px_rgba(238,65,94,0.7)] scale-105'
                                   : 'bg-stone-900 border-stone-800 text-stone-400 hover:border-stone-600'
                               }`}
                             >
@@ -1645,7 +1645,7 @@ export default function CameraWall() {
                       <button
                         type="button"
                         onClick={handleApplyCustomStream}
-                        className="px-6 py-2.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-black text-xs uppercase tracking-wider flex items-center gap-2 shadow-[0_0_20px_rgba(239,68,68,0.5)] active:scale-95 transition-all"
+                        className="px-6 py-2.5 rounded-lg bg-red-600 hover:bg-red-500 text-white font-black text-xs uppercase tracking-wider flex items-center gap-2 shadow-[0_0_20px_rgba(238,65,94,0.5)] active:scale-95 transition-all"
                       >
                         <Check className="w-4 h-4" />
                         Sintonizar Canal CH-{tunerTargetChannel.toString().padStart(2, '0')}
@@ -1831,7 +1831,7 @@ export default function CameraWall() {
           ========================================================================= */}
       {showDirectory && (
         <div className="fixed inset-0 z-[9600] flex items-center justify-center p-3 md:p-6 bg-black/90 backdrop-blur-xl animate-in fade-in duration-200">
-          <div className="relative w-full max-w-6xl max-h-[90vh] bg-stone-950 rounded-2xl overflow-hidden border-4 border-cyan-700 shadow-[0_0_90px_rgba(0,255,255,0.3)] flex flex-col">
+          <div className="relative w-full max-w-6xl max-h-[90vh] bg-stone-950 rounded-2xl overflow-hidden border-4 border-cyan-700 shadow-[0_0_90px_rgba(200,227,254,0.3)] flex flex-col">
             
             {/* Directory Header */}
             <div className="flex justify-between items-center bg-stone-900 px-5 py-3 border-b-2 border-cyan-800 text-stone-200">
@@ -1973,7 +1973,7 @@ export default function CameraWall() {
                 )}
 
                 {/* VCR OSD Overlay in Modal */}
-                <div className="absolute top-3 left-3 z-30 pointer-events-none text-xs text-green-400 font-black drop-shadow-[0_0_6px_rgba(0,255,0,0.8)]">
+                <div className="absolute top-3 left-3 z-30 pointer-events-none text-xs text-green-400 font-black drop-shadow-[0_0_6px_rgba(141,243,15,0.8)]">
                   <div>● REC  SP 0:02:15</div>
                   <div className="text-[10px] text-cyan-300">{currentTime}</div>
                 </div>
@@ -2145,16 +2145,16 @@ function CrtMonitorCard({
     <div 
       onClick={onClick}
       className={`group relative rounded-2xl bg-stone-900 border-4 ${
-        isActive ? 'border-cyan-400 shadow-[0_0_30px_rgba(0,229,255,0.5)]' : 'border-stone-800 hover:border-stone-600'
+        isActive ? 'border-cyan-400 shadow-[0_0_30px_rgba(163,209,254,0.5)]' : 'border-stone-800 hover:border-stone-600'
       } p-2 transition-all duration-300 cursor-pointer flex flex-col justify-between`}
       style={{
-        boxShadow: isActive ? 'inset 0 0 20px rgba(0,255,255,0.25), 0 8px 30px rgba(0,0,0,0.9)' : 'inset 0 0 10px rgba(0,0,0,0.8), 0 4px 20px rgba(0,0,0,0.6)'
+        boxShadow: isActive ? 'inset 0 0 20px rgba(200,227,254,0.25), 0 8px 30px rgba(0,0,0,0.9)' : 'inset 0 0 10px rgba(0,0,0,0.8), 0 4px 20px rgba(0,0,0,0.6)'
       }}
     >
       {/* Vintage CRT Top Casing Label & Chassis Screws */}
       <div className="flex justify-between items-center px-2 py-1 mb-1 text-[9px] font-black tracking-widest text-stone-400 uppercase">
         <div className="flex items-center gap-1.5">
-          <div className={`w-2.5 h-2.5 rounded-full ${isActive ? 'bg-green-400 animate-pulse shadow-[0_0_8px_#4ade80]' : 'bg-red-900'}`} />
+          <div className={`w-2.5 h-2.5 rounded-full ${isActive ? 'bg-green-400 animate-pulse shadow-[0_0_8px_#8cd650]' : 'bg-red-900'}`} />
           <span className={isActive ? 'text-green-400 font-bold' : 'text-stone-300'}>
             CH-{(camera.channel_num || 1).toString().padStart(2, '0')}
           </span>
@@ -2234,7 +2234,7 @@ function CrtMonitorCard({
         {/* =========================================================================
             80s CRT TACTICAL HOVER HUD BRIEFING OVERLAY ("QUÉ HAY CORTAMENTE")
             ========================================================================= */}
-        <div className="absolute inset-0 bg-stone-950/92 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-all duration-200 z-30 p-2.5 md:p-3 flex flex-col justify-between border-2 border-cyan-400 rounded-xl shadow-[0_0_30px_rgba(0,229,255,0.45)]">
+        <div className="absolute inset-0 bg-stone-950/92 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-all duration-200 z-30 p-2.5 md:p-3 flex flex-col justify-between border-2 border-cyan-400 rounded-xl shadow-[0_0_30px_rgba(163,209,254,0.45)]">
           
           {/* Header */}
           <div className="flex justify-between items-start border-b border-cyan-900/80 pb-1.5">
@@ -2304,7 +2304,7 @@ function CrtMonitorCard({
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <span className={`px-2 py-0.5 rounded text-[8px] font-black uppercase ${
-            camera.status === 'LIVE' ? 'bg-green-950 text-green-400 border border-green-700 shadow-[0_0_6px_rgba(34,197,94,0.3)]' : 'bg-stone-800 text-stone-400'
+            camera.status === 'LIVE' ? 'bg-green-950 text-green-400 border border-green-700 shadow-[0_0_6px_rgba(113,189,37,0.3)]' : 'bg-stone-800 text-stone-400'
           }`}>
             {camera.status}
           </span>

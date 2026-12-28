@@ -38,14 +38,14 @@ export default function ExpeditionReview(): ReactNode {
   if (!currentObs) {
     return (
       <div className="space-y-6 font-mono">
-        <div className="border-b border-[#1b3543] pb-4">
+        <div className="border-b border-[#1b2c66] pb-4">
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-[#72e0b5]" />
+            <CheckCircle2 className="w-5 h-5 text-[#a8d887]" />
             <span>Method Review Queue</span>
           </h2>
-          <p className="text-xs text-[#8faab5] mt-1">No reviewable observation exists for this expedition yet. Nothing is auto-validated.</p>
+          <p className="text-xs text-[#9ba5bc] mt-1">No reviewable observation exists for this expedition yet. Nothing is auto-validated.</p>
         </div>
-        <div className="p-8 rounded-3xl border border-[#1b3543] bg-[#081724] text-center text-xs text-[#8faab5]">
+        <div className="p-8 rounded-3xl border border-[#1b2c66] bg-[#071139] text-center text-xs text-[#9ba5bc]">
           Review remains empty until a real expedition observation is synchronized.
         </div>
       </div>
@@ -60,18 +60,18 @@ export default function ExpeditionReview(): ReactNode {
   return (
     <div className="space-y-6 font-mono">
       {/* Header and Anti-Automation Principle */}
-      <div className="border-b border-[#1b3543] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="border-b border-[#1b2c66] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <CheckCircle2 className="w-5 h-5 text-[#72e0b5]" />
+            <CheckCircle2 className="w-5 h-5 text-[#a8d887]" />
             <span>Cola de Revisión Científica & Arbitraje</span>
           </h2>
-          <p className="text-xs text-[#8faab5] mt-0.5">
+          <p className="text-xs text-[#9ba5bc] mt-0.5">
             Evaluación humana rigurosa de evidencia cruzada. Prohibida la auto-validación masiva.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#081824] border border-[#1d3d52] text-[11px] text-[#72e0b5]">
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#08113a] border border-[#22346f] text-[11px] text-[#a8d887]">
           <ShieldCheck className="w-4 h-4" />
           <span>SCAR Data Management Compliant</span>
         </div>
@@ -81,7 +81,7 @@ export default function ExpeditionReview(): ReactNode {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: Queue Items */}
         <div className="lg:col-span-4 space-y-3">
-          <span className="text-[10px] uppercase font-bold text-[#8faab5] block">
+          <span className="text-[10px] uppercase font-bold text-[#9ba5bc] block">
             Registros Pendientes de Dictamen ({expeditionObservations.length})
           </span>
 
@@ -93,21 +93,21 @@ export default function ExpeditionReview(): ReactNode {
                 onClick={() => setSelectedObsId(obs.observationId)}
                 className={`p-4 rounded-2xl border transition-all cursor-pointer space-y-2 ${
                   isSelected
-                    ? 'bg-[#0b2436] border-[#00e5ff] shadow-lg'
-                    : 'bg-[#081724] border-[#183140] hover:border-[#204256]'
+                    ? 'bg-[#101c4c] border-[#a3d1fe] shadow-lg'
+                    : 'bg-[#071139] border-[#192860] hover:border-[#263974]'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#00e5ff]/15 text-[#00e5ff]">
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#a3d1fe]/15 text-[#a3d1fe]">
                     {obs.realityLabel}
                   </span>
                   <span
                     className={`text-[10px] font-bold ${
                       obs.reviewStatus === 'VALIDATED'
-                        ? 'text-[#72e0b5]'
+                        ? 'text-[#a8d887]'
                         : obs.reviewStatus === 'UNDER_REVIEW'
-                        ? 'text-[#00e5ff]'
-                        : 'text-[#f59e0b]'
+                        ? 'text-[#a3d1fe]'
+                        : 'text-[#fe972f]'
                     }`}
                   >
                     {obs.reviewStatus}
@@ -118,7 +118,7 @@ export default function ExpeditionReview(): ReactNode {
                   {obs.title}
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] text-[#8faab5]">
+                <div className="flex items-center justify-between text-[11px] text-[#9ba5bc]">
                   <span>{obs.observedAtUtc.slice(11, 16)} UTC</span>
                   <span>±{obs.accuracyMeters}m</span>
                 </div>
@@ -129,11 +129,11 @@ export default function ExpeditionReview(): ReactNode {
 
         {/* Right: Comparative Multi-Stream Evidence Canvas */}
         <div className="lg:col-span-8 space-y-4">
-          <div className="p-6 rounded-3xl border border-[#1b3543] bg-[#081724] space-y-6 shadow-xl">
+          <div className="p-6 rounded-3xl border border-[#1b2c66] bg-[#071139] space-y-6 shadow-xl">
             {/* Header of Item under Review */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#142836] pb-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#132053] pb-4">
               <div>
-                <span className="text-[10px] uppercase font-bold text-[#72e0b5]">
+                <span className="text-[10px] uppercase font-bold text-[#a8d887]">
                   Expediente de Revisión #{currentObs.observationId}
                 </span>
                 <h3 className="text-base font-bold text-white font-sans mt-0.5">
@@ -142,7 +142,7 @@ export default function ExpeditionReview(): ReactNode {
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#00e5ff]/15 text-[#00e5ff] border border-[#00e5ff]/30">
+                <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#a3d1fe]/15 text-[#a3d1fe] border border-[#a3d1fe]/30">
                   {currentObs.realityLabel}
                 </span>
               </div>
@@ -151,15 +151,15 @@ export default function ExpeditionReview(): ReactNode {
             {/* Tri-Partite Evidence Streams (Field vs AIS vs Satellite) */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
               {/* Evidence 1: Field Observation */}
-              <div className="p-4 rounded-2xl bg-[#050f16] border border-[#152c3c] space-y-2">
-                <div className="flex items-center justify-between text-[#00e5ff] font-bold">
+              <div className="p-4 rounded-2xl bg-[#03092b] border border-[#152459] space-y-2">
+                <div className="flex items-center justify-between text-[#a3d1fe] font-bold">
                   <span className="flex items-center gap-1.5">
                     <Eye className="w-3.5 h-3.5" />
                     <span>01. Campo Óptico</span>
                   </span>
-                  <span className="text-[10px] bg-[#00e5ff]/20 px-1.5 py-0.5 rounded">OBS</span>
+                  <span className="text-[10px] bg-[#a3d1fe]/20 px-1.5 py-0.5 rounded">OBS</span>
                 </div>
-                <div className="space-y-1 text-[#8faab5] text-[11px]">
+                <div className="space-y-1 text-[#9ba5bc] text-[11px]">
                   <p><strong className="text-white">Hora:</strong> {currentObs.observedAtUtc.slice(11, 19)} UTC</p>
                   <p><strong className="text-white">Posición:</strong> {currentObs.lat}, {currentObs.lon}</p>
                   <p><strong className="text-white">Incertidumbre:</strong> ±{currentObs.accuracyMeters} m</p>
@@ -168,46 +168,46 @@ export default function ExpeditionReview(): ReactNode {
               </div>
 
               {/* Evidence 2: AIS Stream */}
-              <div className="p-4 rounded-2xl bg-[#050f16] border border-[#152c3c] space-y-2">
-                <div className="flex items-center justify-between text-[#38bdf8] font-bold">
+              <div className="p-4 rounded-2xl bg-[#03092b] border border-[#152459] space-y-2">
+                <div className="flex items-center justify-between text-[#64b5ff] font-bold">
                   <span className="flex items-center gap-1.5">
                     <Ship className="w-3.5 h-3.5" />
                     <span>02. Correlato AIS</span>
                   </span>
-                  <span className="text-[10px] bg-[#38bdf8]/20 px-1.5 py-0.5 rounded">VHF</span>
+                  <span className="text-[10px] bg-[#64b5ff]/20 px-1.5 py-0.5 rounded">VHF</span>
                 </div>
                 {currentMatchup?.aisVesselName ? (
-                  <div className="space-y-1 text-[#8faab5] text-[11px]">
+                  <div className="space-y-1 text-[#9ba5bc] text-[11px]">
                     <p><strong className="text-white">Buque:</strong> {currentMatchup.aisVesselName}</p>
                     <p><strong className="text-white">MMSI:</strong> {currentMatchup.aisMmsi}</p>
                     <p><strong className="text-white">&Delta; Distancia:</strong> {currentMatchup.distanceMeters} m</p>
                     <p><strong className="text-white">&Delta; Tiempo:</strong> {Math.round(currentMatchup.timeDeltaSeconds / 60)} min</p>
                   </div>
                 ) : (
-                  <div className="text-[11px] text-[#f59e0b] italic pt-2">
+                  <div className="text-[11px] text-[#fe972f] italic pt-2">
                     Sin señal AIS recibida en la ventana temporal. Posible sombra orográfica o transponder apagado.
                   </div>
                 )}
               </div>
 
               {/* Evidence 3: Satellite Scene */}
-              <div className="p-4 rounded-2xl bg-[#050f16] border border-[#152c3c] space-y-2">
-                <div className="flex items-center justify-between text-[#f59e0b] font-bold">
+              <div className="p-4 rounded-2xl bg-[#03092b] border border-[#152459] space-y-2">
+                <div className="flex items-center justify-between text-[#fe972f] font-bold">
                   <span className="flex items-center gap-1.5">
                     <GitCompare className="w-3.5 h-3.5" />
                     <span>03. Escena Satélite</span>
                   </span>
-                  <span className="text-[10px] bg-[#f59e0b]/20 px-1.5 py-0.5 rounded">SAR</span>
+                  <span className="text-[10px] bg-[#fe972f]/20 px-1.5 py-0.5 rounded">SAR</span>
                 </div>
                 {currentMatchup?.satelliteSensor ? (
-                  <div className="space-y-1 text-[#8faab5] text-[11px]">
+                  <div className="space-y-1 text-[#9ba5bc] text-[11px]">
                     <p><strong className="text-white">Sensor:</strong> {currentMatchup.satelliteSensor.split(' ')[0]} SAR</p>
                     <p><strong className="text-white">Latencia:</strong> {currentMatchup.satelliteProcessingLatencyHours} h</p>
                     <p><strong className="text-white">Calidad:</strong> {Math.round((currentMatchup.qualityScore || 0) * 100)}%</p>
                     <p><strong className="text-white">Modo:</strong> C-Band Interferometric</p>
                   </div>
                 ) : (
-                  <div className="text-[11px] text-[#8faab5] italic pt-2">
+                  <div className="text-[11px] text-[#9ba5bc] italic pt-2">
                     Sin pasada orbital en la ventana temporal (DATA_GAP).
                   </div>
                 )}
@@ -216,9 +216,9 @@ export default function ExpeditionReview(): ReactNode {
 
             {/* Scientific Restraint Rule Citation */}
             {currentMatchup?.restraintRuleCitation && (
-              <div className="p-3.5 rounded-2xl bg-[#0a1e2c] border border-[#1d3d52] text-xs text-[#72e0b5] space-y-1">
+              <div className="p-3.5 rounded-2xl bg-[#0c1743] border border-[#22346f] text-xs text-[#a8d887] space-y-1">
                 <strong>Regla de Restricción Científica:</strong>
-                <p className="text-[11px] font-sans text-[#b8d2de]">
+                <p className="text-[11px] font-sans text-[#c7cddc]">
                   {currentMatchup.restraintRuleCitation}
                 </p>
               </div>
@@ -226,7 +226,7 @@ export default function ExpeditionReview(): ReactNode {
 
             {/* Reviewer Justification Input */}
             <div className="space-y-2">
-              <label className="block text-[11px] uppercase font-bold text-[#8faab5]">
+              <label className="block text-[11px] uppercase font-bold text-[#9ba5bc]">
                 Dictamen Editorial / Justificación del Par Científico
               </label>
               <textarea
@@ -234,20 +234,20 @@ export default function ExpeditionReview(): ReactNode {
                 value={reviewNote}
                 onChange={(e) => setReviewNote(e.target.value)}
                 placeholder="Indica la justificación científica para validar, solicitar mayor precisión o asentar discrepancia de datos..."
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#050f16] border border-[#152c3c] text-white text-xs focus:border-[#00e5ff] focus:outline-none font-sans"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#03092b] border border-[#152459] text-white text-xs focus:border-[#a3d1fe] focus:outline-none font-sans"
               />
             </div>
 
             {actionFeedback && (
-              <div className="p-3 rounded-xl bg-[#72e0b5]/15 border border-[#72e0b5]/40 text-[#72e0b5] text-xs flex items-center gap-2">
+              <div className="p-3 rounded-xl bg-[#a8d887]/15 border border-[#a8d887]/40 text-[#a8d887] text-xs flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
                 <span>{actionFeedback}</span>
               </div>
             )}
 
             {/* Decision Actions Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#142836]">
-              <div className="text-[10px] text-[#8faab5]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#132053]">
+              <div className="text-[10px] text-[#9ba5bc]">
                 Revisor: <strong className="text-white">Juan Sebastian Huertas Olea (Lead)</strong>
               </div>
 
@@ -255,7 +255,7 @@ export default function ExpeditionReview(): ReactNode {
                 <button
                   type="button"
                   onClick={() => handleAction('RECHAZADO')}
-                  className="px-3.5 py-2 rounded-xl bg-[#ef4444]/15 border border-[#ef4444]/40 text-[#ef4444] hover:bg-[#ef4444]/25 text-xs font-bold transition-all"
+                  className="px-3.5 py-2 rounded-xl bg-[#ee415e]/15 border border-[#ee415e]/40 text-[#ee415e] hover:bg-[#ee415e]/25 text-xs font-bold transition-all"
                 >
                   Rechazar
                 </button>
@@ -263,7 +263,7 @@ export default function ExpeditionReview(): ReactNode {
                 <button
                   type="button"
                   onClick={() => handleAction('INFORMACIÓN REQUERIDA')}
-                  className="px-3.5 py-2 rounded-xl bg-[#0c1f2d] border border-[#213f4f] text-[#38bdf8] hover:text-white text-xs font-bold transition-all"
+                  className="px-3.5 py-2 rounded-xl bg-[#0c1845] border border-[#243671] text-[#64b5ff] hover:text-white text-xs font-bold transition-all"
                 >
                   Solicitar Info
                 </button>
@@ -271,7 +271,7 @@ export default function ExpeditionReview(): ReactNode {
                 <button
                   type="button"
                   onClick={() => handleAction('CONFLICTO ASENTADO')}
-                  className="px-3.5 py-2 rounded-xl bg-[#f59e0b]/15 border border-[#f59e0b]/40 text-[#f59e0b] hover:bg-[#f59e0b]/25 text-xs font-bold transition-all"
+                  className="px-3.5 py-2 rounded-xl bg-[#fe972f]/15 border border-[#fe972f]/40 text-[#fe972f] hover:bg-[#fe972f]/25 text-xs font-bold transition-all"
                 >
                   Registrar Conflicto
                 </button>
@@ -279,7 +279,7 @@ export default function ExpeditionReview(): ReactNode {
                 <button
                   type="button"
                   onClick={() => handleAction('VALIDADO')}
-                  className="px-4 py-2 rounded-xl bg-[#72e0b5] text-[#050e14] font-bold text-xs hover:bg-[#5cd4a5] transition-all shadow-md shadow-[#72e0b5]/20"
+                  className="px-4 py-2 rounded-xl bg-[#a8d887] text-[#03082a] font-bold text-xs hover:bg-[#99cc74] transition-all shadow-md shadow-[#a8d887]/20"
                 >
                   Validar Registro
                 </button>

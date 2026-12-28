@@ -89,7 +89,7 @@ const DOMAINS: ScienceDomain[] = [
     id: 'ocean',
     name: 'Oceanografía Física & Dinámica',
     icon: Waves,
-    color: '#00A6A6',
+    color: '#5597d2',
     datasets: ['Copernicus Marine (SST, Salinidad, Corrientes)', 'Boyas Argo (Perfiles CTD 0–2000m)', 'SOOS Observaciones Australes'],
     description: 'Circulación antártica, Frente Polar, corrientes de fondo y balance de calor del Océano Austral.',
   },
@@ -97,7 +97,7 @@ const DOMAINS: ScienceDomain[] = [
     id: 'atmosphere',
     name: 'Meteorología & Clima Polar',
     icon: Wind,
-    color: '#58D5E3',
+    color: '#8cc7fe',
     datasets: ['ERA5 Reanálisis Horario', 'Copernicus CDS Climatología', 'Estaciones Automáticas AWS'],
     description: 'Vientos catabáticos, borrascas polares, presión atmosférica y gradientes térmicos troposféricos.',
   },
@@ -105,7 +105,7 @@ const DOMAINS: ScienceDomain[] = [
     id: 'ice',
     name: 'Criosfera & Hielo Marino',
     icon: Mountain,
-    color: '#CAF9F7',
+    color: '#e2f0fe',
     datasets: ['NASA GIBS Reflectancia VIIRS', 'NSIDC Concentración de Banquisa', 'BedMachine Topografía Subglaciar'],
     description: 'Extensión estacional de hielo marino, deriva de témpanos gigantes y dinámica de plataformas glaciares.',
   },
@@ -113,7 +113,7 @@ const DOMAINS: ScienceDomain[] = [
     id: 'biodiversity',
     name: 'Biodiversidad Marina & Ecosistemas',
     icon: Dna,
-    color: '#72E0B5',
+    color: '#a8d887',
     datasets: ['OBIS Océano Austral', 'GBIF Registros Taxonómicos', 'CCAMLR Biomasa de Krill'],
     description: 'Redes tróficas antárticas, poblaciones de krill (Euphausia superba) y monitoreo de predadores tope.',
   },
@@ -121,7 +121,7 @@ const DOMAINS: ScienceDomain[] = [
     id: 'radioactivity',
     name: 'Radiactividad Marina (OIEA MARIS)',
     icon: Radiation,
-    color: '#FF5E8A',
+    color: '#fe6376',
     datasets: ['OIEA MARIS Cesio-137 / Estroncio-90', 'Líneas Base Radionucleares', 'Vigilancia Atmosférica CTBTO'],
     description: 'Monitoreo de radionúclidos antropogénicos y naturales en la columna de agua y sedimentos bentónicos.',
   },
@@ -129,7 +129,7 @@ const DOMAINS: ScienceDomain[] = [
     id: 'infrastructure',
     name: 'Infraestructura Científica & Cables',
     icon: Network,
-    color: '#FFC845',
+    color: '#fec945',
     datasets: ['Bases Permanentes y de Verano (COMNAP)', 'Iniciativa Cables SMART', 'Sistemas de Conectividad Polar'],
     description: 'Georreferenciación de estaciones científicas, sensores autónomos y rutas de cables submarinos.',
   },
@@ -163,7 +163,7 @@ const POLLUTION_MATRICES = [
     cesium137: '0.18 ± 0.02 Bq/m³ (MARIS)',
     tritium: '< 0.05 TU (Nivel natural)',
     status: 'LÍNEA BASE',
-    statusColor: '#72e0b5',
+    statusColor: '#a8d887',
   },
   {
     matrix: 'Nieve Superficial Reciente (Fresh Snow)',
@@ -174,7 +174,7 @@ const POLLUTION_MATRICES = [
     cesium137: '0.09 ± 0.01 Bq/kg (MARIS)',
     tritium: 'N/D',
     status: 'TRANSPORTE ATMOSFÉRICO',
-    statusColor: '#ffc845',
+    statusColor: '#fec945',
   },
   {
     matrix: 'Núcleo de Hielo Marino (Sea Ice Core)',
@@ -185,7 +185,7 @@ const POLLUTION_MATRICES = [
     cesium137: '0.12 ± 0.03 Bq/kg (MARIS)',
     tritium: '< 0.02 TU',
     status: 'CONCENTRACIÓN CRIOSFÉRICA',
-    statusColor: '#35c3c8',
+    statusColor: '#6fb3f3',
   },
   {
     matrix: 'Sedimento Bentónico Marino (Marine Sediment)',
@@ -196,7 +196,7 @@ const POLLUTION_MATRICES = [
     cesium137: '0.45 ± 0.06 Bq/kg sed (MARIS)',
     tritium: 'N/A',
     status: 'SUMIDERO BENTÓNICO',
-    statusColor: '#ff5e8a',
+    statusColor: '#fe6376',
   },
   {
     matrix: 'Biota Marina (Euphausia superba)',
@@ -207,7 +207,7 @@ const POLLUTION_MATRICES = [
     cesium137: '< 0.05 Bq/kg masa fresca',
     tritium: 'N/A',
     status: 'BIOINDICADOR TRÓFICO',
-    statusColor: '#a855f7',
+    statusColor: '#e133a6',
   },
 ];
 
@@ -257,22 +257,22 @@ export default function ScienceLabPage() {
   const selectedGraphNode = GRAPH_NODES[selectedNodeIndex];
 
   return (
-    <div className="min-h-screen bg-[#050e14] text-[#edf5f5] font-sans flex flex-col">
-      <header className="h-16 border-b border-[#142733] bg-[#071620] px-6 sm:px-8 flex items-center justify-between sticky top-0 z-50">
+    <div className="min-h-screen bg-[#03082a] text-[#f1f3f9] font-sans flex flex-col">
+      <header className="h-16 border-b border-[#121f51] bg-[#070f36] px-6 sm:px-8 flex items-center justify-between sticky top-0 z-50">
         <div className="flex items-center gap-4">
           <button
             onClick={() => navigate('/observatory')}
-            className="flex items-center gap-2 text-xs font-mono text-[#8faab5] hover:text-[#58d5e3] transition-colors"
+            className="flex items-center gap-2 text-xs font-mono text-[#9ba5bc] hover:text-[#8cc7fe] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Volver al Observatorio</span>
           </button>
-          <div className="h-4 w-px bg-[#1f3947]" />
+          <div className="h-4 w-px bg-[#1f306b]" />
           <div className="flex items-center gap-2">
             <span className="font-bold text-base text-white tracking-wide">
               Laboratorio de Ciencias Polares & Grafo de Expedición
             </span>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#00a6a6]/10 text-[#58d5e3] border border-[#00a6a6]/30 font-semibold">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#5597d2]/10 text-[#8cc7fe] border border-[#5597d2]/30 font-semibold">
               SCIENCE FABRIC V7
             </span>
           </div>
@@ -280,13 +280,13 @@ export default function ScienceLabPage() {
       </header>
 
       {/* Main Tabs */}
-      <div className="border-b border-[#142e3e] bg-[#071722] px-6 sm:px-8 py-2 flex flex-wrap items-center gap-2">
+      <div className="border-b border-[#16255b] bg-[#071038] px-6 sm:px-8 py-2 flex flex-wrap items-center gap-2">
         <button
           onClick={() => setActiveTab('DOMAINS')}
           className={`px-4 py-2 rounded-xl text-xs font-bold font-mono transition-all flex items-center gap-2 ${
             activeTab === 'DOMAINS'
-              ? 'bg-[#102d3f] border border-[#35c3c8] text-[#58d5e3] shadow-md'
-              : 'text-[#8faab5] hover:text-white'
+              ? 'bg-[#162459] border border-[#6fb3f3] text-[#8cc7fe] shadow-md'
+              : 'text-[#9ba5bc] hover:text-white'
           }`}
         >
           <Layers className="w-3.5 h-3.5" />
@@ -297,8 +297,8 @@ export default function ScienceLabPage() {
           onClick={() => setActiveTab('EXPEDITION_GRAPH')}
           className={`px-4 py-2 rounded-xl text-xs font-bold font-mono transition-all flex items-center gap-2 ${
             activeTab === 'EXPEDITION_GRAPH'
-              ? 'bg-[#102d3f] border border-[#72e0b5] text-[#72e0b5] shadow-md'
-              : 'text-[#8faab5] hover:text-white'
+              ? 'bg-[#162459] border border-[#a8d887] text-[#a8d887] shadow-md'
+              : 'text-[#9ba5bc] hover:text-white'
           }`}
         >
           <GitFork className="w-3.5 h-3.5" />
@@ -309,8 +309,8 @@ export default function ScienceLabPage() {
           onClick={() => setActiveTab('POLLUTION')}
           className={`px-4 py-2 rounded-xl text-xs font-bold font-mono transition-all flex items-center gap-2 ${
             activeTab === 'POLLUTION'
-              ? 'bg-[#102d3f] border border-[#ff5e8a] text-[#ff5e8a] shadow-md'
-              : 'text-[#8faab5] hover:text-white'
+              ? 'bg-[#162459] border border-[#fe6376] text-[#fe6376] shadow-md'
+              : 'text-[#9ba5bc] hover:text-white'
           }`}
         >
           <FlaskConical className="w-3.5 h-3.5" />
@@ -321,8 +321,8 @@ export default function ScienceLabPage() {
           onClick={() => setActiveTab('LITERATURE')}
           className={`px-4 py-2 rounded-xl text-xs font-bold font-mono transition-all flex items-center gap-2 ${
             activeTab === 'LITERATURE'
-              ? 'bg-[#102d3f] border border-[#ffc845] text-[#ffc845] shadow-md'
-              : 'text-[#8faab5] hover:text-white'
+              ? 'bg-[#162459] border border-[#fec945] text-[#fec945] shadow-md'
+              : 'text-[#9ba5bc] hover:text-white'
           }`}
         >
           <BookOpen className="w-3.5 h-3.5" />
@@ -333,8 +333,8 @@ export default function ScienceLabPage() {
           onClick={() => setActiveTab('EARTH_TRENDS')}
           className={`px-4 py-2 rounded-xl text-xs font-bold font-mono transition-all flex items-center gap-2 ${
             activeTab === 'EARTH_TRENDS'
-              ? 'bg-[#102d3f] border border-[#58d5e3] text-[#58d5e3] shadow-md'
-              : 'text-[#8faab5] hover:text-white'
+              ? 'bg-[#162459] border border-[#8cc7fe] text-[#8cc7fe] shadow-md'
+              : 'text-[#9ba5bc] hover:text-white'
           }`}
         >
           <TrendingUp className="w-3.5 h-3.5" />
@@ -348,7 +348,7 @@ export default function ScienceLabPage() {
           <>
             <div>
               <h1 className="text-3xl font-bold text-white mb-2">Exploración Multidominio del Océano Austral</h1>
-              <p className="text-sm text-[#8faab5] max-w-2xl leading-relaxed">
+              <p className="text-sm text-[#9ba5bc] max-w-2xl leading-relaxed">
                 Integración de observaciones satelitales, reanálisis numéricos y muestreo in-situ
                 bajo el protocolo de subselección espacial y temporal estricta de AMOH.
               </p>
@@ -365,8 +365,8 @@ export default function ScienceLabPage() {
                     onClick={() => setActiveDomain(dom.id)}
                     className={`p-4 rounded-xl border text-left transition-all flex flex-col gap-3 ${
                       isSelected
-                        ? 'bg-[#0a2233] border-[#35c3c8] shadow-lg scale-[1.02]'
-                        : 'bg-[#071620] border-[#163040] hover:border-[#285068]'
+                        ? 'bg-[#0e1a49] border-[#6fb3f3] shadow-lg scale-[1.02]'
+                        : 'bg-[#070f36] border-[#18275e] hover:border-[#2f4e6b]'
                     }`}
                   >
                     <div
@@ -382,8 +382,8 @@ export default function ScienceLabPage() {
             </div>
 
             {/* Selected Domain View */}
-            <div className="p-6 rounded-2xl bg-[#081824] border border-[#1b394b] flex flex-col gap-6">
-              <div className="flex items-center justify-between border-b border-[#142e3d] pb-4">
+            <div className="p-6 rounded-2xl bg-[#08113a] border border-[#1f306b] flex flex-col gap-6">
+              <div className="flex items-center justify-between border-b border-[#16255b] pb-4">
                 <div className="flex items-center gap-3">
                   <div
                     className="w-10 h-10 rounded-xl flex items-center justify-center shadow-md"
@@ -393,26 +393,26 @@ export default function ScienceLabPage() {
                   </div>
                   <div>
                     <h2 className="text-lg font-bold text-white">{current.name}</h2>
-                    <p className="text-xs text-[#8faab5]">{current.description}</p>
+                    <p className="text-xs text-[#9ba5bc]">{current.description}</p>
                   </div>
                 </div>
                 <button
                   onClick={() => navigate('/observatory')}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#35c3c8] text-[#050e14] hover:bg-[#52d4d9] transition-all"
+                  className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#6fb3f3] text-[#03082a] hover:bg-[#87c4fe] transition-all"
                 >
                   Cargar en Mapa
                 </button>
               </div>
 
               <div>
-                <h3 className="text-xs font-mono uppercase text-[#58d5e3] tracking-wider mb-3">
+                <h3 className="text-xs font-mono uppercase text-[#8cc7fe] tracking-wider mb-3">
                   Conjuntos de Datos Integrados
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   {current.datasets.map((ds, idx) => (
                     <div
                       key={idx}
-                      className="p-4 rounded-xl bg-[#051119] border border-[#163040] text-xs text-[#caf9f7] font-medium flex items-center gap-2"
+                      className="p-4 rounded-xl bg-[#040a2e] border border-[#18275e] text-xs text-[#e2f0fe] font-medium flex items-center gap-2"
                     >
                       <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: current.color }} />
                       <span>{ds}</span>
@@ -430,16 +430,16 @@ export default function ScienceLabPage() {
               <h1 className="text-2xl font-bold text-white mb-2">
                 Grafo de Linaje Científico & Muestras de Agua
               </h1>
-              <p className="text-sm text-[#8faab5] max-w-3xl leading-relaxed">
+              <p className="text-sm text-[#9ba5bc] max-w-3xl leading-relaxed">
                 Trazabilidad inmutable desde la expedición hasta la publicación revisada por pares:
-                <span className="font-mono text-xs text-[#58d5e3] block mt-1">
+                <span className="font-mono text-xs text-[#8cc7fe] block mt-1">
                   EXPEDICIÓN → BUQUE → CRUCERO → DERROTA → ESTACIÓN → LANCE → MUESTRA → INSTRUMENTO → ANÁLISIS → RESULTADO → DATASET → DOI → PUBLICACIÓN → INVESTIGADOR → INSTITUCIÓN
                 </span>
               </p>
             </div>
 
             {/* Horizontal Timeline / Hierarchy Stepper */}
-            <div className="p-4 rounded-2xl bg-[#071620] border border-[#163040] overflow-x-auto">
+            <div className="p-4 rounded-2xl bg-[#070f36] border border-[#18275e] overflow-x-auto">
               <div className="flex items-center gap-2 min-w-max py-2">
                 {GRAPH_NODES.map((node, idx) => {
                   const isSelected = selectedNodeIndex === idx;
@@ -450,13 +450,13 @@ export default function ScienceLabPage() {
                         onClick={() => setSelectedNodeIndex(idx)}
                         className={`p-3 rounded-xl border text-left flex flex-col gap-1 transition-all ${
                           isSelected
-                            ? 'bg-[#0f2e42] border-[#72e0b5] shadow-lg scale-105 ring-1 ring-[#72e0b5]'
-                            : 'bg-[#091b26] border-[#18364a] hover:border-[#275370]'
+                            ? 'bg-[#16255b] border-[#a8d887] shadow-lg scale-105 ring-1 ring-[#a8d887]'
+                            : 'bg-[#09143e] border-[#1c2d67] hover:border-[#2e5172]'
                         }`}
                       >
                         <div className="flex items-center gap-2">
-                          <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-[#72e0b5]' : 'text-[#8faab5]'}`} />
-                          <span className="text-[10px] font-mono font-bold text-[#8faab5]">
+                          <Icon className={`w-3.5 h-3.5 ${isSelected ? 'text-[#a8d887]' : 'text-[#9ba5bc]'}`} />
+                          <span className="text-[10px] font-mono font-bold text-[#9ba5bc]">
                             {node.step}
                           </span>
                         </div>
@@ -465,7 +465,7 @@ export default function ScienceLabPage() {
                         </span>
                       </button>
                       {idx < GRAPH_NODES.length - 1 && (
-                        <div className="w-4 h-0.5 bg-[#1b3d52] shrink-0 mx-1" />
+                        <div className="w-4 h-0.5 bg-[#22346f] shrink-0 mx-1" />
                       )}
                     </div>
                   );
@@ -474,15 +474,15 @@ export default function ScienceLabPage() {
             </div>
 
             {/* Selected Node Details */}
-            <div className="p-6 rounded-2xl bg-[#081824] border border-[#1b394b] flex flex-col md:flex-row items-start justify-between gap-6">
+            <div className="p-6 rounded-2xl bg-[#08113a] border border-[#1f306b] flex flex-col md:flex-row items-start justify-between gap-6">
               <div className="space-y-2">
-                <span className="text-[11px] font-mono text-[#72e0b5] px-2 py-0.5 rounded bg-[#72e0b5]/10 border border-[#72e0b5]/30">
+                <span className="text-[11px] font-mono text-[#a8d887] px-2 py-0.5 rounded bg-[#a8d887]/10 border border-[#a8d887]/30">
                   {selectedGraphNode.step}
                 </span>
                 <h3 className="text-xl font-bold text-white">{selectedGraphNode.label}</h3>
-                <p className="text-sm text-[#8faab5]">{selectedGraphNode.meta}</p>
-                <div className="pt-2 text-xs font-mono text-[#58d5e3] flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#72e0b5]" />
+                <p className="text-sm text-[#9ba5bc]">{selectedGraphNode.meta}</p>
+                <div className="pt-2 text-xs font-mono text-[#8cc7fe] flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-[#a8d887]" />
                   <span>Validado con SHA-256 e interoperabilidad abierta SCAR / SOOS</span>
                 </div>
               </div>
@@ -490,7 +490,7 @@ export default function ScienceLabPage() {
               <div className="flex gap-3 shrink-0">
                 <button
                   onClick={() => navigate('/observatory')}
-                  className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#35c3c8] text-[#050e14] hover:bg-[#52d4d9] transition-all"
+                  className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#6fb3f3] text-[#03082a] hover:bg-[#87c4fe] transition-all"
                 >
                   Localizar Muestra en Mapa
                 </button>
@@ -505,17 +505,17 @@ export default function ScienceLabPage() {
               <h1 className="text-2xl font-bold text-white mb-2">
                 Matriz de Contaminación Ambiental & OIEA MARIS
               </h1>
-              <p className="text-sm text-[#8faab5] max-w-3xl leading-relaxed">
+              <p className="text-sm text-[#9ba5bc] max-w-3xl leading-relaxed">
                 Monitoreo multi-matriz de microplásticos, contaminantes emergentes (PFAS) y radionúclidos marinos
                 (Cesio-137, Estroncio-90, Tritio) en los tres estratos polares: columna de agua, nieve/hielo y sedimentos bentónicos.
               </p>
             </div>
 
             {/* Table of matrices */}
-            <div className="rounded-2xl border border-[#163040] bg-[#071620] overflow-hidden shadow-xl">
+            <div className="rounded-2xl border border-[#18275e] bg-[#070f36] overflow-hidden shadow-xl">
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#0a202d] text-[#8faab5] font-mono uppercase text-[10px] border-b border-[#142e3e]">
+                  <thead className="bg-[#0d1845] text-[#9ba5bc] font-mono uppercase text-[10px] border-b border-[#16255b]">
                     <tr>
                       <th className="p-4">Matriz Ambiental</th>
                       <th className="p-4">Estación / Sector</th>
@@ -525,19 +525,19 @@ export default function ScienceLabPage() {
                       <th className="p-4">Estado / Dinámica</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#132c3c] text-[#edf5f5]">
+                  <tbody className="divide-y divide-[#152358] text-[#f1f3f9]">
                     {POLLUTION_MATRICES.map((item, idx) => (
-                      <tr key={idx} className="hover:bg-[#0c2434] transition-colors">
+                      <tr key={idx} className="hover:bg-[#101c4c] transition-colors">
                         <td className="p-4 font-bold text-white flex items-center gap-2">
-                          <FlaskConical className="w-4 h-4 text-[#58d5e3]" />
+                          <FlaskConical className="w-4 h-4 text-[#8cc7fe]" />
                           <span>{item.matrix}</span>
                         </td>
-                        <td className="p-4 font-mono text-[#8faab5]">
+                        <td className="p-4 font-mono text-[#9ba5bc]">
                           {item.station} ({item.lat}°, {item.lon}°)
                         </td>
-                        <td className="p-4 font-mono text-[#72e0b5]">{item.microplastics}</td>
-                        <td className="p-4 font-mono text-[#ff5e8a]">{item.cesium137}</td>
-                        <td className="p-4 font-mono text-[#caf9f7]">{item.tritium}</td>
+                        <td className="p-4 font-mono text-[#a8d887]">{item.microplastics}</td>
+                        <td className="p-4 font-mono text-[#fe6376]">{item.cesium137}</td>
+                        <td className="p-4 font-mono text-[#e2f0fe]">{item.tritium}</td>
                         <td className="p-4">
                           <span
                             className="px-2 py-0.5 rounded text-[10px] font-mono font-bold"
@@ -562,7 +562,7 @@ export default function ScienceLabPage() {
         {activeTab === 'LITERATURE' && (
           <div className="flex flex-col gap-6">
             {publicationLoadError && (
-              <div role="alert" className="rounded-xl border border-[#8a3f4f] bg-[#2b1520] p-4 text-sm text-[#ffd8df]">
+              <div role="alert" className="rounded-xl border border-[#8b3f47] bg-[#161c2e] p-4 text-sm text-[#dde3f3]">
                 No se pudo cargar el catálogo de publicaciones. {publicationLoadError}
               </div>
             )}
@@ -571,38 +571,38 @@ export default function ScienceLabPage() {
                 <h1 className="text-2xl font-bold text-white mb-2">
                   Compendio Científico Antártico de Colombia (1976–2026)
                 </h1>
-                <p className="text-sm text-[#8faab5] max-w-3xl leading-relaxed">
+                <p className="text-sm text-[#9ba5bc] max-w-3xl leading-relaxed">
                   Catálogo histórico y contemporáneo de 111 publicaciones científicas del Programa Antártico Colombiano (PAC),
                   Comisión Colombiana del Océano (CCO), Armada Nacional e institutos de investigación (Invemar, UNAL, UniAndes).
                 </p>
               </div>
 
               <div className="flex items-center gap-3">
-                <span className="text-xs font-mono px-3 py-1.5 rounded-xl bg-[#ffc845]/10 border border-[#ffc845]/40 text-[#ffc845] font-bold">
+                <span className="text-xs font-mono px-3 py-1.5 rounded-xl bg-[#fec945]/10 border border-[#fec945]/40 text-[#fec945] font-bold">
                   {filteredPubs.length} de {publications.length} Artículos
                 </span>
               </div>
             </div>
 
             {/* Filter and Search Bar */}
-            <div className="flex flex-col sm:flex-row gap-3 bg-[#071620] border border-[#163040] p-4 rounded-2xl">
+            <div className="flex flex-col sm:flex-row gap-3 bg-[#070f36] border border-[#18275e] p-4 rounded-2xl">
               <div className="relative flex-1">
-                <Search className="w-4 h-4 text-[#5e7c8e] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-[#6e778d] absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   placeholder="Buscar por título, autor, palabras clave (ej. microplásticos, líquenes, ENSO)..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full bg-[#0b1b26] border border-[#1a384b] rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-[#5e7c8e] focus:outline-none focus:border-[#58d5e3]"
+                  className="w-full bg-[#0a143e] border border-[#1e2f6a] rounded-xl pl-10 pr-4 py-2.5 text-xs text-white placeholder-[#6e778d] focus:outline-none focus:border-[#8cc7fe]"
                 />
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-xs font-mono text-[#8faab5]">Año:</span>
+                <span className="text-xs font-mono text-[#9ba5bc]">Año:</span>
                 <select
                   value={selectedYearFilter}
                   onChange={(e) => setSelectedYearFilter(e.target.value === 'ALL' ? 'ALL' : Number(e.target.value))}
-                  className="bg-[#0b1b26] border border-[#1a384b] rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-[#58d5e3]"
+                  className="bg-[#0a143e] border border-[#1e2f6a] rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-[#8cc7fe]"
                 >
                   <option value="ALL">Todos los Años (1976-2026)</option>
                   {uniqueYears.map((yr) => (
@@ -619,19 +619,19 @@ export default function ScienceLabPage() {
               {filteredPubs.map((pub) => (
                 <div
                   key={pub.id}
-                  className="bg-[#071620] border border-[#163040] hover:border-[#ffc845]/50 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all hover:bg-[#0c202d] group shadow-lg"
+                  className="bg-[#070f36] border border-[#18275e] hover:border-[#fec945]/50 rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all hover:bg-[#0d1846] group shadow-lg"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#ffc845]/15 text-[#ffc845] border border-[#ffc845]/30">
+                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#fec945]/15 text-[#fec945] border border-[#fec945]/30">
                         {pub.year}
                       </span>
-                      <span className="text-[10px] font-mono text-[#71909f] uppercase tracking-wider">
+                      <span className="text-[10px] font-mono text-[#818aa1] uppercase tracking-wider">
                         {pub.theme || 'Ciencia Polar PAC'}
                       </span>
                     </div>
 
-                    <h3 className="text-sm font-bold text-white group-hover:text-[#ffc845] transition-colors leading-snug mb-2">
+                    <h3 className="text-sm font-bold text-white group-hover:text-[#fec945] transition-colors leading-snug mb-2">
                       {pub.title}
                     </h3>
 
@@ -640,7 +640,7 @@ export default function ScienceLabPage() {
                         {pub.keywords.slice(0, 5).map((kw, kidx) => (
                           <span
                             key={kidx}
-                            className="px-2 py-0.5 rounded text-[9.5px] font-mono bg-[#0e2736] text-[#8faab5] border border-[#183648]"
+                            className="px-2 py-0.5 rounded text-[9.5px] font-mono bg-[#121f50] text-[#9ba5bc] border border-[#1c2d67]"
                           >
                             {kw}
                           </span>
@@ -649,9 +649,9 @@ export default function ScienceLabPage() {
                     )}
                   </div>
 
-                  <div className="pt-3 border-t border-[#132c3c] flex items-center justify-between text-[11px] font-mono text-[#6d8a98]">
+                  <div className="pt-3 border-t border-[#152358] flex items-center justify-between text-[11px] font-mono text-[#7c859b]">
                     <span>Fuente: {pub.source || 'Comisión Colombiana del Océano (CCO)'}</span>
-                    <span className="text-[#58d5e3] group-hover:underline flex items-center gap-1">
+                    <span className="text-[#8cc7fe] group-hover:underline flex items-center gap-1">
                       <span>PAC-SCAR</span>
                       <ExternalLink className="w-3 h-3" />
                     </span>

@@ -22,7 +22,7 @@ const GOVERNANCE_DIMENSIONS = [
     id: 'sar',
     title: '1. Búsqueda y Salvamento (SAR Polar)',
     icon: LifeBuoy,
-    color: '#35c3c8',
+    color: '#6fb3f3',
     status: 'COORDINADO',
     desc: 'Coordinación marítima y aeronáutica bajo convenios OMI/OACI. Centros de Rescate MRCC Chile (Punta Arenas), MRCC Argentina (Ushuaia) y RCCNZ Nueva Zelanda.',
     indicators: [
@@ -35,7 +35,7 @@ const GOVERNANCE_DIMENSIONS = [
     id: 'navigation',
     title: '2. Navegación Segura & Código Polar IMO',
     icon: Anchor,
-    color: '#58d5e3',
+    color: '#8cc7fe',
     status: 'VIGILANCIA ACTIVA',
     desc: 'Verificación de clases de hielo Polar Class (PC1–PC7), cartas náuticas electrónicas ENC actualizadas y zonas con batimetría insuficiente o no relevada.',
     indicators: [
@@ -48,7 +48,7 @@ const GOVERNANCE_DIMENSIONS = [
     id: 'protected_areas',
     title: '3. Áreas Protegidas & Cumplimiento Ambiental',
     icon: TreePine,
-    color: '#72e0b5',
+    color: '#a8d887',
     status: 'PROTECCIÓN ESTRICTA',
     desc: 'Zonas Antárticas Especialmente Protegidas (ZAEP / ASPA) y de Administración Especial (ZAEA / ASMA). Protocolo al Tratado Antártico sobre Protección del Medio Ambiente (Madrid 1991).',
     indicators: [
@@ -61,7 +61,7 @@ const GOVERNANCE_DIMENSIONS = [
     id: 'ccamlr',
     title: '4. Inspección Pesquera & CCAMLR',
     icon: Fish,
-    color: '#ffc845',
+    color: '#fec945',
     status: 'INSPECCIÓN MARÍTIMA',
     desc: 'Comisión para la Conservación de los Recursos Vivos Marinos Antárticos. Monitoreo satelital VMS/AIS de arrastreros de krill y palangreros de merluza negra en Áreas 48 y 88.',
     indicators: [
@@ -74,7 +74,7 @@ const GOVERNANCE_DIMENSIONS = [
     id: 'peace_treaty',
     title: '5. Diplomacia Científica & Tratado Antártico (Art. VII)',
     icon: Scale,
-    color: '#a855f7',
+    color: '#e133a6',
     status: 'DESMILITARIZADO',
     desc: 'Inspecciones mutuas in situ de bases científicas, buques y aeronaves sin aviso previo. Intercambio de planes de expedición mediante el Sistema EIES.',
     indicators: [
@@ -149,16 +149,16 @@ export default function Governance() {
 
   return (
     <div
-      className="min-h-screen bg-[#050e14] text-[#edf5f5] p-6 sm:p-8"
+      className="min-h-screen bg-[#03082a] text-[#f1f3f9] p-6 sm:p-8"
       style={{ fontFamily: "'Space Grotesk', 'DM Sans', sans-serif" }}
     >
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#142834] pb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#122052] pb-6">
           <div>
             <button
               onClick={() => navigate('/observatory')}
-              className="flex items-center gap-2 text-xs font-mono text-[#8faab5] hover:text-[#58d5e3] transition-colors mb-2"
+              className="flex items-center gap-2 text-xs font-mono text-[#9ba5bc] hover:text-[#8cc7fe] transition-colors mb-2"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Volver al Observatorio</span>
@@ -167,11 +167,11 @@ export default function Governance() {
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
                 Gobernanza Antártica, Seguridad Cooperativa & Inteligencia ONU
               </h1>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#00a6a6]/20 text-[#58d5e3] border border-[#00a6a6]/40 font-bold">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#5597d2]/20 text-[#8cc7fe] border border-[#5597d2]/40 font-bold">
                 STA & UN BBNJ V8
               </span>
             </div>
-            <p className="text-xs text-[#8faab5] mt-1 max-w-3xl">
+            <p className="text-xs text-[#9ba5bc] mt-1 max-w-3xl">
               Arquitectura jurídica y de supervisión multilateral en el Océano Austral bajo el Sistema del Tratado Antártico (1959), el Protocolo de Madrid (1991), CCAMLR y el Acuerdo BBNJ de la ONU.
             </p>
           </div>
@@ -179,7 +179,7 @@ export default function Governance() {
           <button
             onClick={handleGenerateExport}
             disabled={exporting}
-            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#00a6a6] to-[#0284c7] hover:from-[#35c3c8] hover:to-[#38bdf8] text-white font-mono font-bold text-xs flex items-center gap-2 shadow-lg transition-all self-start sm:self-auto shrink-0"
+            className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#5597d2] to-[#2681ca] hover:from-[#6fb3f3] hover:to-[#64b5ff] text-white font-mono font-bold text-xs flex items-center gap-2 shadow-lg transition-all self-start sm:self-auto shrink-0"
           >
             <Download className="w-4 h-4" />
             <span>{exporting ? 'Generando Paquete...' : 'Exportar Paquete Científico'}</span>
@@ -187,25 +187,25 @@ export default function Governance() {
         </div>
 
         {/* Article IV Territorial Abeyance Banner */}
-        <div className="p-4 rounded-2xl bg-[#091f2c] border border-[#1b445c] flex items-center justify-between gap-4 shadow-md">
+        <div className="p-4 rounded-2xl bg-[#0c1744] border border-[#283a76] flex items-center justify-between gap-4 shadow-md">
           <div className="flex items-center gap-3">
-            <Shield className="w-5 h-5 text-[#58d5e3] shrink-0" />
+            <Shield className="w-5 h-5 text-[#8cc7fe] shrink-0" />
             <div>
               <div className="text-xs font-bold text-white font-mono uppercase tracking-wider">
                 Estatuto Jurídico Especial: Tratado Antártico — Artículo IV
               </div>
-              <p className="text-xs text-[#8faab5] mt-0.5">
+              <p className="text-xs text-[#9ba5bc] mt-0.5">
                 Ningún acto o actividad que se lleve a cabo constituirá fundamento para hacer valer, apoyar o negar una reclamación de soberanía territorial. La Antártida se utiliza exclusivamente para fines pacíficos.
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-[#102e3f] text-[#72e0b5] border border-[#1a516e] font-bold shrink-0">
+          <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-[#16255b] text-[#a8d887] border border-[#274e72] font-bold shrink-0">
             PAZ & CIENCIA
           </span>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-[#142834] pb-2">
+        <div className="flex flex-wrap gap-2 border-b border-[#122052] pb-2">
           {[
             { id: 'AI_GOVERNANCE', label: '🤖 Modelo de Gobierno IA (ONU / UNESCO / HITL)' },
             { id: 'COOPERATION_RESOURCES', label: '🌐 Cooperación Internacional & Fondos ODS (ONU / STA)' },
@@ -219,8 +219,8 @@ export default function Governance() {
               onClick={() => setActiveTab(t.id as any)}
               className={`px-4 py-2 text-xs font-mono rounded-xl transition-all font-bold ${
                 activeTab === t.id
-                  ? 'bg-[#102f43] text-[#58d5e3] border border-[#215a7a] shadow-md'
-                  : 'text-[#8faab5] hover:text-white'
+                  ? 'bg-[#17265d] text-[#8cc7fe] border border-[#2d577d] shadow-md'
+                  : 'text-[#9ba5bc] hover:text-white'
               }`}
             >
               {t.label}
@@ -245,7 +245,7 @@ export default function Governance() {
               return (
                 <div
                   key={dim.id}
-                  className="rounded-2xl bg-[#061622] border border-[#16364a] p-5 flex flex-col justify-between hover:border-[#2b6585] transition-all group"
+                  className="rounded-2xl bg-[#070f36] border border-[#1c2d67] p-5 flex flex-col justify-between hover:border-[#376289] transition-all group"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-3">
@@ -271,18 +271,18 @@ export default function Governance() {
                       </span>
                     </div>
 
-                    <h3 className="text-base font-bold text-white group-hover:text-[#58d5e3] transition-colors">
+                    <h3 className="text-base font-bold text-white group-hover:text-[#8cc7fe] transition-colors">
                       {dim.title}
                     </h3>
-                    <p className="text-xs text-[#8faab5] mt-2 leading-relaxed">
+                    <p className="text-xs text-[#9ba5bc] mt-2 leading-relaxed">
                       {dim.desc}
                     </p>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-[#142d3c] space-y-1.5 font-mono text-[11px]">
+                  <div className="mt-4 pt-3 border-t border-[#162459] space-y-1.5 font-mono text-[11px]">
                     {dim.indicators.map((ind, i) => (
                       <div key={i} className="flex justify-between items-center">
-                        <span className="text-[#6e8e9e] text-[10px]">{ind.label}:</span>
+                        <span className="text-[#7f889e] text-[10px]">{ind.label}:</span>
                         <span className="text-white font-bold">{ind.value}</span>
                       </div>
                     ))}
@@ -296,16 +296,16 @@ export default function Governance() {
         {/* Tab 2: UN Ocean Pillars & BBNJ Tracker */}
         {activeTab === 'UN_OCEAN' && (
           <div className="space-y-4">
-            <div className="p-4 rounded-2xl bg-[#081d2a] border border-[#1b4a66] flex items-center justify-between">
+            <div className="p-4 rounded-2xl bg-[#0b1541] border border-[#2d407d] flex items-center justify-between">
               <div>
-                <div className="text-xs font-mono font-bold text-[#58d5e3] uppercase tracking-wider">
+                <div className="text-xs font-mono font-bold text-[#8cc7fe] uppercase tracking-wider">
                   Tratado Global de Alta Mar (Acuerdo BBNJ — ONU)
                 </div>
-                <p className="text-xs text-[#cadbe2] mt-0.5">
+                <p className="text-xs text-[#d2d8e6] mt-0.5">
                   El instrumento jurídicamente vinculante bajo la CONVEMAR sobre la conservación y el uso sostenible de la diversidad biológica marina de las zonas situadas fuera de la jurisdicción nacional.
                 </p>
               </div>
-              <span className="text-xs font-mono font-bold px-3 py-1 rounded-xl bg-[#00a6a6]/20 text-[#72e0b5] border border-[#00a6a6]/40 shrink-0">
+              <span className="text-xs font-mono font-bold px-3 py-1 rounded-xl bg-[#5597d2]/20 text-[#a8d887] border border-[#5597d2]/40 shrink-0">
                 RATIFICADO (68 ESTADOS)
               </span>
             </div>
@@ -314,17 +314,17 @@ export default function Governance() {
               {UN_OCEAN_PILLARS.map((p, idx) => (
                 <div
                   key={idx}
-                  className="p-4 rounded-2xl bg-[#061622] border border-[#16364a] flex flex-col justify-between space-y-3"
+                  className="p-4 rounded-2xl bg-[#070f36] border border-[#1c2d67] flex flex-col justify-between space-y-3"
                 >
                   <div>
                     <div className="flex justify-between items-start gap-2">
                       <h4 className="text-sm font-bold text-white">{p.org}</h4>
-                      <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-[#102d3f] text-[#58d5e3] border border-[#1c4d68]">
+                      <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-[#162459] text-[#8cc7fe] border border-[#274b6b]">
                         {p.status}
                       </span>
                     </div>
-                    <div className="text-[11px] font-semibold text-[#72e0b5] mt-1">{p.role}</div>
-                    <p className="text-xs text-[#8faab5] mt-2 leading-relaxed">{p.focus}</p>
+                    <div className="text-[11px] font-semibold text-[#a8d887] mt-1">{p.role}</div>
+                    <p className="text-xs text-[#9ba5bc] mt-2 leading-relaxed">{p.focus}</p>
                   </div>
                 </div>
               ))}
@@ -335,47 +335,47 @@ export default function Governance() {
         {/* Tab 3: Treaty Stack & SDGs */}
         {activeTab === 'TREATY_STACK' && (
           <div className="space-y-4">
-            <div className="p-5 rounded-2xl bg-[#061622] border border-[#16364a] space-y-3">
+            <div className="p-5 rounded-2xl bg-[#070f36] border border-[#1c2d67] space-y-3">
               <h3 className="text-sm font-bold text-white uppercase font-mono tracking-wider flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-[#58d5e3]" />
+                <BookOpen className="w-4 h-4 text-[#8cc7fe]" />
                 <span>Estructura Jurídica del Sistema del Tratado Antártico (STA)</span>
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="p-3 rounded-xl bg-[#091f2c] border border-[#16364a]">
+                <div className="p-3 rounded-xl bg-[#0c1744] border border-[#1c2d67]">
                   <span className="font-bold text-white block mb-1">Tratado Antártico (Washington, 1959)</span>
-                  <span className="text-[#8faab5]">Desmilitarización completa, libertad de investigación científica e intercambio abierto de datos.</span>
+                  <span className="text-[#9ba5bc]">Desmilitarización completa, libertad de investigación científica e intercambio abierto de datos.</span>
                 </div>
-                <div className="p-3 rounded-xl bg-[#091f2c] border border-[#16364a]">
+                <div className="p-3 rounded-xl bg-[#0c1744] border border-[#1c2d67]">
                   <span className="font-bold text-white block mb-1">Protocolo de Madrid sobre Protección del Medio Ambiente (1991)</span>
-                  <span className="text-[#8faab5]">Designa a la Antártida como reserva natural consagrada a la paz y la ciencia; prohíbe la minería comercial (Art. 7).</span>
+                  <span className="text-[#9ba5bc]">Designa a la Antártida como reserva natural consagrada a la paz y la ciencia; prohíbe la minería comercial (Art. 7).</span>
                 </div>
-                <div className="p-3 rounded-xl bg-[#091f2c] border border-[#16364a]">
+                <div className="p-3 rounded-xl bg-[#0c1744] border border-[#1c2d67]">
                   <span className="font-bold text-white block mb-1">Convención CCAMLR (Canberra, 1980)</span>
-                  <span className="text-[#8faab5]">Gestión ecosistémica de los recursos vivos marinos, fijación de TACs de krill y merluza negra.</span>
+                  <span className="text-[#9ba5bc]">Gestión ecosistémica de los recursos vivos marinos, fijación de TACs de krill y merluza negra.</span>
                 </div>
-                <div className="p-3 rounded-xl bg-[#091f2c] border border-[#16364a]">
+                <div className="p-3 rounded-xl bg-[#0c1744] border border-[#1c2d67]">
                   <span className="font-bold text-white block mb-1">Convención para la Conservación de Focas Antárticas (CCAS 1972)</span>
-                  <span className="text-[#8faab5]">Protección integral de especies de pinnípedos en el Océano Austral.</span>
+                  <span className="text-[#9ba5bc]">Protección integral de especies de pinnípedos en el Océano Austral.</span>
                 </div>
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-[#061622] border border-[#16364a] space-y-3">
+            <div className="p-5 rounded-2xl bg-[#070f36] border border-[#1c2d67] space-y-3">
               <h3 className="text-sm font-bold text-white uppercase font-mono tracking-wider flex items-center gap-2">
-                <Globe2 className="w-4 h-4 text-[#72e0b5]" />
+                <Globe2 className="w-4 h-4 text-[#a8d887]" />
                 <span>Alineación con Objetivos Globales: ODS 2030 & XDGs 2045</span>
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
-                <div className="p-2.5 rounded-xl bg-[#007ebd]/15 border border-[#007ebd]/30 text-[#007ebd] font-bold">
+                <div className="p-2.5 rounded-xl bg-[#257bc0]/15 border border-[#257bc0]/30 text-[#257bc0] font-bold">
                   ODS 14 · Vida Submarina
                 </div>
-                <div className="p-2.5 rounded-xl bg-[#3f7e44]/15 border border-[#3f7e44]/30 text-[#3f7e44] font-bold">
+                <div className="p-2.5 rounded-xl bg-[#537b34]/15 border border-[#537b34]/30 text-[#537b34] font-bold">
                   ODS 13 · Acción por el Clima
                 </div>
-                <div className="p-2.5 rounded-xl bg-[#19486a]/15 border border-[#19486a]/30 text-[#58d5e3] font-bold">
+                <div className="p-2.5 rounded-xl bg-[#2c3f7c]/15 border border-[#2c3f7c]/30 text-[#8cc7fe] font-bold">
                   ODS 17 · Alianzas Mundiales
                 </div>
-                <div className="p-2.5 rounded-xl bg-[#00689d]/15 border border-[#00689d]/30 text-[#38bdf8] font-bold">
+                <div className="p-2.5 rounded-xl bg-[#1d65a0]/15 border border-[#1d65a0]/30 text-[#64b5ff] font-bold">
                   ODS 16 · Paz e Instituciones
                 </div>
               </div>
@@ -385,14 +385,14 @@ export default function Governance() {
 
         {/* Export Modal Notice */}
         {exportResult && (
-          <div className="p-4 rounded-2xl bg-[#082030] border border-[#215a7a] flex items-center justify-between text-xs font-mono">
-            <div className="flex items-center gap-2 text-[#72e0b5]">
+          <div className="p-4 rounded-2xl bg-[#0d1846] border border-[#2d577d] flex items-center justify-between text-xs font-mono">
+            <div className="flex items-center gap-2 text-[#a8d887]">
               <CheckCircle2 className="w-4 h-4" />
               <span>Paquete de Datos Científicos Generado: <strong>{exportResult}</strong></span>
             </div>
             <button
               onClick={() => setExportResult(null)}
-              className="text-[#8faab5] hover:text-white"
+              className="text-[#9ba5bc] hover:text-white"
             >
               Cerrar
             </button>

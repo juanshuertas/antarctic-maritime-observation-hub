@@ -25,7 +25,7 @@ const POLAR_SDGS: PolarSdgMeta[] = [
     emoji: '🌊',
     name: 'Vida Submarina',
     shortName: 'Océanos & Krill',
-    color: '#0A97D9',
+    color: '#3892de',
     highlightAction: 'Monitoreo de acidificación, cetáceos y Áreas Marinas Protegidas',
   },
   {
@@ -33,7 +33,7 @@ const POLAR_SDGS: PolarSdgMeta[] = [
     emoji: '❄️',
     name: 'Acción por el Clima',
     shortName: 'Criósfera Polar',
-    color: '#3F7E44',
+    color: '#537b34',
     highlightAction: 'Balance de masa glaciar, banquisa marina y calentamiento global',
   },
   {
@@ -41,7 +41,7 @@ const POLAR_SDGS: PolarSdgMeta[] = [
     emoji: '🔬',
     name: 'Innovación e Infraestructura',
     shortName: 'Bases & Satélites',
-    color: '#FD6925',
+    color: '#e58105',
     highlightAction: 'Red satelital polar, sensores Argo e investigación de punta',
   },
   {
@@ -49,7 +49,7 @@ const POLAR_SDGS: PolarSdgMeta[] = [
     emoji: '⚡',
     name: 'Energía Limpia',
     shortName: 'Renovables Polares',
-    color: '#FCC30B',
+    color: '#fec20c',
     highlightAction: 'Transición energética de bases antárticas y eólica austral',
   },
   {
@@ -57,7 +57,7 @@ const POLAR_SDGS: PolarSdgMeta[] = [
     emoji: '🕊️',
     name: 'Paz y Gobernanza',
     shortName: 'Tratado Antártico',
-    color: '#00689D',
+    color: '#1d65a0',
     highlightAction: 'Desmilitarización continental, ciencia abierta y consenso internacional',
   },
   {
@@ -65,7 +65,7 @@ const POLAR_SDGS: PolarSdgMeta[] = [
     emoji: '🐟',
     name: 'Pesca Sostenible',
     shortName: 'CCAMLR / Biomasa',
-    color: '#DDA63A',
+    color: '#d7a938',
     highlightAction: 'Regulación de pesca de krill y bacalao de profundidad',
   },
   {
@@ -73,7 +73,7 @@ const POLAR_SDGS: PolarSdgMeta[] = [
     emoji: '🤝',
     name: 'Alianzas Globales',
     shortName: 'Cooperación Polar',
-    color: '#19486A',
+    color: '#2c3f7c',
     highlightAction: 'Colaboración SCAR, COMNAP y plataformas científicas unificadas',
   },
   {
@@ -81,7 +81,7 @@ const POLAR_SDGS: PolarSdgMeta[] = [
     emoji: '🎓',
     name: 'Educación y Ciencia',
     shortName: 'Cultura Antártica',
-    color: '#C5192D',
+    color: '#c41641',
     highlightAction: 'Alfabetización polar y formación de nuevas generaciones científicas',
   },
 ];
@@ -161,8 +161,8 @@ export const OdsMissionStrip: React.FC<OdsMissionStripProps> = ({
                   isSelected
                     ? 'shadow-lg text-white font-bold ring-2 ring-white/30'
                     : hasActiveLayers
-                    ? 'bg-[#0a2236]/80 border-cyan-500/30 text-slate-200 hover:border-cyan-400/60 hover:text-white'
-                    : 'bg-[#061524]/60 border-slate-700/40 text-slate-400 hover:border-slate-600 hover:text-slate-200 opacity-85 hover:opacity-100'
+                    ? 'bg-[#0f1b4a]/80 border-cyan-500/30 text-slate-200 hover:border-cyan-400/60 hover:text-white'
+                    : 'bg-[#060f36]/60 border-slate-700/40 text-slate-400 hover:border-slate-600 hover:text-slate-200 opacity-85 hover:opacity-100'
                 }`}
                 style={
                   isSelected

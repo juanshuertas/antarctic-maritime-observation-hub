@@ -5,7 +5,7 @@ export default function Timeline() {
     <div
       className="absolute bottom-8 left-1/2 -translate-x-1/2 z-[300] h-[64px] min-w-[600px] rounded-full border px-4 py-2 flex items-center gap-6 backdrop-blur-md shadow-2xl"
       style={{
-        backgroundColor: 'rgba(16, 22, 38, 0.8)',
+        backgroundColor: 'rgba(8,17,58, 0.8)',
         borderColor: 'var(--amoh-border)'
       }}
     >

@@ -13,7 +13,7 @@ export default function MarineGeophysicsPanel({ activeLayers, onToggle, onClose 
     <section
       id="marine-geophysics-panel"
       aria-labelledby="marine-geophysics-heading"
-      className="absolute bottom-[136px] md:bottom-[78px] left-1/2 -translate-x-1/2 z-[221] w-[min(92vw,26rem)] max-h-[48vh] overflow-y-auto rounded-2xl border border-[#1e455e] bg-[#061522] p-3 text-sm text-[#d9edf2] shadow-2xl"
+      className="absolute bottom-[136px] md:bottom-[78px] left-1/2 -translate-x-1/2 z-[221] w-[min(92vw,26rem)] max-h-[48vh] overflow-y-auto rounded-2xl border border-[#293c78] bg-[#060f35] p-3 text-sm text-[#e2e9f8] shadow-2xl"
     >
       <div className="flex items-center justify-between gap-2 pb-2">
         <h2 id="marine-geophysics-heading" className="font-semibold">Geofísica marina · OLEA × Khalifa</h2>
@@ -28,14 +28,14 @@ export default function MarineGeophysicsPanel({ activeLayers, onToggle, onClose 
             type="button"
             aria-pressed={!!activeLayers[id]}
             onClick={() => onToggle(id)}
-            className={`min-h-10 rounded-lg border px-2 py-1.5 text-left text-xs transition-colors ${activeLayers[id] ? 'border-cyan-300/70 bg-cyan-300/15 text-cyan-100' : 'border-[#1a384b] hover:bg-white/10'}`}
+            className={`min-h-10 rounded-lg border px-2 py-1.5 text-left text-xs transition-colors ${activeLayers[id] ? 'border-cyan-300/70 bg-cyan-300/15 text-cyan-100' : 'border-[#1e2f6a] hover:bg-white/10'}`}
           >
             {label}
           </button>
         ))}
       </div>
-      <p className="mt-2 text-xs text-[#adc5d0]">Lindeque es una compilación interpolada. Validación sísmica independiente pendiente.</p>
-      <p className="mt-2 text-xs text-[#adc5d0]">
+      <p className="mt-2 text-xs text-[#bac0cf]">Lindeque es una compilación interpolada. Validación sísmica independiente pendiente.</p>
+      <p className="mt-2 text-xs text-[#bac0cf]">
         Bosque exploratorio en CPU. Prueba cuML en GPU pendiente.{' '}
         <a className="text-cyan-200 underline" href="/data/web/geophysics/khalifa_ml_cpu_summary.json" target="_blank" rel="noreferrer">
           Informe de la corrida

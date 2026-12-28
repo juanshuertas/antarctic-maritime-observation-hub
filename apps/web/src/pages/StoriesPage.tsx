@@ -196,10 +196,10 @@ export default function StoriesPage() {
   const utcDateString = now.toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
 
   const bgStyles = {
-    drake: 'from-[#0b1d2e] via-[#07131e] to-[#04090d]',
-    ice: 'from-[#0c2f42] via-[#091e2b] to-[#050e14]',
-    glacier: 'from-[#143d4f] via-[#0c2330] to-[#061219]',
-    natgeo: 'from-[#211b03] via-[#0e0c01] to-[#000000]',
+    drake: 'from-[#0b1642] via-[#050d32] to-[#020422]',
+    ice: 'from-[#17265c] via-[#0b1642] to-[#03082a]',
+    glacier: 'from-[#21326e] via-[#0f1b4a] to-[#050b30]',
+    natgeo: 'from-[#141b2c] via-[#030728] to-[#000000]',
   };
 
   const handleCopyCaption = () => {
@@ -214,7 +214,7 @@ export default function StoriesPage() {
 
   return (
     <div
-      className="min-h-screen bg-[#050e14] text-[#edf5f5] flex flex-col select-none"
+      className="min-h-screen bg-[#03082a] text-[#f1f3f9] flex flex-col select-none"
       style={{ fontFamily: "'DM Sans', sans-serif" }}
     >
       <Header
@@ -235,32 +235,32 @@ export default function StoriesPage() {
 
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* NGS-Lindblad Featured Proposal Spotlight */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#211a00] via-[#0a1420] to-[#08121a] border-2 border-[#f9d71c]/60 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl">
+        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-[#241900] via-[#060e35] to-[#050c31] border-2 border-[#ffd169]/60 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xl">
           <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-[#f9d71c] text-black font-black flex flex-col items-center justify-center font-mono text-xs shadow-lg shadow-[#f9d71c]/25 shrink-0 border border-white/20">
+            <div className="w-12 h-12 rounded-xl bg-[#ffd169] text-black font-black flex flex-col items-center justify-center font-mono text-xs shadow-lg shadow-[#ffd169]/25 shrink-0 border border-white/20">
               <span className="font-bold tracking-tighter text-sm">NGS</span>
               <span className="text-[8px] -mt-1 font-semibold">2027</span>
             </div>
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-mono font-bold text-[#f9d71c] uppercase tracking-wider">
+                <span className="text-xs font-mono font-bold text-[#ffd169] uppercase tracking-wider">
                   Alianza Científica & Propuesta Polar
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#f9d71c]/20 text-[#f9d71c] border border-[#f9d71c]/40 font-mono font-semibold">
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#ffd169]/20 text-[#ffd169] border border-[#ffd169]/40 font-mono font-semibold">
                   NATGEO PILOT
                 </span>
               </div>
               <h2 className="text-base font-bold text-white">
                 NGS-Lindblad Visiting Scientist: Monitoreo AI & Presión Naviera
               </h2>
-              <p className="text-xs text-[#8faab5]">
+              <p className="text-xs text-[#9ba5bc]">
                 Expedición Antártica 2027 a bordo de la flota polar Lindblad Expeditions / National Geographic.
               </p>
             </div>
           </div>
           <button
             onClick={() => navigate('/expeditions/exp-natgeo-2027/overview')}
-            className="px-4 py-2.5 rounded-xl bg-[#f9d71c] hover:bg-[#ffe343] text-black font-mono font-bold text-xs flex items-center justify-center gap-2 shrink-0 transition-all shadow-lg hover:shadow-[#f9d71c]/30"
+            className="px-4 py-2.5 rounded-xl bg-[#ffd169] hover:bg-[#ffde98] text-black font-mono font-bold text-xs flex items-center justify-center gap-2 shrink-0 transition-all shadow-lg hover:shadow-[#ffd169]/30"
           >
             <span>VER EXPEDICIÓN NATGEO</span>
             <ExternalLink className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -268,15 +268,15 @@ export default function StoriesPage() {
         </div>
 
         {/* Editorial Title Banner */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#1c2940] pb-6">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#152358] pb-6">
           <div className="space-y-2">
-            <div className="flex items-center gap-2 text-xs font-mono text-[#35c3c8]">
+            <div className="flex items-center gap-2 text-xs font-mono text-[#6fb3f3]">
               <Film className="w-4 h-4" />
               <span className="uppercase tracking-widest font-bold">
                 {t('nav_stories') || 'Historias & Documentales'}
               </span>
-              <span className="text-[#8faab5]">·</span>
-              <span className="text-[#b7c5d8]">Memoria Colectiva & Difusión Antártica</span>
+              <span className="text-[#9ba5bc]">·</span>
+              <span className="text-[#bdc4d2]">Memoria Colectiva & Difusión Antártica</span>
             </div>
             <h1
               className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight"
@@ -284,19 +284,19 @@ export default function StoriesPage() {
             >
               Narrativas Científicas & Cine Documental Polar
             </h1>
-            <p className="text-sm text-[#8faab5] max-w-3xl leading-relaxed">
+            <p className="text-sm text-[#9ba5bc] max-w-3xl leading-relaxed">
               Catálogo curado de producciones documentales sobre el Océano Austral, despachos de investigadores de campo verificados con protocolos éticos SCAR, y kit de divulgación social para científicos.
             </p>
           </div>
 
           {/* Tab Selector */}
-          <div className="flex items-center gap-1.5 p-1 bg-[#091522] rounded-xl border border-[#1c2940]">
+          <div className="flex items-center gap-1.5 p-1 bg-[#060f36] rounded-xl border border-[#152358]">
             <button
               onClick={() => setActiveTab('DOCS')}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-mono transition-all ${
                 activeTab === 'DOCS'
-                  ? 'bg-[#35c3c8] text-[#050e14] font-bold shadow-lg shadow-[#35c3c8]/20'
-                  : 'text-[#8faab5] hover:text-white hover:bg-[#122234]'
+                  ? 'bg-[#6fb3f3] text-[#03082a] font-bold shadow-lg shadow-[#6fb3f3]/20'
+                  : 'text-[#9ba5bc] hover:text-white hover:bg-[#0f1c4b]'
               }`}
             >
               <Film className="w-3.5 h-3.5" />
@@ -306,8 +306,8 @@ export default function StoriesPage() {
               onClick={() => setActiveTab('FIELD')}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-mono transition-all ${
                 activeTab === 'FIELD'
-                  ? 'bg-[#35c3c8] text-[#050e14] font-bold shadow-lg shadow-[#35c3c8]/20'
-                  : 'text-[#8faab5] hover:text-white hover:bg-[#122234]'
+                  ? 'bg-[#6fb3f3] text-[#03082a] font-bold shadow-lg shadow-[#6fb3f3]/20'
+                  : 'text-[#9ba5bc] hover:text-white hover:bg-[#0f1c4b]'
               }`}
             >
               <Compass className="w-3.5 h-3.5" />
@@ -317,8 +317,8 @@ export default function StoriesPage() {
               onClick={() => setActiveTab('SOCIAL_KIT')}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-mono transition-all ${
                 activeTab === 'SOCIAL_KIT'
-                  ? 'bg-[#35c3c8] text-[#050e14] font-bold shadow-lg shadow-[#35c3c8]/20'
-                  : 'text-[#8faab5] hover:text-white hover:bg-[#122234]'
+                  ? 'bg-[#6fb3f3] text-[#03082a] font-bold shadow-lg shadow-[#6fb3f3]/20'
+                  : 'text-[#9ba5bc] hover:text-white hover:bg-[#0f1c4b]'
               }`}
             >
               <Share2 className="w-3.5 h-3.5" />
@@ -330,23 +330,23 @@ export default function StoriesPage() {
         {/* TAB 1: DOCUMENTALES CIENTÍFICOS */}
         {activeTab === 'DOCS' && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between text-xs text-[#8faab5]">
+            <div className="flex items-center justify-between text-xs text-[#9ba5bc]">
               <span>4 Documentales Curados · Conexión a Repositorios Abiertos</span>
-              <span className="font-mono text-[#35c3c8]">SCAR Media Approved</span>
+              <span className="font-mono text-[#6fb3f3]">SCAR Media Approved</span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {DOCUMENTARIES.map((doc) => (
                 <article
                   key={doc.id}
-                  className="rounded-2xl bg-[#091522] border border-[#1c2940] hover:border-[#35c3c8]/50 transition-all p-6 flex flex-col justify-between space-y-4 group overflow-hidden relative shadow-xl"
+                  className="rounded-2xl bg-[#060f36] border border-[#152358] hover:border-[#6fb3f3]/50 transition-all p-6 flex flex-col justify-between space-y-4 group overflow-hidden relative shadow-xl"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between text-xs font-mono">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#35c3c8]/10 text-[#35c3c8] border border-[#35c3c8]/30 font-semibold">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#6fb3f3]/10 text-[#6fb3f3] border border-[#6fb3f3]/30 font-semibold">
                         {doc.theme}
                       </span>
-                      <div className="flex items-center gap-3 text-[#8faab5]">
+                      <div className="flex items-center gap-3 text-[#9ba5bc]">
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3 h-3" /> {doc.year}
                         </span>
@@ -357,17 +357,17 @@ export default function StoriesPage() {
                     </div>
 
                     <h2
-                      className="text-xl font-bold text-white group-hover:text-[#35c3c8] transition-colors"
+                      className="text-xl font-bold text-white group-hover:text-[#6fb3f3] transition-colors"
                       style={{ fontFamily: "'Space Grotesk', sans-serif" }}
                     >
                       {doc.title}
                     </h2>
 
-                    <p className="text-xs text-[#8faab5]">
-                      <span className="text-[#edf5f5] font-semibold">{doc.director}</span> · {doc.institution}
+                    <p className="text-xs text-[#9ba5bc]">
+                      <span className="text-[#f1f3f9] font-semibold">{doc.director}</span> · {doc.institution}
                     </p>
 
-                    <p className="text-xs text-[#b7c5d8] leading-relaxed">
+                    <p className="text-xs text-[#bdc4d2] leading-relaxed">
                       {doc.synopsis}
                     </p>
 
@@ -375,7 +375,7 @@ export default function StoriesPage() {
                       {doc.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="px-2 py-0.5 rounded bg-[#122234] text-[10px] font-mono text-[#72e0b5] border border-[#1a3848]"
+                          className="px-2 py-0.5 rounded bg-[#0f1c4b] text-[10px] font-mono text-[#a8d887] border border-[#1d2e69]"
                         >
                           #{tag}
                         </span>
@@ -383,13 +383,13 @@ export default function StoriesPage() {
                     </div>
                   </div>
 
-                  <div className="pt-4 border-t border-[#1c2940] flex items-center justify-between text-xs">
-                    <span className="text-[#8faab5] font-mono text-[11px]">Acceso Abierto / Open Access</span>
+                  <div className="pt-4 border-t border-[#152358] flex items-center justify-between text-xs">
+                    <span className="text-[#9ba5bc] font-mono text-[11px]">Acceso Abierto / Open Access</span>
                     <a
                       href={doc.watchUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-3 py-1.5 rounded-lg bg-[#35c3c8]/20 hover:bg-[#35c3c8] text-[#35c3c8] hover:text-[#050e14] font-mono text-xs font-semibold flex items-center gap-1.5 transition-all"
+                      className="px-3 py-1.5 rounded-lg bg-[#6fb3f3]/20 hover:bg-[#6fb3f3] text-[#6fb3f3] hover:text-[#03082a] font-mono text-xs font-semibold flex items-center gap-1.5 transition-all"
                     >
                       <span>Ver Ficha / Streaming</span>
                       <ExternalLink className="w-3 h-3" />
@@ -405,8 +405,8 @@ export default function StoriesPage() {
         {activeTab === 'FIELD' && (
           <div className="space-y-6">
             {/* Ethical Banner */}
-            <div className="p-4 rounded-xl bg-[#091e2b] border border-[#35c3c8]/30 flex items-start gap-3 text-xs text-[#b7c5d8]">
-              <ShieldCheck className="w-5 h-5 text-[#35c3c8] shrink-0 mt-0.5" />
+            <div className="p-4 rounded-xl bg-[#0b1642] border border-[#6fb3f3]/30 flex items-start gap-3 text-xs text-[#bdc4d2]">
+              <ShieldCheck className="w-5 h-5 text-[#6fb3f3] shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <span className="font-bold text-white">Protocolo Ético de Difusión de Campo AMOH</span>
                 <p>
@@ -419,23 +419,23 @@ export default function StoriesPage() {
               {FIELD_STORIES.map((story) => (
                 <article
                   key={story.id}
-                  className="rounded-2xl bg-[#091522] border border-[#1c2940] hover:border-[#72e0b5]/50 transition-all p-6 space-y-4 shadow-xl"
+                  className="rounded-2xl bg-[#060f36] border border-[#152358] hover:border-[#a8d887]/50 transition-all p-6 space-y-4 shadow-xl"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#1c2940] pb-3 text-xs">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#152358] pb-3 text-xs">
                     <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-full bg-[#72e0b5]/10 text-[#72e0b5] border border-[#72e0b5]/30 font-semibold font-mono">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[#a8d887]/10 text-[#a8d887] border border-[#a8d887]/30 font-semibold font-mono">
                         {story.discipline}
                       </span>
-                      <span className="text-[#8faab5] font-mono">{story.location}</span>
+                      <span className="text-[#9ba5bc] font-mono">{story.location}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       {story.ethicalConsent && (
-                        <span className="flex items-center gap-1 text-[11px] font-mono text-[#72e0b5]">
+                        <span className="flex items-center gap-1 text-[11px] font-mono text-[#a8d887]">
                           <UserCheck className="w-3.5 h-3.5" /> Consentimiento Verificado
                         </span>
                       )}
                       {story.privacyBlurApplied && (
-                        <span className="flex items-center gap-1 text-[11px] font-mono text-[#35c3c8]">
+                        <span className="flex items-center gap-1 text-[11px] font-mono text-[#6fb3f3]">
                           <Eye className="w-3.5 h-3.5" /> Privacidad Protegida
                         </span>
                       )}
@@ -449,10 +449,10 @@ export default function StoriesPage() {
                     >
                       {story.title}
                     </h2>
-                    <p className="text-xs text-[#35c3c8] font-mono">
+                    <p className="text-xs text-[#6fb3f3] font-mono">
                       {story.author} · {story.institution} ({story.expedition}) · {story.date}
                     </p>
-                    <p className="text-sm text-[#b7c5d8] leading-relaxed pt-1">
+                    <p className="text-sm text-[#bdc4d2] leading-relaxed pt-1">
                       {story.content}
                     </p>
                   </div>
@@ -466,15 +466,15 @@ export default function StoriesPage() {
         {activeTab === 'SOCIAL_KIT' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Controls Form (5 cols) */}
-            <div className="lg:col-span-5 rounded-2xl bg-[#091522] border border-[#1c2940] p-6 space-y-5 shadow-xl">
-              <div className="flex items-center gap-2 text-xs font-mono text-[#35c3c8]">
+            <div className="lg:col-span-5 rounded-2xl bg-[#060f36] border border-[#152358] p-6 space-y-5 shadow-xl">
+              <div className="flex items-center gap-2 text-xs font-mono text-[#6fb3f3]">
                 <Sparkles className="w-4 h-4" />
                 <span className="uppercase font-bold">Generador Social de Campo</span>
               </div>
 
               {/* Aspect Ratio Selector */}
               <div className="space-y-2">
-                <label className="text-xs font-mono text-[#8faab5] uppercase tracking-wider block">
+                <label className="text-xs font-mono text-[#9ba5bc] uppercase tracking-wider block">
                   Formato de Salida
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -484,8 +484,8 @@ export default function StoriesPage() {
                       onClick={() => setAspectRatio(ratio)}
                       className={`py-2 px-3 rounded-lg text-xs font-mono font-bold transition-all border ${
                         aspectRatio === ratio
-                          ? 'bg-[#35c3c8] text-[#050e14] border-[#35c3c8]'
-                          : 'bg-[#122234] text-[#8faab5] border-[#1c2940] hover:border-[#35c3c8]'
+                          ? 'bg-[#6fb3f3] text-[#03082a] border-[#6fb3f3]'
+                          : 'bg-[#0f1c4b] text-[#9ba5bc] border-[#152358] hover:border-[#6fb3f3]'
                       }`}
                     >
                       {ratio} {ratio === '9:16' ? '(Story)' : ratio === '1:1' ? '(Post)' : '(Wide)'}
@@ -496,7 +496,7 @@ export default function StoriesPage() {
 
               {/* Background Preset */}
               <div className="space-y-2">
-                <label className="text-xs font-mono text-[#8faab5] uppercase tracking-wider block">
+                <label className="text-xs font-mono text-[#9ba5bc] uppercase tracking-wider block">
                   Gradiente Térmico & Estilo Editorial
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -507,9 +507,9 @@ export default function StoriesPage() {
                       className={`py-1.5 px-2 rounded-lg text-[11px] font-mono transition-all border text-center ${
                         bgPreset === bg
                           ? bg === 'natgeo'
-                            ? 'bg-[#f9d71c]/20 text-[#f9d71c] border-[#f9d71c] font-bold'
-                            : 'bg-[#72e0b5]/20 text-[#72e0b5] border-[#72e0b5] font-bold'
-                          : 'bg-[#122234] text-[#8faab5] border-[#1c2940]'
+                            ? 'bg-[#ffd169]/20 text-[#ffd169] border-[#ffd169] font-bold'
+                            : 'bg-[#a8d887]/20 text-[#a8d887] border-[#a8d887] font-bold'
+                          : 'bg-[#0f1c4b] text-[#9ba5bc] border-[#152358]'
                       }`}
                     >
                       {bg === 'natgeo' ? 'NatGeo Gold' : bg === 'ice' ? 'Hielo Marino' : bg === 'drake' ? 'Tormenta Drake' : 'Glaciar Azul'}
@@ -521,53 +521,53 @@ export default function StoriesPage() {
               {/* Text Inputs */}
               <div className="space-y-3">
                 <div>
-                  <label className="text-xs font-mono text-[#8faab5] block mb-1">Título del Despacho</label>
+                  <label className="text-xs font-mono text-[#9ba5bc] block mb-1">Título del Despacho</label>
                   <input
                     type="text"
                     value={storyTitle}
                     onChange={(e) => setStoryTitle(e.target.value)}
-                    className="w-full bg-[#050e14] border border-[#1c2940] focus:border-[#35c3c8] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#03082a] border border-[#152358] focus:border-[#6fb3f3] rounded-lg px-3 py-2 text-xs text-white outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-mono text-[#8faab5] block mb-1">Ubicación / Campamento</label>
+                  <label className="text-xs font-mono text-[#9ba5bc] block mb-1">Ubicación / Campamento</label>
                   <input
                     type="text"
                     value={storySubtitle}
                     onChange={(e) => setStorySubtitle(e.target.value)}
-                    className="w-full bg-[#050e14] border border-[#1c2940] focus:border-[#35c3c8] rounded-lg px-3 py-2 text-xs text-white outline-none"
+                    className="w-full bg-[#03082a] border border-[#152358] focus:border-[#6fb3f3] rounded-lg px-3 py-2 text-xs text-white outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="text-xs font-mono text-[#8faab5] block mb-1">Coordenadas GPS</label>
+                  <label className="text-xs font-mono text-[#9ba5bc] block mb-1">Coordenadas GPS</label>
                   <input
                     type="text"
                     value={storyCoordinates}
                     onChange={(e) => setStoryCoordinates(e.target.value)}
-                    className="w-full bg-[#050e14] border border-[#1c2940] focus:border-[#35c3c8] rounded-lg px-3 py-2 text-xs text-white outline-none font-mono"
+                    className="w-full bg-[#03082a] border border-[#152358] focus:border-[#6fb3f3] rounded-lg px-3 py-2 text-xs text-white outline-none font-mono"
                   />
                 </div>
               </div>
 
               {/* Toggle Stamps */}
-              <div className="space-y-2 pt-2 border-t border-[#1c2940]">
-                <label className="flex items-center gap-2 text-xs text-[#b7c5d8] cursor-pointer">
+              <div className="space-y-2 pt-2 border-t border-[#152358]">
+                <label className="flex items-center gap-2 text-xs text-[#bdc4d2] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={showUtcStamp}
                     onChange={(e) => setShowUtcStamp(e.target.checked)}
-                    className="rounded bg-[#050e14] border-[#1c2940] text-[#35c3c8] focus:ring-0"
+                    className="rounded bg-[#03082a] border-[#152358] text-[#6fb3f3] focus:ring-0"
                   />
                   <span>Sello Dinámico de Tiempo UTC</span>
                 </label>
-                <label className="flex items-center gap-2 text-xs text-[#b7c5d8] cursor-pointer">
+                <label className="flex items-center gap-2 text-xs text-[#bdc4d2] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={showTelemetryBadge}
                     onChange={(e) => setShowTelemetryBadge(e.target.checked)}
-                    className="rounded bg-[#050e14] border-[#1c2940] text-[#35c3c8] focus:ring-0"
+                    className="rounded bg-[#03082a] border-[#152358] text-[#6fb3f3] focus:ring-0"
                   />
                   <span>Distintivo Oficial AMOH SITREP</span>
                 </label>
@@ -577,11 +577,11 @@ export default function StoriesPage() {
               <div className="pt-2 flex flex-col gap-2">
                 <button
                   onClick={handleCopyCaption}
-                  className="w-full py-2.5 rounded-lg bg-[#35c3c8] hover:bg-[#2bb0b5] text-[#050e14] font-bold text-xs font-mono flex items-center justify-center gap-2 shadow-lg transition-all"
+                  className="w-full py-2.5 rounded-lg bg-[#6fb3f3] hover:bg-[#62a1dc] text-[#03082a] font-bold text-xs font-mono flex items-center justify-center gap-2 shadow-lg transition-all"
                 >
                   {copiedNotification ? (
                     <>
-                      <CheckCircle2 className="w-4 h-4 text-[#050e14]" />
+                      <CheckCircle2 className="w-4 h-4 text-[#03082a]" />
                       <span>¡TEXTO Y METADATOS COPIADOS!</span>
                     </>
                   ) : (
@@ -595,9 +595,9 @@ export default function StoriesPage() {
             </div>
 
             {/* Live Canvas Preview (7 cols) */}
-            <div className="lg:col-span-7 flex flex-col items-center justify-center p-6 bg-[#07131e] rounded-2xl border border-[#1c2940] min-h-[520px]">
-              <div className="text-xs font-mono text-[#8faab5] mb-4 flex items-center gap-2">
-                <Layers className="w-3.5 h-3.5 text-[#35c3c8]" />
+            <div className="lg:col-span-7 flex flex-col items-center justify-center p-6 bg-[#050d32] rounded-2xl border border-[#152358] min-h-[520px]">
+              <div className="text-xs font-mono text-[#9ba5bc] mb-4 flex items-center gap-2">
+                <Layers className="w-3.5 h-3.5 text-[#6fb3f3]" />
                 <span>VISTA PREVIA EN TIEMPO REAL ({aspectRatio})</span>
               </div>
 
@@ -605,8 +605,8 @@ export default function StoriesPage() {
               <div
                 className={`relative rounded-2xl overflow-hidden shadow-2xl bg-gradient-to-b ${bgStyles[bgPreset]} flex flex-col justify-between p-6 transition-all duration-300 ${
                   bgPreset === 'natgeo'
-                    ? 'border-4 border-[#f9d71c] shadow-[0_0_40px_rgba(249,215,28,0.3)]'
-                    : 'border-2 border-[#35c3c8]/40'
+                    ? 'border-4 border-[#ffd169] shadow-[0_0_40px_rgba(255,209,105,0.3)]'
+                    : 'border-2 border-[#6fb3f3]/40'
                 }`}
                 style={{
                   width: aspectRatio === '9:16' ? '280px' : aspectRatio === '1:1' ? '360px' : '460px',
@@ -621,7 +621,7 @@ export default function StoriesPage() {
                   <div className="flex items-center justify-between">
                     <span
                       className={`text-[10px] font-mono tracking-widest font-bold uppercase ${
-                        bgPreset === 'natgeo' ? 'text-[#f9d71c]' : 'text-[#35c3c8]'
+                        bgPreset === 'natgeo' ? 'text-[#ffd169]' : 'text-[#6fb3f3]'
                       }`}
                     >
                       {bgPreset === 'natgeo' ? 'NATGEO EXPLORER · AMOH' : 'AMOH · ANTARCTIC HUB'}
@@ -630,8 +630,8 @@ export default function StoriesPage() {
                       <span
                         className={`px-2 py-0.5 rounded text-[9px] font-mono font-bold ${
                           bgPreset === 'natgeo'
-                            ? 'bg-[#f9d71c]/20 border border-[#f9d71c]/40 text-[#f9d71c]'
-                            : 'bg-[#35c3c8]/20 border border-[#35c3c8]/40 text-[#35c3c8]'
+                            ? 'bg-[#ffd169]/20 border border-[#ffd169]/40 text-[#ffd169]'
+                            : 'bg-[#6fb3f3]/20 border border-[#6fb3f3]/40 text-[#6fb3f3]'
                         }`}
                       >
                         {sitrepId}
@@ -639,7 +639,7 @@ export default function StoriesPage() {
                     )}
                   </div>
                   {showUtcStamp && (
-                    <div className="text-[9px] font-mono text-[#8faab5]">
+                    <div className="text-[9px] font-mono text-[#9ba5bc]">
                       {utcDateString}
                     </div>
                   )}
@@ -655,7 +655,7 @@ export default function StoriesPage() {
                   </h3>
                   <p
                     className={`text-xs font-semibold drop-shadow ${
-                      bgPreset === 'natgeo' ? 'text-[#f9d71c]' : 'text-[#72e0b5]'
+                      bgPreset === 'natgeo' ? 'text-[#ffd169]' : 'text-[#a8d887]'
                     }`}
                   >
                     {storySubtitle}
@@ -663,17 +663,17 @@ export default function StoriesPage() {
                 </div>
 
                 {/* Bottom Overlay */}
-                <div className="relative z-10 pt-3 border-t border-[#1c2940]/80 flex items-end justify-between">
+                <div className="relative z-10 pt-3 border-t border-[#152358]/80 flex items-end justify-between">
                   <div className="space-y-0.5">
-                    <div className="text-[8px] font-mono text-[#8faab5] uppercase">POSICIÓN DE CAMPO</div>
+                    <div className="text-[8px] font-mono text-[#9ba5bc] uppercase">POSICIÓN DE CAMPO</div>
                     <div className="text-[11px] font-mono text-white font-bold">{storyCoordinates}</div>
                   </div>
                   <div className="text-right">
                     <span
-                      className={`text-[9px] font-mono px-2 py-0.5 rounded bg-[#050e14]/60 border ${
+                      className={`text-[9px] font-mono px-2 py-0.5 rounded bg-[#03082a]/60 border ${
                         bgPreset === 'natgeo'
-                          ? 'border-[#f9d71c]/40 text-[#f9d71c]'
-                          : 'border-[#1a3848] text-[#35c3c8]'
+                          ? 'border-[#ffd169]/40 text-[#ffd169]'
+                          : 'border-[#1d2e69] text-[#6fb3f3]'
                       }`}
                     >
                       {bgPreset === 'natgeo' ? 'NGS CERTIFIED' : 'SCAR COMPLIANT'}

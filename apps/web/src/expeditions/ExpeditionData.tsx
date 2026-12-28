@@ -51,18 +51,18 @@ export default function ExpeditionData(): ReactNode {
   return (
     <div className="space-y-6 font-mono">
       {/* Header */}
-      <div className="border-b border-[#1b3543] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="border-b border-[#1b2c66] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
-            <Database className="w-5 h-5 text-[#00e5ff]" />
+            <Database className="w-5 h-5 text-[#a3d1fe]" />
             <span>Datos & Catálogo de Exportación Abierta</span>
           </h2>
-          <p className="text-xs text-[#8faab5] mt-0.5">
+          <p className="text-xs text-[#9ba5bc] mt-0.5">
             Formatos abiertos estandarizados conforme a los lineamientos SCAR / CCAMLR / Zenodo.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#081824] border border-[#1d3d52] text-[11px] text-[#72e0b5]">
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#08113a] border border-[#22346f] text-[11px] text-[#a8d887]">
           <ShieldCheck className="w-4 h-4" />
           <span>Licencia Creative Commons CC-BY 4.0</span>
         </div>
@@ -104,22 +104,22 @@ export default function ExpeditionData(): ReactNode {
           return (
             <div
               key={item.format}
-              className="p-5 rounded-2xl border border-[#1b3543] bg-[#081724] space-y-3 flex flex-col justify-between"
+              className="p-5 rounded-2xl border border-[#1b2c66] bg-[#071139] space-y-3 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Icon className="w-4 h-4 text-[#00e5ff]" />
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#00e5ff]/15 text-[#00e5ff] font-mono">
+                    <Icon className="w-4 h-4 text-[#a3d1fe]" />
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#a3d1fe]/15 text-[#a3d1fe] font-mono">
                       {item.ext}
                     </span>
                   </div>
-                  <span className="text-[11px] text-[#8faab5]">{item.size}</span>
+                  <span className="text-[11px] text-[#9ba5bc]">{item.size}</span>
                 </div>
                 <h3 className="text-sm font-bold text-white font-sans mt-2">
                   {item.format} Dataset
                 </h3>
-                <p className="text-[11px] text-[#8faab5] font-sans mt-1">
+                <p className="text-[11px] text-[#9ba5bc] font-sans mt-1">
                   {item.desc}
                 </p>
               </div>
@@ -128,7 +128,7 @@ export default function ExpeditionData(): ReactNode {
                 type="button"
                 onClick={() => handleDownload(item.format)}
                 disabled={downloadingFormat === item.format}
-                className="w-full py-2 rounded-xl bg-[#0c1f2d] border border-[#213f4f] text-[#00e5ff] hover:bg-[#00e5ff] hover:text-[#050e14] text-xs font-bold transition-all flex items-center justify-center gap-1.5"
+                className="w-full py-2 rounded-xl bg-[#0c1845] border border-[#243671] text-[#a3d1fe] hover:bg-[#a3d1fe] hover:text-[#03082a] text-xs font-bold transition-all flex items-center justify-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>{downloadingFormat === item.format ? 'Generando...' : 'Descargar'}</span>
@@ -139,25 +139,25 @@ export default function ExpeditionData(): ReactNode {
       </div>
 
       {/* Dataset Manifest & Citation Box */}
-      <div className="p-6 rounded-3xl border border-[#1b3543] bg-[#081724] space-y-4">
+      <div className="p-6 rounded-3xl border border-[#1b2c66] bg-[#071139] space-y-4">
         <h3 className="text-xs font-bold uppercase text-white flex items-center gap-2">
           <span>Cómo Citar este Conjunto de Datos</span>
         </h3>
 
-        <div className="p-4 rounded-2xl bg-[#050f16] border border-[#142836] flex items-center justify-between gap-4 text-xs">
-          <p className="text-[#c4d7e0] font-sans leading-relaxed select-all">
+        <div className="p-4 rounded-2xl bg-[#03092b] border border-[#132053] flex items-center justify-between gap-4 text-xs">
+          <p className="text-[#cdd3e2] font-sans leading-relaxed select-all">
             {citationText}
           </p>
           <button
             onClick={handleCopyCitation}
-            className="p-2 rounded-xl bg-[#0c1f2d] border border-[#213f4f] text-[#8faab5] hover:text-white flex-shrink-0"
+            className="p-2 rounded-xl bg-[#0c1845] border border-[#243671] text-[#9ba5bc] hover:text-white flex-shrink-0"
             title="Copiar Cita"
           >
-            {copiedCite ? <CheckCircle2 className="w-4 h-4 text-[#72e0b5]" /> : <Copy className="w-4 h-4" />}
+            {copiedCite ? <CheckCircle2 className="w-4 h-4 text-[#a8d887]" /> : <Copy className="w-4 h-4" />}
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-[#8faab5] pt-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-[#9ba5bc] pt-2">
           <div>
             <strong className="text-white block">Custodia de Datos:</strong>
             <span>Nodo Buque DuckDB + Google Cloud Storage</span>

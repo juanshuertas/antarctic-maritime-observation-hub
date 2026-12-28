@@ -81,48 +81,48 @@ function applyOleaDarkBase(map: MlMap) {
       const id = layer.id.toLowerCase();
 
       if (layer.type === 'background') {
-        map.setPaintProperty(layer.id, 'background-color', '#030b12');
+        map.setPaintProperty(layer.id, 'background-color', '#020525');
         continue;
       }
 
       if (layer.type === 'fill') {
-        let fill = '#0e1a21';
+        let fill = '#09133d';
         let opacity = 0.96;
 
         if (id.includes('water') || id.includes('ocean') || id.includes('sea')) {
-          fill = '#04131d';
+          fill = '#050c31';
           opacity = 1;
         } else if (id.includes('park') || id.includes('wood') || id.includes('forest') || id.includes('grass')) {
-          fill = '#10231f';
+          fill = '#0e1947';
         } else if (id.includes('building')) {
-          fill = '#16252c';
+          fill = '#101d4e';
           opacity = 0.78;
         } else if (id.includes('landuse') || id.includes('landcover')) {
-          fill = '#0d1c22';
+          fill = '#0a143f';
         }
 
         map.setPaintProperty(layer.id, 'fill-color', fill);
         map.setPaintProperty(layer.id, 'fill-opacity', opacity);
         if (id.includes('boundary')) {
-          try { map.setPaintProperty(layer.id, 'fill-outline-color', '#294550'); } catch {}
+          try { map.setPaintProperty(layer.id, 'fill-outline-color', '#293b77'); } catch {}
         }
         continue;
       }
 
       if (layer.type === 'line') {
-        let color = '#29404b';
+        let color = '#253773';
         let opacity = 0.58;
 
         if (id.includes('boundary')) {
-          color = '#365460';
+          color = '#474f63';
           opacity = 0.55;
         } else if (id.includes('water')) {
-          color = '#0d2d3b';
+          color = '#152358';
         } else if (id.includes('road') || id.includes('street') || id.includes('highway')) {
-          color = '#263b43';
+          color = '#20326d';
           opacity = 0.42;
         } else if (id.includes('rail')) {
-          color = '#2a3a40';
+          color = '#20326d';
           opacity = 0.30;
         }
 
@@ -132,13 +132,13 @@ function applyOleaDarkBase(map: MlMap) {
       }
 
       if (layer.type === 'symbol') {
-        try { map.setPaintProperty(layer.id, 'text-color', '#7895a2'); } catch {}
-        try { map.setPaintProperty(layer.id, 'text-halo-color', '#030b12'); } catch {}
+        try { map.setPaintProperty(layer.id, 'text-color', '#8790a6'); } catch {}
+        try { map.setPaintProperty(layer.id, 'text-halo-color', '#020525'); } catch {}
         try { map.setPaintProperty(layer.id, 'text-halo-width', 1.4); } catch {}
         try { map.setPaintProperty(layer.id, 'icon-opacity', 0.48); } catch {}
 
         if (id.includes('country') || id.includes('state')) {
-          try { map.setPaintProperty(layer.id, 'text-color', '#a9c1ca'); } catch {}
+          try { map.setPaintProperty(layer.id, 'text-color', '#b6bccb'); } catch {}
         }
         if (id.includes('poi')) {
           try { map.setLayoutProperty(layer.id, 'visibility', 'none'); } catch {}
@@ -195,19 +195,19 @@ function buildWaypointCollection() {
 }
 
 function zoneAccent(zone: PB124Zone, scheduleZoneId?: string | null) {
-  if (zone.id === scheduleZoneId) return '#f0b35a';
-  if (zone.accent === 'green') return '#72e0b5';
-  if (zone.accent === 'amber') return '#f0b35a';
-  return '#00d1ff';
+  if (zone.id === scheduleZoneId) return '#e4b956';
+  if (zone.accent === 'green') return '#a8d887';
+  if (zone.accent === 'amber') return '#e4b956';
+  return '#83c3ff';
 }
 
 void zoneAccent; // reservado: se conserva sin uso por ahora (corrección TS6133 sin cambiar comportamiento)
 
 function observationStatusColor(status?: string | null) {
-  if (status === 'ACCEPTED_FOR_METHOD_TEST') return '#72e0b5';
-  if (status === 'EXCLUDED_FROM_METHOD_TEST') return '#ef7777';
-  if (status === 'PILOT_METHOD_REVIEWED') return '#4de3ff';
-  return '#f0b35a';
+  if (status === 'ACCEPTED_FOR_METHOD_TEST') return '#a8d887';
+  if (status === 'EXCLUDED_FROM_METHOD_TEST') return '#ee7681';
+  if (status === 'PILOT_METHOD_REVIEWED') return '#a5d3fe';
+  return '#e4b956';
 }
 
 function heightForVariant(variant: Variant) {
@@ -354,8 +354,8 @@ export default function PB124RouteMap({
       button.style.width = '30px';
       button.style.height = '30px';
       button.style.borderRadius = '999px';
-      button.style.border = '2px solid #4de3ff';
-      button.style.background = 'rgba(3,19,27,0.97)';
+      button.style.border = '2px solid #a5d3fe';
+      button.style.background = 'rgba(5,12,48,0.97)';
       button.style.color = '#ffffff';
       button.style.fontFamily = 'monospace';
       button.style.fontSize = '11px';
@@ -363,7 +363,7 @@ export default function PB124RouteMap({
       button.style.cursor = 'pointer';
       button.style.display = 'grid';
       button.style.placeItems = 'center';
-      button.style.boxShadow = '0 0 0 5px rgba(0,209,255,0.12), 0 0 20px rgba(0,209,255,0.34)';
+      button.style.boxShadow = '0 0 0 5px rgba(131,195,255,0.12), 0 0 20px rgba(131,195,255,0.34)';
       button.style.zIndex = '20';
       button.textContent = String(index + 1);
       button.addEventListener('click', () => {
@@ -410,7 +410,7 @@ export default function PB124RouteMap({
         type: 'line',
         source: 'pb124-zone-routes',
         paint: {
-          'line-color': '#00d1ff',
+          'line-color': '#83c3ff',
           'line-width': 8,
           'line-opacity': 0.10,
           'line-blur': 5,
@@ -424,8 +424,8 @@ export default function PB124RouteMap({
           'line-color': [
             'case',
             ['==', ['get', 'zoneId'], scheduleZone?.id || ''],
-            '#f0b35a',
-            '#00d1ff',
+            '#e4b956',
+            '#83c3ff',
           ],
           'line-width': [
             'case',
@@ -449,7 +449,7 @@ export default function PB124RouteMap({
           source: 'pb124-zone-routes',
           filter: ['==', ['get', 'zoneId'], scheduleZone.id],
           paint: {
-            'line-color': '#ffd07a',
+            'line-color': '#fad279',
             'line-width': 6.4,
             'line-opacity': 0.18,
             'line-blur': 2.5,
@@ -484,7 +484,7 @@ export default function PB124RouteMap({
         source: 'pb124-waypoints',
         paint: {
           'circle-radius': 7,
-          'circle-color': '#00d1ff',
+          'circle-color': '#83c3ff',
           'circle-opacity': 0.12,
         },
       });
@@ -494,8 +494,8 @@ export default function PB124RouteMap({
         source: 'pb124-waypoints',
         paint: {
           'circle-radius': 3.2,
-          'circle-color': '#dffbff',
-          'circle-stroke-color': '#00d1ff',
+          'circle-color': '#f1f5fe',
+          'circle-stroke-color': '#83c3ff',
           'circle-stroke-width': 1.2,
           'circle-opacity': 0.95,
         },
@@ -516,8 +516,8 @@ export default function PB124RouteMap({
           'text-ignore-placement': false,
         },
         paint: {
-          'text-color': '#d8eef4',
-          'text-halo-color': '#030b12',
+          'text-color': '#e3e9f9',
+          'text-halo-color': '#020525',
           'text-halo-width': 1.6,
           'text-opacity': 0.92,
         },
@@ -538,8 +538,8 @@ export default function PB124RouteMap({
           'text-ignore-placement': false,
         },
         paint: {
-          'text-color': '#9fc2ce',
-          'text-halo-color': '#030b12',
+          'text-color': '#b5bbca',
+          'text-halo-color': '#020525',
           'text-halo-width': 1.4,
           'text-opacity': 0.82,
         },
@@ -563,10 +563,10 @@ export default function PB124RouteMap({
           .setLngLat(coords)
           .setHTML(
             `<div style="font-family:monospace;padding:2px 0">
-              <div style="font-size:10px;color:#00d1ff;font-weight:700">OFFICIAL ITINERARY REFERENCE</div>
+              <div style="font-size:10px;color:#83c3ff;font-weight:700">OFFICIAL ITINERARY REFERENCE</div>
               <div style="font-size:12px;color:#fff;font-weight:700;margin-top:3px">${feature.properties.name}</div>
-              <div style="font-size:10px;color:#a6bdc8;margin-top:2px">${feature.properties.country} · ${feature.properties.dateLabel}</div>
-              <div style="font-size:9px;color:#f0b35a;margin-top:5px">Published itinerary ≠ observed GNSS track</div>
+              <div style="font-size:10px;color:#b3b9c7;margin-top:2px">${feature.properties.country} · ${feature.properties.dateLabel}</div>
+              <div style="font-size:9px;color:#e4b956;margin-top:5px">Published itinerary ≠ observed GNSS track</div>
             </div>`,
           )
           .addTo(map);
@@ -586,12 +586,12 @@ export default function PB124RouteMap({
         shipIcon.style.borderRadius = '12px';
         shipIcon.style.display = 'grid';
         shipIcon.style.placeItems = 'center';
-        shipIcon.style.background = 'rgba(240,179,90,0.96)';
-        shipIcon.style.border = '2px solid rgba(255,225,164,0.9)';
-        shipIcon.style.boxShadow = '0 0 0 7px rgba(240,179,90,0.12), 0 0 26px rgba(240,179,90,0.38)';
+        shipIcon.style.background = 'rgba(228,185,86,0.96)';
+        shipIcon.style.border = '2px solid rgba(254,225,164,0.9)';
+        shipIcon.style.boxShadow = '0 0 0 7px rgba(228,185,86,0.12), 0 0 26px rgba(228,185,86,0.38)';
         shipIcon.innerHTML = `
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-               stroke="#071018" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+               stroke="#040a2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
                aria-hidden="true">
             <path d="M12 2v6"/>
             <path d="M5 8h14l-1.5 8H6.5L5 8Z"/>
@@ -600,11 +600,11 @@ export default function PB124RouteMap({
 
         const shipLabel = document.createElement('div');
         shipLabel.style.whiteSpace = 'nowrap';
-        shipLabel.style.border = '1px solid rgba(240,179,90,0.42)';
-        shipLabel.style.background = 'rgba(31,23,10,0.94)';
+        shipLabel.style.border = '1px solid rgba(228,185,86,0.42)';
+        shipLabel.style.background = 'rgba(9,19,61,0.94)';
         shipLabel.style.borderRadius = '9px';
         shipLabel.style.padding = '5px 7px';
-        shipLabel.style.color = '#f0c46b';
+        shipLabel.style.color = '#edc56b';
         shipLabel.style.fontFamily = 'monospace';
         shipLabel.style.fontSize = '8px';
         shipLabel.style.fontWeight = '800';
@@ -616,9 +616,9 @@ export default function PB124RouteMap({
 
         shipIcon.animate(
           [
-            { transform: 'translateY(0px) scale(1)', boxShadow: '0 0 0 6px rgba(240,179,90,0.10), 0 0 18px rgba(240,179,90,0.28)' },
-            { transform: 'translateY(-2px) scale(1.04)', boxShadow: '0 0 0 9px rgba(240,179,90,0.15), 0 0 30px rgba(240,179,90,0.46)' },
-            { transform: 'translateY(0px) scale(1)', boxShadow: '0 0 0 6px rgba(240,179,90,0.10), 0 0 18px rgba(240,179,90,0.28)' },
+            { transform: 'translateY(0px) scale(1)', boxShadow: '0 0 0 6px rgba(228,185,86,0.10), 0 0 18px rgba(228,185,86,0.28)' },
+            { transform: 'translateY(-2px) scale(1.04)', boxShadow: '0 0 0 9px rgba(228,185,86,0.15), 0 0 30px rgba(228,185,86,0.46)' },
+            { transform: 'translateY(0px) scale(1)', boxShadow: '0 0 0 6px rgba(228,185,86,0.10), 0 0 18px rgba(228,185,86,0.28)' },
           ],
           { duration: 2200, iterations: Infinity, easing: 'ease-in-out' },
         );
@@ -664,10 +664,10 @@ export default function PB124RouteMap({
     map.setPaintProperty('pb124-route-main', 'line-color', [
       'case',
       ['==', ['get', 'zoneId'], selectedZone.id],
-      '#f0b35a',
+      '#e4b956',
       ['==', ['get', 'zoneId'], scheduleZone?.id || ''],
-      '#72e0b5',
-      '#00d1ff',
+      '#a8d887',
+      '#83c3ff',
     ]);
     map.setPaintProperty('pb124-route-main', 'line-width', [
       'case',
@@ -690,9 +690,9 @@ export default function PB124RouteMap({
     el.style.width = '24px';
     el.style.height = '24px';
     el.style.borderRadius = '50%';
-    el.style.background = '#4de3ff';
-    el.style.border = '3px solid #03131b';
-    el.style.boxShadow = '0 0 0 7px rgba(77,227,255,0.16), 0 0 28px rgba(77,227,255,0.58)';
+    el.style.background = '#a5d3fe';
+    el.style.border = '3px solid #050c30';
+    el.style.boxShadow = '0 0 0 7px rgba(165,211,254,0.16), 0 0 28px rgba(165,211,254,0.58)';
     el.title = 'Device GNSS position';
 
     currentMarkerRef.current = new maplibregl.Marker({ element: el })
@@ -721,7 +721,7 @@ export default function PB124RouteMap({
           type: 'fill',
           source: 'pb124-current-accuracy',
           paint: {
-            'fill-color': '#4de3ff',
+            'fill-color': '#a5d3fe',
             'fill-opacity': 0.12,
           },
         });
@@ -730,7 +730,7 @@ export default function PB124RouteMap({
           type: 'line',
           source: 'pb124-current-accuracy',
           paint: {
-            'line-color': '#4de3ff',
+            'line-color': '#a5d3fe',
             'line-width': 1,
             'line-opacity': 0.45,
           },
@@ -755,9 +755,9 @@ export default function PB124RouteMap({
     el.style.width = '22px';
     el.style.height = '22px';
     el.style.transform = 'rotate(45deg)';
-    el.style.background = '#72e0b5';
-    el.style.border = '3px solid #03131b';
-    el.style.boxShadow = '0 0 0 6px rgba(114,224,181,0.13), 0 0 22px rgba(114,224,181,0.36)';
+    el.style.background = '#a8d887';
+    el.style.border = '3px solid #050c30';
+    el.style.boxShadow = '0 0 0 6px rgba(168,216,135,0.13), 0 0 22px rgba(168,216,135,0.36)';
     el.title = selectedPosition.status || 'Selected PB124 observation';
 
     selectedMarkerRef.current = new maplibregl.Marker({ element: el })
@@ -797,14 +797,14 @@ export default function PB124RouteMap({
         button.style.height = selected ? '30px' : '24px';
         button.style.borderRadius = '10px';
         button.style.border = `2px solid ${selected ? '#ffffff' : color}`;
-        button.style.background = selected ? color : 'rgba(3,16,24,0.96)';
+        button.style.background = selected ? color : 'rgba(4,9,44,0.96)';
         button.style.boxShadow = selected
           ? `0 0 0 7px ${color}22, 0 0 24px ${color}77`
           : `0 0 0 4px ${color}18, 0 0 14px ${color}44`;
         button.style.cursor = onObservationSelect ? 'pointer' : 'default';
         button.style.display = 'grid';
         button.style.placeItems = 'center';
-        button.style.color = selected ? '#041018' : color;
+        button.style.color = selected ? '#04092d' : color;
         button.style.fontFamily = 'monospace';
         button.style.fontSize = '9px';
         button.style.fontWeight = '900';
@@ -822,8 +822,8 @@ export default function PB124RouteMap({
           <div style="font-family:monospace;min-width:190px">
             <div style="font-size:9px;color:${color};font-weight:800">REAL PB124 FIELD OBSERVATION</div>
             <div style="margin-top:4px;color:#fff;font-size:11px;font-weight:700">${obs.label || obs.observationId.slice(0, 8)}</div>
-            <div style="margin-top:3px;color:#89a4ae;font-size:9px">${obs.utc || 'UTC not available'}</div>
-            <div style="margin-top:2px;color:#89a4ae;font-size:9px">Accuracy ${obs.accuracy == null ? '—' : `±${Math.round(obs.accuracy)} m`}</div>
+            <div style="margin-top:3px;color:#959fb5;font-size:9px">${obs.utc || 'UTC not available'}</div>
+            <div style="margin-top:2px;color:#959fb5;font-size:9px">Accuracy ${obs.accuracy == null ? '—' : `±${Math.round(obs.accuracy)} m`}</div>
             <div style="margin-top:5px;color:${color};font-size:9px;font-weight:800">${obs.status || 'PILOT_FIELD_OBSERVATION'}</div>
           </div>`;
 
@@ -864,45 +864,45 @@ export default function PB124RouteMap({
   };
 
   const panel = variant === 'full' ? (
-    <div className="rounded-2xl border border-[#1b4050] bg-[#071722]/95 p-3 backdrop-blur-md">
+    <div className="rounded-2xl border border-[#243671] bg-[#071038]/95 p-3 backdrop-blur-md">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="text-[9px] uppercase tracking-[0.18em] text-[#7ea0ad]">
+          <div className="text-[9px] uppercase tracking-[0.18em] text-[#9099b0]">
             Zone {selectedZone.code} · method guidance
           </div>
           <div className="mt-1 text-xs font-bold text-white">{selectedZone.title}</div>
-          <div className="text-[10px] text-[#8faab5]">{selectedZone.subtitle}</div>
+          <div className="text-[10px] text-[#9ba5bc]">{selectedZone.subtitle}</div>
         </div>
-        <Radar className="w-4 h-4 text-[#f0b35a] flex-shrink-0" />
+        <Radar className="w-4 h-4 text-[#e4b956] flex-shrink-0" />
       </div>
 
-      <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#664b20] bg-[#2a1d0b]/85 px-2.5 py-2">
-        <AlertTriangle className="mt-0.5 w-3.5 h-3.5 text-[#f0b35a] flex-shrink-0" />
+      <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#624d1e] bg-[#191f31]/85 px-2.5 py-2">
+        <AlertTriangle className="mt-0.5 w-3.5 h-3.5 text-[#e4b956] flex-shrink-0" />
         <div>
-          <div className="text-[9px] font-bold text-[#f0b35a]">{selectedZone.alertTitle}</div>
-          <div className="mt-0.5 text-[9px] leading-relaxed text-[#cdbf9f]">{selectedZone.alertDetail}</div>
+          <div className="text-[9px] font-bold text-[#e4b956]">{selectedZone.alertTitle}</div>
+          <div className="mt-0.5 text-[9px] leading-relaxed text-[#cebf9f]">{selectedZone.alertDetail}</div>
         </div>
       </div>
 
-      <div className="mt-2 text-[8px] leading-relaxed text-[#688895]">
+      <div className="mt-2 text-[8px] leading-relaxed text-[#798298]">
         Sampling guidance only · not environmental hazard · not live ship telemetry.
       </div>
     </div>
   ) : (
-    <div className="flex flex-col gap-2 rounded-2xl border border-[#1b4050] bg-[#071722]/95 px-3 py-2.5 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-2 rounded-2xl border border-[#243671] bg-[#071038]/95 px-3 py-2.5 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#7ea0ad]">
+          <span className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#9099b0]">
             Zone {selectedZone.code}
           </span>
           <span className="truncate text-[10px] font-bold text-white">{selectedZone.title}</span>
         </div>
-        <div className="mt-1 truncate text-[9px] text-[#7895a2]">{selectedZone.subtitle}</div>
+        <div className="mt-1 truncate text-[9px] text-[#8790a6]">{selectedZone.subtitle}</div>
       </div>
 
-      <div className="flex flex-shrink-0 items-center gap-2 rounded-xl border border-[#664b20] bg-[#2a1d0b]/75 px-2.5 py-1.5">
-        <Radar className="w-3 h-3 text-[#f0b35a]" />
-        <span className="text-[9px] font-bold text-[#f0b35a]">{selectedZone.alertTitle}</span>
+      <div className="flex flex-shrink-0 items-center gap-2 rounded-xl border border-[#624d1e] bg-[#191f31]/75 px-2.5 py-1.5">
+        <Radar className="w-3 h-3 text-[#e4b956]" />
+        <span className="text-[9px] font-bold text-[#e4b956]">{selectedZone.alertTitle}</span>
       </div>
     </div>
   );
@@ -910,8 +910,8 @@ export default function PB124RouteMap({
   return (
     <div className={`font-mono ${className}`}>
       <div
-        className={`relative overflow-hidden rounded-3xl border border-[#173746] bg-[#030b12] ${
-          variant === 'full' ? 'shadow-[0_24px_90px_rgba(0,209,255,0.09)]' : ''
+        className={`relative overflow-hidden rounded-3xl border border-[#1c2d67] bg-[#020525] ${
+          variant === 'full' ? 'shadow-[0_24px_90px_rgba(131,195,255,0.09)]' : ''
         }`}
       >
         <div
@@ -933,7 +933,7 @@ export default function PB124RouteMap({
               <g key={`pb124-overlay-route-${index}`}>
                 <path
                   d={d}
-                  stroke="#00d1ff"
+                  stroke="#83c3ff"
                   strokeWidth="8"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -941,7 +941,7 @@ export default function PB124RouteMap({
                 />
                 <path
                   d={d}
-                  stroke="#4de3ff"
+                  stroke="#a5d3fe"
                   strokeWidth="2.6"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -956,7 +956,7 @@ export default function PB124RouteMap({
             if (!zone) return null;
             const active = zone.id === selectedZone.id;
             const schedule = zone.id === scheduleZone?.id;
-            const accent = schedule ? '#f0b35a' : active ? '#72e0b5' : '#00d1ff';
+            const accent = schedule ? '#e4b956' : active ? '#a8d887' : '#83c3ff';
 
             return (
               <g key={`pb124-overlay-zone-${zone.id}`}>
@@ -974,7 +974,7 @@ export default function PB124RouteMap({
                   cx={projected.pointX}
                   cy={projected.pointY}
                   r={active || schedule ? 6.5 : 4.8}
-                  fill={schedule ? '#f0b35a' : '#061722'}
+                  fill={schedule ? '#e4b956' : '#071038'}
                   stroke={accent}
                   strokeWidth={active || schedule ? 2.2 : 1.6}
                   opacity="0.98"
@@ -1014,12 +1014,12 @@ export default function PB124RouteMap({
                   duration: 850,
                 });
               }}
-              className={`absolute z-[12] grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 font-mono text-[11px] font-black shadow-[0_0_0_4px_rgba(0,209,255,0.12),0_0_16px_rgba(0,209,255,0.28)] ${
+              className={`absolute z-[12] grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 font-mono text-[11px] font-black shadow-[0_0_0_4px_rgba(131,195,255,0.12),0_0_16px_rgba(131,195,255,0.28)] ${
                 schedule
-                  ? 'border-[#f0b35a] bg-[#f0b35a] text-[#071018]'
+                  ? 'border-[#e4b956] bg-[#e4b956] text-[#040a2e]'
                   : active
-                    ? 'border-[#72e0b5] bg-[#0b2a25] text-white'
-                    : 'border-[#4de3ff] bg-[#03131b] text-white'
+                    ? 'border-[#a8d887] bg-[#111f50] text-white'
+                    : 'border-[#a5d3fe] bg-[#050c30] text-white'
               }`}
               style={{ left: projected.labelX, top: projected.labelY }}
             >
@@ -1028,21 +1028,21 @@ export default function PB124RouteMap({
           );
         })}
 
-        <div className="pointer-events-none absolute bottom-3 right-3 z-[8] rounded-xl border border-[#00d1ff]/35 bg-[#03131b]/90 px-2.5 py-1.5 text-[8px] font-bold uppercase tracking-[0.11em] text-[#bceaf3] backdrop-blur-md">
+        <div className="pointer-events-none absolute bottom-3 right-3 z-[8] rounded-xl border border-[#83c3ff]/35 bg-[#050c30]/90 px-2.5 py-1.5 text-[8px] font-bold uppercase tracking-[0.11em] text-[#c9e4fe] backdrop-blur-md">
           10 METHOD WINDOWS · GUIDANCE ONLY · NO QUOTA
         </div>
 
         <div className="pointer-events-none absolute left-3 top-3 z-10 max-w-[72%]">
-          <div className="pointer-events-auto rounded-2xl border border-[#173746] bg-[#04131c]/90 px-3 py-2 backdrop-blur-md">
+          <div className="pointer-events-auto rounded-2xl border border-[#1c2d67] bg-[#050c31]/90 px-3 py-2 backdrop-blur-md">
             <div className="flex items-center gap-2 text-[10px] font-bold text-white">
-              <Ship className="w-3.5 h-3.5 text-[#00d1ff]" />
+              <Ship className="w-3.5 h-3.5 text-[#83c3ff]" />
               PEACE BOAT 124 · OFFICIAL ITINERARY REFERENCE
             </div>
-            <div className="mt-0.5 text-[9px] text-[#7393a0]">
+            <div className="mt-0.5 text-[9px] text-[#848da3]">
               Published schedule layer · NOT A LIVE VESSEL TRACK
             </div>
             {observationPoints.length > 0 && (
-              <div className="mt-1 text-[8px] font-bold text-[#72e0b5]">
+              <div className="mt-1 text-[8px] font-bold text-[#a8d887]">
                 REAL FIELD OBSERVATIONS · {observationPoints.length}
               </div>
             )}
@@ -1053,18 +1053,18 @@ export default function PB124RouteMap({
           <button
             type="button"
             onClick={fitRoute}
-            className="flex items-center gap-1.5 rounded-xl border border-[#1f4b5f] bg-[#061722]/92 px-2.5 py-2 text-[10px] font-bold text-[#bceaf3] backdrop-blur-md"
+            className="flex items-center gap-1.5 rounded-xl border border-[#2d417d] bg-[#071038]/92 px-2.5 py-2 text-[10px] font-bold text-[#c9e4fe] backdrop-blur-md"
           >
-            <Route className="w-3.5 h-3.5 text-[#00d1ff]" />
+            <Route className="w-3.5 h-3.5 text-[#83c3ff]" />
             SHOW ALL 10
           </button>
           {currentPosition && (
             <button
               type="button"
               onClick={locate}
-              className="flex items-center gap-1.5 rounded-xl border border-[#315f63] bg-[#09201d]/92 px-2.5 py-2 text-[10px] font-bold text-[#bff6dd] backdrop-blur-md"
+              className="flex items-center gap-1.5 rounded-xl border border-[#405972] bg-[#0b1642]/92 px-2.5 py-2 text-[10px] font-bold text-[#d6f2c5] backdrop-blur-md"
             >
-              <LocateFixed className="w-3.5 h-3.5 text-[#72e0b5]" />
+              <LocateFixed className="w-3.5 h-3.5 text-[#a8d887]" />
               MY GNSS
             </button>
           )}
@@ -1072,15 +1072,15 @@ export default function PB124RouteMap({
 
         {scheduleZone && (
           <div className="absolute right-3 top-3 z-10 hidden sm:block">
-            <div className="rounded-2xl border border-[#6b5226] bg-[#2a1d0b]/90 px-3 py-2 backdrop-blur-md">
-              <div className="flex items-center gap-1.5 text-[9px] font-bold text-[#f0b35a]">
+            <div className="rounded-2xl border border-[#685425] bg-[#191f31]/90 px-3 py-2 backdrop-blur-md">
+              <div className="flex items-center gap-1.5 text-[9px] font-bold text-[#e4b956]">
                 <Navigation className="w-3 h-3" />
                 ACTIVE PUBLISHED SCHEDULE LEG
               </div>
               <div className="mt-1 text-[10px] text-white">
                 Zone {scheduleZone.code} · {scheduleZone.title}
               </div>
-              <div className="mt-0.5 text-[8px] text-[#aa9163]">
+              <div className="mt-0.5 text-[8px] text-[#a89263]">
                 Reference window only · not live ship telemetry
               </div>
             </div>
@@ -1089,15 +1089,15 @@ export default function PB124RouteMap({
       </div>
 
       {variant !== 'full' && (
-        <div className="mt-3 rounded-2xl border border-[#173746] bg-[#061722]/95 p-2.5">
+        <div className="mt-3 rounded-2xl border border-[#1c2d67] bg-[#071038]/95 p-2.5">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <div className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#bceaf3]">
+            <div className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#c9e4fe]">
               10 METHOD WINDOWS · GUIDANCE ONLY · MAP CALLOUTS 1–10
             </div>
             <button
               type="button"
               onClick={fitRoute}
-              className="rounded-lg border border-[#24566a] bg-[#08202b] px-2 py-1 text-[8px] font-bold text-[#4de3ff]"
+              className="rounded-lg border border-[#325270] bg-[#0c1845] px-2 py-1 text-[8px] font-bold text-[#a5d3fe]"
             >
               SHOW ALL 10
             </button>
@@ -1115,18 +1115,18 @@ export default function PB124RouteMap({
                   }}
                   className={`flex min-h-[42px] flex-col items-center justify-center rounded-xl border px-1 py-1.5 ${
                     active
-                      ? 'border-[#72e0b5] bg-[#0b2a25] text-white'
-                      : 'border-[#1b4658] bg-[#04131c] text-[#bceaf3]'
+                      ? 'border-[#a8d887] bg-[#111f50] text-white'
+                      : 'border-[#293b77] bg-[#050c31] text-[#c9e4fe]'
                   }`}
                   title={`${index + 1}. ${zone.title}`}
                 >
-                  <span className="text-[12px] font-black leading-none text-[#4de3ff]">{index + 1}</span>
+                  <span className="text-[12px] font-black leading-none text-[#a5d3fe]">{index + 1}</span>
                   <span className="mt-1 text-[7px] font-bold uppercase tracking-[0.08em]">{zone.code}</span>
                 </button>
               );
             })}
           </div>
-          <div className="mt-2 text-[8px] leading-relaxed text-[#688895]">
+          <div className="mt-2 text-[8px] leading-relaxed text-[#798298]">
             Sampling guidance only · these are method windows, not hazard or pollution claims.
           </div>
         </div>
@@ -1149,21 +1149,21 @@ export default function PB124RouteMap({
                   }}
                   className={`rounded-2xl border p-3 text-left transition-all ${
                     active
-                      ? 'border-[#f0b35a] bg-[#2a1d0b]'
-                      : 'border-[#173746] bg-[#071722] hover:border-[#286178]'
+                      ? 'border-[#e4b956] bg-[#191f31]'
+                      : 'border-[#1c2d67] bg-[#071038] hover:border-[#385d7f]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[9px] font-bold text-[#7ea0ad]">ZONE {zone.code}</span>
+                    <span className="text-[9px] font-bold text-[#9099b0]">ZONE {zone.code}</span>
                     {schedule && (
-                      <span className="rounded-full bg-[#f0b35a]/15 px-2 py-0.5 text-[8px] font-bold text-[#f0b35a]">
+                      <span className="rounded-full bg-[#e4b956]/15 px-2 py-0.5 text-[8px] font-bold text-[#e4b956]">
                         SCHEDULE WINDOW
                       </span>
                     )}
                   </div>
                   <div className="mt-1 text-[11px] font-bold text-white">{zone.title}</div>
-                  <div className="mt-1 text-[9px] text-[#7393a0]">{zone.subtitle}</div>
-                  <div className="mt-2 flex items-center gap-1.5 text-[9px] font-bold text-[#f0b35a]">
+                  <div className="mt-1 text-[9px] text-[#848da3]">{zone.subtitle}</div>
+                  <div className="mt-2 flex items-center gap-1.5 text-[9px] font-bold text-[#e4b956]">
                     <AlertTriangle className="w-3 h-3" />
                     {zone.alertTitle}
                   </div>
@@ -1176,7 +1176,7 @@ export default function PB124RouteMap({
         <div className="mt-3">{panel}</div>
       )}
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[8px] uppercase tracking-[0.13em] text-[#5f7d89]">
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[8px] uppercase tracking-[0.13em] text-[#6f778d]">
         <span className="flex items-center gap-1.5">
           <Compass className="w-3 h-3" />
           OpenFreeMap / OpenStreetMap base · approximate port centroids
@@ -1185,7 +1185,7 @@ export default function PB124RouteMap({
           href={PB124_OFFICIAL_REFERENCE_URL}
           target="_blank"
           rel="noreferrer"
-          className="flex items-center gap-1.5 text-[#7fbec8] hover:text-white"
+          className="flex items-center gap-1.5 text-[#91b6da] hover:text-white"
         >
           <MapPin className="w-3 h-3" />
           Peace Boat published itinerary

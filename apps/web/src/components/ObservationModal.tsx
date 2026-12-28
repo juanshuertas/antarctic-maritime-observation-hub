@@ -394,17 +394,17 @@ function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
 
   const close = () => { stopCamera(); onClose(); };
 
-  const field = 'w-full rounded-lg bg-[#0b1921] border border-[#2c4551] px-3 py-2 text-[13px] text-[#edf5f5] outline-none focus:border-[#58d5e3]';
+  const field = 'w-full rounded-lg bg-[#08123b] border border-[#293c78] px-3 py-2 text-[13px] text-[#f1f3f9] outline-none focus:border-[#8cc7fe]';
 
   return (
     <div className="fixed inset-0 z-[600] flex items-end sm:items-center justify-center sm:p-4 bg-black/70 backdrop-blur-sm select-none">
       <div
         className="relative w-full sm:max-w-lg max-h-[92vh] flex flex-col rounded-t-2xl sm:rounded-2xl border shadow-2xl overflow-hidden"
-        style={{ backgroundColor: '#11232d', borderColor: '#42606b', color: '#edf5f5', fontFamily: "'DM Sans', sans-serif" }}
+        style={{ backgroundColor: '#0f1b4a', borderColor: '#525a6f', color: '#f1f3f9', fontFamily: "'DM Sans', sans-serif" }}
       >
-        <div className="px-4 py-3 border-b flex items-center justify-between bg-[#0b1921] shrink-0" style={{ borderColor: '#29404a' }}>
+        <div className="px-4 py-3 border-b flex items-center justify-between bg-[#08123b] shrink-0" style={{ borderColor: '#253773' }}>
           <div className="flex items-center gap-2 min-w-0">
-            <Camera className="w-5 h-5 text-[#58d5e3] shrink-0" />
+            <Camera className="w-5 h-5 text-[#8cc7fe] shrink-0" />
             <div className="min-w-0">
               <p className="text-[13px] font-semibold truncate">Registrar observación</p>
               <p className="text-[10px] opacity-60 truncate">Entra como pendiente de revisión</p>
@@ -433,8 +433,8 @@ function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
                   onClick={() => { setGroup(c.group); setKind(c.items[0]); }}
                   className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] border transition-colors ${
                     group === c.group
-                      ? 'bg-[#58d5e3]/20 border-[#58d5e3]/60 text-white'
-                      : 'bg-[#0b1921] border-[#2c4551] text-[#9fb4c2] hover:border-[#58d5e3]/40'
+                      ? 'bg-[#8cc7fe]/20 border-[#8cc7fe]/60 text-white'
+                      : 'bg-[#08123b] border-[#293c78] text-[#aab0bf] hover:border-[#8cc7fe]/40'
                   }`}
                 >
                   <span className="mr-1">{c.emoji}</span>{c.group}
@@ -453,14 +453,14 @@ function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
             </p>
 
             {camOpen && (
-              <div className="relative rounded-lg overflow-hidden border border-[#2c4551] mb-2 bg-black">
+              <div className="relative rounded-lg overflow-hidden border border-[#293c78] mb-2 bg-black">
                 <video ref={videoRef} playsInline muted className="w-full max-h-64 object-contain" />
                 {autoOn && <AutoLabels media={videoRef} onRead={(r) => { reading.current = r; }} />}
                 {/* Lectura del lente sobre la propia imagen, como en una app de camara */}
                 {liveOn && (
                   <div className="absolute inset-x-0 top-0 p-2">
-                    <div className="rounded-lg bg-black/70 backdrop-blur-sm border border-[#58d5e3]/40 px-2.5 py-1.5">
-                      <p className="text-[10px] uppercase tracking-wider text-[#9ee9f2] flex items-center gap-1.5">
+                    <div className="rounded-lg bg-black/70 backdrop-blur-sm border border-[#8cc7fe]/40 px-2.5 py-1.5">
+                      <p className="text-[10px] uppercase tracking-wider text-[#bddeff] flex items-center gap-1.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                         Lente activo
                         {liveBusy.current && <Loader2 className="w-3 h-3 animate-spin" />}
@@ -491,7 +491,7 @@ function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
                   <button
                     onClick={() => { setLiveOn((v) => !v); setLiveResult(null); setLiveNote(null); lastSig.current = null; }}
                     className={`px-2.5 py-1.5 rounded-full border text-[11px] flex items-center gap-1 transition-colors ${
-                      liveOn ? 'bg-[#58d5e3]/25 border-[#58d5e3] text-white' : 'bg-black/60 border-white/30 text-white/80'
+                      liveOn ? 'bg-[#8cc7fe]/25 border-[#8cc7fe] text-white' : 'bg-black/60 border-white/30 text-white/80'
                     }`}
                     title="Identificación continua mientras apuntas"
                   >
@@ -500,12 +500,12 @@ function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
                   <button
                     onClick={() => setAutoOn((v) => !v)}
                     aria-pressed={autoOn}
-                    className={`px-2.5 py-1.5 rounded-full border text-[11px] ${autoOn ? 'bg-[#ffd54a] border-[#ffd54a] text-black' : 'bg-black/60 border-white/30 text-white/80'}`}
+                    className={`px-2.5 py-1.5 rounded-full border text-[11px] ${autoOn ? 'bg-[#ffd370] border-[#ffd370] text-black' : 'bg-black/60 border-white/30 text-white/80'}`}
                     title="Reconoce objetos en este aparato, sin enviar la imagen"
                   >
                     Etiquetas
                   </button>
-                  <button onClick={shoot} className="w-12 h-12 rounded-full bg-white/95 border-4 border-[#58d5e3] active:scale-95 transition-transform" aria-label="Capturar" />
+                  <button onClick={shoot} className="w-12 h-12 rounded-full bg-white/95 border-4 border-[#8cc7fe] active:scale-95 transition-transform" aria-label="Capturar" />
                   <button onClick={stopCamera} className="px-2.5 py-1.5 rounded-full bg-black/60 border border-white/30 text-[11px]">Cerrar</button>
                 </div>
               </div>
@@ -515,14 +515,14 @@ function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
               <button
                 onClick={camOpen ? shoot : openCamera}
                 disabled={shots.length >= MAX_PHOTOS}
-                className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#58d5e3]/15 border border-[#58d5e3]/50 text-[12px] font-semibold text-[#9ee9f2] disabled:opacity-40"
+                className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#8cc7fe]/15 border border-[#8cc7fe]/50 text-[12px] font-semibold text-[#bddeff] disabled:opacity-40"
               >
                 <Camera className="w-4 h-4" />{camOpen ? 'Capturar' : 'Cámara en vivo'}
               </button>
               <button
                 onClick={() => fileRef.current?.click()}
                 disabled={shots.length >= MAX_PHOTOS}
-                className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#0b1921] border border-[#2c4551] text-[12px] text-[#b7c5d8] disabled:opacity-40"
+                className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#08123b] border border-[#293c78] text-[12px] text-[#bdc4d2] disabled:opacity-40"
               >
                 <ImageIcon className="w-4 h-4" />Subir foto
               </button>
@@ -539,11 +539,11 @@ function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
             {shots.length > 0 && (
               <div className="grid grid-cols-4 gap-1.5 mt-2">
                 {shots.map((s) => (
-                  <div key={s.id} className="relative aspect-square rounded-md overflow-hidden border border-[#2c4551]">
+                  <div key={s.id} className="relative aspect-square rounded-md overflow-hidden border border-[#293c78]">
                     <img src={s.url} alt="" className="w-full h-full object-cover" />
                     <button
                       onClick={() => setShots((p) => p.filter((x) => x.id !== s.id))}
-                      className="absolute top-0.5 right-0.5 p-0.5 rounded-full bg-black/70 text-[#ff9c93]"
+                      className="absolute top-0.5 right-0.5 p-0.5 rounded-full bg-black/70 text-[#fe9aa1]"
                       aria-label="Quitar foto"
                     >
                       <Trash2 className="w-3 h-3" />
@@ -557,14 +557,14 @@ function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
 
           {shots.length > 0 && (
             <div className="flex items-center gap-2.5">
-              <button onClick={() => void runLocal()} className="px-3 py-2 rounded-lg bg-[#0b1921] border border-[#2c4551] text-[12px] shrink-0">Reconocer en este teléfono</button>
+              <button onClick={() => void runLocal()} className="px-3 py-2 rounded-lg bg-[#08123b] border border-[#293c78] text-[12px] shrink-0">Reconocer en este teléfono</button>
               <p role="status" className="text-[11.5px] opacity-80">{local || 'La foto no sale del aparato para esto.'}</p>
             </div>
           )}
 
           {/* ---- identificacion asistida ---- */}
           {shots.length > 0 && (
-            <div className="rounded-lg border border-[#2c4551] bg-[#0b1921] p-2.5">
+            <div className="rounded-lg border border-[#293c78] bg-[#08123b] p-2.5">
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[11px] font-semibold flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-emerald-300" />Identificación asistida
@@ -585,7 +585,7 @@ function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
                   {!!ai.labels?.length && (
                     <div className="flex flex-wrap gap-1">
                       {ai.labels.map((l, i) => (
-                        <span key={i} className="px-1.5 py-0.5 rounded bg-[#0f2b33] border border-[#2c4551] text-[10px]">
+                        <span key={i} className="px-1.5 py-0.5 rounded bg-[#132154] border border-[#293c78] text-[10px]">
                           {l.label}
                           {l.scientific_name ? <em className="opacity-60"> · {l.scientific_name}</em> : null}
                           {typeof l.confidence === 'number' ? <span className="opacity-60"> {Math.round(l.confidence * 100)}%</span> : null}
@@ -617,8 +617,8 @@ function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
           {/* ---- posicion ---- */}
           <div>
             <p className="text-[10px] uppercase tracking-wider opacity-60 mb-1.5">Posición</p>
-            <button onClick={handleLocate} disabled={locating} className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#0b1921] border border-[#2c4551] text-[12px] disabled:opacity-50">
-              {locating ? <Loader2 className="w-4 h-4 animate-spin" /> : <MapPin className="w-4 h-4 text-[#58d5e3]" />}
+            <button onClick={handleLocate} disabled={locating} className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#08123b] border border-[#293c78] text-[12px] disabled:opacity-50">
+              {locating ? <Loader2 className="w-4 h-4 animate-spin" /> : <MapPin className="w-4 h-4 text-[#8cc7fe]" />}
               Usar mi ubicación
             </button>
             <div className="grid grid-cols-2 gap-2 mt-2">
@@ -645,9 +645,9 @@ function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
         </div>
 
         {/* ---- envio ---- */}
-        <div className="px-4 py-3 border-t bg-[#0b1921] shrink-0 space-y-2" style={{ borderColor: '#29404a' }}>
+        <div className="px-4 py-3 border-t bg-[#08123b] shrink-0 space-y-2" style={{ borderColor: '#253773' }}>
           {sendError && (
-            <p className="text-[11px] text-[#ff9c93] flex items-start gap-1.5">
+            <p className="text-[11px] text-[#fe9aa1] flex items-start gap-1.5">
               <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
               <span>{sendError} El registro quedó guardado en este dispositivo; puedes reintentar el envío.</span>
             </p>

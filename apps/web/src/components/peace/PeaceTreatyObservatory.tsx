@@ -133,35 +133,35 @@ export default function PeaceTreatyObservatory() {
           key: 'art_1',
           data: audit.pillars.article_1_demilitarization,
           icon: Shield,
-          color: '#38bdf8',
+          color: '#64b5ff',
           tag: 'ARTÍCULO I',
         },
         {
           key: 'art_5',
           data: audit.pillars.article_5_nuclear_prohibition,
           icon: Atom,
-          color: '#a855f7',
+          color: '#e133a6',
           tag: 'ARTÍCULO V (IAEA)',
         },
         {
           key: 'art_7',
           data: audit.pillars.article_7_open_inspections,
           icon: Eye,
-          color: '#34d399',
+          color: '#8dca5e',
           tag: 'ARTÍCULO VII',
         },
         {
           key: 'madrid_7',
           data: audit.pillars.madrid_article_7_mining_ban,
           icon: Pickaxe,
-          color: '#f59e0b',
+          color: '#fe972f',
           tag: 'MADRID ART. 7 (2048)',
         },
         {
           key: 'ccamlr',
           data: audit.pillars.ccamlr_marine_sanctuaries,
           icon: Fish,
-          color: '#06b6d4',
+          color: '#5da9ed',
           tag: 'CCAMLR / MPAs',
         },
       ]
@@ -170,17 +170,17 @@ export default function PeaceTreatyObservatory() {
   return (
     <div className="space-y-6">
       {/* Top Banner: Peace Framework & Nobel Vision */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#071d2b] via-[#09263a] to-[#04131d] border border-[#1b4e6d] p-6 sm:p-8 relative overflow-hidden shadow-2xl">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#00a6a6]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="rounded-3xl bg-gradient-to-br from-[#0b1641] via-[#111e4f] to-[#050c31] border border-[#244c6f] p-6 sm:p-8 relative overflow-hidden shadow-2xl">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#5597d2]/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-mono px-3 py-1 rounded-full bg-[#00a6a6]/20 text-[#58d5e3] border border-[#00a6a6]/40 font-bold flex items-center gap-1.5">
+              <span className="text-[10px] font-mono px-3 py-1 rounded-full bg-[#5597d2]/20 text-[#8cc7fe] border border-[#5597d2]/40 font-bold flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
                 DIPLOMACIA CIENTÍFICA & TRATADO ANTÁRTICO
               </span>
-              <span className="text-[10px] font-mono px-3 py-1 rounded-full bg-[#10b981]/20 text-[#34d399] border border-[#10b981]/40 font-bold">
+              <span className="text-[10px] font-mono px-3 py-1 rounded-full bg-[#76b049]/20 text-[#8dca5e] border border-[#76b049]/40 font-bold">
                 ESTÁNDAR NANSEN DEL SIGLO XXI
               </span>
             </div>
@@ -189,12 +189,12 @@ export default function PeaceTreatyObservatory() {
               Observatorio de Paz Polar, Desarme & Verificación Inmutable
             </h2>
 
-            <p className="text-sm text-[#a4c5d6] leading-relaxed">
+            <p className="text-sm text-[#b9bfce] leading-relaxed">
               Herramienta soberana de arbitraje neutral desarrollada por el oceanógrafo polar y arquitecto de sistemas{' '}
               <strong className="text-white">Juan Sebastián Huertas Olea</strong>. Audita de manera continua y abierta el cumplimiento de los mandatos de desmilitarización, desnuclearización (IAEA MARIS) y protección ecológica del Océano Austral, blindando el horizonte 2048 frente a la explotación extractiva.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-[#7ea3b7] pt-1">
+            <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-[#85a0bb] pt-1">
               <span>ORCID: <strong className="text-white">0009-0004-8842-1820</strong></span>
               <span>·</span>
               <span>Plataformas: <strong className="text-white">B.I.C. ARC Simón Bolívar (PAC)</strong> / <strong className="text-white">NatGeo Resolution (NG-LEX)</strong></span>
@@ -202,25 +202,25 @@ export default function PeaceTreatyObservatory() {
           </div>
 
           {/* Peace Composite Score Gauge */}
-          <div className="flex flex-col sm:flex-row lg:flex-col items-center gap-4 shrink-0 bg-[#051622]/80 border border-[#18435c] p-6 rounded-2xl shadow-inner text-center">
+          <div className="flex flex-col sm:flex-row lg:flex-col items-center gap-4 shrink-0 bg-[#060f36]/80 border border-[#273975] p-6 rounded-2xl shadow-inner text-center">
             <div>
-              <div className="text-[10px] font-mono uppercase tracking-wider text-[#8faab5] font-bold">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-[#9ba5bc] font-bold">
                 Índice de Paz Polar
               </div>
-              <div className="text-4xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#38bdf8] via-[#34d399] to-[#a855f7] mt-1">
+              <div className="text-4xl sm:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-[#64b5ff] via-[#8dca5e] to-[#e133a6] mt-1">
                 {audit ? `${audit.composite_peace_score}%` : '---'}
               </div>
-              <div className="text-[11px] font-mono text-[#34d399] font-bold mt-1 flex items-center justify-center gap-1">
+              <div className="text-[11px] font-mono text-[#8dca5e] font-bold mt-1 flex items-center justify-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 {audit?.overall_status || 'VERIFICANDO...'}
               </div>
             </div>
 
-            <div className="flex flex-col gap-2 w-full pt-2 border-t border-[#18435c]">
+            <div className="flex flex-col gap-2 w-full pt-2 border-t border-[#273975]">
               <button
                 onClick={handleGenerateDossier}
                 disabled={generatingDossier}
-                className="w-full px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#00a6a6] to-[#0284c7] hover:from-[#35c3c8] hover:to-[#38bdf8] text-white font-mono font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition-all"
+                className="w-full px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#5597d2] to-[#2681ca] hover:from-[#6fb3f3] hover:to-[#64b5ff] text-white font-mono font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition-all"
               >
                 <Download className="w-4 h-4" />
                 <span>{generatingDossier ? 'Generando...' : 'Generar Dossier ATCM'}</span>
@@ -229,7 +229,7 @@ export default function PeaceTreatyObservatory() {
               <button
                 onClick={fetchAudit}
                 disabled={loading}
-                className="px-3 py-1.5 rounded-lg border border-[#214358] hover:bg-[#122b3b] text-[#8faab5] hover:text-white transition-colors text-[11px] font-mono flex items-center justify-center gap-1.5"
+                className="px-3 py-1.5 rounded-lg border border-[#273a76] hover:bg-[#142357] text-[#9ba5bc] hover:text-white transition-colors text-[11px] font-mono flex items-center justify-center gap-1.5"
               >
                 <RefreshCw className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`} />
                 <span>Actualizar Auditoría</span>
@@ -240,18 +240,18 @@ export default function PeaceTreatyObservatory() {
 
         {/* SHA-256 Sello de la Verdad */}
         {audit && (
-          <div className="mt-6 pt-4 border-t border-[#13384f] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono text-[#8faab5]">
+          <div className="mt-6 pt-4 border-t border-[#1e2f69] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs font-mono text-[#9ba5bc]">
             <div className="flex items-center gap-2 truncate">
-              <span className="text-[#38bdf8] font-bold">SELLO DE LOS 3 PLANOS (SHA-256):</span>
-              <span className="truncate text-white bg-[#061926] px-2 py-0.5 rounded border border-[#1b3d52]">
+              <span className="text-[#64b5ff] font-bold">SELLO DE LOS 3 PLANOS (SHA-256):</span>
+              <span className="truncate text-white bg-[#08123b] px-2 py-0.5 rounded border border-[#22346f]">
                 {audit.truth_planes_hash}
               </span>
             </div>
             <button
               onClick={copyHashToClipboard}
-              className="flex items-center gap-1.5 text-[#58d5e3] hover:text-white transition-colors shrink-0"
+              className="flex items-center gap-1.5 text-[#8cc7fe] hover:text-white transition-colors shrink-0"
             >
-              {copiedHash ? <Check className="w-3.5 h-3.5 text-[#34d399]" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedHash ? <Check className="w-3.5 h-3.5 text-[#8dca5e]" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copiedHash ? 'Copiado' : 'Copiar Hash'}</span>
             </button>
           </div>
@@ -265,7 +265,7 @@ export default function PeaceTreatyObservatory() {
           return (
             <div
               key={pillar.key}
-              className="rounded-2xl bg-[#061824] border border-[#173e57] p-5 flex flex-col justify-between hover:border-[#2b6585] transition-all shadow-lg group"
+              className="rounded-2xl bg-[#081139] border border-[#233570] p-5 flex flex-col justify-between hover:border-[#376289] transition-all shadow-lg group"
             >
               <div>
                 <div className="flex items-center justify-between mb-3">
@@ -290,46 +290,46 @@ export default function PeaceTreatyObservatory() {
                     >
                       {pillar.tag}
                     </span>
-                    <span className="text-xs font-mono font-bold text-white bg-[#0d2a3d] px-2 py-0.5 rounded border border-[#1a4968]">
+                    <span className="text-xs font-mono font-bold text-white bg-[#142255] px-2 py-0.5 rounded border border-[#2d407c]">
                       {pillar.data.score}%
                     </span>
                   </div>
                 </div>
 
-                <h3 className="text-base font-bold text-white group-hover:text-[#58d5e3] transition-colors mb-1">
+                <h3 className="text-base font-bold text-white group-hover:text-[#8cc7fe] transition-colors mb-1">
                   {pillar.data.title}
                 </h3>
 
-                <p className="text-[11px] font-mono text-[#7ea3b7] mb-3">
+                <p className="text-[11px] font-mono text-[#85a0bb] mb-3">
                   {pillar.data.legal_basis}
                 </p>
 
                 <div className="space-y-2 mb-4">
                   {pillar.data.findings.map((f: string, idx: number) => (
-                    <div key={idx} className="flex items-start gap-2 text-xs text-[#c2d7e3]">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#38bdf8] mt-1.5 shrink-0" />
+                    <div key={idx} className="flex items-start gap-2 text-xs text-[#cdd3e2]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#64b5ff] mt-1.5 shrink-0" />
                       <span className="leading-relaxed">{f}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-[#122e40] flex items-center justify-between text-[10px] font-mono text-[#8faab5]">
+              <div className="pt-3 border-t border-[#16255b] flex items-center justify-between text-[10px] font-mono text-[#9ba5bc]">
                 <span>ESTADO OFICIAL:</span>
-                <span className="text-[#34d399] font-bold">{pillar.data.status}</span>
+                <span className="text-[#8dca5e] font-bold">{pillar.data.status}</span>
               </div>
             </div>
           );
         })}
 
         {/* 6th Card: Nansen Digital Protocol */}
-        <div className="rounded-2xl bg-gradient-to-br from-[#071f30] to-[#0c2a40] border border-[#23587a] p-5 flex flex-col justify-between shadow-lg">
+        <div className="rounded-2xl bg-gradient-to-br from-[#0c1844] to-[#142256] border border-[#2c567c] p-5 flex flex-col justify-between shadow-lg">
           <div>
             <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-xl flex items-center justify-center border border-[#a855f7]/40 bg-[#a855f7]/15 text-[#c084fc]">
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center border border-[#e133a6]/40 bg-[#e133a6]/15 text-[#f071bd]">
                 <FileCheck2 className="w-5 h-5" />
               </div>
-              <span className="text-[9px] font-mono px-2 py-0.5 rounded-full font-bold uppercase tracking-wider border border-[#a855f7]/40 bg-[#a855f7]/15 text-[#c084fc]">
+              <span className="text-[9px] font-mono px-2 py-0.5 rounded-full font-bold uppercase tracking-wider border border-[#e133a6]/40 bg-[#e133a6]/15 text-[#f071bd]">
                 W3C CREDENTIAL
               </span>
             </div>
@@ -338,29 +338,29 @@ export default function PeaceTreatyObservatory() {
               Protocolo Nansen Digital del Siglo XXI
             </h3>
 
-            <p className="text-xs text-[#a4c5d6] mb-3 leading-relaxed">
+            <p className="text-xs text-[#b9bfce] mb-3 leading-relaxed">
               Credencial Verificable W3C descentralizada para observadores científicos. Garantiza soberanía e inmunidad de investigación en cualquier base o buque del continente antártico.
             </p>
 
-            <div className="p-3 rounded-xl bg-[#051624] border border-[#163c54] space-y-1.5 text-xs font-mono text-[#8faab5] mb-4">
+            <div className="p-3 rounded-xl bg-[#070f37] border border-[#21336e] space-y-1.5 text-xs font-mono text-[#9ba5bc] mb-4">
               <div className="flex justify-between">
                 <span>ESTÁNDAR:</span>
                 <strong className="text-white">W3C VC JSON-LD</strong>
               </div>
               <div className="flex justify-between">
                 <span>FIRMA:</span>
-                <strong className="text-[#38bdf8]">Ed25519Signature2020</strong>
+                <strong className="text-[#64b5ff]">Ed25519Signature2020</strong>
               </div>
               <div className="flex justify-between">
                 <span>INMUNIDAD:</span>
-                <strong className="text-[#34d399]">Tratado Art. VII</strong>
+                <strong className="text-[#8dca5e]">Tratado Art. VII</strong>
               </div>
             </div>
           </div>
 
           <a
             href="/passport/credentials"
-            className="w-full px-4 py-2 rounded-xl bg-[#13374f] hover:bg-[#1d4d6e] text-[#58d5e3] hover:text-white border border-[#2b6585] text-xs font-mono font-bold flex items-center justify-center gap-2 transition-colors text-center"
+            className="w-full px-4 py-2 rounded-xl bg-[#1d2e68] hover:bg-[#234c6f] text-[#8cc7fe] hover:text-white border border-[#376289] text-xs font-mono font-bold flex items-center justify-center gap-2 transition-colors text-center"
           >
             <ExternalLink className="w-3.5 h-3.5" />
             <span>Gestionar Pasaporte & Credencial</span>
@@ -371,48 +371,48 @@ export default function PeaceTreatyObservatory() {
       {/* Diplomatic Dossier Modal Preview */}
       {activeDossierModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-          <div className="bg-[#071d2b] border border-[#1c4d6c] rounded-3xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+          <div className="bg-[#0b1641] border border-[#244b6e] rounded-3xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
             {/* Modal Header */}
-            <div className="p-5 border-b border-[#14374d] flex items-center justify-between bg-[#051622]">
+            <div className="p-5 border-b border-[#1d2e68] flex items-center justify-between bg-[#060f36]">
               <div>
-                <div className="text-[10px] font-mono text-[#38bdf8] font-bold uppercase tracking-wider">
+                <div className="text-[10px] font-mono text-[#64b5ff] font-bold uppercase tracking-wider">
                   Documento Diplomático Oficial ATCM / ONU
                 </div>
                 <h3 className="text-lg font-bold text-white flex items-center gap-2">
                   <span>Expediente de Cumplimiento de Paz:</span>
-                  <span className="text-[#58d5e3] font-mono text-sm">{dossierId}</span>
+                  <span className="text-[#8cc7fe] font-mono text-sm">{dossierId}</span>
                 </h3>
               </div>
               <button
                 onClick={() => setActiveDossierModal(false)}
-                className="p-2 rounded-xl border border-[#20455c] hover:bg-[#122b3b] text-[#8faab5] hover:text-white transition-colors"
+                className="p-2 rounded-xl border border-[#293c78] hover:bg-[#142357] text-[#9ba5bc] hover:text-white transition-colors"
               >
                 ✕
               </button>
             </div>
 
             {/* Modal Body / Markdown Viewer */}
-            <div className="p-6 overflow-y-auto space-y-4 font-mono text-xs text-[#c2d7e3] bg-[#030e17] leading-relaxed select-text">
+            <div className="p-6 overflow-y-auto space-y-4 font-mono text-xs text-[#cdd3e2] bg-[#03082a] leading-relaxed select-text">
               <pre className="whitespace-pre-wrap font-mono">{dossierMarkdown}</pre>
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t border-[#14374d] flex flex-wrap items-center justify-between gap-3 bg-[#051622]">
-              <div className="flex items-center gap-2 text-xs font-mono text-[#8faab5]">
+            <div className="p-4 border-t border-[#1d2e68] flex flex-wrap items-center justify-between gap-3 bg-[#060f36]">
+              <div className="flex items-center gap-2 text-xs font-mono text-[#9ba5bc]">
                 <span>Sello SHA-256:</span>
                 <span className="text-white truncate max-w-xs">{dossierHash}</span>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={handleDownloadDossier}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#00a6a6] to-[#0284c7] hover:from-[#35c3c8] hover:to-[#38bdf8] text-white font-mono font-bold text-xs flex items-center gap-2 shadow-lg transition-all"
+                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#5597d2] to-[#2681ca] hover:from-[#6fb3f3] hover:to-[#64b5ff] text-white font-mono font-bold text-xs flex items-center gap-2 shadow-lg transition-all"
                 >
                   <Download className="w-4 h-4" />
                   <span>Descargar Expediente (.md)</span>
                 </button>
                 <button
                   onClick={() => setActiveDossierModal(false)}
-                  className="px-4 py-2 rounded-xl border border-[#20455c] hover:bg-[#122b3b] text-[#8faab5] hover:text-white text-xs font-mono transition-colors"
+                  className="px-4 py-2 rounded-xl border border-[#293c78] hover:bg-[#142357] text-[#9ba5bc] hover:text-white text-xs font-mono transition-colors"
                 >
                   Cerrar
                 </button>

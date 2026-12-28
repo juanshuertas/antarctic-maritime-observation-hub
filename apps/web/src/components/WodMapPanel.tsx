@@ -1139,11 +1139,11 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
 
         try {
           map.setSky({
-            'sky-color': '#00070d',
+            'sky-color': '#01031d',
             'sky-horizon-blend': 0.055,
-            'horizon-color': '#08a8cc',
+            'horizon-color': '#549ddf',
             'horizon-fog-blend': 0.070,
-            'fog-color': '#35d9ee',
+            'fog-color': '#8fc8fe',
             'fog-ground-blend': 0.040,
           });
         } catch {
@@ -1656,11 +1656,11 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
 
           .setHTML(`
 
-            <div style="background:rgba(5,17,27,0.96);border:1px solid #1f3947;border-radius:8px;padding:8px 12px;color:#edf5f5;font-family:'DM Sans',sans-serif;font-size:11px;min-width:180px;max-width:280px;box-shadow:0 12px 28px rgba(0,0,0,0.75);backdrop-filter:blur(8px);">
+            <div style="background:rgba(4,11,47,0.96);border:1px solid #1f306b;border-radius:8px;padding:8px 12px;color:#f1f3f9;font-family:'DM Sans',sans-serif;font-size:11px;min-width:180px;max-width:280px;box-shadow:0 12px 28px rgba(0,0,0,0.75);backdrop-filter:blur(8px);">
 
               <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
 
-                <div style="width:26px;height:26px;border-radius:6px;background:#030c14;border:1px solid #00e5ff33;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:3px;">
+                <div style="width:26px;height:26px;border-radius:6px;background:#030627;border:1px solid #a3d1fe33;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:3px;">
 
                   <img src="${iconSvgUri}" alt="" style="width:100%;height:100%;object-fit:contain;" />
 
@@ -1674,17 +1674,17 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
 
               </div>
 
-              <div style="color:#94a3b8;font-size:10px;line-height:1.35;margin-bottom:6px;border-left:2px solid #00e5ff88;padding-left:6px;">
+              <div style="color:#98a1b8;font-size:10px;line-height:1.35;margin-bottom:6px;border-left:2px solid #a3d1fe88;padding-left:6px;">
 
                 ${whatIsItSnippet}
 
               </div>
 
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:4px;border-top:1px solid #142938;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding-top:4px;border-top:1px solid #132154;">
 
-                <div style="display:flex;align-items:center;gap:4px;font-family:monospace;font-size:9.5px;color:#38bdf8;">
+                <div style="display:flex;align-items:center;gap:4px;font-family:monospace;font-size:9.5px;color:#64b5ff;">
 
-                  <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#00e5ff;box-shadow:0 0 6px #00e5ff;"></span>
+                  <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#a3d1fe;box-shadow:0 0 6px #a3d1fe;"></span>
 
                   <span>${e.lngLat.lat.toFixed(2)}°, ${e.lngLat.lng.toFixed(2)}°</span>
 
@@ -1692,7 +1692,7 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
 
                 <div style="display:flex;align-items:center;gap:4px;">
 
-                  ${agencyName ? `<span style="background:#132c3f;color:#caf9f7;padding:1px 5px;border-radius:3px;font-size:8.5px;font-weight:700;border:1px solid #1f3947;">${agencyName}</span>` : ''}
+                  ${agencyName ? `<span style="background:#152459;color:#e2f0fe;padding:1px 5px;border-radius:3px;font-size:8.5px;font-weight:700;border:1px solid #1f306b;">${agencyName}</span>` : ''}
 
                   <span style="background:${sdg.color};color:${sdg.contrastTextColor};padding:1px 5px;border-radius:3px;font-size:8.5px;font-weight:700;">
 
@@ -1847,7 +1847,7 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
 
             if (!cancelled && stData && stData.features && stData.features.length > 0) {
 
-              engine.addStationLayer('quantarctica_stations', stData, '#8de8cd');
+              engine.addStationLayer('quantarctica_stations', stData, '#b0d8ff');
 
               engine.setLayerGroupVisible('quantarctica_stations', !!activeLayersRef.current?.['quantarctica_stations']);
 
@@ -1959,7 +1959,7 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
 
             if (!cancelled && data && data.features) {
 
-              engine.addCctvLayer('cctv_cams', data, '#10b981');
+              engine.addCctvLayer('cctv_cams', data, '#76b049');
 
             }
 
@@ -1999,7 +1999,7 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
 
             if (!cancelled && data && data.features) {
 
-              engine.addGfwSarDetectionsLayer('gfw_sar_detections', data, '#ffaa00');
+              engine.addGfwSarDetectionsLayer('gfw_sar_detections', data, '#ecb511');
 
             }
 
@@ -2189,13 +2189,13 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
 
           if (aspaData.features && aspaData.features.length > 0) {
 
-            engine.addCartographicLayer('aspa', aspaData, '#ff754b');
+            engine.addCartographicLayer('aspa', aspaData, '#ef8600');
 
           }
 
           if (stationsData.features && stationsData.features.length > 0) {
 
-            engine.addStationLayer('quantarctica_stations', stationsData, '#8de8cd');
+            engine.addStationLayer('quantarctica_stations', stationsData, '#b0d8ff');
 
           } else {
 
@@ -2207,7 +2207,7 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
 
                 if (geo && geo.features && geo.features.length > 0) {
 
-                  engine.addStationLayer('quantarctica_stations', geo, '#8de8cd');
+                  engine.addStationLayer('quantarctica_stations', geo, '#b0d8ff');
 
                 }
 
@@ -2338,7 +2338,7 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
 
           if (cables && cables.features && cables.features.length > 0) {
 
-            engine.addSubmarineCablesLayer('submarine_cables', cables, '#ffc845');
+            engine.addSubmarineCablesLayer('submarine_cables', cables, '#fec945');
 
           }
 
@@ -2674,11 +2674,11 @@ const WodMapPanel = forwardRef<WodMapPanelHandle, WodMapPanelProps>(function Wod
 
           style={{
 
-            backgroundColor: '#061017dd',
+            backgroundColor: '#040a2ddd',
 
-            borderColor: '#213f4f',
+            borderColor: '#243671',
 
-            color: '#58d5e3',
+            color: '#8cc7fe',
 
           }}
 

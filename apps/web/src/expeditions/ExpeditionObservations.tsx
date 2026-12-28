@@ -44,13 +44,13 @@ function ObservationGallery({
 }): ReactNode {
   const images = media.filter((item) => availableVariant(item, 'original') || availableVariant(item, 'preview'));
   if (images.length === 0) {
-    return <p className="text-xs text-[#8faab5]">No hay bytes de evidencia disponibles en las fuentes locales examinadas.</p>;
+    return <p className="text-xs text-[#9ba5bc]">No hay bytes de evidencia disponibles en las fuentes locales examinadas.</p>;
   }
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       {images.map((item) => (
-        <article key={item.media_id} className="overflow-hidden rounded-xl border border-[#183140] bg-[#050f16]">
+        <article key={item.media_id} className="overflow-hidden rounded-xl border border-[#192860] bg-[#03092b]">
           {availableVariant(item, 'original') ? (
             <a href={mediaContentUrl(observation, item, 'original')} target="_blank" rel="noreferrer">
               <img
@@ -68,7 +68,7 @@ function ObservationGallery({
               loading="lazy"
             />
           )}
-          <div className="space-y-1 p-3 text-[10px] text-[#9bb5be]">
+          <div className="space-y-1 p-3 text-[10px] text-[#aab0be]">
             <p className="font-bold text-white">
               {availableVariant(item, 'original') ? 'ORIGINAL CANDIDATE' : 'PREVIEW'}
               {' · '}
@@ -77,7 +77,7 @@ function ObservationGallery({
             <p className="break-all font-mono">{item.media_id}</p>
             {availableVariant(item, 'preview') && availableVariant(item, 'original') && (
               <a
-                className="text-[#38bdf8] underline"
+                className="text-[#64b5ff] underline"
                 href={mediaContentUrl(observation, item, 'preview')}
                 target="_blank"
                 rel="noreferrer"
@@ -182,21 +182,21 @@ export default function ExpeditionObservations(): ReactNode {
 
   if (expeditionId !== PB124_EXPEDITION_ID) {
     return (
-      <div className="rounded-2xl border border-[#7a3940] bg-[#1a1116] p-6 text-sm text-[#ffb3b3]">
+      <div className="rounded-2xl border border-[#7a393f] bg-[#060f36] p-6 text-sm text-[#ffb3b6]">
         Esta vista real está limitada a la expedición {PB124_EXPEDITION_ID}.
       </div>
     );
   }
 
   return (
-    <main className="space-y-5 font-mono text-[#c4d7e0]">
-      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-[#1b3543] pb-4">
+    <main className="space-y-5 font-mono text-[#cdd3e2]">
+      <header className="flex flex-wrap items-start justify-between gap-4 border-b border-[#1b2c66] pb-4">
         <div>
           <h2 className="flex items-center gap-2 text-xl font-bold text-white">
-            <Layers className="h-5 w-5 text-[#00e5ff]" />
+            <Layers className="h-5 w-5 text-[#a3d1fe]" />
             Observaciones PB124 — {PB124_EXPEDITION_ID}
           </h2>
-          <p className="mt-1 text-xs text-[#8faab5]">
+          <p className="mt-1 text-xs text-[#9ba5bc]">
             Datos reales locales y snapshots históricos separados; la conexión cloud no se presume.
           </p>
         </div>
@@ -205,14 +205,14 @@ export default function ExpeditionObservations(): ReactNode {
             <button
               type="button"
               onClick={() => void refresh()}
-              className="inline-flex items-center gap-2 rounded-lg border border-[#214357] px-3 py-2 text-xs hover:text-white"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#273a76] px-3 py-2 text-xs hover:text-white"
             >
               <RefreshCw className="h-3.5 w-3.5" /> Actualizar
             </button>
             <button
               type="button"
               onClick={() => void handleLogout()}
-              className="inline-flex items-center gap-2 rounded-lg border border-[#214357] px-3 py-2 text-xs hover:text-white"
+              className="inline-flex items-center gap-2 rounded-lg border border-[#273a76] px-3 py-2 text-xs hover:text-white"
             >
               <LogOut className="h-3.5 w-3.5" /> Cerrar sesión
             </button>
@@ -221,11 +221,11 @@ export default function ExpeditionObservations(): ReactNode {
       </header>
 
       {status === 'AUTH_REQUIRED' && (
-        <form onSubmit={(event) => void handleLogin(event)} className="max-w-xl space-y-3 rounded-2xl border border-[#4b5962] bg-[#081724] p-5">
+        <form onSubmit={(event) => void handleLogin(event)} className="max-w-xl space-y-3 rounded-2xl border border-[#4e566b] bg-[#071139] p-5">
           <div className="flex items-center gap-2 text-sm font-bold text-white">
-            <KeyRound className="h-4 w-4 text-[#f0b35a]" /> Autenticación investigadora requerida
+            <KeyRound className="h-4 w-4 text-[#e4b956]" /> Autenticación investigadora requerida
           </div>
-          <p className="text-xs text-[#8faab5]">
+          <p className="text-xs text-[#9ba5bc]">
             La clave se envía al backend local para establecer una cookie HttpOnly temporal; no se guarda en el navegador.
           </p>
           <label className="block space-y-1 text-xs">
@@ -235,15 +235,15 @@ export default function ExpeditionObservations(): ReactNode {
               autoComplete="current-password"
               value={apiKey}
               onChange={(event) => setApiKey(event.target.value)}
-              className="w-full rounded-lg border border-[#294352] bg-[#050f16] px-3 py-2 text-white"
+              className="w-full rounded-lg border border-[#283a76] bg-[#03092b] px-3 py-2 text-white"
               required
             />
           </label>
-          {error && <p role="alert" className="text-xs text-[#ff9c9c]">{error}</p>}
+          {error && <p role="alert" className="text-xs text-[#ff9ba2]">{error}</p>}
           <button
             type="submit"
             disabled={loginBusy}
-            className="rounded-lg bg-[#00e5ff] px-4 py-2 text-xs font-bold text-[#050e14] disabled:opacity-50"
+            className="rounded-lg bg-[#a3d1fe] px-4 py-2 text-xs font-bold text-[#03082a] disabled:opacity-50"
           >
             {loginBusy ? 'Autenticando…' : 'Iniciar sesión'}
           </button>
@@ -251,33 +251,33 @@ export default function ExpeditionObservations(): ReactNode {
       )}
 
       {status === 'LOADING' && (
-        <p role="status" className="rounded-xl border border-[#1b3543] bg-[#081724] p-5 text-xs">
+        <p role="status" className="rounded-xl border border-[#1b2c66] bg-[#071139] p-5 text-xs">
           LOADING — consultando API local protegida y snapshots disponibles.
         </p>
       )}
       {status === 'ERROR' && (
-        <div role="alert" className="space-y-3 rounded-xl border border-[#7a3940] bg-[#1a1116] p-5 text-xs text-[#ffb3b3]">
+        <div role="alert" className="space-y-3 rounded-xl border border-[#7a393f] bg-[#060f36] p-5 text-xs text-[#ffb3b6]">
           <p>ERROR — {error}</p>
-          <button onClick={() => void refresh()} className="rounded-lg border border-[#7a3940] px-3 py-2">
+          <button onClick={() => void refresh()} className="rounded-lg border border-[#7a393f] px-3 py-2">
             Reintentar
           </button>
         </div>
       )}
       {status === 'EMPTY_REAL_DATA' && (
-        <p role="status" className="rounded-xl border border-[#1b3543] bg-[#081724] p-5 text-xs">
+        <p role="status" className="rounded-xl border border-[#1b2c66] bg-[#071139] p-5 text-xs">
           EMPTY_REAL_DATA — no hay observaciones locales ni snapshot histórico disponible. No se insertaron ejemplos.
         </p>
       )}
-      {error && status === 'LOADED' && <p role="alert" className="text-xs text-[#ff9c9c]">{error}</p>}
+      {error && status === 'LOADED' && <p role="alert" className="text-xs text-[#ff9ba2]">{error}</p>}
 
       {status === 'LOADED' && (
         <>
-          <div className="overflow-x-auto rounded-xl border border-[#1b3543]">
+          <div className="overflow-x-auto rounded-xl border border-[#1b2c66]">
             <table className="w-full min-w-[1120px] border-collapse text-left text-[11px]">
-              <thead className="bg-[#0a1e2d] text-[#9bb5be]">
+              <thead className="bg-[#0c1743] text-[#aab0be]">
                 <tr>
                   {['Fecha UTC', 'UUID', 'Fuente', 'Estado cloud', 'Estado local', 'Originales', 'Previews', 'Recibos', 'GNSS', 'Calidad', 'Revisión'].map((heading) => (
-                    <th key={heading} className="border-b border-[#1b3543] px-3 py-2 font-bold">{heading}</th>
+                    <th key={heading} className="border-b border-[#1b2c66] px-3 py-2 font-bold">{heading}</th>
                   ))}
                 </tr>
               </thead>
@@ -286,7 +286,7 @@ export default function ExpeditionObservations(): ReactNode {
                   <tr
                     key={record.observation_id}
                     onClick={() => setSelectedId(record.observation_id)}
-                    className={`cursor-pointer border-b border-[#142836] hover:bg-[#0a1e2d] ${record.observation_id === selectedId ? 'bg-[#0a1e2d]' : ''}`}
+                    className={`cursor-pointer border-b border-[#132053] hover:bg-[#0c1743] ${record.observation_id === selectedId ? 'bg-[#0c1743]' : ''}`}
                   >
                     <td className="whitespace-nowrap px-3 py-2">{record.utc ?? 'NOT AVAILABLE'}</td>
                     <td className="px-3 py-2 font-mono">{record.observation_id}</td>
@@ -308,20 +308,20 @@ export default function ExpeditionObservations(): ReactNode {
             </table>
           </div>
 
-          <p className="text-[10px] text-[#8faab5]">
+          <p className="text-[10px] text-[#9ba5bc]">
             {observations.length} registros · {photoTotal} archivos con variante original · {previewTotal} previews · CLOUD_LIVE: 0 verificados.
           </p>
 
           {displayedDetail && (
             <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-              <article className="space-y-4 rounded-2xl border border-[#1b3543] bg-[#081724] p-5 lg:col-span-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#142836] pb-3">
-                  <span className="text-xs font-bold text-[#00e5ff]">{displayedDetail.source_status}</span>
-                  <span className="text-xs text-[#f0b35a]">{displayedDetail.local_status}</span>
+              <article className="space-y-4 rounded-2xl border border-[#1b2c66] bg-[#071139] p-5 lg:col-span-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#132053] pb-3">
+                  <span className="text-xs font-bold text-[#a3d1fe]">{displayedDetail.source_status}</span>
+                  <span className="text-xs text-[#e4b956]">{displayedDetail.local_status}</span>
                 </div>
                 <h3 className="break-all text-sm font-bold text-white">{displayedDetail.observation_id}</h3>
                 <div className="space-y-2 text-xs">
-                  <p className="flex items-center gap-2"><Clock className="h-3.5 w-3.5 text-[#72e0b5]" /> UTC: {displayedDetail.utc ?? 'NOT AVAILABLE'}</p>
+                  <p className="flex items-center gap-2"><Clock className="h-3.5 w-3.5 text-[#a8d887]" /> UTC: {displayedDetail.utc ?? 'NOT AVAILABLE'}</p>
                   <p><strong>Expedición:</strong> {displayedDetail.expedition_id}</p>
                   <p><strong>Tipo:</strong> {displayedDetail.observation_type ?? displayedDetail.observer_type ?? 'Not recorded'}</p>
                   <p><strong>GNSS:</strong> {displayedDetail.latitude ?? '—'}, {displayedDetail.longitude ?? '—'} {displayedDetail.accuracy_m != null ? `(±${displayedDetail.accuracy_m} m)` : ''}</p>
@@ -332,11 +332,11 @@ export default function ExpeditionObservations(): ReactNode {
                   )}
                   {displayedDetail.record_hash && <p className="break-all"><strong>Hash del registro local:</strong> {displayedDetail.record_hash}</p>}
                 </div>
-                {displayedDetail.notes && <p className="border-l-2 border-[#1e3c50] pl-3 text-xs leading-relaxed">{displayedDetail.notes}</p>}
+                {displayedDetail.notes && <p className="border-l-2 border-[#22336e] pl-3 text-xs leading-relaxed">{displayedDetail.notes}</p>}
                 {(displayedDetail.field_payload || displayedDetail.snapshot_fields) && (
-                  <details className="rounded-lg border border-[#183140] p-3">
+                  <details className="rounded-lg border border-[#192860] p-3">
                     <summary className="cursor-pointer text-xs font-bold">Metadatos científicos y de captura</summary>
-                    <pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-words text-[10px] text-[#9bb5be]">
+                    <pre className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap break-words text-[10px] text-[#aab0be]">
                       {JSON.stringify(displayedDetail.field_payload ?? displayedDetail.snapshot_fields, null, 2)}
                     </pre>
                   </details>
@@ -344,27 +344,27 @@ export default function ExpeditionObservations(): ReactNode {
                 {displayedDetail.latitude != null && displayedDetail.longitude != null && (
                   <Link
                     to={`/map?lat=${displayedDetail.latitude}&lon=${displayedDetail.longitude}&zoom=8`}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#00e5ff] px-3 py-2 text-xs font-bold text-[#050e14]"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#a3d1fe] px-3 py-2 text-xs font-bold text-[#03082a]"
                   >
                     <Eye className="h-4 w-4" /> Ver posición en mapa OLEA
                   </Link>
                 )}
-                <div className="text-[10px] text-[#6e8996]">
+                <div className="text-[10px] text-[#7b849a]">
                   <MapPin className="mr-1 inline h-3.5 w-3.5" />
                   No se ha verificado acceso cloud ni sincronización desde este panel.
                 </div>
               </article>
 
-              <article className="space-y-3 rounded-2xl border border-[#1b3543] bg-[#081724] p-5 lg:col-span-7">
+              <article className="space-y-3 rounded-2xl border border-[#1b2c66] bg-[#071139] p-5 lg:col-span-7">
                 <div>
                   <h3 className="text-sm font-bold text-white">Galería privada</h3>
-                  <p className="mt-1 text-[10px] text-[#8faab5]">
+                  <p className="mt-1 text-[10px] text-[#9ba5bc]">
                     Las imágenes se sirven desde el backend local con sesión investigadora; bytes archivados sin hash fuente aparecen como no verificados.
                   </p>
                 </div>
                 {detail?.observation_id === selectedId
                   ? <ObservationGallery observation={displayedDetail} media={displayedDetail.media} />
-                  : <p className="text-xs text-[#8faab5]">Cargando metadatos de medios…</p>}
+                  : <p className="text-xs text-[#9ba5bc]">Cargando metadatos de medios…</p>}
               </article>
             </section>
           )}

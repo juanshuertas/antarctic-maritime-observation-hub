@@ -17,17 +17,17 @@ const PLANNED_OUTPUTS = [
 export default function ExpeditionOutputs(): ReactNode {
   return (
     <div className="space-y-6 font-mono">
-      <div className="border-b border-[#1b3543] pb-4">
+      <div className="border-b border-[#1b2c66] pb-4">
         <h2 className="text-xl font-bold text-white flex items-center gap-2">
-          <Play className="w-5 h-5 text-[#00e5ff]" />
+          <Play className="w-5 h-5 text-[#a3d1fe]" />
           <span>Resultados Esperados</span>
         </h2>
-        <p className="text-xs text-[#8faab5] mt-0.5">
+        <p className="text-xs text-[#9ba5bc] mt-0.5">
           Productos que la propuesta se compromete a generar. Todavía no existen resultados: no se ha realizado ningún viaje.
         </p>
       </div>
 
-      <div className="p-4 rounded-2xl bg-[#1a1405] border border-[#f59e0b]/40 text-[11px] text-[#f5c46b] font-sans flex items-start gap-2">
+      <div className="p-4 rounded-2xl bg-[#071037] border border-[#fe972f]/40 text-[11px] text-[#f0c76a] font-sans flex items-start gap-2">
         <ShieldCheck className="w-4 h-4 flex-shrink-0 mt-0.5" />
         <span>
           Propuesta en preparación: selección no confirmada y sin respaldo de National Geographic ni Lindblad. Observación no es causalidad; los datos de campo, DOIs y mapas aparecerán aquí sólo cuando existan y hayan sido revisados.
@@ -36,13 +36,13 @@ export default function ExpeditionOutputs(): ReactNode {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {PLANNED_OUTPUTS.map((o) => (
-          <div key={o.title} className="p-5 rounded-2xl border border-[#183140] bg-[#081724] space-y-2">
+          <div key={o.title} className="p-5 rounded-2xl border border-[#192860] bg-[#071139] space-y-2">
             <div className="flex items-center justify-between">
-              <o.icon className="w-4 h-4 text-[#72e0b5]" />
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#f59e0b]/15 text-[#f59e0b]">Planificado</span>
+              <o.icon className="w-4 h-4 text-[#a8d887]" />
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-[#fe972f]/15 text-[#fe972f]">Planificado</span>
             </div>
             <h3 className="text-sm font-bold text-white font-sans">{o.title}</h3>
-            <p className="text-xs text-[#8faab5] font-sans">{o.desc}</p>
+            <p className="text-xs text-[#9ba5bc] font-sans">{o.desc}</p>
           </div>
         ))}
       </div>

@@ -163,9 +163,9 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
       // Aurora Australis atmospheric glow wave
       if (state.cinematicLut === 'infrared-aurora') {
         const grad = ctx.createLinearGradient(0, 0, width, height * 0.4);
-        grad.addColorStop(0, 'rgba(0, 255, 180, 0.08)');
-        grad.addColorStop(0.5, 'rgba(160, 32, 240, 0.05)');
-        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        grad.addColorStop(0, 'rgba(164,243,102, 0.08)');
+        grad.addColorStop(0.5, 'rgba(205,4,147, 0.05)');
+        grad.addColorStop(1, 'rgba(0,0,0, 0)');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, width, height * 0.5);
       }
@@ -363,14 +363,14 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
         className={`absolute inset-0 z-10 flex flex-col justify-between transition-all duration-700 ease-in-out ${getLetterboxPadding()}`}
       >
         {/* Top Letterbox Bar with NatGeo Gold Accent Strip */}
-        <div className="w-full bg-[#03070d] pointer-events-auto border-b border-[#FFCC00]/40 shadow-2xl relative flex items-center justify-between px-6 py-2">
+        <div className="w-full bg-[#01031f] pointer-events-auto border-b border-[#fecb4d]/40 shadow-2xl relative flex items-center justify-between px-6 py-2">
           {/* Left: National Geographic Director Mark */}
           <div className="flex items-center gap-3">
-            <div className="w-4 h-6 border-2 border-[#FFCC00] bg-transparent flex items-center justify-center">
-              <span className="w-1.5 h-3 bg-[#FFCC00]" />
+            <div className="w-4 h-6 border-2 border-[#fecb4d] bg-transparent flex items-center justify-center">
+              <span className="w-1.5 h-3 bg-[#fecb4d]" />
             </div>
             <div className="flex flex-col">
-              <span className="text-[11px] font-black tracking-[3px] text-[#FFCC00] uppercase font-mono">
+              <span className="text-[11px] font-black tracking-[3px] text-[#fecb4d] uppercase font-mono">
                 NATIONAL GEOGRAPHIC EXPEDITION
               </span>
               <span className="text-[9px] text-cyan-300/80 font-mono tracking-widest uppercase">
@@ -381,7 +381,7 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
 
           {/* Center: Live REC & Timecode */}
           <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/60 border border-red-500/50 text-red-400 font-mono text-xs font-bold shadow-[0_0_15px_rgba(239,68,68,0.4)]">
+            <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-red-950/60 border border-red-500/50 text-red-400 font-mono text-xs font-bold shadow-[0_0_15px_rgba(238,65,94,0.4)]">
               <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-ping" />
               <span>REC</span>
             </div>
@@ -405,7 +405,7 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
             <button
               onClick={() => NatGeoDirectorStore.set({ showRuleOfThirds: !state.showRuleOfThirds })}
               className={`p-1.5 rounded-lg border transition-colors ${
-                state.showRuleOfThirds ? 'bg-[#FFCC00]/20 border-[#FFCC00] text-[#FFCC00]' : 'bg-slate-900/80 border-slate-700 text-slate-400'
+                state.showRuleOfThirds ? 'bg-[#fecb4d]/20 border-[#fecb4d] text-[#fecb4d]' : 'bg-slate-900/80 border-slate-700 text-slate-400'
               }`}
               title="Rejilla de Composición (Regla de Tercios)"
             >
@@ -413,7 +413,7 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
             </button>
             <button
               onClick={handleTakeSnapshot}
-              className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#FFCC00] text-slate-950 font-bold text-xs hover:bg-yellow-300 transition-all shadow-[0_0_15px_rgba(255,204,0,0.4)]"
+              className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#fecb4d] text-slate-950 font-bold text-xs hover:bg-yellow-300 transition-all shadow-[0_0_15px_rgba(254,203,77,0.4)]"
               title="Registrar Fotograma 4K NatGeo"
             >
               <Camera className="w-3.5 h-3.5 text-slate-950" />
@@ -433,12 +433,12 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
         </div>
 
         {/* Bottom Letterbox Bar with Telemetry Readout */}
-        <div className="w-full bg-[#03070d] pointer-events-auto border-t border-[#FFCC00]/40 shadow-2xl relative flex items-center justify-between px-6 py-2">
+        <div className="w-full bg-[#01031f] pointer-events-auto border-t border-[#fecb4d]/40 shadow-2xl relative flex items-center justify-between px-6 py-2">
           {/* Telemetry metadata */}
           <div className="flex items-center gap-6 text-[11px] font-mono text-cyan-200/80">
             <div>
               <span className="text-slate-500 mr-1">OPTICA:</span>
-              <span className="text-[#FFCC00] font-bold">{state.lensFocal} T1.5 CINE</span>
+              <span className="text-[#fecb4d] font-bold">{state.lensFocal} T1.5 CINE</span>
             </div>
             <div className="hidden sm:inline">
               <span className="text-slate-500 mr-1">LUT:</span>
@@ -460,7 +460,7 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
 
           {/* Tour chapter title */}
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono text-[#FFCC00] uppercase tracking-wider">
+            <span className="text-[10px] font-mono text-[#fecb4d] uppercase tracking-wider">
               CAPÍTULO {state.currentTourIndex + 1}/{EXPEDITION_WAYPOINTS.length}:
             </span>
             <span className="text-xs font-bold text-white max-w-xs truncate">
@@ -476,13 +476,13 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
           {/* Iconic Golden Framing Corners */}
           <div className="absolute inset-10 border border-white/10 pointer-events-none">
             {/* Top-Left */}
-            <div className="absolute -top-1 -left-1 w-8 h-8 border-t-2 border-l-2 border-[#FFCC00]" />
+            <div className="absolute -top-1 -left-1 w-8 h-8 border-t-2 border-l-2 border-[#fecb4d]" />
             {/* Top-Right */}
-            <div className="absolute -top-1 -right-1 w-8 h-8 border-t-2 border-r-2 border-[#FFCC00]" />
+            <div className="absolute -top-1 -right-1 w-8 h-8 border-t-2 border-r-2 border-[#fecb4d]" />
             {/* Bottom-Left */}
-            <div className="absolute -bottom-1 -left-1 w-8 h-8 border-b-2 border-l-2 border-[#FFCC00]" />
+            <div className="absolute -bottom-1 -left-1 w-8 h-8 border-b-2 border-l-2 border-[#fecb4d]" />
             {/* Bottom-Right */}
-            <div className="absolute -bottom-1 -right-1 w-8 h-8 border-b-2 border-r-2 border-[#FFCC00]" />
+            <div className="absolute -bottom-1 -right-1 w-8 h-8 border-b-2 border-r-2 border-[#fecb4d]" />
           </div>
 
           {/* Rule of Thirds Grid */}
@@ -503,14 +503,14 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
           {/* Center Focus Reticle */}
           <div className="relative w-16 h-16 flex items-center justify-center">
             <div className="absolute w-12 h-12 rounded-full border border-cyan-400/40 animate-ping" style={{ animationDuration: '4s' }} />
-            <div className="w-8 h-8 border border-[#FFCC00]/60 rounded-full flex items-center justify-center">
-              <div className="w-1.5 h-1.5 bg-[#FFCC00] rounded-full" />
+            <div className="w-8 h-8 border border-[#fecb4d]/60 rounded-full flex items-center justify-center">
+              <div className="w-1.5 h-1.5 bg-[#fecb4d] rounded-full" />
             </div>
             {/* Focus Crosshairs */}
-            <div className="absolute top-0 w-0.5 h-2 bg-[#FFCC00]/70" />
-            <div className="absolute bottom-0 w-0.5 h-2 bg-[#FFCC00]/70" />
-            <div className="absolute left-0 w-2 h-0.5 bg-[#FFCC00]/70" />
-            <div className="absolute right-0 w-2 h-0.5 bg-[#FFCC00]/70" />
+            <div className="absolute top-0 w-0.5 h-2 bg-[#fecb4d]/70" />
+            <div className="absolute bottom-0 w-0.5 h-2 bg-[#fecb4d]/70" />
+            <div className="absolute left-0 w-2 h-0.5 bg-[#fecb4d]/70" />
+            <div className="absolute right-0 w-2 h-0.5 bg-[#fecb4d]/70" />
           </div>
 
           {/* Anamorphic Lens Flare Streak */}
@@ -522,11 +522,11 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
 
       {/* 4. DOCUMENTARY LOWER-THIRD NARRATIVE CARD */}
       {currentWp && state.directorNotesOpen && (
-        <div className="absolute bottom-20 left-8 z-30 pointer-events-auto max-w-lg bg-[#061422]/90 backdrop-blur-xl border border-[#FFCC00]/40 rounded-2xl p-5 shadow-2xl animate-in slide-in-from-bottom-5 duration-300">
+        <div className="absolute bottom-20 left-8 z-30 pointer-events-auto max-w-lg bg-[#060e34]/90 backdrop-blur-xl border border-[#fecb4d]/40 rounded-2xl p-5 shadow-2xl animate-in slide-in-from-bottom-5 duration-300">
           <div className="flex items-center justify-between mb-2 pb-2 border-b border-cyan-500/20">
             <div className="flex items-center gap-2">
-              <div className="w-2.5 h-4 bg-[#FFCC00]" />
-              <span className="text-[10px] font-mono uppercase tracking-widest text-[#FFCC00] font-bold">
+              <div className="w-2.5 h-4 bg-[#fecb4d]" />
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#fecb4d] font-bold">
                 {currentWp.region}
               </span>
             </div>
@@ -546,10 +546,10 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
             {currentWp.expeditionLog}
           </p>
 
-          <div className="p-2.5 rounded-xl bg-[#081f33]/80 border border-cyan-500/20 text-[11px] text-cyan-200 font-mono flex items-start gap-2">
-            <Film className="w-4 h-4 text-[#FFCC00] shrink-0 mt-0.5" />
+          <div className="p-2.5 rounded-xl bg-[#0d1845]/80 border border-cyan-500/20 text-[11px] text-cyan-200 font-mono flex items-start gap-2">
+            <Film className="w-4 h-4 text-[#fecb4d] shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold text-[#FFCC00] block mb-0.5">NOTA DEL DIRECTOR:</span>
+              <span className="font-bold text-[#fecb4d] block mb-0.5">NOTA DEL DIRECTOR:</span>
               <span>{currentWp.directorNote}</span>
             </div>
           </div>
@@ -557,11 +557,11 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
       )}
 
       {/* 5. FLOATING DIRECTOR CONTROL DECK (TOP RIGHT / BOTTOM RIGHT) */}
-      <div className="absolute bottom-20 right-8 z-30 pointer-events-auto max-w-sm w-full bg-[#071728]/95 backdrop-blur-2xl border border-cyan-500/30 rounded-2xl shadow-2xl overflow-hidden transition-all duration-300">
+      <div className="absolute bottom-20 right-8 z-30 pointer-events-auto max-w-sm w-full bg-[#081139]/95 backdrop-blur-2xl border border-cyan-500/30 rounded-2xl shadow-2xl overflow-hidden transition-all duration-300">
         {/* Deck Header */}
-        <div className="p-3 bg-[#0a2238] border-b border-cyan-500/20 flex items-center justify-between">
+        <div className="p-3 bg-[#0f1b4a] border-b border-cyan-500/20 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-[#FFCC00] animate-pulse" />
+            <div className="w-3 h-3 rounded-full bg-[#fecb4d] animate-pulse" />
             <span className="text-xs font-mono font-bold tracking-wider text-slate-100">
               PANEL DE DIRECCIÓN FÍLMICA
             </span>
@@ -581,7 +581,7 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
               <button
                 onClick={() => setActiveDeckTab('tour')}
                 className={`py-1.5 rounded-lg transition-colors ${
-                  activeDeckTab === 'tour' ? 'bg-[#FFCC00] text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
+                  activeDeckTab === 'tour' ? 'bg-[#fecb4d] text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
                 }`}
               >
                 Tour
@@ -589,7 +589,7 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
               <button
                 onClick={() => setActiveDeckTab('filters')}
                 className={`py-1.5 rounded-lg transition-colors ${
-                  activeDeckTab === 'filters' ? 'bg-[#FFCC00] text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
+                  activeDeckTab === 'filters' ? 'bg-[#fecb4d] text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
                 }`}
               >
                 Filtros
@@ -597,7 +597,7 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
               <button
                 onClick={() => setActiveDeckTab('audio')}
                 className={`py-1.5 rounded-lg transition-colors ${
-                  activeDeckTab === 'audio' ? 'bg-[#FFCC00] text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
+                  activeDeckTab === 'audio' ? 'bg-[#fecb4d] text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
                 }`}
               >
                 Audio
@@ -605,7 +605,7 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
               <button
                 onClick={() => setActiveDeckTab('wildlife')}
                 className={`py-1.5 rounded-lg transition-colors ${
-                  activeDeckTab === 'wildlife' ? 'bg-[#FFCC00] text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
+                  activeDeckTab === 'wildlife' ? 'bg-[#fecb4d] text-slate-950 font-bold' : 'text-slate-400 hover:text-white'
                 }`}
               >
                 Fauna
@@ -627,8 +627,8 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
                     onClick={toggleAutoTour}
                     className={`flex-1 mx-2 py-2 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all ${
                       state.isAutoTourPlaying
-                        ? 'bg-amber-500 text-slate-950 shadow-[0_0_15px_rgba(245,158,11,0.4)]'
-                        : 'bg-gradient-to-r from-cyan-500 to-teal-400 text-slate-950 shadow-[0_0_15px_rgba(6,182,212,0.4)]'
+                        ? 'bg-amber-500 text-slate-950 shadow-[0_0_15px_rgba(254,151,47,0.4)]'
+                        : 'bg-gradient-to-r from-cyan-500 to-teal-400 text-slate-950 shadow-[0_0_15px_rgba(93,169,237,0.4)]'
                     }`}
                   >
                     {state.isAutoTourPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
@@ -656,7 +656,7 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
                       }`}
                     >
                       <span className="truncate">{wp.title}</span>
-                      <span className="text-[10px] font-mono text-[#FFCC00] shrink-0">{wp.cinematicLens}</span>
+                      <span className="text-[10px] font-mono text-[#fecb4d] shrink-0">{wp.cinematicLens}</span>
                     </button>
                   ))}
                 </div>
@@ -678,7 +678,7 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
                         onClick={() => NatGeoDirectorStore.set({ aspectRatio: ar })}
                         className={`py-1 rounded-lg font-mono text-[10px] border transition-colors ${
                           state.aspectRatio === ar
-                            ? 'bg-[#FFCC00] border-[#FFCC00] text-slate-950 font-bold'
+                            ? 'bg-[#fecb4d] border-[#fecb4d] text-slate-950 font-bold'
                             : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'
                         }`}
                       >
@@ -775,7 +775,7 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
                       NatGeoDirectorStore.set({ audioVolume: v });
                       NatGeoAudio.setVolume(v);
                     }}
-                    className="w-full accent-[#FFCC00] bg-slate-800 h-1.5 rounded-lg appearance-none cursor-pointer"
+                    className="w-full accent-[#fecb4d] bg-slate-800 h-1.5 rounded-lg appearance-none cursor-pointer"
                   />
                 </div>
 
@@ -819,10 +819,10 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
                   <button
                     key={sp.id}
                     onClick={() => handleSelectWildlife(sp)}
-                    className="w-full p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-[#FFCC00]/50 text-left transition-all group"
+                    className="w-full p-2.5 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-[#fecb4d]/50 text-left transition-all group"
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-bold text-slate-100 group-hover:text-[#FFCC00] transition-colors">
+                      <span className="font-bold text-slate-100 group-hover:text-[#fecb4d] transition-colors">
                         {sp.commonName}
                       </span>
                       <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300">
@@ -831,7 +831,7 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
                     </div>
                     <p className="text-[11px] text-slate-400 italic mb-1.5">{sp.scientificName}</p>
                     <div className="p-1.5 rounded bg-slate-950/60 text-[10px] text-amber-200/90 font-mono">
-                      <span className="text-[#FFCC00] font-bold">TIP FILMAJE:</span> {sp.directorTip}
+                      <span className="text-[#fecb4d] font-bold">TIP FILMAJE:</span> {sp.directorTip}
                     </div>
                   </button>
                 ))}
@@ -844,7 +844,7 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
       {/* 6. SNAPSHOT MODAL PREVIEW */}
       {snapshotPreview && (
         <div className="fixed inset-0 z-[700] pointer-events-auto bg-black/85 backdrop-blur-2xl flex items-center justify-center p-6 animate-in fade-in zoom-in-95 duration-200">
-          <div className="max-w-2xl w-full bg-[#03070d] border-4 border-[#FFCC00] rounded-3xl p-6 shadow-2xl relative text-slate-100">
+          <div className="max-w-2xl w-full bg-[#01031f] border-4 border-[#fecb4d] rounded-3xl p-6 shadow-2xl relative text-slate-100">
             <button
               onClick={() => setSnapshotPreview(null)}
               className="absolute top-4 right-4 p-2 rounded-full bg-slate-800 text-slate-300 hover:text-white"
@@ -853,12 +853,12 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
             </button>
 
             {/* Postcard Header */}
-            <div className="flex items-center gap-3 mb-4 pb-3 border-b border-[#FFCC00]/40">
-              <div className="w-6 h-8 border-2 border-[#FFCC00] bg-transparent flex items-center justify-center">
-                <span className="w-2 h-4 bg-[#FFCC00]" />
+            <div className="flex items-center gap-3 mb-4 pb-3 border-b border-[#fecb4d]/40">
+              <div className="w-6 h-8 border-2 border-[#fecb4d] bg-transparent flex items-center justify-center">
+                <span className="w-2 h-4 bg-[#fecb4d]" />
               </div>
               <div>
-                <h4 className="text-sm font-black font-mono tracking-widest text-[#FFCC00] uppercase">
+                <h4 className="text-sm font-black font-mono tracking-widest text-[#fecb4d] uppercase">
                   NATIONAL GEOGRAPHIC EXPEDITION ARCHIVE
                 </h4>
                 <p className="text-[10px] text-cyan-300 font-mono">
@@ -884,7 +884,7 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
                 </div>
                 <div>
                   <span className="text-slate-500 block text-[10px]">CONFIGURACIÓN DE LENTE</span>
-                  <span className="text-[#FFCC00]">{snapshotPreview.lens}</span>
+                  <span className="text-[#fecb4d]">{snapshotPreview.lens}</span>
                 </div>
                 <div>
                   <span className="text-slate-500 block text-[10px]">LICENCIA DE DATOS</span>
@@ -892,8 +892,8 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-[#081e30] border border-cyan-500/30 text-xs text-cyan-100 leading-relaxed">
-                <span className="font-bold text-[#FFCC00] block mb-1 font-mono">DIARIO DE EXPEDICIÓN:</span>
+              <div className="p-3.5 rounded-2xl bg-[#0c1743] border border-cyan-500/30 text-xs text-cyan-100 leading-relaxed">
+                <span className="font-bold text-[#fecb4d] block mb-1 font-mono">DIARIO DE EXPEDICIÓN:</span>
                 {snapshotPreview.directorNote}
               </div>
 
@@ -903,7 +903,7 @@ export default function NatGeoDirectorSuite({ mapHandle, onClose }: NatGeoDirect
                     alert('Fotograma guardado en el archivo de misión local de AMOH.');
                     setSnapshotPreview(null);
                   }}
-                  className="px-5 py-2.5 rounded-xl bg-[#FFCC00] text-slate-950 font-extrabold text-xs flex items-center gap-2 hover:bg-yellow-300 transition-all shadow-[0_0_20px_rgba(255,204,0,0.5)]"
+                  className="px-5 py-2.5 rounded-xl bg-[#fecb4d] text-slate-950 font-extrabold text-xs flex items-center gap-2 hover:bg-yellow-300 transition-all shadow-[0_0_20px_rgba(254,203,77,0.5)]"
                 >
                   <Download className="w-4 h-4" />
                   <span>EXPORTAR PLACA FOTOGRÁFICA</span>

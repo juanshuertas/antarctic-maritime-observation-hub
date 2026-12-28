@@ -378,7 +378,7 @@ export default function CrossAnalysisPanel({ embedded = false }: { embedded?: bo
 
         onClick={() => setOpen((v) => !v)}
 
-        className={embedded ? "hidden" : "fixed right-6 bottom-24 z-[290] px-4 py-2 rounded-full border border-[#35c3c8]/60 bg-[#071620]/95 text-[#caf9f7] text-[11px] font-mono font-bold tracking-wide shadow-2xl backdrop-blur-xl hover:bg-[#0a2230]"}
+        className={embedded ? "hidden" : "fixed right-6 bottom-24 z-[290] px-4 py-2 rounded-full border border-[#6fb3f3]/60 bg-[#070f36]/95 text-[#e2f0fe] text-[11px] font-mono font-bold tracking-wide shadow-2xl backdrop-blur-xl hover:bg-[#0e1a48]"}
 
       >
 
@@ -392,21 +392,21 @@ export default function CrossAnalysisPanel({ embedded = false }: { embedded?: bo
 
         <div className={embedded
 
-            ? "relative w-full max-h-none overflow-visible rounded-xl border border-[#35c3c8]/20 bg-[#06131d]/40 text-[#d8f6f4]"
+            ? "relative w-full max-h-none overflow-visible rounded-xl border border-[#6fb3f3]/20 bg-[#050c32]/40 text-[#e8effe]"
 
-            : "fixed right-6 bottom-36 z-[295] w-[390px] max-h-[72vh] overflow-y-auto rounded-2xl border border-[#35c3c8]/30 bg-[#06131d]/[0.97] shadow-2xl backdrop-blur-xl text-[#d8f6f4]"}>
+            : "fixed right-6 bottom-36 z-[295] w-[390px] max-h-[72vh] overflow-y-auto rounded-2xl border border-[#6fb3f3]/30 bg-[#050c32]/[0.97] shadow-2xl backdrop-blur-xl text-[#e8effe]"}>
 
-          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10 bg-[#06131d]/95">
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10 bg-[#050c32]/95">
 
             <div>
 
-              <div className="text-[11px] font-mono font-bold tracking-wider text-[#58d5e3]">
+              <div className="text-[11px] font-mono font-bold tracking-wider text-[#8cc7fe]">
 
                 SPATIAL CROSS ANALYSIS
 
               </div>
 
-              <div className="text-[10px] text-[#8faab5] mt-0.5">
+              <div className="text-[10px] text-[#9ba5bc] mt-0.5">
 
                 H3 · 2–4 capas · resultado derivado
 
@@ -422,7 +422,7 @@ export default function CrossAnalysisPanel({ embedded = false }: { embedded?: bo
 
               onClick={() => setOpen(false)}
 
-              className={embedded ? "hidden" : "px-2 py-1 rounded-md border border-white/10 text-[11px] text-[#8faab5] hover:text-white"}
+              className={embedded ? "hidden" : "px-2 py-1 rounded-md border border-white/10 text-[11px] text-[#9ba5bc] hover:text-white"}
 
             >
 
@@ -438,7 +438,7 @@ export default function CrossAnalysisPanel({ embedded = false }: { embedded?: bo
 
             <div>
 
-              <div className="text-[10px] font-mono text-[#8faab5] mb-2">
+              <div className="text-[10px] font-mono text-[#9ba5bc] mb-2">
 
                 PRESETS
 
@@ -458,7 +458,7 @@ export default function CrossAnalysisPanel({ embedded = false }: { embedded?: bo
 
                     onClick={() => applyPreset(preset.ids)}
 
-                    className="px-2 py-1 rounded-md border border-white/10 bg-white/[0.03] text-[10px] font-mono hover:border-[#35c3c8]/50 hover:text-white"
+                    className="px-2 py-1 rounded-md border border-white/10 bg-white/[0.03] text-[10px] font-mono hover:border-[#6fb3f3]/50 hover:text-white"
 
                   >
 
@@ -478,7 +478,7 @@ export default function CrossAnalysisPanel({ embedded = false }: { embedded?: bo
 
               <div className="flex items-center justify-between mb-2">
 
-                <div className="text-[10px] font-mono text-[#8faab5]">
+                <div className="text-[10px] font-mono text-[#9ba5bc]">
 
                   CAPAS DISPONIBLES
 
@@ -492,7 +492,7 @@ export default function CrossAnalysisPanel({ embedded = false }: { embedded?: bo
 
                   onClick={refresh}
 
-                  className="text-[10px] font-mono text-[#58d5e3] hover:text-white"
+                  className="text-[10px] font-mono text-[#8cc7fe] hover:text-white"
 
                 >
 
@@ -526,7 +526,7 @@ export default function CrossAnalysisPanel({ embedded = false }: { embedded?: bo
 
                         active
 
-                          ? 'border-[#35c3c8]/70 bg-[#0b3340]/60'
+                          ? 'border-[#6fb3f3]/70 bg-[#192860]/60'
 
                           : 'border-white/10 bg-white/[0.025] hover:border-white/20'
 
@@ -558,9 +558,9 @@ export default function CrossAnalysisPanel({ embedded = false }: { embedded?: bo
 
                         item.visible
 
-                          ? 'text-[#72e0b5]'
+                          ? 'text-[#a8d887]'
 
-                          : 'text-[#64748b]'
+                          : 'text-[#6a7388]'
 
                       }`}>
 
@@ -578,7 +578,7 @@ export default function CrossAnalysisPanel({ embedded = false }: { embedded?: bo
 
                 {!candidates.length && (
 
-                  <div className="text-[11px] text-[#8faab5] border border-dashed border-white/10 rounded-lg p-3">
+                  <div className="text-[11px] text-[#9ba5bc] border border-dashed border-white/10 rounded-lg p-3">
 
                     No encontré capas analizables cargadas todavía.
 
@@ -596,7 +596,7 @@ export default function CrossAnalysisPanel({ embedded = false }: { embedded?: bo
 
               <label className="space-y-1">
 
-                <span className="text-[9px] font-mono text-[#8faab5]">
+                <span className="text-[9px] font-mono text-[#9ba5bc]">
 
                   MÉTODO
 
@@ -608,7 +608,7 @@ export default function CrossAnalysisPanel({ embedded = false }: { embedded?: bo
 
                   onChange={(e) => setMode(e.target.value as CrossMode)}
 
-                  className="w-full rounded-lg bg-[#081923] border border-white/10 px-2 py-2 text-[11px] font-mono outline-none"
+                  className="w-full rounded-lg bg-[#08123b] border border-white/10 px-2 py-2 text-[11px] font-mono outline-none"
 
                 >
 
@@ -626,7 +626,7 @@ export default function CrossAnalysisPanel({ embedded = false }: { embedded?: bo
 
               <label className="space-y-1">
 
-                <span className="text-[9px] font-mono text-[#8faab5]">
+                <span className="text-[9px] font-mono text-[#9ba5bc]">
 
                   RESOLUCIÓN H3
 
@@ -638,7 +638,7 @@ export default function CrossAnalysisPanel({ embedded = false }: { embedded?: bo
 
                   onChange={(e) => setResolution(Number(e.target.value))}
 
-                  className="w-full rounded-lg bg-[#081923] border border-white/10 px-2 py-2 text-[11px] font-mono outline-none"
+                  className="w-full rounded-lg bg-[#08123b] border border-white/10 px-2 py-2 text-[11px] font-mono outline-none"
 
                 >
 
@@ -658,7 +658,7 @@ export default function CrossAnalysisPanel({ embedded = false }: { embedded?: bo
 
             <div className="rounded-lg border border-white/10 bg-black/10 p-3">
 
-              <div className="text-[9px] font-mono text-[#8faab5]">
+              <div className="text-[9px] font-mono text-[#9ba5bc]">
 
                 CRUCE ACTUAL
 
@@ -684,7 +684,7 @@ export default function CrossAnalysisPanel({ embedded = false }: { embedded?: bo
 
                 onClick={run}
 
-                className="flex-1 rounded-lg bg-[#22d3ee] text-[#041016] px-3 py-2 text-[11px] font-mono font-bold disabled:opacity-40"
+                className="flex-1 rounded-lg bg-[#84c3fe] text-[#04092c] px-3 py-2 text-[11px] font-mono font-bold disabled:opacity-40"
 
               >
 
@@ -700,7 +700,7 @@ export default function CrossAnalysisPanel({ embedded = false }: { embedded?: bo
 
                 onClick={clear}
 
-                className="rounded-lg border border-white/10 px-3 py-2 text-[11px] font-mono text-[#fda4af] hover:border-[#fb7185]/40"
+                className="rounded-lg border border-white/10 px-3 py-2 text-[11px] font-mono text-[#fea4a9] hover:border-[#fc7180]/40"
 
               >
 
@@ -714,7 +714,7 @@ export default function CrossAnalysisPanel({ embedded = false }: { embedded?: bo
 
             {error && (
 
-              <div className="rounded-lg border border-[#fb7185]/30 bg-[#881337]/20 p-2.5 text-[10px] text-[#fecdd3]">
+              <div className="rounded-lg border border-[#fc7180]/30 bg-[#89132d]/20 p-2.5 text-[10px] text-[#ffcdcf]">
 
                 {error}
 
@@ -792,7 +792,7 @@ export default function CrossAnalysisPanel({ embedded = false }: { embedded?: bo
 
                   onClick={exportGeoJSON}
 
-                  className="w-full rounded-lg border border-[#35c3c8]/30 px-3 py-2 text-[10px] font-mono text-[#58d5e3] hover:bg-[#0b3340]/40"
+                  className="w-full rounded-lg border border-[#6fb3f3]/30 px-3 py-2 text-[10px] font-mono text-[#8cc7fe] hover:bg-[#192860]/40"
 
                 >
 
@@ -802,7 +802,7 @@ export default function CrossAnalysisPanel({ embedded = false }: { embedded?: bo
 
 
 
-                <div className="text-[9px] leading-relaxed text-[#78909c] border-t border-white/10 pt-2">
+                <div className="text-[9px] leading-relaxed text-[#838ba2] border-t border-white/10 pt-2">
 
                   Asociación espacial exploratoria. No implica causalidad.
 
@@ -852,13 +852,13 @@ function Metric({
 
     <div className="rounded-lg border border-white/10 bg-white/[0.025] p-2">
 
-      <div className="text-[8px] font-mono text-[#64748b]">
+      <div className="text-[8px] font-mono text-[#6a7388]">
 
         {label}
 
       </div>
 
-      <div className="mt-0.5 text-[12px] font-mono font-bold text-[#d8f6f4]">
+      <div className="mt-0.5 text-[12px] font-mono font-bold text-[#e8effe]">
 
         {value}
 

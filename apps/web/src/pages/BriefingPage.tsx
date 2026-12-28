@@ -24,7 +24,7 @@ export default function BriefingPage() {
 
   return (
     <div
-      className="min-h-screen bg-[#050e14] text-[#edf5f5] flex flex-col select-none"
+      className="min-h-screen bg-[#03082a] text-[#f1f3f9] flex flex-col select-none"
       style={{ fontFamily: "'DM Sans', sans-serif" }}
     >
       {/* 1. Header with updated simple top nav */}
@@ -47,11 +47,11 @@ export default function BriefingPage() {
       {/* 2. Editorial Hero Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* Title Bar & Filter Pills */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#1c2940]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[#152358]">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#35c3c8] animate-pulse" />
-              <span className="text-xs font-mono uppercase tracking-widest text-[#58d5e3] font-bold">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#6fb3f3] animate-pulse" />
+              <span className="text-xs font-mono uppercase tracking-widest text-[#8cc7fe] font-bold">
                 SITUATION ROOM · INTELLIGENCE BRIEF
               </span>
             </div>
@@ -61,21 +61,21 @@ export default function BriefingPage() {
             >
               Antarctica Today
             </h1>
-            <p className="text-sm text-[#8faab5] mt-1 max-w-2xl">
+            <p className="text-sm text-[#9ba5bc] mt-1 max-w-2xl">
               Análisis editorial sintético de las dinámicas oceanográficas, criosféricas, científicas y geopolíticas que configuran el Océano Austral en este momento.
             </p>
           </div>
 
           {/* Quick Filter Segment */}
-          <div className="flex items-center gap-1.5 p-1 bg-[#080e19] border border-[#1c2940] rounded-xl font-mono text-xs">
+          <div className="flex items-center gap-1.5 p-1 bg-[#04092c] border border-[#152358] rounded-xl font-mono text-xs">
             {(['ALL', 'OCEAN', 'CLIMATE', 'OPPORTUNITIES', 'POLICY'] as const).map((filter) => (
               <button
                 key={filter}
                 onClick={() => setActiveFilter(filter)}
                 className={`px-3 py-1.5 rounded-lg font-semibold transition-all ${
                   activeFilter === filter
-                    ? 'bg-[#24344d] text-white shadow-sm'
-                    : 'text-[#8fa3bd] hover:text-white hover:bg-white/5'
+                    ? 'bg-[#1d2e68] text-white shadow-sm'
+                    : 'text-[#98a1b8] hover:text-white hover:bg-white/5'
                 }`}
               >
                 {filter === 'ALL' && 'TODOS'}
@@ -90,20 +90,20 @@ export default function BriefingPage() {
 
         {/* 3. Hero Editorial Card: ANTARCTICA TODAY (Card 1) */}
         {(activeFilter === 'ALL' || activeFilter === 'OCEAN' || activeFilter === 'CLIMATE') && (
-          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0c2233] via-[#091824] to-[#061019] border border-[#213f4f] p-6 sm:p-8 shadow-2xl">
-            <div className="absolute top-0 right-0 w-96 h-96 bg-[#35c3c8]/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+          <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0e1b49] via-[#08113a] to-[#040a2d] border border-[#243671] p-6 sm:p-8 shadow-2xl">
+            <div className="absolute top-0 right-0 w-96 h-96 bg-[#6fb3f3]/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
 
             <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
               <div className="space-y-4 max-w-3xl">
                 <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-                  <span className="px-2.5 py-1 rounded-full bg-[#35c3c8]/20 text-[#35c3c8] border border-[#35c3c8]/40 font-bold uppercase tracking-wider">
+                  <span className="px-2.5 py-1 rounded-full bg-[#6fb3f3]/20 text-[#6fb3f3] border border-[#6fb3f3]/40 font-bold uppercase tracking-wider">
                     ESTADO GENERAL DEL SISTEMA
                   </span>
-                  <span className="text-[#8faab5] flex items-center gap-1">
+                  <span className="text-[#9ba5bc] flex items-center gap-1">
                     <Calendar className="w-3.5 h-3.5" /> {capitalizedMonthYear}
                   </span>
-                  <span className="text-[#8faab5]">·</span>
-                  <span className="text-[#72e0b5]">10 buques activos en Península</span>
+                  <span className="text-[#9ba5bc]">·</span>
+                  <span className="text-[#a8d887]">10 buques activos en Península</span>
                 </div>
 
                 <h2
@@ -113,45 +113,45 @@ export default function BriefingPage() {
                   Mínimo Estacional de Hielo Marino y Transición a la Circulación Polar de Otoño
                 </h2>
 
-                <p className="text-sm text-[#b7c5d8] leading-relaxed">
+                <p className="text-sm text-[#bdc4d2] leading-relaxed">
                   Las observaciones satelitales (Sentinel-1 SAR y AMSR2) confirman que la banquisa antártica ha alcanzado su mínimo estacional en el Mar de Bellingshausen y Mar de Amundsen. La flota de investigación polar y turismo se concentra en el Estrecho de Bransfield y Canal Lemaire aprovechando aguas abiertas antes de los primeros frentes fríos extratropicales.
                 </p>
 
                 <div className="flex flex-wrap items-center gap-3 pt-2">
                   <button
                     onClick={() => navigate('/observatory')}
-                    className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#35c3c8] text-[#06141c] font-bold text-xs hover:bg-[#58d5e3] transition-colors shadow-lg"
+                    className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#6fb3f3] text-[#050d33] font-bold text-xs hover:bg-[#8cc7fe] transition-colors shadow-lg"
                   >
                     <Compass className="w-4 h-4" />
                     <span>Ver flota y banquisa en el Observatorio</span>
                   </button>
-                  <span className="text-xs font-mono text-[#8faab5]">
+                  <span className="text-xs font-mono text-[#9ba5bc]">
                     Sensor satelital: Sentinel-1 / VIIRS GIBS
                   </span>
                 </div>
               </div>
 
               {/* Key Indicators Panel */}
-              <div className="w-full lg:w-72 shrink-0 p-4 rounded-2xl bg-[#06111a]/80 border border-[#1b394b] space-y-3 font-mono">
-                <div className="text-[10px] uppercase font-bold text-[#8faab5] tracking-wider pb-1 border-b border-[#1b394b]">
+              <div className="w-full lg:w-72 shrink-0 p-4 rounded-2xl bg-[#040b2f]/80 border border-[#1f306b] space-y-3 font-mono">
+                <div className="text-[10px] uppercase font-bold text-[#9ba5bc] tracking-wider pb-1 border-b border-[#1f306b]">
                   Indicadores Clave en Tiempo Real
                 </div>
 
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-[#8faab5]">Extensión Hielo:</span>
+                  <span className="text-[#9ba5bc]">Extensión Hielo:</span>
                   <span className="text-white font-bold">2.18 M km²</span>
                 </div>
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-[#8faab5]">Tráfico AIS Drake:</span>
-                  <span className="text-[#35c3c8] font-bold">14 barcos / 48h</span>
+                  <span className="text-[#9ba5bc]">Tráfico AIS Drake:</span>
+                  <span className="text-[#6fb3f3] font-bold">14 barcos / 48h</span>
                 </div>
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-[#8faab5]">Anomalía Térmica:</span>
-                  <span className="text-[#ff827d] font-bold">+1.4°C (SST)</span>
+                  <span className="text-[#9ba5bc]">Anomalía Térmica:</span>
+                  <span className="text-[#fe818c] font-bold">+1.4°C (SST)</span>
                 </div>
                 <div className="flex justify-between items-center text-xs">
-                  <span className="text-[#8faab5]">Boyas Argo Activas:</span>
-                  <span className="text-[#a995ff] font-bold">248 perfiles</span>
+                  <span className="text-[#9ba5bc]">Boyas Argo Activas:</span>
+                  <span className="text-[#ea7ebc] font-bold">248 perfiles</span>
                 </div>
               </div>
             </div>
@@ -161,26 +161,26 @@ export default function BriefingPage() {
         {/* 4. Editorial Cards Grid (Cards 2 - 7) */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* CARD 2: WHAT CHANGED IN THE LAST 24-72H */}
-          <article className="rounded-2xl bg-[#080e19] border border-[#1c2940] hover:border-[#35c3c8]/50 transition-all p-5 flex flex-col justify-between group">
+          <article className="rounded-2xl bg-[#04092c] border border-[#152358] hover:border-[#6fb3f3]/50 transition-all p-5 flex flex-col justify-between group">
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs font-mono">
-                <span className="px-2 py-0.5 rounded bg-[#35c3c8]/10 text-[#35c3c8] border border-[#35c3c8]/30 font-semibold">
+                <span className="px-2 py-0.5 rounded bg-[#6fb3f3]/10 text-[#6fb3f3] border border-[#6fb3f3]/30 font-semibold">
                   ÚLTIMAS 72 HORAS
                 </span>
-                <span className="text-[#8faab5]">Evento Dinámico</span>
+                <span className="text-[#9ba5bc]">Evento Dinámico</span>
               </div>
-              <h3 className="text-lg font-bold text-white group-hover:text-[#35c3c8] transition-colors">
+              <h3 className="text-lg font-bold text-white group-hover:text-[#6fb3f3] transition-colors">
                 Desprendimiento de Bloque Glaciar en Bahía Margarita
               </h3>
-              <p className="text-xs text-[#b7c5d8] leading-relaxed">
+              <p className="text-xs text-[#bdc4d2] leading-relaxed">
                 El sensor Sentinel-1A detectó una fractura superficial en el glaciar George VI con un fragmento flotante de 12 km². El aviso a navegantes fue transmitido por NAVAREA VI para evitar colisiones en la ruta sur de Rothera.
               </p>
             </div>
-            <div className="pt-4 border-t border-[#1c2940] mt-4 flex items-center justify-between text-xs">
-              <span className="text-[11px] font-mono text-[#72e0b5]">Alerta de Peligro a la Navegación</span>
+            <div className="pt-4 border-t border-[#152358] mt-4 flex items-center justify-between text-xs">
+              <span className="text-[11px] font-mono text-[#a8d887]">Alerta de Peligro a la Navegación</span>
               <button
                 onClick={() => navigate('/observatory')}
-                className="text-[#35c3c8] hover:underline flex items-center gap-1 font-mono text-[11px]"
+                className="text-[#6fb3f3] hover:underline flex items-center gap-1 font-mono text-[11px]"
               >
                 <span>Inspeccionar</span>
                 <ArrowRight className="w-3 h-3" />
@@ -189,26 +189,26 @@ export default function BriefingPage() {
           </article>
 
           {/* CARD 3: WHAT IS COMING */}
-          <article className="rounded-2xl bg-[#080e19] border border-[#1c2940] hover:border-[#4da8ff]/50 transition-all p-5 flex flex-col justify-between group">
+          <article className="rounded-2xl bg-[#04092c] border border-[#152358] hover:border-[#46a9fe]/50 transition-all p-5 flex flex-col justify-between group">
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs font-mono">
-                <span className="px-2 py-0.5 rounded bg-[#4da8ff]/10 text-[#4da8ff] border border-[#4da8ff]/30 font-semibold">
+                <span className="px-2 py-0.5 rounded bg-[#46a9fe]/10 text-[#46a9fe] border border-[#46a9fe]/30 font-semibold">
                   PRÓXIMA VENTANA
                 </span>
-                <span className="text-[#8faab5]">Pronóstico 7 Días</span>
+                <span className="text-[#9ba5bc]">Pronóstico 7 Días</span>
               </div>
-              <h3 className="text-lg font-bold text-white group-hover:text-[#4da8ff] transition-colors">
+              <h3 className="text-lg font-bold text-white group-hover:text-[#46a9fe] transition-colors">
                 Ciclogénesis Profunda en el Pasaje de Drake
               </h3>
-              <p className="text-xs text-[#b7c5d8] leading-relaxed">
+              <p className="text-xs text-[#bdc4d2] leading-relaxed">
                 El modelo GFS y ERA5 proyectan un sistema de baja presión con vientos del oeste superiores a 55 nudos y olas significativas de 9.5 metros en las próximas 48 a 72 horas. Varios cruceros han ajustado su recalada a Isla Rey Jorge.
               </p>
             </div>
-            <div className="pt-4 border-t border-[#1c2940] mt-4 flex items-center justify-between text-xs">
-              <span className="text-[11px] font-mono text-[#ff827d]">Estado de Mar 8 (Muy Gruesa)</span>
+            <div className="pt-4 border-t border-[#152358] mt-4 flex items-center justify-between text-xs">
+              <span className="text-[11px] font-mono text-[#fe818c]">Estado de Mar 8 (Muy Gruesa)</span>
               <button
                 onClick={() => navigate('/observatory')}
-                className="text-[#4da8ff] hover:underline flex items-center gap-1 font-mono text-[11px]"
+                className="text-[#46a9fe] hover:underline flex items-center gap-1 font-mono text-[11px]"
               >
                 <span>Ver Vientos</span>
                 <ArrowRight className="w-3 h-3" />
@@ -217,26 +217,26 @@ export default function BriefingPage() {
           </article>
 
           {/* CARD 4: PROJECT TO WATCH */}
-          <article className="rounded-2xl bg-[#080e19] border border-[#1c2940] hover:border-[#72e0b5]/50 transition-all p-5 flex flex-col justify-between group">
+          <article className="rounded-2xl bg-[#04092c] border border-[#152358] hover:border-[#a8d887]/50 transition-all p-5 flex flex-col justify-between group">
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs font-mono">
-                <span className="px-2 py-0.5 rounded bg-[#72e0b5]/10 text-[#72e0b5] border border-[#72e0b5]/30 font-semibold">
+                <span className="px-2 py-0.5 rounded bg-[#a8d887]/10 text-[#a8d887] border border-[#a8d887]/30 font-semibold">
                   PROYECTO CIENTÍFICO
                 </span>
-                <span className="text-[#8faab5]">SCAR / COMNAP</span>
+                <span className="text-[#9ba5bc]">SCAR / COMNAP</span>
               </div>
-              <h3 className="text-lg font-bold text-white group-hover:text-[#72e0b5] transition-colors">
+              <h3 className="text-lg font-bold text-white group-hover:text-[#a8d887] transition-colors">
                 COMNAP RINGS: Cartografía Aerotransportada del Margen Costero
               </h3>
-              <p className="text-xs text-[#b7c5d8] leading-relaxed">
+              <p className="text-xs text-[#bdc4d2] leading-relaxed">
                 Iniciativa internacional para completar la cobertura aerogeofísica (radar de penetración de hielo y gravimetría) de la línea de apoyo donde se calcula la descarga de hielo hacia el océano.
               </p>
             </div>
-            <div className="pt-4 border-t border-[#1c2940] mt-4 flex items-center justify-between text-xs">
-              <span className="text-[11px] font-mono text-[#8faab5]">SDG 13 · SDG 17</span>
+            <div className="pt-4 border-t border-[#152358] mt-4 flex items-center justify-between text-xs">
+              <span className="text-[11px] font-mono text-[#9ba5bc]">SDG 13 · SDG 17</span>
               <button
                 onClick={() => navigate('/explore')}
-                className="text-[#72e0b5] hover:underline flex items-center gap-1 font-mono text-[11px]"
+                className="text-[#a8d887] hover:underline flex items-center gap-1 font-mono text-[11px]"
               >
                 <span>Ficha Proyecto</span>
                 <ArrowRight className="w-3 h-3" />
@@ -245,26 +245,26 @@ export default function BriefingPage() {
           </article>
 
           {/* CARD 5: OPPORTUNITY RADAR */}
-          <article className="rounded-2xl bg-[#080e19] border border-[#1c2940] hover:border-[#fde047]/50 transition-all p-5 flex flex-col justify-between group">
+          <article className="rounded-2xl bg-[#04092c] border border-[#152358] hover:border-[#fedb8f]/50 transition-all p-5 flex flex-col justify-between group">
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs font-mono">
-                <span className="px-2 py-0.5 rounded bg-[#fde047]/10 text-[#fde047] border border-[#fde047]/30 font-semibold">
+                <span className="px-2 py-0.5 rounded bg-[#fedb8f]/10 text-[#fedb8f] border border-[#fedb8f]/30 font-semibold">
                   OPORTUNIDAD ACTIVA
                 </span>
-                <span className="text-[#8faab5]">Cierra 30 Abril</span>
+                <span className="text-[#9ba5bc]">Cierra 30 Abril</span>
               </div>
-              <h3 className="text-lg font-bold text-white group-hover:text-[#fde047] transition-colors">
+              <h3 className="text-lg font-bold text-white group-hover:text-[#fedb8f] transition-colors">
                 SCAR Fellowship Scheme 2026 para Investigadores Emergentes
               </h3>
-              <p className="text-xs text-[#b7c5d8] leading-relaxed">
+              <p className="text-xs text-[#bdc4d2] leading-relaxed">
                 Becas de hasta $15,000 USD para estancias cortas de investigación internacional en un país miembro de SCAR. Abierto para doctorandos y postdoctorales de países con programas emergentes.
               </p>
             </div>
-            <div className="pt-4 border-t border-[#1c2940] mt-4 flex items-center justify-between text-xs">
-              <span className="text-[11px] font-mono text-[#fde047] font-semibold">$15,000 USD · SCAR / COMNAP</span>
+            <div className="pt-4 border-t border-[#152358] mt-4 flex items-center justify-between text-xs">
+              <span className="text-[11px] font-mono text-[#fedb8f] font-semibold">$15,000 USD · SCAR / COMNAP</span>
               <button
                 onClick={() => navigate('/opportunities')}
-                className="text-[#fde047] hover:underline flex items-center gap-1 font-mono text-[11px]"
+                className="text-[#fedb8f] hover:underline flex items-center gap-1 font-mono text-[11px]"
               >
                 <span>Ver Elegibilidad</span>
                 <ArrowRight className="w-3 h-3" />
@@ -273,26 +273,26 @@ export default function BriefingPage() {
           </article>
 
           {/* CARD 6: DATA GAP ALERT */}
-          <article className="rounded-2xl bg-[#080e19] border border-[#1c2940] hover:border-[#ff827d]/50 transition-all p-5 flex flex-col justify-between group">
+          <article className="rounded-2xl bg-[#04092c] border border-[#152358] hover:border-[#fe818c]/50 transition-all p-5 flex flex-col justify-between group">
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs font-mono">
-                <span className="px-2 py-0.5 rounded bg-[#ff827d]/10 text-[#ff827d] border border-[#ff827d]/30 font-semibold">
+                <span className="px-2 py-0.5 rounded bg-[#fe818c]/10 text-[#fe818c] border border-[#fe818c]/30 font-semibold">
                   VACÍO DE INFORMACIÓN
                 </span>
-                <span className="text-[#8faab5]">Prioridad Alta</span>
+                <span className="text-[#9ba5bc]">Prioridad Alta</span>
               </div>
-              <h3 className="text-lg font-bold text-white group-hover:text-[#ff827d] transition-colors">
+              <h3 className="text-lg font-bold text-white group-hover:text-[#fe818c] transition-colors">
                 Ausencia de Registros CTD en el Talud Continental de Mar de Ross Oriental
               </h3>
-              <p className="text-xs text-[#b7c5d8] leading-relaxed">
+              <p className="text-xs text-[#bdc4d2] leading-relaxed">
                 Más de 420 días sin perfiles salinos y de temperatura in-situ en el sector 150°W a 160°W a profundidades mayores a 800m. Se solicita a cruceros con sonar multihaz y boyas XBT coordinar lances de oportunidad.
               </p>
             </div>
-            <div className="pt-4 border-t border-[#1c2940] mt-4 flex items-center justify-between text-xs">
-              <span className="text-[11px] font-mono text-[#8faab5]">SOOS Southern Ocean Portal</span>
+            <div className="pt-4 border-t border-[#152358] mt-4 flex items-center justify-between text-xs">
+              <span className="text-[11px] font-mono text-[#9ba5bc]">SOOS Southern Ocean Portal</span>
               <button
                 onClick={() => navigate('/expeditions')}
-                className="text-[#ff827d] hover:underline flex items-center gap-1 font-mono text-[11px]"
+                className="text-[#fe818c] hover:underline flex items-center gap-1 font-mono text-[11px]"
               >
                 <span>Misiones de Campo</span>
                 <ArrowRight className="w-3 h-3" />
@@ -301,26 +301,26 @@ export default function BriefingPage() {
           </article>
 
           {/* CARD 7: DECISION BRIEFS (OCEANOPOLITICS) */}
-          <article className="rounded-2xl bg-[#080e19] border border-[#1c2940] hover:border-[#a995ff]/50 transition-all p-5 flex flex-col justify-between group">
+          <article className="rounded-2xl bg-[#04092c] border border-[#152358] hover:border-[#ea7ebc]/50 transition-all p-5 flex flex-col justify-between group">
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs font-mono">
-                <span className="px-2 py-0.5 rounded bg-[#a995ff]/10 text-[#a995ff] border border-[#a995ff]/30 font-semibold">
+                <span className="px-2 py-0.5 rounded bg-[#ea7ebc]/10 text-[#ea7ebc] border border-[#ea7ebc]/30 font-semibold">
                   DECISION BRIEF · TRATADO
                 </span>
-                <span className="text-[#8faab5]">ATCM XLVII</span>
+                <span className="text-[#9ba5bc]">ATCM XLVII</span>
               </div>
-              <h3 className="text-lg font-bold text-white group-hover:text-[#a995ff] transition-colors">
+              <h3 className="text-lg font-bold text-white group-hover:text-[#ea7ebc] transition-colors">
                 Marco Regulatorio para Turismo Aéreo de Desembarco Inmediato
               </h3>
-              <p className="text-xs text-[#b7c5d8] leading-relaxed">
+              <p className="text-xs text-[#bdc4d2] leading-relaxed">
                 Documento de análisis de opciones sobre la propuesta de límites operacionales a vuelos comerciales sin pernocta en pistas de hielo azul, evaluando riesgos de bioseguridad frente a beneficios logísticos.
               </p>
             </div>
-            <div className="pt-4 border-t border-[#1c2940] mt-4 flex items-center justify-between text-xs">
-              <span className="text-[11px] font-mono text-[#a995ff]">Preserva Autoridad Humana</span>
+            <div className="pt-4 border-t border-[#152358] mt-4 flex items-center justify-between text-xs">
+              <span className="text-[11px] font-mono text-[#ea7ebc]">Preserva Autoridad Humana</span>
               <button
                 onClick={() => navigate('/context')}
-                className="text-[#a995ff] hover:underline flex items-center gap-1 font-mono text-[11px]"
+                className="text-[#ea7ebc] hover:underline flex items-center gap-1 font-mono text-[11px]"
               >
                 <span>Leer Brief</span>
                 <ArrowRight className="w-3 h-3" />

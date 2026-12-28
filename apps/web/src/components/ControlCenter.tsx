@@ -583,7 +583,7 @@ export default function ControlCenter({
 
 
 
-      color: '#00e5ff',
+      color: '#a3d1fe',
 
 
 
@@ -591,47 +591,47 @@ export default function ControlCenter({
 
 
 
-        { id: 'quantarctica_coastline', label: 'Línea de Costa SCAR ADD', desc: 'Cartografía base circumpolar de alta precisión', color: '#38bdf8' },
+        { id: 'quantarctica_coastline', label: 'Línea de Costa SCAR ADD', desc: 'Cartografía base circumpolar de alta precisión', color: '#64b5ff' },
 
 
 
-        { id: 'quantarctica_ice_shelf', label: 'Barreras de Hielo Flotante', desc: 'Plataformas Ross, Ronne-Filchner, Amery y Larsen', color: '#a7f3d0' },
+        { id: 'quantarctica_ice_shelf', label: 'Barreras de Hielo Flotante', desc: 'Plataformas Ross, Ronne-Filchner, Amery y Larsen', color: '#c8edb0' },
 
 
 
-        { id: 'rock_outcrops', label: 'Afloramientos Rocosos (SCAR ADD)', desc: 'Nunataks y cordilleras libres de hielo', color: '#94a3b8' },
+        { id: 'rock_outcrops', label: 'Afloramientos Rocosos (SCAR ADD)', desc: 'Nunataks y cordilleras libres de hielo', color: '#98a1b8' },
 
 
 
-        { id: 'glacier_velocity', label: 'Velocidad Glaciar (MEaSUREs)', desc: 'Flujo y dinámica de hielo InSAR', color: '#34d399' },
+        { id: 'glacier_velocity', label: 'Velocidad Glaciar (MEaSUREs)', desc: 'Flujo y dinámica de hielo InSAR', color: '#8dca5e' },
 
 
 
-        { id: 'median_sea_ice_extents', label: 'Banquisa Mediana 1981–2010', desc: 'Línea base climática mensual NSIDC/NPI', color: '#67e8f9' },
+        { id: 'median_sea_ice_extents', label: 'Banquisa Mediana 1981–2010', desc: 'Línea base climática mensual NSIDC/NPI', color: '#b0d7fd' },
 
 
 
-        { id: 'southern_ocean_fronts', label: 'Frentes Oceánicos (SCAR / Orsi)', desc: 'Frente Polar (PF), Subantártico (SAF) y ACC', color: '#06b6d4' },
+        { id: 'southern_ocean_fronts', label: 'Frentes Oceánicos (SCAR / Orsi)', desc: 'Frente Polar (PF), Subantártico (SAF) y ACC', color: '#5da9ed' },
 
 
 
-        { id: 'acbrs', label: 'Ecorregiones Terrestres (ACBRs v2)', desc: '16 regiones biogeográficas adoptadas por el CEP', color: '#10b981' },
+        { id: 'acbrs', label: 'Ecorregiones Terrestres (ACBRs v2)', desc: '16 regiones biogeográficas adoptadas por el CEP', color: '#76b049' },
 
 
 
-        { id: 'emperor_penguin_colonies', label: 'Colonias Pingüino Emperador', desc: 'Censo satelital circumpolar BAS / NPI', color: '#fbbf24' },
+        { id: 'emperor_penguin_colonies', label: 'Colonias Pingüino Emperador', desc: 'Censo satelital circumpolar BAS / NPI', color: '#f9c023' },
 
 
 
-        { id: 'important_bird_areas', label: 'Áreas Importantes Aves (IBAs)', desc: 'Sitios nodales BirdLife / SCAR', color: '#f59e0b' },
+        { id: 'important_bird_areas', label: 'Áreas Importantes Aves (IBAs)', desc: 'Sitios nodales BirdLife / SCAR', color: '#fe972f' },
 
 
 
-        { id: 'ccamlr_statistical_areas', label: 'Áreas Estadísticas CCAMLR', desc: 'Divisiones de pesca 48, 58 y 88', color: '#c084fc' },
+        { id: 'ccamlr_statistical_areas', label: 'Áreas Estadísticas CCAMLR', desc: 'Divisiones de pesca 48, 58 y 88', color: '#f071bd' },
 
 
 
-        { id: 'comnap_facilities', label: 'Instalaciones COMNAP', desc: 'Red oficial de 82 estaciones científicas', color: '#38bdf8' },
+        { id: 'comnap_facilities', label: 'Instalaciones COMNAP', desc: 'Red oficial de 82 estaciones científicas', color: '#64b5ff' },
 
 
 
@@ -671,7 +671,7 @@ export default function ControlCenter({
 
 
 
-      color: '#ef4444',
+      color: '#ee415e',
 
 
 
@@ -679,11 +679,11 @@ export default function ControlCenter({
 
 
 
-        { id: 'grey_zones_defense', label: 'Zonas Grises de Defensa', desc: 'Superposiciones de soberanía y zonas de patrullaje', color: '#ef4444' },
+        { id: 'grey_zones_defense', label: 'Zonas Grises de Defensa', desc: 'Superposiciones de soberanía y zonas de patrullaje', color: '#ee415e' },
 
 
 
-        { id: 'polar_friction_sectors', label: 'Barómetro de Fricción Polar', desc: 'Sectores calientes de tensión geopolítica', color: '#f97316' },
+        { id: 'polar_friction_sectors', label: 'Barómetro de Fricción Polar', desc: 'Sectores calientes de tensión geopolítica', color: '#e98200' },
 
 
 
@@ -691,7 +691,7 @@ export default function ControlCenter({
 
 
 
-        { id: 'subsurface_nuclear', label: 'Submarinos Nucleares & CTBTO', desc: 'Corredores Drake/Malvinas e hidrófonos SOFAR', color: '#e11d48' },
+        { id: 'subsurface_nuclear', label: 'Submarinos Nucleares & CTBTO', desc: 'Corredores Drake/Malvinas e hidrófonos SOFAR', color: '#e11d4d' },
 
 
 
@@ -723,7 +723,7 @@ export default function ControlCenter({
 
 
 
-      color: '#35c3c8',
+      color: '#6fb3f3',
 
 
 
@@ -731,51 +731,51 @@ export default function ControlCenter({
 
 
 
-        { id: 'maritime_vessels', label: 'Buques AIS observados', desc: 'Posiciones con hora y cobertura del proveedor', color: '#35c3c8' },
+        { id: 'maritime_vessels', label: 'Buques AIS observados', desc: 'Posiciones con hora y cobertura del proveedor', color: '#6fb3f3' },
 
 
 
-        { id: 'polar_aircraft', label: 'Vuelos Polares ADS-B', desc: 'Puente aéreo Punta Arenas & McMurdo', color: '#4da8ff' },
+        { id: 'polar_aircraft', label: 'Vuelos Polares ADS-B', desc: 'Puente aéreo Punta Arenas & McMurdo', color: '#46a9fe' },
 
 
 
-        { id: 'polar_satellites', label: 'Satélites de Observación', desc: 'Órbitas SGP4 y footprints SAR', color: '#a995ff' },
+        { id: 'polar_satellites', label: 'Satélites de Observación', desc: 'Órbitas SGP4 y footprints SAR', color: '#ea7ebc' },
 
 
 
-        { id: 'fisheries_effort', label: 'Pesquerías Monitoreadas (GFW)', desc: 'Esfuerzo aparente y buques CCAMLR', color: '#ff8a4c' },
+        { id: 'fisheries_effort', label: 'Pesquerías Monitoreadas (GFW)', desc: 'Esfuerzo aparente y buques CCAMLR', color: '#f7922d' },
 
 
 
-        { id: 'tourism_routes', label: 'Turismo IAATO & Rutas 2030', desc: 'Itinerarios publicados vs trazas AIS', color: '#dda63a' },
+        { id: 'tourism_routes', label: 'Turismo IAATO & Rutas 2030', desc: 'Itinerarios publicados vs trazas AIS', color: '#d7a938' },
 
 
 
-        { id: 'iaato_landing_sites', label: 'Desembarcos IAATO & Zodiacs', desc: 'Directrices de sitio, aforos y bioseguridad H5N1', color: '#38bdf8' },
+        { id: 'iaato_landing_sites', label: 'Desembarcos IAATO & Zodiacs', desc: 'Directrices de sitio, aforos y bioseguridad H5N1', color: '#64b5ff' },
 
 
 
-        { id: 'iaato_deep_field_camps', label: 'Campamentos y Pistas de Interior', desc: 'Bases ALE, White Desert y pistas de hielo azul', color: '#a855f7' },
+        { id: 'iaato_deep_field_camps', label: 'Campamentos y Pistas de Interior', desc: 'Bases ALE, White Desert y pistas de hielo azul', color: '#e133a6' },
 
 
 
-        { id: 'luxury_camps', label: 'Campamentos de Lujo & Glamping', desc: 'Whichaway, Echo, Wolf\'s Fang y Three Glaciers', color: '#f59e0b' },
+        { id: 'luxury_camps', label: 'Campamentos de Lujo & Glamping', desc: 'Whichaway, Echo, Wolf\'s Fang y Three Glaciers', color: '#fe972f' },
 
 
 
-        { id: 'tourist_submersibles', label: 'Sumergibles de Expedición', desc: 'Inmersiones U-Boat Worx y Triton en la Península', color: '#0284c7' },
+        { id: 'tourist_submersibles', label: 'Sumergibles de Expedición', desc: 'Inmersiones U-Boat Worx y Triton en la Península', color: '#2681ca' },
 
 
 
-        { id: 'heavy_traverses', label: 'Travesías Oruga Pesadas', desc: 'Convoyes SPoT, Raid Concordia y Raid Vostok', color: '#ea580c' },
+        { id: 'heavy_traverses', label: 'Travesías Oruga Pesadas', desc: 'Convoyes SPoT, Raid Concordia y Raid Vostok', color: '#ce740a' },
 
 
 
-        { id: 'autonomous_yachts', label: 'Misiones Autónomas & Veleros', desc: 'Circunnavegación Saildrone y ski-alpinismo', color: '#06b6d4' },
+        { id: 'autonomous_yachts', label: 'Misiones Autónomas & Veleros', desc: 'Circunnavegación Saildrone y ski-alpinismo', color: '#5da9ed' },
 
 
 
-        { id: 'maritime_corridors', label: 'Corredores del Paso Drake', desc: 'Rutas de navegación y chokepoints', color: '#00a3c4' },
+        { id: 'maritime_corridors', label: 'Corredores del Paso Drake', desc: 'Rutas de navegación y chokepoints', color: '#5198d8' },
 
 
 
@@ -807,7 +807,7 @@ export default function ControlCenter({
 
 
 
-      color: '#58d5e3',
+      color: '#8cc7fe',
 
 
 
@@ -815,19 +815,19 @@ export default function ControlCenter({
 
 
 
-        { id: 'wind_particles', label: 'Viento Polar Superficial', desc: 'Análisis NOAA GFS a 10 m · 18 dic 2026 12:00 UTC', color: '#58d5e3' },
+        { id: 'wind_particles', label: 'Viento Polar Superficial', desc: 'Análisis NOAA GFS a 10 m · 18 dic 2026 12:00 UTC', color: '#8cc7fe' },
 
 
 
-        { id: 'atmosphere_temp', label: 'Temperatura a 2m', desc: 'Isotermas y gradiente térmico', color: '#ffa726' },
+        { id: 'atmosphere_temp', label: 'Temperatura a 2m', desc: 'Isotermas y gradiente térmico', color: '#fea658' },
 
 
 
-        { id: 'cloud_cover', label: 'Cobertura de Nubes & Niebla', desc: 'Visibilidad de vuelo y navegación', color: '#b0bec5' },
+        { id: 'cloud_cover', label: 'Cobertura de Nubes & Niebla', desc: 'Visibilidad de vuelo y navegación', color: '#b6bbc8' },
 
 
 
-        { id: 'pressure_msl', label: 'Presión a Nivel del Mar', desc: 'Centros de baja presión polar', color: '#ab47bc' },
+        { id: 'pressure_msl', label: 'Presión a Nivel del Mar', desc: 'Centros de baja presión polar', color: '#c33a91' },
 
 
 
@@ -859,7 +859,7 @@ export default function ControlCenter({
 
 
 
-      color: '#38bdf8',
+      color: '#64b5ff',
 
 
 
@@ -867,19 +867,19 @@ export default function ControlCenter({
 
 
 
-        { id: 'quantarctica_bathymetry', label: 'Batimetría IBCSO v2 (SCAR)', desc: 'Isobates de alta resolución (-500m a -4000m)', color: '#0a97d9' },
+        { id: 'quantarctica_bathymetry', label: 'Batimetría IBCSO v2 (SCAR)', desc: 'Isobates de alta resolución (-500m a -4000m)', color: '#3892de' },
 
 
 
-        { id: 'ocean_currents', label: 'Corriente Circumpolar (ACC)', desc: 'Derivadores NOAA y modelo MeteoFrance SMOC', color: '#58d5e3' },
+        { id: 'ocean_currents', label: 'Corriente Circumpolar (ACC)', desc: 'Derivadores NOAA y modelo MeteoFrance SMOC', color: '#8cc7fe' },
 
 
 
-        { id: 'argo_floats', label: 'Perfiladores Argo (0–2000m)', desc: 'Salinidad, temperatura y ciclos CTD', color: '#38bdf8' },
+        { id: 'argo_floats', label: 'Perfiladores Argo (0–2000m)', desc: 'Salinidad, temperatura y ciclos CTD', color: '#64b5ff' },
 
 
 
-        { id: 'ocean_sst', label: 'Temperatura Superficial Marina', desc: 'Anomalías térmicas oceánicas', color: '#26a69a' },
+        { id: 'ocean_sst', label: 'Temperatura Superficial Marina', desc: 'Anomalías térmicas oceánicas', color: '#5896cf' },
 
 
 
@@ -911,7 +911,7 @@ export default function ControlCenter({
 
 
 
-      color: '#caf9f7',
+      color: '#e2f0fe',
 
 
 
@@ -919,19 +919,19 @@ export default function ControlCenter({
 
 
 
-        { id: 'quantarctica_glaciers', label: 'Velocidad de Glaciares (MEaSUREs)', desc: 'Flujo y dinámica de corrientes de hielo (InSAR)', color: '#3f7e44' },
+        { id: 'quantarctica_glaciers', label: 'Velocidad de Glaciares (MEaSUREs)', desc: 'Flujo y dinámica de corrientes de hielo (InSAR)', color: '#537b34' },
 
 
 
-        { id: 'quantarctica_ice', label: 'Plataformas de Hielo (Larsen/Ross)', desc: 'Márgenes de hielo y líneas de apoyo', color: '#84d8ff' },
+        { id: 'quantarctica_ice', label: 'Plataformas de Hielo (Larsen/Ross)', desc: 'Márgenes de hielo y líneas de apoyo', color: '#a2d1fe' },
 
 
 
-        { id: 'sea_ice_concentration', label: 'Concentración de Banquisa', desc: 'Satélite AMSR2 / Sentinel-1 SAR', color: '#caf9f7' },
+        { id: 'sea_ice_concentration', label: 'Concentración de Banquisa', desc: 'Satélite AMSR2 / Sentinel-1 SAR', color: '#e2f0fe' },
 
 
 
-        { id: 'iceberg_drift', label: 'Témpanos Tabulares Mayores', desc: 'Monitoreo de desprendimientos activos', color: '#e0f7fa' },
+        { id: 'iceberg_drift', label: 'Témpanos Tabulares Mayores', desc: 'Monitoreo de desprendimientos activos', color: '#edf2fd' },
 
 
 
@@ -963,7 +963,7 @@ export default function ControlCenter({
 
 
 
-      color: '#72e0b5',
+      color: '#a8d887',
 
 
 
@@ -971,35 +971,35 @@ export default function ControlCenter({
 
 
 
-        { id: 'antarctic_fauna', label: 'Fauna Antártica Completa (18 Sectores)', desc: '53 especies catalogadas, OBIS y SCAR', color: '#72e0b5' },
+        { id: 'antarctic_fauna', label: 'Fauna Antártica Completa (18 Sectores)', desc: '53 especies catalogadas, OBIS y SCAR', color: '#a8d887' },
 
 
 
-        { id: 'phytoplankton_chlorophyll', label: 'Fitoplancton y Clorofila-a', desc: 'Floraciones algales y polinias (Sentinel-3 / MODIS)', color: '#10b981' },
+        { id: 'phytoplankton_chlorophyll', label: 'Fitoplancton y Clorofila-a', desc: 'Floraciones algales y polinias (Sentinel-3 / MODIS)', color: '#76b049' },
 
 
 
-        { id: 'fauna_schools_fish', label: 'Cardúmenes de Peces Polares', desc: 'Capas de dispersión acústica Simrad EK80 (Bacalao/Pleuragramma)', color: '#38bdf8' },
+        { id: 'fauna_schools_fish', label: 'Cardúmenes de Peces Polares', desc: 'Capas de dispersión acústica Simrad EK80 (Bacalao/Pleuragramma)', color: '#64b5ff' },
 
 
 
-        { id: 'fauna_krill_swarms', label: 'Súper-enjambres de Krill', desc: 'Concentraciones acústicas de biomasa (CCAMLR)', color: '#fb923c' },
+        { id: 'fauna_krill_swarms', label: 'Súper-enjambres de Krill', desc: 'Concentraciones acústicas de biomasa (CCAMLR)', color: '#f89533' },
 
 
 
-        { id: 'fauna_whale_pods', label: 'Manadas y Corredores de Ballenas', desc: 'Agrupaciones de forrajeo y acústica IWC SOWER', color: '#06b6d4' },
+        { id: 'fauna_whale_pods', label: 'Manadas y Corredores de Ballenas', desc: 'Agrupaciones de forrajeo y acústica IWC SOWER', color: '#5da9ed' },
 
 
 
-        { id: 'fauna_penguins', label: 'Colonias de Pingüinos (MAPPPD)', desc: 'Adelia, barbijo, papúa, emperador y penacho', color: '#fbbf24' },
+        { id: 'fauna_penguins', label: 'Colonias de Pingüinos (MAPPPD)', desc: 'Adelia, barbijo, papúa, emperador y penacho', color: '#f9c023' },
 
 
 
-        { id: 'fauna_pinnipeds', label: 'Focas y Pinnípedos Polares', desc: 'Weddell, leopardo, cangrejera y elefante', color: '#2dd4bf' },
+        { id: 'fauna_pinnipeds', label: 'Focas y Pinnípedos Polares', desc: 'Weddell, leopardo, cangrejera y elefante', color: '#7bbfff' },
 
 
 
-        { id: 'fauna_seabirds', label: 'Aves Marinas y Albatros', desc: 'Albatros viajero, petrel gigante y gaviotín (ACAP)', color: '#a78bfa' },
+        { id: 'fauna_seabirds', label: 'Aves Marinas y Albatros', desc: 'Albatros viajero, petrel gigante y gaviotín (ACAP)', color: '#e574b6' },
 
 
 
@@ -1031,7 +1031,7 @@ export default function ControlCenter({
 
 
 
-      color: '#a78bfa',
+      color: '#e574b6',
 
 
 
@@ -1039,7 +1039,7 @@ export default function ControlCenter({
 
 
 
-        { id: 'expedition_cruises', label: 'Campañas Científicas SOOS', desc: 'Derrota de buques polares y estaciones CTD', color: '#a78bfa' },
+        { id: 'expedition_cruises', label: 'Campañas Científicas SOOS', desc: 'Derrota de buques polares y estaciones CTD', color: '#e574b6' },
 
 
 
@@ -1075,7 +1075,7 @@ export default function ControlCenter({
 
 
 
-      color: '#58d5e3',
+      color: '#8cc7fe',
 
 
 
@@ -1083,15 +1083,15 @@ export default function ControlCenter({
 
 
 
-        { id: 'argo_floats', label: 'Boyas Perfiladoras Argo', desc: 'Red hidrográfica global activa', color: '#58d5e3' },
+        { id: 'argo_floats', label: 'Boyas Perfiladoras Argo', desc: 'Red hidrográfica global activa', color: '#8cc7fe' },
 
 
 
-        { id: 'seismic_events', label: 'Sismicidad Tectónica (USGS)', desc: 'Enjambre Bransfield y Arco Scotia', color: '#ff827d' },
+        { id: 'seismic_events', label: 'Sismicidad Tectónica (USGS)', desc: 'Enjambre Bransfield y Arco Scotia', color: '#fe818c' },
 
 
 
-        { id: 'polar_satellites', label: 'Sensores Satelitales SGP4', desc: 'Sentinel-1, CryoSat-2 e ICESat-2', color: '#a995ff' },
+        { id: 'polar_satellites', label: 'Sensores Satelitales SGP4', desc: 'Sentinel-1, CryoSat-2 e ICESat-2', color: '#ea7ebc' },
 
 
 
@@ -1123,7 +1123,7 @@ export default function ControlCenter({
 
 
 
-      color: '#ffc845',
+      color: '#fec945',
 
 
 
@@ -1135,11 +1135,11 @@ export default function ControlCenter({
 
 
 
-        { id: 'submarine_cables', label: 'Cables Submarinos & SMART', desc: 'Rutas operativas, planificadas y sensores', color: '#ffc845' },
+        { id: 'submarine_cables', label: 'Cables Submarinos & SMART', desc: 'Rutas operativas, planificadas y sensores', color: '#fec945' },
 
 
 
-        { id: 'offshore_energy', label: 'Energía de Puertas de Entrada', desc: 'Proyectos eólicos y energía austral', color: '#fbbf24' },
+        { id: 'offshore_energy', label: 'Energía de Puertas de Entrada', desc: 'Proyectos eólicos y energía austral', color: '#f9c023' },
 
 
 
@@ -1171,7 +1171,7 @@ export default function ControlCenter({
 
 
 
-      color: '#ff5e8a',
+      color: '#fe6376',
 
 
 
@@ -1179,11 +1179,11 @@ export default function ControlCenter({
 
 
 
-        { id: 'maris_nuclear', label: 'Línea Base Radiológica (IAEA)', desc: 'Cesio-137 y tritio en aguas australes', color: '#ff5e8a' },
+        { id: 'maris_nuclear', label: 'Línea Base Radiológica (IAEA)', desc: 'Cesio-137 y tritio en aguas australes', color: '#fe6376' },
 
 
 
-        { id: 'black_carbon', label: 'Aerosoles y Carbono Negro', desc: 'Depósito atmosférico sobre la nieve', color: '#f43f5e' },
+        { id: 'black_carbon', label: 'Aerosoles y Carbono Negro', desc: 'Depósito atmosférico sobre la nieve', color: '#f43f5f' },
 
 
 
@@ -1215,7 +1215,7 @@ export default function ControlCenter({
 
 
 
-      color: '#c084fc',
+      color: '#f071bd',
 
 
 
@@ -1223,15 +1223,15 @@ export default function ControlCenter({
 
 
 
-        { id: 'aspa', label: 'Áreas Especialmente Protegidas (ASPA)', desc: 'Conservación estricta Tratado Antártico', color: '#c084fc' },
+        { id: 'aspa', label: 'Áreas Especialmente Protegidas (ASPA)', desc: 'Conservación estricta Tratado Antártico', color: '#f071bd' },
 
 
 
-        { id: 'ccamlr_zones', label: 'Áreas de Conservación CCAMLR', desc: 'Límites estadísticos y santuarios', color: '#f97316' },
+        { id: 'ccamlr_zones', label: 'Áreas de Conservación CCAMLR', desc: 'Límites estadísticos y santuarios', color: '#e98200' },
 
 
 
-        { id: 'subsurface_nuclear', label: 'Submarinos Nucleares & CTBTO', desc: 'Corredores Drake/Malvinas, hidrófonos SOFAR y 60°S', color: '#e11d48' },
+        { id: 'subsurface_nuclear', label: 'Submarinos Nucleares & CTBTO', desc: 'Corredores Drake/Malvinas, hidrófonos SOFAR y 60°S', color: '#e11d4d' },
 
 
 
@@ -1263,7 +1263,7 @@ export default function ControlCenter({
 
 
 
-      color: '#8de8cd',
+      color: '#b0d8ff',
 
 
 
@@ -1271,11 +1271,11 @@ export default function ControlCenter({
 
 
 
-        { id: 'field_observations', label: 'Mis Observaciones de Campo', desc: 'Registros de bitácora y waypoints', color: '#8de8cd' },
+        { id: 'field_observations', label: 'Mis Observaciones de Campo', desc: 'Registros de bitácora y waypoints', color: '#b0d8ff' },
 
 
 
-        { id: 'cctv_cams', label: 'Cámaras Científicas Públicas', desc: 'Webcams de bases de investigación', color: '#67e8f9' },
+        { id: 'cctv_cams', label: 'Cámaras Científicas Públicas', desc: 'Webcams de bases de investigación', color: '#b0d7fd' },
 
 
 
@@ -1319,7 +1319,7 @@ export default function ControlCenter({
 
 
 
-      color: '#00e5ff',
+      color: '#a3d1fe',
 
 
 
@@ -1347,7 +1347,7 @@ export default function ControlCenter({
 
 
 
-      color: '#ef4444',
+      color: '#ee415e',
 
 
 
@@ -1375,7 +1375,7 @@ export default function ControlCenter({
 
 
 
-      color: '#35c3c8',
+      color: '#6fb3f3',
 
 
 
@@ -1403,7 +1403,7 @@ export default function ControlCenter({
 
 
 
-      color: '#58d5e3',
+      color: '#8cc7fe',
 
 
 
@@ -1431,7 +1431,7 @@ export default function ControlCenter({
 
 
 
-      color: '#38bdf8',
+      color: '#64b5ff',
 
 
 
@@ -1459,7 +1459,7 @@ export default function ControlCenter({
 
 
 
-      color: '#caf9f7',
+      color: '#e2f0fe',
 
 
 
@@ -1487,7 +1487,7 @@ export default function ControlCenter({
 
 
 
-      color: '#72e0b5',
+      color: '#a8d887',
 
 
 
@@ -1515,7 +1515,7 @@ export default function ControlCenter({
 
 
 
-      color: '#dda63a',
+      color: '#d7a938',
 
 
 
@@ -1543,7 +1543,7 @@ export default function ControlCenter({
 
 
 
-      color: '#ff5e8a',
+      color: '#fe6376',
 
 
 
@@ -1571,7 +1571,7 @@ export default function ControlCenter({
 
 
 
-      color: '#a995ff',
+      color: '#ea7ebc',
 
 
 
@@ -1599,7 +1599,7 @@ export default function ControlCenter({
 
 
 
-      color: '#72e0b5',
+      color: '#a8d887',
 
 
 
@@ -1784,7 +1784,7 @@ export default function ControlCenter({
 
 
 
-      className="absolute top-4 left-4 bottom-4 z-[230] w-[350px] max-w-[calc(100vw-32px)] flex flex-col bg-[#080e19f2] border border-[#24344d] rounded-2xl shadow-2xl backdrop-blur-xl select-none transition-all duration-200 overflow-hidden translate-x-0 opacity-100"
+      className="absolute top-4 left-4 bottom-4 z-[230] w-[350px] max-w-[calc(100vw-32px)] flex flex-col bg-[#04092cf2] border border-[#1d2e68] rounded-2xl shadow-2xl backdrop-blur-xl select-none transition-all duration-200 overflow-hidden translate-x-0 opacity-100"
 
 
 
@@ -1800,7 +1800,7 @@ export default function ControlCenter({
 
 
 
-      <div className="p-3 border-b border-[#1c2940] bg-[#101626]/80 shrink-0">
+      <div className="p-3 border-b border-[#152358] bg-[#08113a]/80 shrink-0">
 
 
 
@@ -1812,11 +1812,11 @@ export default function ControlCenter({
 
 
 
-            <span className="w-2 h-2 rounded-full bg-[#35c3c8] animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-[#6fb3f3] animate-pulse" />
 
 
 
-            <span className="text-xs font-mono font-bold tracking-wider text-[#f5f8fc] uppercase">
+            <span className="text-xs font-mono font-bold tracking-wider text-[#f6f8fc] uppercase">
 
 
 
@@ -1836,7 +1836,7 @@ export default function ControlCenter({
 
 
 
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#1c2940] text-[#72e0b5]">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#152358] text-[#a8d887]">
 
 
 
@@ -1860,7 +1860,7 @@ export default function ControlCenter({
 
 
 
-                className="p-1 rounded-lg hover:bg-white/10 text-[#8fa3bd] hover:text-white transition-colors"
+                className="p-1 rounded-lg hover:bg-white/10 text-[#98a1b8] hover:text-white transition-colors"
 
 
 
@@ -1900,7 +1900,7 @@ export default function ControlCenter({
 
 
 
-        <div className="grid grid-cols-5 gap-1 p-1 bg-[#080e19] border border-[#1c2940] rounded-xl font-mono text-[9px]">
+        <div className="grid grid-cols-5 gap-1 p-1 bg-[#04092c] border border-[#152358] rounded-xl font-mono text-[9px]">
 
 
 
@@ -1976,11 +1976,11 @@ export default function ControlCenter({
 
 
 
-                  ? 'bg-[#24344d] text-white shadow-sm'
+                  ? 'bg-[#1d2e68] text-white shadow-sm'
 
 
 
-                  : 'text-[#8fa3bd] hover:text-white hover:bg-white/5'
+                  : 'text-[#98a1b8] hover:text-white hover:bg-white/5'
 
 
 
@@ -2024,11 +2024,11 @@ export default function ControlCenter({
 
 
 
-                ? 'bg-[#FFCC00]/15 border-[#FFCC00]/40 text-[#FFCC00]'
+                ? 'bg-[#fecb4d]/15 border-[#fecb4d]/40 text-[#fecb4d]'
 
 
 
-                : 'border-white/[0.07] text-[#8fa3bd]'
+                : 'border-white/[0.07] text-[#98a1b8]'
 
 
 
@@ -2064,7 +2064,7 @@ export default function ControlCenter({
 
 
 
-                : 'border-white/[0.07] text-[#8fa3bd]'
+                : 'border-white/[0.07] text-[#98a1b8]'
 
 
 
@@ -2100,7 +2100,7 @@ export default function ControlCenter({
 
 
 
-                : 'border-white/[0.07] text-[#8fa3bd]'
+                : 'border-white/[0.07] text-[#98a1b8]'
 
 
 
@@ -2124,7 +2124,7 @@ export default function ControlCenter({
 
 
 
-        <div className="flex items-center gap-1.5 mt-2 pt-2 border-t border-[#1c2940] overflow-x-auto no-scrollbar text-[10px] font-mono">
+        <div className="flex items-center gap-1.5 mt-2 pt-2 border-t border-[#152358] overflow-x-auto no-scrollbar text-[10px] font-mono">
 
 
 
@@ -2140,7 +2140,7 @@ export default function ControlCenter({
 
 
 
-              className="px-2 py-1 rounded-lg bg-[#080e19] border border-[#1c2940] hover:border-[#35c3c8] text-[#8fa3bd] hover:text-white shrink-0 flex items-center gap-1 transition-colors"
+              className="px-2 py-1 rounded-lg bg-[#04092c] border border-[#152358] hover:border-[#6fb3f3] text-[#98a1b8] hover:text-white shrink-0 flex items-center gap-1 transition-colors"
 
 
 
@@ -2172,7 +2172,7 @@ export default function ControlCenter({
 
 
 
-              className="px-2 py-1 rounded-lg bg-[#080e19] border border-[#1c2940] hover:border-[#58d5e3] text-[#8fa3bd] hover:text-white shrink-0 flex items-center gap-1 transition-colors"
+              className="px-2 py-1 rounded-lg bg-[#04092c] border border-[#152358] hover:border-[#8cc7fe] text-[#98a1b8] hover:text-white shrink-0 flex items-center gap-1 transition-colors"
 
 
 
@@ -2204,7 +2204,7 @@ export default function ControlCenter({
 
 
 
-              className="px-2 py-1 rounded-lg bg-[#080e19] border border-[#1c2940] hover:border-[#ff754b] text-[#8fa3bd] hover:text-white shrink-0 flex items-center gap-1 transition-colors"
+              className="px-2 py-1 rounded-lg bg-[#04092c] border border-[#152358] hover:border-[#ef8600] text-[#98a1b8] hover:text-white shrink-0 flex items-center gap-1 transition-colors"
 
 
 
@@ -2236,7 +2236,7 @@ export default function ControlCenter({
 
 
 
-              className="px-2 py-1 rounded-lg bg-[#080e19] border border-[#1c2940] hover:border-[#00e676] text-[#8fa3bd] hover:text-white shrink-0 flex items-center gap-1 transition-colors"
+              className="px-2 py-1 rounded-lg bg-[#04092c] border border-[#152358] hover:border-[#85dc2e] text-[#98a1b8] hover:text-white shrink-0 flex items-center gap-1 transition-colors"
 
 
 
@@ -2268,7 +2268,7 @@ export default function ControlCenter({
 
 
 
-              className="px-2 py-1 rounded-lg bg-[#080e19] border border-[#1c2940] hover:border-[#00e676] text-[#8fa3bd] hover:text-white shrink-0 flex items-center gap-1 transition-colors"
+              className="px-2 py-1 rounded-lg bg-[#04092c] border border-[#152358] hover:border-[#85dc2e] text-[#98a1b8] hover:text-white shrink-0 flex items-center gap-1 transition-colors"
 
 
 
@@ -2300,7 +2300,7 @@ export default function ControlCenter({
 
 
 
-              className="px-2 py-1 rounded-lg bg-[#080e19] border border-[#1c2940] hover:border-[#00e5ff] text-[#8fa3bd] hover:text-white shrink-0 flex items-center gap-1 transition-colors"
+              className="px-2 py-1 rounded-lg bg-[#04092c] border border-[#152358] hover:border-[#a3d1fe] text-[#98a1b8] hover:text-white shrink-0 flex items-center gap-1 transition-colors"
 
 
 
@@ -2332,7 +2332,7 @@ export default function ControlCenter({
 
 
 
-              className="px-2 py-1 rounded-lg bg-[#080e19] border border-[#1c2940] hover:border-[#00e5ff] text-[#8fa3bd] hover:text-white shrink-0 flex items-center gap-1 transition-colors"
+              className="px-2 py-1 rounded-lg bg-[#04092c] border border-[#152358] hover:border-[#a3d1fe] text-[#98a1b8] hover:text-white shrink-0 flex items-center gap-1 transition-colors"
 
 
 
@@ -2392,7 +2392,7 @@ export default function ControlCenter({
 
 
 
-              className="flex items-center gap-1.5 text-[11px] font-mono text-[#35c3c8] hover:text-white transition-colors"
+              className="flex items-center gap-1.5 text-[11px] font-mono text-[#6fb3f3] hover:text-white transition-colors"
 
 
 
@@ -2416,7 +2416,7 @@ export default function ControlCenter({
 
 
 
-            <div className="p-3 bg-[#101626] border border-[#24344d] rounded-xl space-y-2">
+            <div className="p-3 bg-[#08113a] border border-[#1d2e68] rounded-xl space-y-2">
 
 
 
@@ -2424,7 +2424,7 @@ export default function ControlCenter({
 
 
 
-                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#35c3c8]/10 text-[#35c3c8] border border-[#35c3c8]/30 font-semibold">
+                <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-[#6fb3f3]/10 text-[#6fb3f3] border border-[#6fb3f3]/30 font-semibold">
 
 
 
@@ -2464,7 +2464,7 @@ export default function ControlCenter({
 
 
 
-                    className="text-[10px] font-mono text-[#58d5e3] hover:underline flex items-center gap-1"
+                    className="text-[10px] font-mono text-[#8cc7fe] hover:underline flex items-center gap-1"
 
 
 
@@ -2512,7 +2512,7 @@ export default function ControlCenter({
 
 
 
-                <p className="text-[11px] text-[#b7c5d8] leading-relaxed">
+                <p className="text-[11px] text-[#bdc4d2] leading-relaxed">
 
 
 
@@ -2540,11 +2540,11 @@ export default function ControlCenter({
 
 
 
-              <div className="p-3 bg-[#101626] border border-[#1c2940] rounded-xl space-y-2 font-mono text-[11px]">
+              <div className="p-3 bg-[#08113a] border border-[#152358] rounded-xl space-y-2 font-mono text-[11px]">
 
 
 
-                <div className="text-[10px] uppercase font-bold text-[#8fa3bd] pb-1 border-b border-[#1c2940]">
+                <div className="text-[10px] uppercase font-bold text-[#98a1b8] pb-1 border-b border-[#152358]">
 
 
 
@@ -2564,11 +2564,11 @@ export default function ControlCenter({
 
 
 
-                    <span className="text-[#8fa3bd]">{key}:</span>
+                    <span className="text-[#98a1b8]">{key}:</span>
 
 
 
-                    <span className="text-[#f5f8fc] font-semibold">{String(val)}</span>
+                    <span className="text-[#f6f8fc] font-semibold">{String(val)}</span>
 
 
 
@@ -2625,7 +2625,7 @@ export default function ControlCenter({
 
 
 
-                  <div className="flex items-center justify-between text-[10px] font-mono text-[#8fa3bd]">
+                  <div className="flex items-center justify-between text-[10px] font-mono text-[#98a1b8]">
 
 
 
@@ -2633,7 +2633,7 @@ export default function ControlCenter({
 
 
 
-                    <span className="text-[#35c3c8]">Open Waters AIS</span>
+                    <span className="text-[#6fb3f3]">Open Waters AIS</span>
 
 
 
@@ -2669,7 +2669,7 @@ export default function ControlCenter({
 
 
 
-                      className="w-full p-2.5 rounded-xl bg-[#101626] border border-[#1c2940] hover:border-[#35c3c8]/50 transition-all text-left flex items-center justify-between group"
+                      className="w-full p-2.5 rounded-xl bg-[#08113a] border border-[#152358] hover:border-[#6fb3f3]/50 transition-all text-left flex items-center justify-between group"
 
 
 
@@ -2681,7 +2681,7 @@ export default function ControlCenter({
 
 
 
-                        <Ship className="w-3.5 h-3.5 text-[#35c3c8] shrink-0" />
+                        <Ship className="w-3.5 h-3.5 text-[#6fb3f3] shrink-0" />
 
 
 
@@ -2689,7 +2689,7 @@ export default function ControlCenter({
 
 
 
-                          <div className="text-xs font-semibold text-white group-hover:text-[#35c3c8] transition-colors truncate">
+                          <div className="text-xs font-semibold text-white group-hover:text-[#6fb3f3] transition-colors truncate">
 
 
 
@@ -2701,7 +2701,7 @@ export default function ControlCenter({
 
 
 
-                          <div className="text-[10px] text-[#8fa3bd] truncate">
+                          <div className="text-[10px] text-[#98a1b8] truncate">
 
 
 
@@ -2721,7 +2721,7 @@ export default function ControlCenter({
 
 
 
-                      <span className="text-[10px] font-mono text-[#72e0b5] ml-2 shrink-0">
+                      <span className="text-[10px] font-mono text-[#a8d887] ml-2 shrink-0">
 
 
 
@@ -2757,7 +2757,7 @@ export default function ControlCenter({
 
 
 
-                  <div className="flex items-center justify-between text-[10px] font-mono text-[#8fa3bd]">
+                  <div className="flex items-center justify-between text-[10px] font-mono text-[#98a1b8]">
 
 
 
@@ -2765,7 +2765,7 @@ export default function ControlCenter({
 
 
 
-                    <span className="text-[#4da8ff]">ADS-B</span>
+                    <span className="text-[#46a9fe]">ADS-B</span>
 
 
 
@@ -2877,7 +2877,7 @@ export default function ControlCenter({
 
 
 
-                    <summary className="cursor-pointer px-3 py-2 text-[8px] font-mono text-[#6f8792] hover:text-white">
+                    <summary className="cursor-pointer px-3 py-2 text-[8px] font-mono text-[#7a8298] hover:text-white">
 
 
 
@@ -2961,7 +2961,7 @@ export default function ControlCenter({
 
 
 
-                            className="flex items-center gap-1 text-[11px] font-mono text-[#35c3c8] hover:text-white transition-colors"
+                            className="flex items-center gap-1 text-[11px] font-mono text-[#6fb3f3] hover:text-white transition-colors"
 
 
 
@@ -2981,7 +2981,7 @@ export default function ControlCenter({
 
 
 
-                          <span className="text-[10px] font-mono text-[#8fa3bd]">
+                          <span className="text-[10px] font-mono text-[#98a1b8]">
 
 
 
@@ -3005,7 +3005,7 @@ export default function ControlCenter({
 
 
 
-                        <div className="p-3 rounded-xl bg-[#101626] border border-[#24344d] flex items-center gap-3">
+                        <div className="p-3 rounded-xl bg-[#08113a] border border-[#1d2e68] flex items-center gap-3">
 
 
 
@@ -3049,7 +3049,7 @@ export default function ControlCenter({
 
 
 
-                            <p className="text-[10px] text-[#8fa3bd] truncate">
+                            <p className="text-[10px] text-[#98a1b8] truncate">
 
 
 
@@ -3113,11 +3113,11 @@ export default function ControlCenter({
 
 
 
-                                    ? 'bg-[#101626] border-[#35445b] shadow-sm'
+                                    ? 'bg-[#08113a] border-[#2b3e7b] shadow-sm'
 
 
 
-                                    : 'bg-[#080e19] border-[#1c2940] hover:border-[#24344d] opacity-75'
+                                    : 'bg-[#04092c] border-[#152358] hover:border-[#1d2e68] opacity-75'
 
 
 
@@ -3165,7 +3165,7 @@ export default function ControlCenter({
 
 
 
-                                    <div className="text-[10px] text-[#8fa3bd]">
+                                    <div className="text-[10px] text-[#98a1b8]">
 
 
 
@@ -3201,11 +3201,11 @@ export default function ControlCenter({
 
 
 
-                                      ? 'bg-[#35c3c8] border-[#35c3c8] text-[#06141c]'
+                                      ? 'bg-[#6fb3f3] border-[#6fb3f3] text-[#050d33]'
 
 
 
-                                      : 'border-[#35445b] bg-transparent'
+                                      : 'border-[#2b3e7b] bg-transparent'
 
 
 
@@ -3273,7 +3273,7 @@ export default function ControlCenter({
 
 
 
-                      <div className="flex items-center justify-between text-[10px] font-mono text-[#8fa3bd] uppercase">
+                      <div className="flex items-center justify-between text-[10px] font-mono text-[#98a1b8] uppercase">
 
 
 
@@ -3365,11 +3365,11 @@ export default function ControlCenter({
 
 
 
-                                  ? 'bg-[#101626] border-[#35c3c8] text-white shadow-sm'
+                                  ? 'bg-[#08113a] border-[#6fb3f3] text-white shadow-sm'
 
 
 
-                                  : 'bg-[#080e19] border-[#1c2940] text-[#8fa3bd] hover:text-white hover:border-[#24344d]'
+                                  : 'bg-[#04092c] border-[#152358] text-[#98a1b8] hover:text-white hover:border-[#1d2e68]'
 
 
 
@@ -3421,7 +3421,7 @@ export default function ControlCenter({
 
 
 
-                      <div className="text-[10px] font-mono text-[#8fa3bd] uppercase">
+                      <div className="text-[10px] font-mono text-[#98a1b8] uppercase">
 
 
 
@@ -3441,19 +3441,19 @@ export default function ControlCenter({
 
 
 
-                          { id: 'wind_particles', name: 'Viento', icon: Wind, color: '#58d5e3' },
+                          { id: 'wind_particles', name: 'Viento', icon: Wind, color: '#8cc7fe' },
 
 
 
-                          { id: 'atmosphere_temp', name: 'Temp', icon: Thermometer, color: '#ffa726' },
+                          { id: 'atmosphere_temp', name: 'Temp', icon: Thermometer, color: '#fea658' },
 
 
 
-                          { id: 'cloud_cover', name: 'Nubes', icon: Cloud, color: '#b0bec5' },
+                          { id: 'cloud_cover', name: 'Nubes', icon: Cloud, color: '#b6bbc8' },
 
 
 
-                          { id: 'ocean_currents', name: 'Corrientes', icon: Waves, color: '#38bdf8' },
+                          { id: 'ocean_currents', name: 'Corrientes', icon: Waves, color: '#64b5ff' },
 
 
 
@@ -3497,11 +3497,11 @@ export default function ControlCenter({
 
 
 
-                                  ? 'bg-[#101626] border-[#35c3c8] text-white'
+                                  ? 'bg-[#08113a] border-[#6fb3f3] text-white'
 
 
 
-                                  : 'bg-[#080e19] border-[#1c2940] text-[#8fa3bd] hover:text-white hover:border-[#24344d]'
+                                  : 'bg-[#04092c] border-[#152358] text-[#98a1b8] hover:text-white hover:border-[#1d2e68]'
 
 
 
@@ -3553,7 +3553,7 @@ export default function ControlCenter({
 
 
 
-                      <div className="flex items-center justify-between text-[10px] font-mono text-[#8fa3bd] uppercase">
+                      <div className="flex items-center justify-between text-[10px] font-mono text-[#98a1b8] uppercase">
 
 
 
@@ -3561,7 +3561,7 @@ export default function ControlCenter({
 
 
 
-                        <span className="text-[#35c3c8]">V5 DRILL-DOWN</span>
+                        <span className="text-[#6fb3f3]">V5 DRILL-DOWN</span>
 
 
 
@@ -3617,11 +3617,11 @@ export default function ControlCenter({
 
 
 
-                                  ? 'bg-[#101626] border-[#24344d] hover:border-[#35c3c8]/50 shadow-sm'
+                                  ? 'bg-[#08113a] border-[#1d2e68] hover:border-[#6fb3f3]/50 shadow-sm'
 
 
 
-                                  : 'bg-[#080e19] border-[#1c2940] hover:border-[#24344d]'
+                                  : 'bg-[#04092c] border-[#152358] hover:border-[#1d2e68]'
 
 
 
@@ -3665,7 +3665,7 @@ export default function ControlCenter({
 
 
 
-                                  <div className="text-xs font-semibold text-white group-hover:text-[#35c3c8] transition-colors">
+                                  <div className="text-xs font-semibold text-white group-hover:text-[#6fb3f3] transition-colors">
 
 
 
@@ -3677,7 +3677,7 @@ export default function ControlCenter({
 
 
 
-                                  <div className="text-[10px] text-[#8fa3bd] truncate">
+                                  <div className="text-[10px] text-[#98a1b8] truncate">
 
 
 
@@ -3709,7 +3709,7 @@ export default function ControlCenter({
 
 
 
-                                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#35c3c8]/20 text-[#35c3c8] font-bold">
+                                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#6fb3f3]/20 text-[#6fb3f3] font-bold">
 
 
 
@@ -3725,7 +3725,7 @@ export default function ControlCenter({
 
 
 
-                                  <span className="text-[10px] font-mono text-[#8fa3bd]">
+                                  <span className="text-[10px] font-mono text-[#98a1b8]">
 
 
 
@@ -3741,7 +3741,7 @@ export default function ControlCenter({
 
 
 
-                                <ChevronRight className="w-3.5 h-3.5 text-[#8fa3bd] group-hover:text-white transition-colors" />
+                                <ChevronRight className="w-3.5 h-3.5 text-[#98a1b8] group-hover:text-white transition-colors" />
 
 
 
@@ -3885,7 +3885,7 @@ export default function ControlCenter({
 
 
 
-                  <Search className="w-4 h-4 text-[#8fa3bd] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#98a1b8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
 
 
 
@@ -3909,7 +3909,7 @@ export default function ControlCenter({
 
 
 
-                    className="w-full bg-[#101626] border border-[#24344d] rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-[#8fa3bd] focus:outline-none focus:border-[#35c3c8] transition-colors"
+                    className="w-full bg-[#08113a] border border-[#1d2e68] rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-[#98a1b8] focus:outline-none focus:border-[#6fb3f3] transition-colors"
 
 
 
@@ -3929,7 +3929,7 @@ export default function ControlCenter({
 
 
 
-                  <div className="p-4 rounded-xl bg-[#101626]/50 border border-[#1c2940] text-center text-[#8fa3bd] space-y-1">
+                  <div className="p-4 rounded-xl bg-[#08113a]/50 border border-[#152358] text-center text-[#98a1b8] space-y-1">
 
 
 
@@ -3949,7 +3949,7 @@ export default function ControlCenter({
 
 
 
-                  <div className="p-4 rounded-xl bg-[#101626]/50 border border-[#1c2940] text-center text-[#8fa3bd]">
+                  <div className="p-4 rounded-xl bg-[#08113a]/50 border border-[#152358] text-center text-[#98a1b8]">
 
 
 
@@ -3997,7 +3997,7 @@ export default function ControlCenter({
 
 
 
-                        className="w-full p-2.5 rounded-xl bg-[#101626] border border-[#1c2940] hover:border-[#35c3c8]/50 transition-all text-left flex items-center justify-between group"
+                        className="w-full p-2.5 rounded-xl bg-[#08113a] border border-[#152358] hover:border-[#6fb3f3]/50 transition-all text-left flex items-center justify-between group"
 
 
 
@@ -4009,7 +4009,7 @@ export default function ControlCenter({
 
 
 
-                          <div className="text-xs font-semibold text-white group-hover:text-[#35c3c8] transition-colors truncate">
+                          <div className="text-xs font-semibold text-white group-hover:text-[#6fb3f3] transition-colors truncate">
 
 
 
@@ -4021,7 +4021,7 @@ export default function ControlCenter({
 
 
 
-                          <div className="text-[10px] text-[#8fa3bd] truncate">
+                          <div className="text-[10px] text-[#98a1b8] truncate">
 
 
 
@@ -4037,7 +4037,7 @@ export default function ControlCenter({
 
 
 
-                        <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#1c2940] text-[#72e0b5] ml-2 shrink-0">
+                        <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#152358] text-[#a8d887] ml-2 shrink-0">
 
 
 
@@ -4089,7 +4089,7 @@ export default function ControlCenter({
 
 
 
-                <div className="text-[10px] font-mono uppercase tracking-wider text-[#8fa3bd]">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-[#98a1b8]">
 
 
 
@@ -4125,7 +4125,7 @@ export default function ControlCenter({
 
 
 
-                      className="w-full p-3 rounded-xl bg-[#101626] border border-[#1c2940] hover:border-[#72e0b5]/50 transition-all text-left space-y-1 group"
+                      className="w-full p-3 rounded-xl bg-[#08113a] border border-[#152358] hover:border-[#a8d887]/50 transition-all text-left space-y-1 group"
 
 
 
@@ -4137,7 +4137,7 @@ export default function ControlCenter({
 
 
 
-                        <span className="text-xs font-bold text-white group-hover:text-[#72e0b5] transition-colors">
+                        <span className="text-xs font-bold text-white group-hover:text-[#a8d887] transition-colors">
 
 
 
@@ -4149,7 +4149,7 @@ export default function ControlCenter({
 
 
 
-                        <span className="text-[10px] font-mono text-[#35c3c8]">
+                        <span className="text-[10px] font-mono text-[#6fb3f3]">
 
 
 
@@ -4165,7 +4165,7 @@ export default function ControlCenter({
 
 
 
-                      <p className="text-[11px] text-[#8fa3bd] leading-tight">
+                      <p className="text-[11px] text-[#98a1b8] leading-tight">
 
 
 
@@ -4177,7 +4177,7 @@ export default function ControlCenter({
 
 
 
-                      <div className="text-[9px] font-mono text-[#58d5e3] pt-1">
+                      <div className="text-[9px] font-mono text-[#8cc7fe] pt-1">
 
 
 

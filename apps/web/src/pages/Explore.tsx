@@ -47,7 +47,7 @@ export default function Explore() {
 
   return (
     <div
-      className="min-h-screen bg-[#050e14] text-[#edf5f5] flex flex-col select-none"
+      className="min-h-screen bg-[#03082a] text-[#f1f3f9] flex flex-col select-none"
       style={{ fontFamily: "'DM Sans', sans-serif" }}
     >
       {/* 1. Header with updated primary nav */}
@@ -69,11 +69,11 @@ export default function Explore() {
       {/* 2. Main Explore Container */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
         {/* Title & Domain Selector */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#1c2940]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#152358]">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#35c3c8] animate-pulse" />
-              <span className="text-xs font-mono uppercase tracking-widest text-[#58d5e3] font-bold">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#6fb3f3] animate-pulse" />
+              <span className="text-xs font-mono uppercase tracking-widest text-[#8cc7fe] font-bold">
                 KNOWLEDGE HUB · CIENCIA & DIPLOMACIA POLAR
               </span>
             </div>
@@ -86,7 +86,7 @@ export default function Explore() {
           </div>
 
           {/* Tab buttons */}
-          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#080e19] border border-[#1c2940] rounded-2xl font-mono text-xs">
+          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-[#04092c] border border-[#152358] rounded-2xl font-mono text-xs">
             {[
               { id: 'scar', label: 'SCAR Research', icon: <BookOpen className="w-3.5 h-3.5" /> },
               { id: 'sensors', label: 'Atlas de Sensores', icon: <Radio className="w-3.5 h-3.5" /> },
@@ -103,8 +103,8 @@ export default function Explore() {
                   onClick={() => setActiveTab(tab.id as ExploreTab)}
                   className={`flex items-center gap-1.5 px-3 py-2 rounded-xl font-semibold transition-all ${
                     isActive
-                      ? 'bg-[#24344d] text-white shadow-md'
-                      : 'text-[#8fa3bd] hover:text-white hover:bg-white/5'
+                      ? 'bg-[#1d2e68] text-white shadow-md'
+                      : 'text-[#98a1b8] hover:text-white hover:bg-white/5'
                   }`}
                 >
                   {tab.icon}
@@ -114,7 +114,7 @@ export default function Explore() {
             })}
             <button
               onClick={() => navigate('/stories')}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl font-semibold text-[#35c3c8] hover:text-white hover:bg-[#35c3c8]/20 transition-all border border-[#35c3c8]/40"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl font-semibold text-[#6fb3f3] hover:text-white hover:bg-[#6fb3f3]/20 transition-all border border-[#6fb3f3]/40"
             >
               <Film className="w-3.5 h-3.5" />
               <span>Historias & Documentales ↗</span>

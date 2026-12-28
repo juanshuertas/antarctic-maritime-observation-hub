@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './passport.css';
+import './plain.css';
 import { nfcRead, nfcWay, sha256, unseal } from '../lib/credential';
 import { verify } from '../lib/passport';
 
@@ -20,7 +21,8 @@ export default function VerifyPage() {
   return <div className="pass"><nav><Link to="/observatory">Volver al mapa</Link></nav><h1 className="pass-title">Verificar</h1>
     {!found && <p>Abre esta página con el código QR de un reporte o acercando una tarjeta de OLEA. También puedes elegir un archivo.</p>}
     {found === 'mal' && <p className="pass-bad" role="alert">El código no es válido: está incompleto o alguien lo cambió.</p>}
-    {token && <section className="pass-proof"><p className="pass-ok">Firma válida</p><dl>
+    {token?.kind === 'muestra' && <section className="pass-proof"><p className={token.until * 1000 > Date.now() ? 'pass-ok' : 'pass-bad'}>{token.until * 1000 > Date.now() ? 'Firma válida' : 'La firma es válida, pero este código ya venció. Pide uno nuevo.'}</p><dl>{([['nombre', 'Nombre'], ['orcid', 'ORCID'], ['viaje', 'Campaña'], ['registros', 'Registros'], ['sellos', 'Sellos'], ['sur60', 'Registró al sur de 60° S']] as const).map(([k, label]) => token.shown[k] && <div key={k}><dt>{label}</dt><dd>{token.shown[k]}</dd></div>)}<div><dt>Llave</dt><dd><code>{(found as { key: string }).key}</code></dd></div></dl><p>El titular eligió estos datos y los firmó con su aparato. Nadie más los ha comprobado. No sirve como identificación.</p></section>}
+    {token && token.kind !== 'muestra' && <section className="pass-proof"><p className="pass-ok">Firma válida</p><dl>
       {token.kind === 'tarjeta' ? <><div><dt>Credencial</dt><dd>{token.id}</dd></div><div><dt>Emitida</dt><dd>{token.date}</dd></div></> : <><div><dt>Reporte del</dt><dd>{token.date}</dd></div><div><dt>Autor</dt><dd>{token.orcid ? <a href={`https://orcid.org/${token.orcid}`} target="_blank" rel="noreferrer">orcid.org/{token.orcid}</a> : 'sin ORCID'}</dd></div><div><dt>Huella SHA-256</dt><dd><code>{token.sha256.match(/.{8}/g)!.join(' ')}</code></dd></div></>}
       <div><dt>Llave</dt><dd><code>{(found as { key: string }).key}</code></dd></div></dl>
       <p>{token.kind === 'tarjeta' ? 'La firmó un aparato con esa llave. No dice quién es la persona ni le da acceso a nada. Para saber más, pide su archivo de pasaporte y compruébalo aquí.' : 'La huella y el ORCID no cambiaron desde la firma. La fecha es la del aparato que firmó y el ORCID lo declara el autor: compara la llave con la que él publique. No reemplaza un registro de derechos de autor.'}</p></section>}

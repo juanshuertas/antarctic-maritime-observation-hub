@@ -17,7 +17,7 @@ export default function Core11Page() {
     document.title = 'OLEA · Core 11'; const el = host.current!; let gl: THREE.WebGLRenderer; try { gl = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch { setState('Este equipo no puede mostrar el modelo 3D.'); return; }
     gl.setPixelRatio(Math.min(2, devicePixelRatio)); gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.05; el.prepend(gl.domElement);
     const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .01, 20), pm = new THREE.PMREMGenerator(gl), env = pm.fromScene(new RoomEnvironment(), .04); scene.environment = env.texture; scene.environmentIntensity = .55;
-    const sun = new THREE.DirectionalLight('#fff3dd', 2.2); sun.position.set(-1, 2, 1.4); const deep = new THREE.DirectionalLight('#3fb6e8', 1.1); deep.position.set(1, -1, -1); scene.add(sun, deep);
+    const sun = new THREE.DirectionalLight('#f0f4fe', 2.2); sun.position.set(-1, 2, 1.4); const deep = new THREE.DirectionalLight('#63aef3', 1.1); deep.position.set(1, -1, -1); scene.add(sun, deep);
     const rov = new THREE.Group(), blades: THREE.Object3D[] = [], shell: THREE.Material[] = []; scene.add(rov); let gone = false;
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(`${BASE}models/core11.glb`, g => {
       if (gone) return; const box = new THREE.Box3().setFromObject(g.scene), c = box.getCenter(new THREE.Vector3()); g.scene.position.sub(c); rov.add(g.scene);

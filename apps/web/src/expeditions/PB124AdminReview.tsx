@@ -152,17 +152,17 @@ function pb124CaptureProvenance(m: MediaRecord) {
 }
 
 function statusClass(status: string): string {
-  if (status === 'ACCEPTED_FOR_METHOD_TEST') return 'text-[#72e0b5]';
-  if (status === 'EXCLUDED_FROM_METHOD_TEST') return 'text-[#ef7777]';
-  if (status === 'PILOT_METHOD_REVIEWED') return 'text-[#00e5ff]';
-  return 'text-[#f0b35a]';
+  if (status === 'ACCEPTED_FOR_METHOD_TEST') return 'text-[#a8d887]';
+  if (status === 'EXCLUDED_FROM_METHOD_TEST') return 'text-[#ee7681]';
+  if (status === 'PILOT_METHOD_REVIEWED') return 'text-[#a3d1fe]';
+  return 'text-[#e4b956]';
 }
 
 function localStatusClass(status: string): string {
-  if (status === 'CLOUD_CONFIRMED') return 'text-[#72e0b5]';
-  if (status === 'SYNC_ERROR' || status === 'INCOMPLETE') return 'text-[#ff9c9c]';
-  if (status === 'PENDING_SYNC' || status === 'LOCAL_SAVED' || status === 'UNVERIFIED') return 'text-[#f0b35a]';
-  return 'text-[#8faab5]';
+  if (status === 'CLOUD_CONFIRMED') return 'text-[#a8d887]';
+  if (status === 'SYNC_ERROR' || status === 'INCOMPLETE') return 'text-[#ff9ba2]';
+  if (status === 'PENDING_SYNC' || status === 'LOCAL_SAVED' || status === 'UNVERIFIED') return 'text-[#e4b956]';
+  return 'text-[#9ba5bc]';
 }
 
 export default function PB124AdminReview() {
@@ -612,12 +612,12 @@ export default function PB124AdminReview() {
   if (!key) {
     return (
       <div className="max-w-2xl mx-auto space-y-5 font-mono">
-        <div className="p-6 rounded-3xl border border-[#1b3543] bg-[#081724] space-y-4">
+        <div className="p-6 rounded-3xl border border-[#1b2c66] bg-[#071139] space-y-4">
           <div className="flex items-center gap-3">
-            <KeyRound className="w-5 h-5 text-[#00e5ff]" />
+            <KeyRound className="w-5 h-5 text-[#a3d1fe]" />
             <div>
               <h2 className="text-lg font-bold text-white">PB124 Research Admin</h2>
-              <p className="text-xs text-[#8faab5]">
+              <p className="text-xs text-[#9ba5bc]">
                 Exact coordinates, evidence metadata and method-review actions require the local researcher key.
               </p>
             </div>
@@ -627,16 +627,16 @@ export default function PB124AdminReview() {
             value={keyDraft}
             onChange={(e) => setKeyDraft(e.target.value)}
             placeholder="AMOH_RESEARCHER_API_KEY"
-            className="w-full rounded-xl border border-[#1b3543] bg-[#050f16] px-3 py-2 text-sm text-white"
+            className="w-full rounded-xl border border-[#1b2c66] bg-[#03092b] px-3 py-2 text-sm text-white"
           />
           <button
             type="button"
             onClick={saveKey}
-            className="rounded-xl bg-[#00e5ff] px-4 py-2 text-xs font-bold text-[#03131b]"
+            className="rounded-xl bg-[#a3d1fe] px-4 py-2 text-xs font-bold text-[#050c30]"
           >
             OPEN ADMIN REVIEW
           </button>
-          <div className="text-[10px] text-[#6e8996]">
+          <div className="text-[10px] text-[#7b849a]">
             The key is kept in sessionStorage only and is not written into frontend source.
           </div>
         </div>
@@ -646,14 +646,14 @@ export default function PB124AdminReview() {
 
   return (
     <div className="space-y-6 font-mono">
-      <div className="border-b border-[#1b3543] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="border-b border-[#1b2c66] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="text-[9px] uppercase tracking-[0.18em] text-[#688895]">PB124-OLEA-2026 · Research Admin</div>
+          <div className="text-[9px] uppercase tracking-[0.18em] text-[#798298]">PB124-OLEA-2026 · Research Admin</div>
           <h2 className="mt-1 text-xl font-bold text-white flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-[#72e0b5]" />
+            <ShieldCheck className="w-5 h-5 text-[#a8d887]" />
             <span>Method Review · Evidence Intelligence</span>
           </h2>
-          <p className="text-xs text-[#8faab5] mt-1">
+          <p className="text-xs text-[#9ba5bc] mt-1">
             Private review surface with exact GNSS, evidence hashes and route context. Not a public vessel tracker.
           </p>
         </div>
@@ -661,7 +661,7 @@ export default function PB124AdminReview() {
           <button
             type="button"
             onClick={() => void refreshLocalArchive()}
-            className="flex items-center gap-2 rounded-xl border border-[#315f4c] px-3 py-2 text-xs text-[#72e0b5]"
+            className="flex items-center gap-2 rounded-xl border border-[#475c39] px-3 py-2 text-xs text-[#a8d887]"
           >
             <RefreshCw className={`w-4 h-4 ${localArchiveBusy ? 'animate-spin' : ''}`} />
             Refresh local device
@@ -669,7 +669,7 @@ export default function PB124AdminReview() {
           <button
             type="button"
             onClick={() => void loadQueue()}
-            className="flex items-center gap-2 rounded-xl border border-[#1d3d52] px-3 py-2 text-xs text-[#00e5ff]"
+            className="flex items-center gap-2 rounded-xl border border-[#22346f] px-3 py-2 text-xs text-[#a3d1fe]"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh API archive
@@ -677,8 +677,8 @@ export default function PB124AdminReview() {
         </div>
       </div>
 
-      {error && <div className="rounded-xl border border-[#7f3232] bg-[#3a1717] p-3 text-xs text-[#ff9c9c]">{error}</div>}
-      {feedback && <div className="rounded-xl border border-[#245442] bg-[#0d2b20] p-3 text-xs text-[#72e0b5]">{feedback}</div>}
+      {error && <div className="rounded-xl border border-[#7f313a] bg-[#3a171a] p-3 text-xs text-[#ff9ba2]">{error}</div>}
+      {feedback && <div className="rounded-xl border border-[#3c512e] bg-[#121f51] p-3 text-xs text-[#a8d887]">{feedback}</div>}
 
       <PB124VoyageTimeline
         variant="review"
@@ -692,21 +692,21 @@ export default function PB124AdminReview() {
           ['METHOD REVIEWED', queue.filter((o) => o.field_status === 'PILOT_METHOD_REVIEWED').length],
           ['PENDING / FIELD', queue.filter((o) => !['ACCEPTED_FOR_METHOD_TEST', 'PILOT_METHOD_REVIEWED', 'EXCLUDED_FROM_METHOD_TEST'].includes(o.field_status)).length],
         ].map(([label, value]) => (
-          <div key={String(label)} className="rounded-2xl border border-[#183140] bg-[#071722] p-3">
-            <div className="text-[8px] uppercase tracking-[0.13em] text-[#668693]">{label}</div>
+          <div key={String(label)} className="rounded-2xl border border-[#192860] bg-[#071038] p-3">
+            <div className="text-[8px] uppercase tracking-[0.13em] text-[#778096]">{label}</div>
             <div className="mt-1 text-sm font-black text-white">{value}</div>
           </div>
         ))}
       </div>
 
-      <section className="space-y-4 rounded-3xl border border-[#315f4c] bg-gradient-to-br from-[#071a17] via-[#071722] to-[#06131c] p-4">
+      <section className="space-y-4 rounded-3xl border border-[#475c39] bg-gradient-to-br from-[#081139] via-[#071038] to-[#050c32] p-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#72e0b5]">
+            <div className="text-[9px] font-bold uppercase tracking-[0.16em] text-[#a8d887]">
               LOCAL DEVICE ARCHIVE · PRIVATE
             </div>
             <h3 className="mt-1 text-base font-bold text-white">This browser's PB124 observations and original photos</h3>
-            <p className="mt-1 max-w-3xl text-[10px] leading-relaxed text-[#8faab5]">
+            <p className="mt-1 max-w-3xl text-[10px] leading-relaxed text-[#9ba5bc]">
               IndexedDB on this device only. It does not query Supabase or prove that another phone's data is absent.
               Cloud confirmation is shown only when a matching relay receipt and original SHA-256 are stored.
             </p>
@@ -714,14 +714,14 @@ export default function PB124AdminReview() {
           <button
             type="button"
             onClick={exportLocalInventory}
-            className="rounded-xl border border-[#315f4c] px-3 py-2 text-[10px] font-bold text-[#72e0b5]"
+            className="rounded-xl border border-[#475c39] px-3 py-2 text-[10px] font-bold text-[#a8d887]"
           >
             Export local metadata (JSON)
           </button>
         </div>
 
         {localArchiveError && (
-          <div role="alert" className="rounded-xl border border-[#7f3232] bg-[#3a1717] p-3 text-[10px] text-[#ffb0b0]">
+          <div role="alert" className="rounded-xl border border-[#7f313a] bg-[#3a171a] p-3 text-[10px] text-[#ffb0b4]">
             Local archive read or photo inspection failed. Existing rows are retained as last-known data. {localArchiveError}
           </div>
         )}
@@ -733,21 +733,21 @@ export default function PB124AdminReview() {
             ['VERIFIED CLOUD RECEIPTS', localCloudConfirmedCount + localMedia.filter((item) => getPB124LocalMediaStatus(item) === 'CLOUD_CONFIRMED').length],
             ['UNLINKED PHOTO DRAFTS', localDrafts.length],
           ].map(([label, value]) => (
-            <div key={String(label)} className="rounded-xl border border-[#183140] bg-[#050f16] p-3">
-              <div className="text-[8px] uppercase tracking-[0.12em] text-[#6f919d]">{label}</div>
+            <div key={String(label)} className="rounded-xl border border-[#192860] bg-[#03092b] p-3">
+              <div className="text-[8px] uppercase tracking-[0.12em] text-[#828aa1]">{label}</div>
               <div className="mt-1 text-sm font-black text-white">{value}</div>
             </div>
           ))}
         </div>
         {localIncompleteCount > 0 && (
-          <div className="rounded-xl border border-[#7f3232] bg-[#3a1717] p-3 text-[10px] text-[#ffb0b0]">
+          <div className="rounded-xl border border-[#7f313a] bg-[#3a171a] p-3 text-[10px] text-[#ffb0b4]">
             {localIncompleteCount} newly guided capture(s) are missing one or more required photo labels. Do not treat them as complete.
           </div>
         )}
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
           <div className="space-y-3">
-            <div className="overflow-hidden rounded-2xl border border-[#183140] bg-[#050f16]">
+            <div className="overflow-hidden rounded-2xl border border-[#192860] bg-[#03092b]">
               {localMapPoints.length > 0 ? (
                 <PB124RouteMap
                   variant="review"
@@ -757,7 +757,7 @@ export default function PB124AdminReview() {
                   onObservationSelect={setSelectedLocalId}
                 />
               ) : (
-                <div className="p-6 text-center text-[10px] text-[#8faab5]">
+                <div className="p-6 text-center text-[10px] text-[#9ba5bc]">
                   {localArchiveError
                     ? 'Local points unavailable because the device archive could not be read.'
                     : 'No PB124 points are stored in this browser. This is not a cloud or other-device count.'}
@@ -766,7 +766,7 @@ export default function PB124AdminReview() {
             </div>
             <div className="max-h-[420px] space-y-2 overflow-y-auto">
               {localObservations.length === 0 && !localArchiveError && (
-                <div className="rounded-xl border border-[#183140] bg-[#050f16] p-4 text-[10px] text-[#8faab5]">
+                <div className="rounded-xl border border-[#192860] bg-[#03092b] p-4 text-[10px] text-[#9ba5bc]">
                   No local observation rows found for {EXPEDITION_ID}.
                 </div>
               )}
@@ -780,18 +780,18 @@ export default function PB124AdminReview() {
                     onClick={() => setSelectedLocalId(item.id)}
                     className={`w-full rounded-xl border p-3 text-left ${
                       selectedLocalId === item.id
-                        ? 'border-[#00e5ff] bg-[#0b2436]'
-                        : 'border-[#183140] bg-[#050f16]'
+                        ? 'border-[#a3d1fe] bg-[#101c4c]'
+                        : 'border-[#192860] bg-[#03092b]'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[9px] font-bold text-[#4de3ff]">{item.id}</span>
+                      <span className="text-[9px] font-bold text-[#a5d3fe]">{item.id}</span>
                       <span className={`text-[9px] font-bold ${localStatusClass(status)}`}>{status}</span>
                     </div>
-                    <div className="mt-1 text-[9px] text-[#8faab5]">
+                    <div className="mt-1 text-[9px] text-[#9ba5bc]">
                       {item.timestamp} · {linkedMedia.length} linked photo(s)
                     </div>
-                    <div className="mt-1 text-[9px] text-[#6e8996]">
+                    <div className="mt-1 text-[9px] text-[#7b849a]">
                       {item.payload?.latitude ?? '—'}, {item.payload?.longitude ?? '—'} · ±{item.payload?.accuracy_m ?? '—'} m
                     </div>
                   </button>
@@ -802,11 +802,11 @@ export default function PB124AdminReview() {
 
           <div className="space-y-3">
             {!selectedLocalObservation ? (
-              <div className="rounded-2xl border border-[#183140] bg-[#050f16] p-5 text-[10px] text-[#8faab5]">
+              <div className="rounded-2xl border border-[#192860] bg-[#03092b] p-5 text-[10px] text-[#9ba5bc]">
                 Select a local observation to inspect its location, synchronization receipts and attached photos.
               </div>
             ) : (
-              <div className="space-y-3 rounded-2xl border border-[#183140] bg-[#050f16] p-4">
+              <div className="space-y-3 rounded-2xl border border-[#192860] bg-[#03092b] p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-[10px] font-bold text-white">LOCAL OBSERVATION · {selectedLocalObservation.id}</div>
                   <div className={`text-[9px] font-bold ${
@@ -816,65 +816,65 @@ export default function PB124AdminReview() {
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-[9px]">
-                  <div className="rounded-lg bg-[#081724] p-2 text-[#b8d2de]">
+                  <div className="rounded-lg bg-[#071139] p-2 text-[#c7cddc]">
                     UTC {selectedLocalObservation.timestamp}
                   </div>
-                  <div className="rounded-lg bg-[#081724] p-2 text-[#b8d2de]">
+                  <div className="rounded-lg bg-[#071139] p-2 text-[#c7cddc]">
                     {selectedLocalObservation.payload?.latitude ?? '—'}, {selectedLocalObservation.payload?.longitude ?? '—'}
                     {' '}· ±{selectedLocalObservation.payload?.accuracy_m ?? '—'} m
                   </div>
-                  <div className="rounded-lg bg-[#081724] p-2 text-[#8faab5]">
+                  <div className="rounded-lg bg-[#071139] p-2 text-[#9ba5bc]">
                     Destination: {selectedLocalObservation.sync_destination || 'NOT CONFIRMED'}
                   </div>
-                  <div className="rounded-lg bg-[#081724] p-2 break-all text-[#8faab5]">
+                  <div className="rounded-lg bg-[#071139] p-2 break-all text-[#9ba5bc]">
                     Receipt: {selectedLocalObservation.receipt_id || 'NONE'}
                   </div>
                 </div>
                 {selectedLocalObservation.last_error && (
-                  <div className="rounded-lg border border-[#7f3232] bg-[#3a1717] p-2 text-[9px] text-[#ffb0b0]">
+                  <div className="rounded-lg border border-[#7f313a] bg-[#3a171a] p-2 text-[9px] text-[#ffb0b4]">
                     {selectedLocalObservation.last_error}
                   </div>
                 )}
-                <div className="max-h-40 overflow-auto rounded-lg bg-[#081724] p-2">
-                  <div className="mb-1 text-[8px] uppercase tracking-[0.12em] text-[#6f919d]">Field metadata</div>
-                  <pre className="whitespace-pre-wrap break-words text-[9px] text-[#b8d2de]">
+                <div className="max-h-40 overflow-auto rounded-lg bg-[#071139] p-2">
+                  <div className="mb-1 text-[8px] uppercase tracking-[0.12em] text-[#828aa1]">Field metadata</div>
+                  <pre className="whitespace-pre-wrap break-words text-[9px] text-[#c7cddc]">
                     {JSON.stringify(selectedLocalObservation.payload?.field_payload || {}, null, 2)}
                   </pre>
                 </div>
 
                 <div className="space-y-2">
-                  <div className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#8faab5]">
+                  <div className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#9ba5bc]">
                     Local original media ({selectedLocalMedia.length})
                   </div>
                   {selectedLocalMedia.length === 0 && (
-                    <div className="text-[9px] text-[#6e8996]">No linked original media in this browser store.</div>
+                    <div className="text-[9px] text-[#7b849a]">No linked original media in this browser store.</div>
                   )}
                   {selectedLocalMedia.map((item) => (
-                    <div key={item.id} className="rounded-xl border border-[#183140] p-3">
+                    <div key={item.id} className="rounded-xl border border-[#192860] p-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-[9px] font-bold text-[#4de3ff]">{item.capture_label}</span>
+                        <span className="text-[9px] font-bold text-[#a5d3fe]">{item.capture_label}</span>
                         <span className={`text-[9px] font-bold ${localStatusClass(getPB124LocalMediaStatus(item))}`}>
                           {getPB124LocalMediaStatus(item)}
                         </span>
                       </div>
-                      <div className="mt-1 break-all text-[9px] text-[#8faab5]">
+                      <div className="mt-1 break-all text-[9px] text-[#9ba5bc]">
                         {item.original_name} · {item.byte_size} bytes · {item.created_at}
                       </div>
-                      <div className="mt-1 break-all text-[8px] text-[#6e8996]">
+                      <div className="mt-1 break-all text-[8px] text-[#7b849a]">
                         SHA-256 {item.sha256_original}
                       </div>
                       {item.receipt_id && (
-                        <div className="mt-1 break-all text-[8px] text-[#72e0b5]">
+                        <div className="mt-1 break-all text-[8px] text-[#a8d887]">
                           Receipt {item.receipt_id} · verified hash {item.verified_sha256 || 'NOT STORED'}
                         </div>
                       )}
                       {item.last_error && (
-                        <div className="mt-1 text-[8px] text-[#ff9c9c]">{item.last_error}</div>
+                        <div className="mt-1 text-[8px] text-[#ff9ba2]">{item.last_error}</div>
                       )}
                       <button
                         type="button"
                         onClick={() => void openLocalMedia(item.id)}
-                        className="mt-2 rounded-lg border border-[#1d3d52] px-2 py-1 text-[8px] text-[#4de3ff]"
+                        className="mt-2 rounded-lg border border-[#22346f] px-2 py-1 text-[8px] text-[#a5d3fe]"
                       >
                         Verify hash and inspect local original
                       </button>
@@ -884,29 +884,29 @@ export default function PB124AdminReview() {
               </div>
             )}
 
-            <div className="rounded-2xl border border-[#183140] bg-[#050f16] p-4">
+            <div className="rounded-2xl border border-[#192860] bg-[#03092b] p-4">
               <div className="flex items-center gap-2 text-[10px] font-bold text-white">
-                <ImageIcon className="h-4 w-4 text-[#00e5ff]" />
+                <ImageIcon className="h-4 w-4 text-[#a3d1fe]" />
                 Unlinked original-photo drafts ({localDrafts.length})
               </div>
               <div className="mt-2 max-h-48 space-y-2 overflow-auto">
                 {localDrafts.length === 0 && (
-                  <div className="text-[9px] text-[#6e8996]">No unlinked draft photos in this browser vault.</div>
+                  <div className="text-[9px] text-[#7b849a]">No unlinked draft photos in this browser vault.</div>
                 )}
                 {localDrafts.map((draft) => (
-                  <div key={draft.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#183140] p-2">
+                  <div key={draft.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#192860] p-2">
                     <div className="min-w-0">
-                      <div className="text-[9px] font-bold text-[#4de3ff]">
+                      <div className="text-[9px] font-bold text-[#a5d3fe]">
                         {draft.label} · {draft.name}
                       </div>
-                      <div className="text-[8px] text-[#6e8996]">
+                      <div className="text-[8px] text-[#7b849a]">
                         {draft.byteSize} bytes · {draft.savedAt} · draft {draft.draftId.slice(0, 8)}
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => void openLocalDraft(draft.id)}
-                      className="rounded-lg border border-[#1d3d52] px-2 py-1 text-[8px] text-[#4de3ff]"
+                      className="rounded-lg border border-[#22346f] px-2 py-1 text-[8px] text-[#a5d3fe]"
                     >
                       Inspect draft
                     </button>
@@ -918,12 +918,12 @@ export default function PB124AdminReview() {
         </div>
 
         {localPhoto && (
-          <div className="rounded-2xl border border-[#315f4c] bg-[#050f16] p-3">
+          <div className="rounded-2xl border border-[#475c39] bg-[#03092b] p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-[10px] font-bold text-white">{localPhoto.name}</div>
-              <div className="text-[8px] font-bold text-[#72e0b5]">{localPhoto.integrity}</div>
+              <div className="text-[8px] font-bold text-[#a8d887]">{localPhoto.integrity}</div>
             </div>
-            <div className="mt-1 break-all text-[8px] text-[#8faab5]">Computed SHA-256 {localPhoto.digest}</div>
+            <div className="mt-1 break-all text-[8px] text-[#9ba5bc]">Computed SHA-256 {localPhoto.digest}</div>
             <img src={localPhoto.url} alt={`Private local original ${localPhoto.name}`} className="mt-3 max-h-[60vh] w-full object-contain" />
           </div>
         )}
@@ -931,9 +931,9 @@ export default function PB124AdminReview() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-4 space-y-3">
-          <div className="text-[10px] uppercase font-bold text-[#8faab5]">Real PB124 records ({queue.length})</div>
+          <div className="text-[10px] uppercase font-bold text-[#9ba5bc]">Real PB124 records ({queue.length})</div>
           {queue.length === 0 && (
-            <div className="p-5 rounded-2xl border border-[#183140] bg-[#081724] text-xs text-[#8faab5]">
+            <div className="p-5 rounded-2xl border border-[#192860] bg-[#071139] text-xs text-[#9ba5bc]">
               No synchronized PB124 observation exists yet. Nothing is auto-generated.
             </div>
           )}
@@ -943,15 +943,15 @@ export default function PB124AdminReview() {
               type="button"
               onClick={() => setSelectedId(obs.observation_id)}
               className={`w-full text-left p-4 rounded-2xl border transition-all ${
-                selectedId === obs.observation_id ? 'bg-[#0b2436] border-[#00e5ff]' : 'bg-[#081724] border-[#183140]'
+                selectedId === obs.observation_id ? 'bg-[#101c4c] border-[#a3d1fe]' : 'bg-[#071139] border-[#192860]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] text-[#00e5ff]">REAL FIELD RECORD</span>
+                <span className="text-[10px] text-[#a3d1fe]">REAL FIELD RECORD</span>
                 <span className={`text-[10px] font-bold ${statusClass(obs.field_status)}`}>{obs.field_status}</span>
               </div>
               <div className="text-xs text-white mt-2">{new Date(obs.utc).toLocaleString()}</div>
-              <div className="text-[10px] text-[#8faab5] mt-1">
+              <div className="text-[10px] text-[#9ba5bc] mt-1">
                 ±{obs.accuracy_m == null ? '—' : Math.round(obs.accuracy_m)} m · {obs.observation_id.slice(0, 8)}…
               </div>
             </button>
@@ -960,15 +960,15 @@ export default function PB124AdminReview() {
 
         <div className="lg:col-span-8 space-y-4">
           {!detail ? (
-            <div className="p-8 rounded-3xl border border-[#1b3543] bg-[#081724] text-center text-xs text-[#8faab5]">
+            <div className="p-8 rounded-3xl border border-[#1b2c66] bg-[#071139] text-center text-xs text-[#9ba5bc]">
               Select a synchronized observation.
             </div>
           ) : (
             <>
-              <div className="p-5 rounded-3xl border border-[#1b3543] bg-[#081724] space-y-4">
+              <div className="p-5 rounded-3xl border border-[#1b2c66] bg-[#071139] space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <div className="text-[10px] text-[#72e0b5]">OBSERVATION {detail.observation_id}</div>
+                    <div className="text-[10px] text-[#a8d887]">OBSERVATION {detail.observation_id}</div>
                     <div className="text-sm font-bold text-white mt-1">{detail.observation_type}</div>
                   </div>
                   <div className={`text-xs font-bold ${statusClass(detail.field_status)}`}>{detail.field_status}</div>
@@ -996,17 +996,17 @@ export default function PB124AdminReview() {
                 />
 
                 {queue.length > 0 && (
-                  <div className="rounded-2xl border border-[#183140] bg-[#050f16] p-3">
+                  <div className="rounded-2xl border border-[#192860] bg-[#03092b] p-3">
                     <div className="flex items-center justify-between gap-3">
                       <div>
-                        <div className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#6f919d]">
+                        <div className="text-[9px] font-bold uppercase tracking-[0.14em] text-[#828aa1]">
                           Map-linked real observations
                         </div>
-                        <div className="mt-1 text-[10px] text-[#8faab5]">
+                        <div className="mt-1 text-[10px] text-[#9ba5bc]">
                           Click a card or an OBS marker to inspect the same record.
                         </div>
                       </div>
-                      <div className="rounded-full border border-[#315747] bg-[#0a2119] px-2.5 py-1 text-[8px] font-bold text-[#72e0b5]">
+                      <div className="rounded-full border border-[#435437] bg-[#0c1743] px-2.5 py-1 text-[8px] font-bold text-[#a8d887]">
                         {queue.length} RECORDS
                       </div>
                     </div>
@@ -1019,12 +1019,12 @@ export default function PB124AdminReview() {
                           onClick={() => setSelectedId(obs.observation_id)}
                           className={`w-[190px] flex-shrink-0 rounded-xl border p-3 text-left transition-all ${
                             selectedId === obs.observation_id
-                              ? 'border-[#00d1ff] bg-[#0b2436]'
-                              : 'border-[#183140] bg-[#071722] hover:border-[#2a5669]'
+                              ? 'border-[#83c3ff] bg-[#101c4c]'
+                              : 'border-[#192860] bg-[#071038] hover:border-[#35536e]'
                           }`}
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[8px] font-bold text-[#4de3ff]">
+                            <span className="text-[8px] font-bold text-[#a5d3fe]">
                               {obs.observation_id.slice(0, 8)}
                             </span>
                             <span className={`text-[8px] font-bold ${statusClass(obs.field_status)}`}>
@@ -1032,7 +1032,7 @@ export default function PB124AdminReview() {
                             </span>
                           </div>
                           <div className="mt-2 text-[9px] text-white">{new Date(obs.utc).toLocaleString()}</div>
-                          <div className="mt-1 text-[8px] text-[#6f8d98]">
+                          <div className="mt-1 text-[8px] text-[#7e879d]">
                             GNSS ±{obs.accuracy_m == null ? '—' : Math.round(obs.accuracy_m)} m
                           </div>
                         </button>
@@ -1042,41 +1042,41 @@ export default function PB124AdminReview() {
                 )}
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  <div className="rounded-2xl border border-[#183140] bg-[#050f16] p-3">
-                    <div className="flex items-center gap-2 text-[#00e5ff] text-xs font-bold"><MapPin className="w-4 h-4" /> Device GNSS</div>
-                    <div className="text-[11px] text-[#b8d2de] mt-2">{detail.latitude.toFixed(6)}, {detail.longitude.toFixed(6)}</div>
-                    <div className="text-[10px] text-[#8faab5]">Accuracy ±{detail.accuracy_m ?? '—'} m</div>
+                  <div className="rounded-2xl border border-[#192860] bg-[#03092b] p-3">
+                    <div className="flex items-center gap-2 text-[#a3d1fe] text-xs font-bold"><MapPin className="w-4 h-4" /> Device GNSS</div>
+                    <div className="text-[11px] text-[#c7cddc] mt-2">{detail.latitude.toFixed(6)}, {detail.longitude.toFixed(6)}</div>
+                    <div className="text-[10px] text-[#9ba5bc]">Accuracy ±{detail.accuracy_m ?? '—'} m</div>
                   </div>
-                  <div className="rounded-2xl border border-[#183140] bg-[#050f16] p-3">
-                    <div className="flex items-center gap-2 text-[#72e0b5] text-xs font-bold"><Database className="w-4 h-4" /> Provenance</div>
-                    <div className="text-[10px] text-[#8faab5] mt-2 break-all">{detail.record_hash}</div>
-                    <div className="text-[10px] text-[#8faab5] mt-1">vessel_system_access = {String(detail.provenance?.vessel_system_access ?? false)}</div>
+                  <div className="rounded-2xl border border-[#192860] bg-[#03092b] p-3">
+                    <div className="flex items-center gap-2 text-[#a8d887] text-xs font-bold"><Database className="w-4 h-4" /> Provenance</div>
+                    <div className="text-[10px] text-[#9ba5bc] mt-2 break-all">{detail.record_hash}</div>
+                    <div className="text-[10px] text-[#9ba5bc] mt-1">vessel_system_access = {String(detail.provenance?.vessel_system_access ?? false)}</div>
                   </div>
-                  <div className="rounded-2xl border border-[#183140] bg-[#050f16] p-3">
-                    <div className="flex items-center gap-2 text-[#f0b35a] text-xs font-bold"><AlertTriangle className="w-4 h-4" /> Post-hoc corroboration</div>
-                    <div className="text-[10px] text-[#8faab5] mt-2">AIS: NOT RUN<br />Satellite: NOT RUN</div>
+                  <div className="rounded-2xl border border-[#192860] bg-[#03092b] p-3">
+                    <div className="flex items-center gap-2 text-[#e4b956] text-xs font-bold"><AlertTriangle className="w-4 h-4" /> Post-hoc corroboration</div>
+                    <div className="text-[10px] text-[#9ba5bc] mt-2">AIS: NOT RUN<br />Satellite: NOT RUN</div>
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-[#183140] bg-[#050f16] p-3">
-                  <div className="text-[10px] uppercase font-bold text-[#8faab5]">Field payload</div>
-                  <pre className="mt-2 overflow-x-auto whitespace-pre-wrap text-[10px] text-[#b8d2de]">{JSON.stringify(detail.field_payload || {}, null, 2)}</pre>
+                <div className="rounded-2xl border border-[#192860] bg-[#03092b] p-3">
+                  <div className="text-[10px] uppercase font-bold text-[#9ba5bc]">Field payload</div>
+                  <pre className="mt-2 overflow-x-auto whitespace-pre-wrap text-[10px] text-[#c7cddc]">{JSON.stringify(detail.field_payload || {}, null, 2)}</pre>
                 </div>
 
-                <div className="rounded-2xl border border-[#183140] bg-[#050f16] p-3">
+                <div className="rounded-2xl border border-[#192860] bg-[#03092b] p-3">
                   <div className="flex items-center gap-2 text-xs font-bold text-white">
-                    <ImageIcon className="w-4 h-4 text-[#00e5ff]" /> Evidence media ({media.length})
+                    <ImageIcon className="w-4 h-4 text-[#a3d1fe]" /> Evidence media ({media.length})
                   </div>
                   <div className="space-y-2 mt-3">
-                    {media.length === 0 && <div className="text-[10px] text-[#8faab5]">No photo evidence attached.</div>}
+                    {media.length === 0 && <div className="text-[10px] text-[#9ba5bc]">No photo evidence attached.</div>}
                     {media.map((m) => (
-                      <div key={m.media_id} className="rounded-xl border border-[#142836] p-3">
+                      <div key={m.media_id} className="rounded-xl border border-[#132053] p-3">
                         <div className="flex justify-between gap-2">
-                          <span className="text-[11px] font-bold text-[#00e5ff]">{m.capture_label}</span>
-                          <span className="text-[10px] text-[#8faab5]">{m.sync_status}</span>
+                          <span className="text-[11px] font-bold text-[#a3d1fe]">{m.capture_label}</span>
+                          <span className="text-[10px] text-[#9ba5bc]">{m.sync_status}</span>
                         </div>
-                        <div className="mt-1 text-[10px] text-[#8faab5] break-all">SHA-256 {m.sha256_original}</div>
-                        <div className="mt-1 text-[10px] text-[#6e8996]">{m.original_name} · {m.byte_size} bytes</div>
+                        <div className="mt-1 text-[10px] text-[#9ba5bc] break-all">SHA-256 {m.sha256_original}</div>
+                        <div className="mt-1 text-[10px] text-[#7b849a]">{m.original_name} · {m.byte_size} bytes</div>
                       </div>
                     ))}
                   </div>
@@ -1085,29 +1085,29 @@ export default function PB124AdminReview() {
 
 
               {/* PB124_PRIVATE_EVIDENCE_VIEWER_V4B */}
-              <div className="rounded-3xl border border-[#1a4350] bg-[#06131c] p-4 space-y-3">
+              <div className="rounded-3xl border border-[#263874] bg-[#050c32] p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 text-xs font-bold text-white">
-                      <ImageIcon className="w-4 h-4 text-[#00e5ff]" />
+                      <ImageIcon className="w-4 h-4 text-[#a3d1fe]" />
                       Private evidence inspection ({media.length})
                     </div>
-                    <div className="mt-1 text-[9px] text-[#8faab5]">
+                    <div className="mt-1 text-[9px] text-[#9ba5bc]">
                       Researcher-only image bytes · EXIF · OLEA metadata · integrity hashes
                     </div>
                   </div>
-                  <div className="rounded-full border border-[#315f4c] bg-[#0b251c] px-2.5 py-1 text-[8px] font-bold uppercase tracking-[0.12em] text-[#72e0b5]">
+                  <div className="rounded-full border border-[#475c39] bg-[#0e1a48] px-2.5 py-1 text-[8px] font-bold uppercase tracking-[0.12em] text-[#a8d887]">
                     PRIVATE
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
                   {media.length === 0 && (
-                    <div className="text-[10px] text-[#8faab5]">No photo evidence attached.</div>
+                    <div className="text-[10px] text-[#9ba5bc]">No photo evidence attached.</div>
                   )}
 
                   {media.map((m) => (
-                    <div key={`private-${m.media_id}`} className="overflow-hidden rounded-2xl border border-[#173341] bg-[#050f16]">
+                    <div key={`private-${m.media_id}`} className="overflow-hidden rounded-2xl border border-[#1a2962] bg-[#03092b]">
                       <div className="relative aspect-[4/3] bg-black/40">
                         {pb124MediaUrls[m.media_id] ? (
                           <a href={pb124MediaUrls[m.media_id]} target="_blank" rel="noreferrer">
@@ -1118,7 +1118,7 @@ export default function PB124AdminReview() {
                             />
                           </a>
                         ) : (
-                          <div className="absolute inset-0 flex items-center justify-center p-4 text-center text-[10px] text-[#6e8996]">
+                          <div className="absolute inset-0 flex items-center justify-center p-4 text-center text-[10px] text-[#7b849a]">
                             {pb124MediaErrors[m.media_id]
                               ? `Image unavailable: ${pb124MediaErrors[m.media_id]}`
                               : 'Loading private evidence preview…'}
@@ -1129,26 +1129,26 @@ export default function PB124AdminReview() {
                       <div className="space-y-3 p-3">
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div>
-                            <div className="text-[11px] font-bold text-[#00e5ff]">{m.capture_label}</div>
-                            <div className="mt-0.5 break-all text-[8px] text-[#6e8996]">{m.media_id}</div>
+                            <div className="text-[11px] font-bold text-[#a3d1fe]">{m.capture_label}</div>
+                            <div className="mt-0.5 break-all text-[8px] text-[#7b849a]">{m.media_id}</div>
                           </div>
-                          <div className="text-[9px] text-[#72e0b5]">{m.sync_status}</div>
+                          <div className="text-[9px] text-[#a8d887]">{m.sync_status}</div>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[9px]">
-                          <div className="rounded-xl border border-[#142836] bg-[#07131b] p-2">
-                            <div className="font-bold uppercase tracking-[0.1em] text-[#6e8996]">File</div>
-                            <div className="mt-1 break-all text-[#b8d2de]">{m.original_name}</div>
-                            <div className="text-[#8faab5]">
+                          <div className="rounded-xl border border-[#132053] bg-[#050c32] p-2">
+                            <div className="font-bold uppercase tracking-[0.1em] text-[#7b849a]">File</div>
+                            <div className="mt-1 break-all text-[#c7cddc]">{m.original_name}</div>
+                            <div className="text-[#9ba5bc]">
                               {m.mime_type} · {Number(m.byte_size || 0).toLocaleString()} bytes
                             </div>
-                            <div className="text-[#6e8996]">{m.created_at}</div>
+                            <div className="text-[#7b849a]">{m.created_at}</div>
                           </div>
 
-                          <div className="rounded-xl border border-[#142836] bg-[#07131b] p-2">
-                            <div className="font-bold uppercase tracking-[0.1em] text-[#6e8996]">Capture</div>
-                            <div className="mt-1 text-[#b8d2de]">{m.capture_label}</div>
-                            <div className="text-[#8faab5]">Status: {m.sync_status}</div>
+                          <div className="rounded-xl border border-[#132053] bg-[#050c32] p-2">
+                            <div className="font-bold uppercase tracking-[0.1em] text-[#7b849a]">Capture</div>
+                            <div className="mt-1 text-[#c7cddc]">{m.capture_label}</div>
+                            <div className="text-[#9ba5bc]">Status: {m.sync_status}</div>
                           </div>
                         </div>
 
@@ -1159,35 +1159,35 @@ export default function PB124AdminReview() {
                           const highEntropy = (p.clientDeviceContext.ua_high_entropy || {}) as Record<string, unknown>;
                           const browserModel = highEntropy.model;
                           return (
-                            <div className="rounded-xl border border-[#295265] bg-[#071722] p-3 text-[9px]">
-                              <div className="font-bold uppercase tracking-[0.12em] text-[#4de3ff]">
+                            <div className="rounded-xl border border-[#334f69] bg-[#071038] p-3 text-[9px]">
+                              <div className="font-bold uppercase tracking-[0.12em] text-[#a5d3fe]">
                                 Capture provenance · location + equipment
                               </div>
 
                               <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                <div className="rounded-lg border border-[#173341] bg-[#050f16] p-2">
-                                  <div className="font-bold text-[#72e0b5]">LOCATION</div>
-                                  <div className="mt-1 text-[#d5e9ee]">Lat: {pb124Text(p.latitude)}</div>
-                                  <div className="text-[#d5e9ee]">Lon: {pb124Text(p.longitude)}</div>
-                                  <div className="text-[#9bb5be]">Accuracy: {pb124Text(p.accuracy)} m</div>
-                                  <div className="text-[#9bb5be]">Altitude: {pb124Text(p.altitude)} m</div>
-                                  <div className="text-[#9bb5be]">Source: {pb124Text(p.locationSource)}</div>
-                                  <div className="mt-1 break-all text-[#6e8996]">{pb124Text(p.positionTimestamp)}</div>
+                                <div className="rounded-lg border border-[#1a2962] bg-[#03092b] p-2">
+                                  <div className="font-bold text-[#a8d887]">LOCATION</div>
+                                  <div className="mt-1 text-[#dee5f4]">Lat: {pb124Text(p.latitude)}</div>
+                                  <div className="text-[#dee5f4]">Lon: {pb124Text(p.longitude)}</div>
+                                  <div className="text-[#aab0be]">Accuracy: {pb124Text(p.accuracy)} m</div>
+                                  <div className="text-[#aab0be]">Altitude: {pb124Text(p.altitude)} m</div>
+                                  <div className="text-[#aab0be]">Source: {pb124Text(p.locationSource)}</div>
+                                  <div className="mt-1 break-all text-[#7b849a]">{pb124Text(p.positionTimestamp)}</div>
                                 </div>
 
-                                <div className="rounded-lg border border-[#173341] bg-[#050f16] p-2">
-                                  <div className="font-bold text-[#f0b35a]">CAMERA / DEVICE</div>
-                                  <div className="mt-1 text-[#d5e9ee]">Make: {pb124Text(p.make)}</div>
-                                  <div className="text-[#d5e9ee]">Model: {pb124Text(p.model)}</div>
-                                  <div className="text-[#9bb5be]">Lens make: {pb124Text(p.lensMake)}</div>
-                                  <div className="text-[#9bb5be]">Lens model: {pb124Text(p.lensModel)}</div>
-                                  <div className="text-[#9bb5be]">Focal length: {pb124Text(p.focalLength)} mm</div>
-                                  <div className="text-[#9bb5be]">35 mm equivalent: {pb124Text(p.focal35)} mm</div>
-                                  <div className="mt-1 text-[#6e8996]">Status: {pb124Text(p.equipmentStatus)}</div>
+                                <div className="rounded-lg border border-[#1a2962] bg-[#03092b] p-2">
+                                  <div className="font-bold text-[#e4b956]">CAMERA / DEVICE</div>
+                                  <div className="mt-1 text-[#dee5f4]">Make: {pb124Text(p.make)}</div>
+                                  <div className="text-[#dee5f4]">Model: {pb124Text(p.model)}</div>
+                                  <div className="text-[#aab0be]">Lens make: {pb124Text(p.lensMake)}</div>
+                                  <div className="text-[#aab0be]">Lens model: {pb124Text(p.lensModel)}</div>
+                                  <div className="text-[#aab0be]">Focal length: {pb124Text(p.focalLength)} mm</div>
+                                  <div className="text-[#aab0be]">35 mm equivalent: {pb124Text(p.focal35)} mm</div>
+                                  <div className="mt-1 text-[#7b849a]">Status: {pb124Text(p.equipmentStatus)}</div>
                                 </div>
 
-                                <div className="rounded-lg border border-[#173341] bg-[#050f16] p-2">
-                                  <div className="font-bold text-[#9bb5be]">EXPOSURE</div>
+                                <div className="rounded-lg border border-[#1a2962] bg-[#03092b] p-2">
+                                  <div className="font-bold text-[#aab0be]">EXPOSURE</div>
                                   <div className="mt-1">Aperture: f/{pb124Text(p.aperture)}</div>
                                   <div>Exposure: {pb124Text(p.exposure)} s</div>
                                   <div>ISO: {pb124Text(p.iso)}</div>
@@ -1195,8 +1195,8 @@ export default function PB124AdminReview() {
                                   <div>Software: {pb124Text(p.software)}</div>
                                 </div>
 
-                                <div className="rounded-lg border border-[#173341] bg-[#050f16] p-2">
-                                  <div className="font-bold text-[#9bb5be]">PHONE / WEB CONTEXT</div>
+                                <div className="rounded-lg border border-[#1a2962] bg-[#03092b] p-2">
+                                  <div className="font-bold text-[#aab0be]">PHONE / WEB CONTEXT</div>
                                   <div className="mt-1">AMOH device ID: {pb124Text(p.deviceId)}</div>
                                   <div>Browser model hint: {pb124Text(browserModel)}</div>
                                   <div>Platform: {pb124Text(p.clientDeviceContext.ua_data_platform ?? p.clientDeviceContext.navigator_platform)}</div>
@@ -1204,7 +1204,7 @@ export default function PB124AdminReview() {
                                 </div>
                               </div>
 
-                              <div className="mt-2 rounded-lg border border-[#493f24] bg-[#171308] p-2 text-[#c9b780]">
+                              <div className="mt-2 rounded-lg border border-[#383f53] bg-[#060e35] p-2 text-[#ceb580]">
                                 Exact camera model and lens are shown only when embedded in the original photo EXIF.
                                 If the browser removed those tags, AMOH marks them as not embedded instead of guessing.
                               </div>
@@ -1212,27 +1212,27 @@ export default function PB124AdminReview() {
                           );
                         })()}
 
-                        <div className="rounded-xl border border-[#142836] bg-[#07131b] p-2 text-[9px]">
-                          <div className="font-bold uppercase tracking-[0.1em] text-[#8faab5]">Integrity hashes</div>
-                          <div className="mt-1 break-all text-[#b8d2de]">Original: {m.sha256_original}</div>
-                          <div className="mt-1 break-all text-[#8faab5]">Preview: {m.sha256_preview || '—'}</div>
-                          <div className="mt-1 break-all text-[#8faab5]">Thumbnail: {m.sha256_thumbnail || '—'}</div>
+                        <div className="rounded-xl border border-[#132053] bg-[#050c32] p-2 text-[9px]">
+                          <div className="font-bold uppercase tracking-[0.1em] text-[#9ba5bc]">Integrity hashes</div>
+                          <div className="mt-1 break-all text-[#c7cddc]">Original: {m.sha256_original}</div>
+                          <div className="mt-1 break-all text-[#9ba5bc]">Preview: {m.sha256_preview || '—'}</div>
+                          <div className="mt-1 break-all text-[#9ba5bc]">Thumbnail: {m.sha256_thumbnail || '—'}</div>
                         </div>
 
-                        <details className="rounded-xl border border-[#142836] bg-[#07131b] p-2">
-                          <summary className="cursor-pointer text-[9px] font-bold uppercase tracking-[0.1em] text-[#f0b35a]">
+                        <details className="rounded-xl border border-[#132053] bg-[#050c32] p-2">
+                          <summary className="cursor-pointer text-[9px] font-bold uppercase tracking-[0.1em] text-[#e4b956]">
                             EXIF / camera metadata
                           </summary>
-                          <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words text-[9px] text-[#b8d2de]">
+                          <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-words text-[9px] text-[#c7cddc]">
                             {JSON.stringify(m.exif || {}, null, 2)}
                           </pre>
                         </details>
 
-                        <details open className="rounded-xl border border-[#142836] bg-[#07131b] p-2">
-                          <summary className="cursor-pointer text-[9px] font-bold uppercase tracking-[0.1em] text-[#72e0b5]">
+                        <details open className="rounded-xl border border-[#132053] bg-[#050c32] p-2">
+                          <summary className="cursor-pointer text-[9px] font-bold uppercase tracking-[0.1em] text-[#a8d887]">
                             OLEA app metadata
                           </summary>
-                          <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-words text-[9px] text-[#b8d2de]">
+                          <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-words text-[9px] text-[#c7cddc]">
                             {JSON.stringify(m.app_metadata || {}, null, 2)}
                           </pre>
                         </details>
@@ -1240,7 +1240,7 @@ export default function PB124AdminReview() {
                         <button
                           type="button"
                           onClick={() => void pb124OpenOriginal(m)}
-                          className="w-full rounded-xl border border-[#00e5ff]/40 bg-[#00e5ff]/10 px-3 py-2 text-[10px] font-bold text-[#00e5ff]"
+                          className="w-full rounded-xl border border-[#a3d1fe]/40 bg-[#a3d1fe]/10 px-3 py-2 text-[10px] font-bold text-[#a3d1fe]"
                         >
                           OPEN ORIGINAL EVIDENCE
                         </button>
@@ -1250,10 +1250,10 @@ export default function PB124AdminReview() {
                 </div>
               </div>
 
-              <div className="p-5 rounded-3xl border border-[#1b3543] bg-[#081724] space-y-4">
+              <div className="p-5 rounded-3xl border border-[#1b2c66] bg-[#071139] space-y-4">
                 <div>
                   <div className="text-xs font-bold text-white">Human method decision</div>
-                  <div className="text-[10px] text-[#8faab5] mt-1">
+                  <div className="text-[10px] text-[#9ba5bc] mt-1">
                     Observation is not causation. Acceptance means accepted for the method test, not validated science.
                   </div>
                 </div>
@@ -1262,23 +1262,23 @@ export default function PB124AdminReview() {
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Required review note / rationale…"
-                  className="w-full rounded-xl border border-[#183140] bg-[#050f16] p-3 text-xs text-white"
+                  className="w-full rounded-xl border border-[#192860] bg-[#03092b] p-3 text-xs text-white"
                 />
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={() => void decide('PILOT_METHOD_REVIEWED')} className="rounded-xl border border-[#00e5ff]/40 bg-[#00e5ff]/10 px-3 py-2 text-xs font-bold text-[#00e5ff]">METHOD REVIEWED</button>
-                  <button type="button" onClick={() => void decide('ACCEPTED_FOR_METHOD_TEST')} className="rounded-xl border border-[#72e0b5]/40 bg-[#72e0b5]/10 px-3 py-2 text-xs font-bold text-[#72e0b5]">ACCEPT FOR METHOD TEST</button>
-                  <button type="button" onClick={() => void decide('EXCLUDED_FROM_METHOD_TEST')} className="rounded-xl border border-[#ef7777]/40 bg-[#ef7777]/10 px-3 py-2 text-xs font-bold text-[#ef7777]">EXCLUDE</button>
+                  <button type="button" onClick={() => void decide('PILOT_METHOD_REVIEWED')} className="rounded-xl border border-[#a3d1fe]/40 bg-[#a3d1fe]/10 px-3 py-2 text-xs font-bold text-[#a3d1fe]">METHOD REVIEWED</button>
+                  <button type="button" onClick={() => void decide('ACCEPTED_FOR_METHOD_TEST')} className="rounded-xl border border-[#a8d887]/40 bg-[#a8d887]/10 px-3 py-2 text-xs font-bold text-[#a8d887]">ACCEPT FOR METHOD TEST</button>
+                  <button type="button" onClick={() => void decide('EXCLUDED_FROM_METHOD_TEST')} className="rounded-xl border border-[#ee7681]/40 bg-[#ee7681]/10 px-3 py-2 text-xs font-bold text-[#ee7681]">EXCLUDE</button>
                 </div>
 
-                <div className="border-t border-[#142836] pt-3">
-                  <div className="text-[10px] uppercase font-bold text-[#8faab5]">Review history ({reviews.length})</div>
+                <div className="border-t border-[#132053] pt-3">
+                  <div className="text-[10px] uppercase font-bold text-[#9ba5bc]">Review history ({reviews.length})</div>
                   <div className="space-y-2 mt-2">
-                    {reviews.length === 0 && <div className="text-[10px] text-[#6e8996]">No review decisions yet.</div>}
+                    {reviews.length === 0 && <div className="text-[10px] text-[#7b849a]">No review decisions yet.</div>}
                     {reviews.map((r) => (
-                      <div key={r.review_id} className="rounded-xl border border-[#142836] p-3">
+                      <div key={r.review_id} className="rounded-xl border border-[#132053] p-3">
                         <div className={`text-[10px] font-bold ${statusClass(r.decision)}`}>{r.decision}</div>
-                        <div className="text-[10px] text-[#b8d2de] mt-1">{r.reason || 'No reason recorded'}</div>
-                        <div className="text-[9px] text-[#6e8996] mt-1">{r.created_at} · {r.reviewer_id}</div>
+                        <div className="text-[10px] text-[#c7cddc] mt-1">{r.reason || 'No reason recorded'}</div>
+                        <div className="text-[9px] text-[#7b849a] mt-1">{r.created_at} · {r.reviewer_id}</div>
                       </div>
                     ))}
                   </div>
@@ -1289,7 +1289,7 @@ export default function PB124AdminReview() {
         </div>
       </div>
 
-      <div className="text-[10px] text-[#6e8996] flex items-center gap-2">
+      <div className="text-[10px] text-[#7b849a] flex items-center gap-2">
         <CheckCircle2 className="w-3.5 h-3.5" />
         PB124 review data are sourced from the live AMOH database, not expedition seed records.
       </div>

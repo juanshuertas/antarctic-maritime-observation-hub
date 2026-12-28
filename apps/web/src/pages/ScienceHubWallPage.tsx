@@ -180,7 +180,7 @@ export default function ScienceHubWallPage() {
             QRCode.toDataURL(mobileUrl, {
               margin: 1,
               width: 180,
-              color: { dark: '#0A2A4A', light: '#FFFFFF' },
+              color: { dark: '#152358', light: '#ffffff' },
             })
               .then((url) => setQrUrl(url))
               .catch((err) => console.warn('QR error:', err));
@@ -191,7 +191,7 @@ export default function ScienceHubWallPage() {
           QRCode.toDataURL(fallback, {
             margin: 1,
             width: 180,
-            color: { dark: '#0A2A4A', light: '#FFFFFF' },
+            color: { dark: '#152358', light: '#ffffff' },
           }).then((url) => setQrUrl(url));
         });
     };
@@ -313,7 +313,7 @@ export default function ScienceHubWallPage() {
       const vesselEl = document.createElement('div');
       vesselEl.className = 'science-hub-vessel-marker';
       vesselEl.innerHTML = `
-        <div style="width:36px;height:36px;border-radius:50%;background:#ffcc00;border:3px solid #000;display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px #ffcc00;font-size:18px;animation:pulse 2s infinite;">
+        <div style="width:36px;height:36px;border-radius:50%;background:#fecb4d;border:3px solid #000;display:flex;align-items:center;justify-content:center;box-shadow:0 0 20px #fecb4d;font-size:18px;animation:pulse 2s infinite;">
           🚢
         </div>
       `;
@@ -322,9 +322,9 @@ export default function ScienceHubWallPage() {
         .setPopup(
           new maplibregl.Popup({ offset: 20 }).setHTML(`
             <div style="color:#000;font-family:sans-serif;padding:6px;font-size:12px;">
-              <strong style="color:#0284c7;">${vessel}</strong><br/>
+              <strong style="color:#2681ca;">${vessel}</strong><br/>
               <span>Rumbo: 184° · Velocidad: 12.4 kts</span><br/>
-              <span style="color:#64748b;font-size:10px;">Estrecho de Gerlache · Antártida</span>
+              <span style="color:#6a7388;font-size:10px;">Estrecho de Gerlache · Antártida</span>
             </div>
           `)
         )
@@ -334,7 +334,7 @@ export default function ScienceHubWallPage() {
       sightings.forEach((s) => {
         const el = document.createElement('div');
         el.className = 'science-hub-sighting-marker';
-        const bg = s.category === 'whale' ? '#0284c7' : s.category === 'iceberg' ? '#06b6d4' : s.category === 'penguin' ? '#10b981' : '#f59e0b';
+        const bg = s.category === 'whale' ? '#2681ca' : s.category === 'iceberg' ? '#5da9ed' : s.category === 'penguin' ? '#76b049' : '#fe972f';
         const icon = s.category === 'whale' ? '🐋' : s.category === 'iceberg' ? '🧊' : s.category === 'penguin' ? '🐧' : '🚢';
         el.innerHTML = `
           <div style="width:32px;height:32px;border-radius:50%;background:${bg};border:2px solid #fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 15px ${bg};font-size:16px;cursor:pointer;">
@@ -349,7 +349,7 @@ export default function ScienceHubWallPage() {
                 <strong style="color:${bg};">${s.speciesOrType}</strong><br/>
                 <span>${s.locationName}</span><br/>
                 <em>"${s.details}"</em><br/>
-                <span style="color:#64748b;font-size:10px;">Reportado por: ${s.reporter} (${s.timeAgo})</span>
+                <span style="color:#6a7388;font-size:10px;">Reportado por: ${s.reporter} (${s.timeAgo})</span>
               </div>
             `)
           )
@@ -391,7 +391,7 @@ export default function ScienceHubWallPage() {
             source: 'expedition-route-ushuaia',
             layout: { 'line-join': 'round', 'line-cap': 'round' },
             paint: {
-              'line-color': '#ffcc00',
+              'line-color': '#fecb4d',
               'line-width': 8,
               'line-opacity': 0.35,
               'line-blur': 4,
@@ -405,7 +405,7 @@ export default function ScienceHubWallPage() {
             source: 'expedition-route-ushuaia',
             layout: { 'line-join': 'round', 'line-cap': 'round' },
             paint: {
-              'line-color': '#ffcc00',
+              'line-color': '#fecb4d',
               'line-width': 3,
               'line-opacity': 0.95,
               'line-dasharray': [3, 1],
@@ -418,7 +418,7 @@ export default function ScienceHubWallPage() {
       const ushuaiaEl = document.createElement('div');
       ushuaiaEl.className = 'science-hub-ushuaia-marker';
       ushuaiaEl.innerHTML = `
-        <div style="width:36px;height:36px;border-radius:50%;background:#091b2c;border:2.5px solid #ffcc00;display:flex;align-items:center;justify-content:center;box-shadow:0 0 16px rgba(255,204,0,0.8);font-size:16px;cursor:pointer;">
+        <div style="width:36px;height:36px;border-radius:50%;background:#0a153f;border:2.5px solid #fecb4d;display:flex;align-items:center;justify-content:center;box-shadow:0 0 16px rgba(254,203,77,0.8);font-size:16px;cursor:pointer;">
           🇦🇷
         </div>
       `;
@@ -427,9 +427,9 @@ export default function ScienceHubWallPage() {
         .setPopup(
           new maplibregl.Popup({ offset: 16 }).setHTML(`
             <div style="color:#000;font-family:sans-serif;padding:6px;font-size:12px;line-height:1.4;">
-              <strong style="color:#091b2c;">🇦🇷 Puerto de Ushuaia</strong><br/>
-              <span style="color:#d97706;font-weight:700;">Punto de Zarpe & Base de Operaciones</span><br/>
-              <span style="color:#64748b;font-size:10px;">Canal Beagle · Tierra del Fuego · [-54.807°S, -68.303°W]</span><br/>
+              <strong style="color:#0a153f;">🇦🇷 Puerto de Ushuaia</strong><br/>
+              <span style="color:#d77908;font-weight:700;">Punto de Zarpe & Base de Operaciones</span><br/>
+              <span style="color:#6a7388;font-size:10px;">Canal Beagle · Tierra del Fuego · [-54.807°S, -68.303°W]</span><br/>
               <em>Zarpe de la expedición hacia el Pasaje de Drake y la Península Antártica.</em>
             </div>
           `)
@@ -441,7 +441,7 @@ export default function ScienceHubWallPage() {
       const capeHornEl = document.createElement('div');
       capeHornEl.className = 'science-hub-capehorn-marker';
       capeHornEl.innerHTML = `
-        <div style="width:30px;height:30px;border-radius:50%;background:#0e2942;border:2px solid #38bdf8;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(56,189,248,0.6);font-size:14px;cursor:pointer;">
+        <div style="width:30px;height:30px;border-radius:50%;background:#142255;border:2px solid #64b5ff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(100,181,255,0.6);font-size:14px;cursor:pointer;">
           🧭
         </div>
       `;
@@ -450,9 +450,9 @@ export default function ScienceHubWallPage() {
         .setPopup(
           new maplibregl.Popup({ offset: 16 }).setHTML(`
             <div style="color:#000;font-family:sans-serif;padding:6px;font-size:12px;line-height:1.4;">
-              <strong style="color:#0f172a;">Cabo de Hornos</strong><br/>
-              <span style="color:#0284c7;font-weight:600;">Entrada al Pasaje de Drake</span><br/>
-              <span style="color:#64748b;font-size:10px;">Paso mítico hacia aguas antárticas</span>
+              <strong style="color:#09133c;">Cabo de Hornos</strong><br/>
+              <span style="color:#2681ca;font-weight:600;">Entrada al Pasaje de Drake</span><br/>
+              <span style="color:#6a7388;font-size:10px;">Paso mítico hacia aguas antárticas</span>
             </div>
           `)
         )
@@ -464,18 +464,18 @@ export default function ScienceHubWallPage() {
   }, [vessel]);
 
   return (
-    <div className="min-h-screen bg-[#050e17] text-[#e2e8f0] font-sans antialiased select-none flex flex-col justify-between overflow-x-hidden">
+    <div className="min-h-screen bg-[#03082a] text-[#e4e7f0] font-sans antialiased select-none flex flex-col justify-between overflow-x-hidden">
       {/* 1. TOP SCIENCE HUB WALL BANNER (4K KIOSK READY) */}
-      <header className="border-b border-[#1b344d] bg-gradient-to-r from-[#091b2c] via-[#0b243b] to-[#071625] px-6 py-3.5 flex items-center justify-between shadow-xl">
+      <header className="border-b border-[#1c2c67] bg-gradient-to-r from-[#0a153f] via-[#101d4d] to-[#071037] px-6 py-3.5 flex items-center justify-between shadow-xl">
         {/* Left: Branding & Vessel Identity */}
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#ffcc00] text-black font-serif font-black text-2xl flex items-center justify-center shadow-lg shadow-[#ffcc00]/20">
+          <div className="w-12 h-12 rounded-2xl bg-[#fecb4d] text-black font-serif font-black text-2xl flex items-center justify-center shadow-lg shadow-[#fecb4d]/20">
             NG
           </div>
 
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#ffcc00]">
+              <span className="text-xs font-mono font-bold tracking-widest uppercase text-[#fecb4d]">
                 SCIENCE HUB · SALA DE OBSERVACIÓN INTERACTIVA
               </span>
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-mono font-semibold">
@@ -497,7 +497,7 @@ export default function ScienceHubWallPage() {
                       : 'National Geographic Resolution'
                   )
                 }
-                className="text-[10px] font-mono px-2 py-1 rounded bg-[#132c45] hover:bg-[#1a3d61] text-[#93b6d9] border border-[#234b73] transition-colors"
+                className="text-[10px] font-mono px-2 py-1 rounded bg-[#16255a] hover:bg-[#243672] text-[#92b6d9] border border-[#1f4c72] transition-colors"
                 title="Alternar Buque"
               >
                 Alternar Buque (PAC / NG-LEX)
@@ -507,53 +507,53 @@ export default function ScienceHubWallPage() {
         </div>
 
         {/* Center: Live Bridge Telemetry Ticker */}
-        <div className="hidden xl:flex items-center gap-6 px-4 py-2 rounded-2xl bg-[#071726]/80 border border-[#183552] text-xs font-mono">
+        <div className="hidden xl:flex items-center gap-6 px-4 py-2 rounded-2xl bg-[#071139]/80 border border-[#1d2d68] text-xs font-mono">
           <div>
-            <div className="text-[10px] text-[#7192b0] uppercase">Rumbo (COG)</div>
-            <div className="text-[#ffcc00] font-bold text-sm">{telemetry.cog}° S</div>
+            <div className="text-[10px] text-[#7292b0] uppercase">Rumbo (COG)</div>
+            <div className="text-[#fecb4d] font-bold text-sm">{telemetry.cog}° S</div>
           </div>
-          <div className="h-8 w-px bg-[#183552]" />
+          <div className="h-8 w-px bg-[#1d2d68]" />
           <div>
-            <div className="text-[10px] text-[#7192b0] uppercase">Velocidad (SOG)</div>
+            <div className="text-[10px] text-[#7292b0] uppercase">Velocidad (SOG)</div>
             <div className="text-white font-bold text-sm">{telemetry.sog} kts</div>
           </div>
-          <div className="h-8 w-px bg-[#183552]" />
+          <div className="h-8 w-px bg-[#1d2d68]" />
           <div>
-            <div className="text-[10px] text-[#7192b0] uppercase">Sonda / Quilla</div>
-            <div className="text-[#00e5ff] font-bold text-sm">{telemetry.depth} m</div>
+            <div className="text-[10px] text-[#7292b0] uppercase">Sonda / Quilla</div>
+            <div className="text-[#a3d1fe] font-bold text-sm">{telemetry.depth} m</div>
           </div>
-          <div className="h-8 w-px bg-[#183552]" />
+          <div className="h-8 w-px bg-[#1d2d68]" />
           <div>
-            <div className="text-[10px] text-[#7192b0] uppercase">Agua (SST)</div>
-            <div className="text-[#38bdf8] font-bold text-sm">{telemetry.sst} °C</div>
+            <div className="text-[10px] text-[#7292b0] uppercase">Agua (SST)</div>
+            <div className="text-[#64b5ff] font-bold text-sm">{telemetry.sst} °C</div>
           </div>
-          <div className="h-8 w-px bg-[#183552]" />
+          <div className="h-8 w-px bg-[#1d2d68]" />
           <div>
-            <div className="text-[10px] text-[#7192b0] uppercase">Hielo Marino</div>
+            <div className="text-[10px] text-[#7292b0] uppercase">Hielo Marino</div>
             <div className="text-emerald-400 font-bold text-sm">{telemetry.iceConc}</div>
           </div>
         </div>
 
         {/* Right: Dual Clocks & Wall Controls */}
         <div className="flex items-center gap-3 font-mono text-xs">
-          <div className="px-3 py-1.5 rounded-xl bg-[#0c1f33] border border-[#1b3b5e] text-right">
-            <div className="text-[10px] text-[#ffcc00] font-bold">{utcTime}</div>
-            <div className="text-[10px] text-[#8faab5]">{shipTime}</div>
+          <div className="px-3 py-1.5 rounded-xl bg-[#0d1946] border border-[#233470] text-right">
+            <div className="text-[10px] text-[#fecb4d] font-bold">{utcTime}</div>
+            <div className="text-[10px] text-[#9ba5bc]">{shipTime}</div>
           </div>
 
           {/* Sound Toggle */}
           <button
             onClick={() => setSoundEnabled(!soundEnabled)}
-            className="p-2.5 rounded-xl bg-[#0c1f33] hover:bg-[#142e4a] border border-[#1b3b5e] text-[#8faab5] hover:text-white transition-all"
+            className="p-2.5 rounded-xl bg-[#0d1946] hover:bg-[#18275e] border border-[#233470] text-[#9ba5bc] hover:text-white transition-all"
             title={soundEnabled ? 'Silenciar Alertas' : 'Activar Alertas Sonoras'}
           >
-            {soundEnabled ? <Volume2 className="w-4 h-4 text-[#ffcc00]" /> : <VolumeX className="w-4 h-4" />}
+            {soundEnabled ? <Volume2 className="w-4 h-4 text-[#fecb4d]" /> : <VolumeX className="w-4 h-4" />}
           </button>
 
           {/* Fullscreen Kiosk Toggle */}
           <button
             onClick={toggleFullscreen}
-            className="p-2.5 rounded-xl bg-[#ffcc00] hover:bg-[#e6b800] text-black font-bold transition-all shadow-md active:scale-95 flex items-center gap-1.5"
+            className="p-2.5 rounded-xl bg-[#fecb4d] hover:bg-[#edb402] text-black font-bold transition-all shadow-md active:scale-95 flex items-center gap-1.5"
             title="Pantalla Completa Kiosk (F11)"
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4 stroke-[2.5]" /> : <Maximize2 className="w-4 h-4 stroke-[2.5]" />}
@@ -569,12 +569,12 @@ export default function ScienceHubWallPage() {
             ======================================================== */}
         <section className="lg:col-span-3 flex flex-col gap-4">
           {/* Visiting Scientist Station */}
-          <div className="p-4 rounded-3xl bg-gradient-to-b from-[#091b2c] to-[#071524] border border-[#1d3c5e] shadow-xl space-y-3">
-            <div className="flex items-center justify-between border-b border-[#1b334e] pb-2.5">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#ffcc00] flex items-center gap-1.5">
+          <div className="p-4 rounded-3xl bg-gradient-to-b from-[#0a153f] to-[#060f36] border border-[#233571] shadow-xl space-y-3">
+            <div className="flex items-center justify-between border-b border-[#1b2c66] pb-2.5">
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#fecb4d] flex items-center gap-1.5">
                 <Radio className="w-3.5 h-3.5 animate-pulse" /> Investigador a Bordo
               </span>
-              <span className="text-[10px] px-2 py-0.5 rounded bg-[#ffcc00]/15 text-[#ffcc00] border border-[#ffcc00]/30 font-mono">
+              <span className="text-[10px] px-2 py-0.5 rounded bg-[#fecb4d]/15 text-[#fecb4d] border border-[#fecb4d]/30 font-mono">
                 Visiting Scientist
               </span>
             </div>
@@ -583,62 +583,62 @@ export default function ScienceHubWallPage() {
               <h3 className="text-base font-bold text-white font-serif">
                 Juan Sebastian Huertas Olea
               </h3>
-              <p className="text-xs text-[#8faab5] mt-0.5">
+              <p className="text-xs text-[#9ba5bc] mt-0.5">
                 Programa Visiting Scientist (NG-LEX 2027-2028) & PAC Colombia (ARC Simón Bolívar).
               </p>
             </div>
 
-            <div className="p-3 rounded-2xl bg-[#05111d] border border-[#142a42] space-y-2 text-xs">
+            <div className="p-3 rounded-2xl bg-[#040b2f] border border-[#152358] space-y-2 text-xs">
               <div className="flex items-center justify-between text-[11px]">
-                <span className="text-[#7192b0]">Misión Principal:</span>
+                <span className="text-[#7292b0]">Misión Principal:</span>
                 <span className="text-white font-medium">Match-ups Satelitales SAR & AIS</span>
               </div>
               <div className="flex items-center justify-between text-[11px]">
-                <span className="text-[#7192b0]">Próxima Charla:</span>
-                <span className="text-[#ffcc00] font-semibold">Hoy 11:30 · Main Lounge</span>
+                <span className="text-[#7292b0]">Próxima Charla:</span>
+                <span className="text-[#fecb4d] font-semibold">Hoy 11:30 · Main Lounge</span>
               </div>
               <div className="flex items-center justify-between text-[11px]">
-                <span className="text-[#7192b0]">Nodo de Datos:</span>
+                <span className="text-[#7292b0]">Nodo de Datos:</span>
                 <span className="text-emerald-400 font-mono">MacBook Pro M5 Max (Edge)</span>
               </div>
             </div>
           </div>
 
           {/* Live CTD & Oceanographic Lab Sensors */}
-          <div className="p-4 rounded-3xl bg-[#091a2a] border border-[#1d3a5a] shadow-xl space-y-3 flex-1 flex flex-col justify-between">
+          <div className="p-4 rounded-3xl bg-[#09143e] border border-[#22336e] shadow-xl space-y-3 flex-1 flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between border-b border-[#1a334d] pb-2">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#00e5ff] flex items-center gap-1.5">
+              <div className="flex items-center justify-between border-b border-[#1b2b65] pb-2">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#a3d1fe] flex items-center gap-1.5">
                   <Activity className="w-3.5 h-3.5" /> Sensores Oceanográficos en Casco
                 </span>
                 <span className="text-[9px] font-mono text-emerald-400">100 Hz RT</span>
               </div>
 
               <div className="grid grid-cols-2 gap-2 mt-3 text-xs font-mono">
-                <div className="p-2.5 rounded-xl bg-[#06121e] border border-[#142a42]">
-                  <div className="text-[10px] text-[#7192b0] flex items-center gap-1">
-                    <Thermometer className="w-3 h-3 text-[#38bdf8]" /> SST Casco
+                <div className="p-2.5 rounded-xl bg-[#050c31] border border-[#152358]">
+                  <div className="text-[10px] text-[#7292b0] flex items-center gap-1">
+                    <Thermometer className="w-3 h-3 text-[#64b5ff]" /> SST Casco
                   </div>
                   <div className="text-base font-bold text-white mt-1">{telemetry.sst} °C</div>
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-[#06121e] border border-[#142a42]">
-                  <div className="text-[10px] text-[#7192b0] flex items-center gap-1">
-                    <Waves className="w-3 h-3 text-[#00e5ff]" /> Salinidad
+                <div className="p-2.5 rounded-xl bg-[#050c31] border border-[#152358]">
+                  <div className="text-[10px] text-[#7292b0] flex items-center gap-1">
+                    <Waves className="w-3 h-3 text-[#a3d1fe]" /> Salinidad
                   </div>
                   <div className="text-base font-bold text-white mt-1">{telemetry.salinity} PSU</div>
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-[#06121e] border border-[#142a42]">
-                  <div className="text-[10px] text-[#7192b0] flex items-center gap-1">
-                    <Wind className="w-3 h-3 text-[#ffcc00]" /> Viento Real
+                <div className="p-2.5 rounded-xl bg-[#050c31] border border-[#152358]">
+                  <div className="text-[10px] text-[#7292b0] flex items-center gap-1">
+                    <Wind className="w-3 h-3 text-[#fecb4d]" /> Viento Real
                   </div>
                   <div className="text-base font-bold text-white mt-1">{telemetry.windSpd} kts</div>
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-[#06121e] border border-[#142a42]">
-                  <div className="text-[10px] text-[#7192b0] flex items-center gap-1">
-                    <Compass className="w-3 h-3 text-[#a855f7]" /> Presión Baro
+                <div className="p-2.5 rounded-xl bg-[#050c31] border border-[#152358]">
+                  <div className="text-[10px] text-[#7292b0] flex items-center gap-1">
+                    <Compass className="w-3 h-3 text-[#e133a6]" /> Presión Baro
                   </div>
                   <div className="text-base font-bold text-white mt-1">{telemetry.baro} hPa</div>
                 </div>
@@ -646,10 +646,10 @@ export default function ScienceHubWallPage() {
             </div>
 
             {/* Crowdsourced Mobile Nodes & Inclinometer Mesh Card */}
-            <div className="p-3.5 rounded-2xl bg-[#081827] border border-[#1b3e66] space-y-2 mt-2">
+            <div className="p-3.5 rounded-2xl bg-[#08123a] border border-[#263873] space-y-2 mt-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 text-xs font-bold text-white">
-                  <Smartphone className="w-3.5 h-3.5 text-[#00e5ff]" />
+                  <Smartphone className="w-3.5 h-3.5 text-[#a3d1fe]" />
                   <span>Malla de Celulares Wi-Fi</span>
                 </div>
                 <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
@@ -658,28 +658,28 @@ export default function ScienceHubWallPage() {
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-                <div className="p-2 rounded-xl bg-[#05111c] border border-[#13283f] text-center">
-                  <div className="text-[9px] text-[#7192b0]">Rolido Promedio</div>
-                  <div className="text-sm font-bold text-[#00e5ff]">
+                <div className="p-2 rounded-xl bg-[#040b2f] border border-[#132154] text-center">
+                  <div className="text-[9px] text-[#7292b0]">Rolido Promedio</div>
+                  <div className="text-sm font-bold text-[#a3d1fe]">
                     {crowdsourcedMotion.avg_roll_deg > 0 ? `+${crowdsourcedMotion.avg_roll_deg}°` : `${crowdsourcedMotion.avg_roll_deg}°`}
                   </div>
                 </div>
-                <div className="p-2 rounded-xl bg-[#05111c] border border-[#13283f] text-center">
-                  <div className="text-[9px] text-[#7192b0]">Cabeceo Promedio</div>
-                  <div className="text-sm font-bold text-[#ffcc00]">
+                <div className="p-2 rounded-xl bg-[#040b2f] border border-[#132154] text-center">
+                  <div className="text-[9px] text-[#7292b0]">Cabeceo Promedio</div>
+                  <div className="text-sm font-bold text-[#fecb4d]">
                     {crowdsourcedMotion.avg_pitch_deg > 0 ? `+${crowdsourcedMotion.avg_pitch_deg}°` : `${crowdsourcedMotion.avg_pitch_deg}°`}
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-[10px] font-mono text-[#8fa7be] border-t border-[#13283f] pt-1">
+              <div className="flex items-center justify-between text-[10px] font-mono text-[#9aa4bb] border-t border-[#132154] pt-1">
                 <span>Riesgo Slamming:</span>
                 <span className="text-emerald-400 font-bold">{crowdsourcedMotion.sea_slamming_risk}</span>
               </div>
             </div>
 
             {/* Mobile QR Invitation Card (Rule 22 Compliant) */}
-            <div className="p-3.5 rounded-2xl bg-gradient-to-r from-[#0c243b] to-[#081827] border border-[#224870] flex items-center gap-3 mt-2">
+            <div className="p-3.5 rounded-2xl bg-gradient-to-r from-[#101d4e] to-[#08123a] border border-[#2e417e] flex items-center gap-3 mt-2">
               {qrUrl ? (
                 <div className="p-1.5 bg-white rounded-xl shrink-0 shadow-md">
                   <img src={qrUrl} alt="QR Onboard" className="w-16 h-16" />
@@ -688,13 +688,13 @@ export default function ScienceHubWallPage() {
 
               <div className="text-xs space-y-0.5">
                 <div className="font-bold text-white text-xs flex items-center gap-1.5">
-                  <Wifi className="w-3.5 h-3.5 text-[#00e5ff]" />
+                  <Wifi className="w-3.5 h-3.5 text-[#a3d1fe]" />
                   <span>Participa desde tu Celular</span>
                 </div>
                 <p className="text-[10px] text-[#93b3d2] leading-tight">
                   Conéctate al Wi-Fi del buque ({shipWifiSsid}). Tus fotos y avistamientos se proyectan en vivo.
                 </p>
-                <div className="text-[9px] font-mono text-[#ffcc00]">
+                <div className="text-[9px] font-mono text-[#fecb4d]">
                   http://{lanIp}:5174/onboard
                 </div>
               </div>
@@ -707,13 +707,13 @@ export default function ScienceHubWallPage() {
             ======================================================== */}
         <section className="lg:col-span-6 flex flex-col gap-3">
           {/* Map Layer Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#081726] border border-[#17334f] rounded-2xl px-4 py-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#081139] border border-[#1b2b65] rounded-2xl px-4 py-2 text-xs">
             <div className="flex items-center gap-2">
               <span className="font-bold text-white flex items-center gap-1.5">
-                <Globe2 className="w-4 h-4 text-[#00e5ff]" />
+                <Globe2 className="w-4 h-4 text-[#a3d1fe]" />
                 <span>Carta Náutica Polar</span>
               </span>
-              <span className="text-[10px] text-[#ffcc00] font-mono hidden xl:inline">
+              <span className="text-[10px] text-[#fecb4d] font-mono hidden xl:inline">
                 Derrota: Ushuaia ➔ Drake ➔ Gerlache
               </span>
             </div>
@@ -722,21 +722,21 @@ export default function ScienceHubWallPage() {
             <div className="flex items-center gap-1.5 font-mono text-[10px]">
               <button
                 onClick={() => mapRef.current?.flyTo({ center: [-68.303, -54.807], zoom: 7.2 })}
-                className="px-2 py-1 rounded-lg bg-[#0e2238] border border-[#ffcc00]/40 text-[#ffcc00] hover:bg-[#183556] transition-all flex items-center gap-1"
+                className="px-2 py-1 rounded-lg bg-[#0f1c4b] border border-[#fecb4d]/40 text-[#fecb4d] hover:bg-[#1d2e69] transition-all flex items-center gap-1"
                 title="Enfocar Puerto de Ushuaia (Zarpe)"
               >
                 🇦🇷 Ushuaia
               </button>
               <button
                 onClick={() => mapRef.current?.flyTo({ center: [-64.5, -60.0], zoom: 4.8 })}
-                className="px-2 py-1 rounded-lg bg-[#0e2238] border border-[#38bdf8]/50 text-[#38bdf8] hover:bg-[#183556] transition-all flex items-center gap-1 font-bold"
+                className="px-2 py-1 rounded-lg bg-[#0f1c4b] border border-[#64b5ff]/50 text-[#64b5ff] hover:bg-[#1d2e69] transition-all flex items-center gap-1 font-bold"
                 title="Ver Ruta Completa Ushuaia - Drake - Antártida"
               >
                 📍 Ver Ruta Completa
               </button>
               <button
                 onClick={() => mapRef.current?.flyTo({ center: [-62.53, -64.835], zoom: 7.2 })}
-                className="px-2 py-1 rounded-lg bg-[#0e2238] border border-emerald-500/40 text-emerald-400 hover:bg-[#183556] transition-all flex items-center gap-1"
+                className="px-2 py-1 rounded-lg bg-[#0f1c4b] border border-emerald-500/40 text-emerald-400 hover:bg-[#1d2e69] transition-all flex items-center gap-1"
                 title="Enfocar Posición Actual del Buque"
               >
                 🚢 Buque
@@ -750,8 +750,8 @@ export default function ScienceHubWallPage() {
                   onClick={() => setActiveLayer(l)}
                   className={`px-2.5 py-1 rounded-lg border transition-all ${
                     activeLayer === l
-                      ? 'bg-[#ffcc00] text-black border-[#ffcc00] font-bold shadow'
-                      : 'bg-[#0f2338] text-[#8faab5] border-[#1a3857] hover:text-white'
+                      ? 'bg-[#fecb4d] text-black border-[#fecb4d] font-bold shadow'
+                      : 'bg-[#101c4c] text-[#9ba5bc] border-[#1f316c] hover:text-white'
                   }`}
                 >
                   {l === 'ALL' ? 'Todas' : l === 'ICE' ? '🧊 Hielo' : l === 'FAUNA' ? '🐋 Fauna' : '🛰️ SAR'}
@@ -761,26 +761,26 @@ export default function ScienceHubWallPage() {
           </div>
 
           {/* Big Interactive Map Container */}
-          <div className="relative flex-1 min-h-[500px] rounded-3xl overflow-hidden border border-[#1f3f63] bg-[#050e17] shadow-2xl">
+          <div className="relative flex-1 min-h-[500px] rounded-3xl overflow-hidden border border-[#263874] bg-[#03082a] shadow-2xl">
             <div ref={mapContainerRef} className="w-full h-full" />
 
             {/* In-Map HUD Overlay (Bottom-Left) */}
-            <div className="absolute bottom-4 left-4 z-10 p-3 rounded-2xl bg-[#071624]/90 backdrop-blur-md border border-[#1b3857] text-xs font-mono space-y-1 shadow-xl">
+            <div className="absolute bottom-4 left-4 z-10 p-3 rounded-2xl bg-[#071037]/90 backdrop-blur-md border border-[#20316c] text-xs font-mono space-y-1 shadow-xl">
               <div className="flex items-center gap-2 text-white font-bold">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#ffcc00] animate-ping" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#fecb4d] animate-ping" />
                 <span>{vessel.split(' ')[0]} en Posición</span>
               </div>
-              <div className="text-[11px] text-[#8faab5]">
+              <div className="text-[11px] text-[#9ba5bc]">
                 Lat: -64.8350° · Lng: -62.5300° · Rumbo 184°
               </div>
-              <div className="text-[10px] text-[#00e5ff]">
+              <div className="text-[10px] text-[#a3d1fe]">
                 Profundidad batimétrica: 482m · Cuenca Gerlache
               </div>
             </div>
 
             {/* In-Map Satellite Sentinel-1 Alert Overlay (Top-Left) */}
-            <div className="absolute top-4 left-4 z-10 px-3 py-1.5 rounded-xl bg-[#091b2c]/90 backdrop-blur-md border border-[#1f4268] text-[11px] font-mono flex items-center gap-2 text-[#38bdf8] shadow-lg">
-              <Radio className="w-3.5 h-3.5 text-[#38bdf8] animate-pulse" />
+            <div className="absolute top-4 left-4 z-10 px-3 py-1.5 rounded-xl bg-[#0a153f]/90 backdrop-blur-md border border-[#293b77] text-[11px] font-mono flex items-center gap-2 text-[#64b5ff] shadow-lg">
+              <Radio className="w-3.5 h-3.5 text-[#64b5ff] animate-pulse" />
               <span>Sentinel-1 SAR Match-up: Cobertura activa en 38 min</span>
             </div>
           </div>
@@ -791,14 +791,14 @@ export default function ScienceHubWallPage() {
             ======================================================== */}
         <section className="lg:col-span-3 flex flex-col gap-3">
           {/* Header Card */}
-          <div className="p-3.5 rounded-2xl bg-[#091b2c] border border-[#1c3957] flex items-center justify-between">
+          <div className="p-3.5 rounded-2xl bg-[#0a153f] border border-[#20326d] flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Eye className="w-4 h-4 text-[#ffcc00]" />
+              <Eye className="w-4 h-4 text-[#fecb4d]" />
               <h2 className="text-xs font-bold text-white uppercase tracking-wider">
                 Muro de Avistamientos
               </h2>
             </div>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/40">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#a3d1fe]/20 text-[#a3d1fe] border border-[#a3d1fe]/40">
               {sightings.length} en Vivo
             </span>
           </div>
@@ -808,12 +808,12 @@ export default function ScienceHubWallPage() {
             {sightings.map((s) => {
               const bg =
                 s.category === 'whale'
-                  ? 'border-sky-500/40 bg-[#091f33]'
+                  ? 'border-sky-500/40 bg-[#0d1846]'
                   : s.category === 'iceberg'
-                  ? 'border-cyan-500/40 bg-[#07212e]'
+                  ? 'border-cyan-500/40 bg-[#0d1946]'
                   : s.category === 'penguin'
-                  ? 'border-emerald-500/40 bg-[#07241f]'
-                  : 'border-amber-500/40 bg-[#241e0b]';
+                  ? 'border-emerald-500/40 bg-[#0d1947]'
+                  : 'border-amber-500/40 bg-[#171e2f]';
 
               const icon =
                 s.category === 'whale' ? '🐋' : s.category === 'iceberg' ? '🧊' : s.category === 'penguin' ? '🐧' : '🚢';
@@ -830,12 +830,12 @@ export default function ScienceHubWallPage() {
                         <div className="text-xs font-bold text-white leading-tight">
                           {s.speciesOrType}
                         </div>
-                        <div className="text-[10px] text-[#8faab5] font-mono">
+                        <div className="text-[10px] text-[#9ba5bc] font-mono">
                           {s.locationName}
                         </div>
                       </div>
                     </div>
-                    <span className="text-[9px] font-mono text-[#ffcc00] px-1.5 py-0.5 rounded bg-black/40">
+                    <span className="text-[9px] font-mono text-[#fecb4d] px-1.5 py-0.5 rounded bg-black/40">
                       {s.timeAgo}
                     </span>
                   </div>
@@ -847,23 +847,23 @@ export default function ScienceHubWallPage() {
                     </div>
                   )}
 
-                  <p className="text-[11px] text-[#cbd5e1] leading-relaxed italic bg-black/20 p-2 rounded-xl">
+                  <p className="text-[11px] text-[#ced4e1] leading-relaxed italic bg-black/20 p-2 rounded-xl">
                     "{s.details}"
                   </p>
 
                   {/* Mobile Inclinometer reading at time of observation */}
                   {s.pitch_deg !== undefined && s.pitch_deg !== null && (
-                    <div className="text-[9px] font-mono text-[#00e5ff] flex items-center gap-1">
-                      <Activity className="w-2.5 h-2.5 text-[#ffcc00]" />
+                    <div className="text-[9px] font-mono text-[#a3d1fe] flex items-center gap-1">
+                      <Activity className="w-2.5 h-2.5 text-[#fecb4d]" />
                       <span>
                         Inclinómetro: Rolido {s.roll_deg && s.roll_deg > 0 ? `+${s.roll_deg}°` : `${s.roll_deg}°`} · Cabeceo {s.pitch_deg && s.pitch_deg > 0 ? `+${s.pitch_deg}°` : `${s.pitch_deg}°`}
                       </span>
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between text-[10px] text-[#7192b0] font-mono pt-0.5">
+                  <div className="flex items-center justify-between text-[10px] text-[#7292b0] font-mono pt-0.5">
                     <span>{s.count}</span>
-                    <span className="text-[#38bdf8] truncate max-w-[150px]">{s.reporter}</span>
+                    <span className="text-[#64b5ff] truncate max-w-[150px]">{s.reporter}</span>
                   </div>
                 </div>
               );
@@ -873,7 +873,7 @@ export default function ScienceHubWallPage() {
           {/* Quick Action Button for Kiosk Touchscreen */}
           <Link
             to="/onboard"
-            className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#ffcc00] to-[#ffa600] text-black font-bold text-xs uppercase tracking-wider text-center shadow-lg shadow-[#ffcc00]/20 hover:brightness-105 active:scale-98 transition-all flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-2xl bg-gradient-to-r from-[#fecb4d] to-[#ffa453] text-black font-bold text-xs uppercase tracking-wider text-center shadow-lg shadow-[#fecb4d]/20 hover:brightness-105 active:scale-98 transition-all flex items-center justify-center gap-2"
           >
             <span>➕ Toca Aquí para Registrar Avistamiento</span>
           </Link>
@@ -881,7 +881,7 @@ export default function ScienceHubWallPage() {
       </main>
 
       {/* 3. BOTTOM KIOSK MARQUEE STATUS */}
-      <footer className="border-t border-[#13273b] bg-[#06121d] px-6 py-2 flex flex-wrap items-center justify-between text-[11px] font-mono text-[#7192b0]">
+      <footer className="border-t border-[#132052] bg-[#050c31] px-6 py-2 flex flex-wrap items-center justify-between text-[11px] font-mono text-[#7292b0]">
         <div className="flex items-center gap-4">
           <span className="text-emerald-400 font-bold flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -901,7 +901,7 @@ export default function ScienceHubWallPage() {
             Bitácora de Puente
           </Link>
           <span>·</span>
-          <Link to="/onboard" className="text-[#ffcc00] font-bold hover:underline">
+          <Link to="/onboard" className="text-[#fecb4d] font-bold hover:underline">
             App Celular
           </Link>
         </div>

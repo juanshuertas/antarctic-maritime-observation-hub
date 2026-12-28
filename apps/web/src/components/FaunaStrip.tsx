@@ -25,7 +25,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'NT · Colonia Cabo Crozier',
     iucn: 'NT',
     coordinates: [169.32, -77.46],
-    color: '#fbbf24',
+    color: '#f9c023',
     svgPath: 'M16 4C17 4 18 5 18 8C19 12 21 16 21 22C21 25 19 27 17 27C15 27 13 25 13 22C13 16 15 12 16 8C16 5 15 4 16 4ZM18 9L23 11L19 13ZM14 27L12 29M18 27L20 29',
   },
   {
@@ -37,7 +37,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'LC · Colonia Archipiélago Pointe Géologie',
     iucn: 'LC',
     coordinates: [140.01, -66.66],
-    color: '#fbbf24',
+    color: '#f9c023',
     svgPath: 'M16 6C17 6 18 7 18 9C19 12 21 16 21 21C21 24 19 26 17 26C15 26 13 24 13 21C13 16 15 12 16 9C16 7 15 6 16 6ZM18 10L23 12L19 14ZM14 26L12 28M18 26L20 28',
   },
   {
@@ -49,7 +49,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'LC · Baily Head / Fumarolas',
     iucn: 'LC',
     coordinates: [-60.51, -62.96],
-    color: '#fbbf24',
+    color: '#f9c023',
     svgPath: 'M16 6C17 6 18 7 18 9C19 12 21 16 21 21C21 24 19 26 17 26C15 26 13 24 13 21C13 16 15 12 16 9C16 7 15 6 16 6ZM15 11L21 11',
   },
   {
@@ -61,7 +61,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'LC · Indicador cambio climático',
     iucn: 'LC',
     coordinates: [-63.50, -64.83],
-    color: '#fbbf24',
+    color: '#f9c023',
     svgPath: 'M16 6C17 6 18 7 18 9C19 12 21 16 21 21C21 24 19 26 17 26C15 26 13 24 13 21C13 16 15 12 16 9C16 7 15 6 16 6ZM17 7L20 7',
   },
 
@@ -75,7 +75,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'CR · Megafauna filtradora',
     iucn: 'CR',
     coordinates: [112.50, -64.20],
-    color: '#38bdf8',
+    color: '#64b5ff',
     svgPath: 'M3 17C7 13 17 12 24 14C28 12 31 10 33 8C32 13 32 17 33 22C31 20 28 18 24 17C17 19 8 19 3 17ZM12 18C14 22 15 25 14 25C13 25 11 22 10 18',
   },
   {
@@ -87,7 +87,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'LC · Alimentación masiva estival',
     iucn: 'LC',
     coordinates: [-62.50, -64.60],
-    color: '#38bdf8',
+    color: '#64b5ff',
     svgPath: 'M3 17C7 13 17 12 24 14C28 12 31 10 33 8C32 13 32 17 33 22C31 20 28 18 24 17C17 19 8 19 3 17ZM15 18L10 26',
   },
   {
@@ -99,7 +99,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'DD · Depredador ápice cooperativo',
     iucn: 'DD',
     coordinates: [168.50, -76.80],
-    color: '#38bdf8',
+    color: '#64b5ff',
     svgPath: 'M3 18C8 14 16 13 22 15C26 13 29 11 32 10C31 13 31 18 32 21C29 19 26 17 22 17C16 18 8 19 3 18ZM15 14L18 6L19 14Z',
   },
 
@@ -113,7 +113,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'LC · Buceador polar extremo (>600m)',
     iucn: 'LC',
     coordinates: [166.66, -77.85],
-    color: '#2dd4bf',
+    color: '#7bbfff',
     svgPath: 'M5 20C8 16 14 13 20 14C24 15 27 18 30 18C31 16 30 13 28 12C29 11 31 12 31 14C30 19 25 22 18 22C12 22 7 21 5 20ZM11 20C10 22 9 23 8 23',
   },
   {
@@ -125,7 +125,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'LC · Depredador costero de pingüinos',
     iucn: 'LC',
     coordinates: [-60.80, -63.50],
-    color: '#2dd4bf',
+    color: '#7bbfff',
     svgPath: 'M4 19C7 14 15 12 22 14C26 15 29 18 32 18C31 14 29 11 27 11C29 10 31 11 31 13C30 18 25 21 19 21C13 21 7 20 4 19Z',
   },
   {
@@ -137,7 +137,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'LC · Mayor biomasa de focas del planeta',
     iucn: 'LC',
     coordinates: [-95.00, -71.20],
-    color: '#2dd4bf',
+    color: '#7bbfff',
     svgPath: 'M5 19C8 15 15 13 21 14C25 15 28 18 31 18C30 14 28 12 26 12C28 11 30 12 30 14C29 18 24 21 18 21C12 21 7 20 5 19Z',
   },
   {
@@ -149,7 +149,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'LC · Especie pelágica críptica de banquisa',
     iucn: 'LC',
     coordinates: [12.00, -68.40],
-    color: '#2dd4bf',
+    color: '#7bbfff',
     svgPath: 'M6 19C9 15 16 13 22 14C25 15 28 18 31 18C29 15 26 12 24 12C26 11 28 12 28 14C27 18 23 21 17 21C12 21 7 20 6 19Z',
   },
 
@@ -163,7 +163,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'VU · Envergadura 3.5m circumpolar',
     iucn: 'VU',
     coordinates: [73.50, -53.10],
-    color: '#a78bfa',
+    color: '#e574b6',
     svgPath: 'M3 14C9 12 14 13 18 16C22 13 27 12 33 14C27 16 22 18 18 19C14 18 9 16 3 14ZM18 16L18 21',
   },
   {
@@ -175,7 +175,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'LC · Anida hasta 400 km tierra adentro',
     iucn: 'LC',
     coordinates: [-10.50, -71.80],
-    color: '#a78bfa',
+    color: '#e574b6',
     svgPath: 'M5 15C10 13 14 14 18 17C22 14 26 13 31 15C26 17 22 19 18 20C14 19 10 17 5 15ZM18 17L18 22',
   },
   {
@@ -187,7 +187,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'LC · Ave más meridional observada',
     iucn: 'LC',
     coordinates: [145.00, -67.10],
-    color: '#a78bfa',
+    color: '#e574b6',
     svgPath: 'M4 14C9 12 14 13 18 16C22 13 27 12 32 14C26 16 22 18 18 19C14 18 9 16 4 14ZM18 16L18 21',
   },
 
@@ -201,7 +201,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'LC · Pilar trófico global (400Mt biomasa)',
     iucn: 'LC',
     coordinates: [-60.80, -63.50],
-    color: '#fb923c',
+    color: '#f89533',
     svgPath: 'M4 14C7 11 14 10 20 12C24 13 28 16 30 14C28 18 22 20 16 19C10 18 6 16 4 14ZM8 10L6 7M12 9L11 6M16 10L17 6',
   },
   {
@@ -213,7 +213,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'LC · Endémico de aguas subglaciares',
     iucn: 'LC',
     coordinates: [-52.00, -76.50],
-    color: '#fb923c',
+    color: '#f89533',
     svgPath: 'M4 14C7 11 14 10 20 12C24 13 28 16 30 14C28 18 22 20 16 19C10 18 6 16 4 14Z',
   },
 
@@ -227,7 +227,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'NT · Regulación CCAMLR estricta',
     iucn: 'NT',
     coordinates: [176.00, -74.50],
-    color: '#93c5fd',
+    color: '#8ec6fc',
     svgPath: 'M3 16C8 12 18 10 26 13C30 10 32 8 33 9C32 12 32 18 33 21C30 20 28 17 26 18C18 20 8 18 3 16ZM20 11L18 8M15 20L13 23',
   },
   {
@@ -239,7 +239,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'LC · Clave trófica nerítica (Simrad EK80)',
     iucn: 'LC',
     coordinates: [-48.50, -75.80],
-    color: '#38bdf8',
+    color: '#64b5ff',
     svgPath: 'M3 16C8 12 18 10 26 13C30 10 32 8 33 9C32 12 32 18 33 21C30 20 28 17 26 18C18 20 8 18 3 16Z',
   },
   {
@@ -251,7 +251,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'LC · Sangre transparente sin hemoglobina',
     iucn: 'LC',
     coordinates: [-36.50, -54.30],
-    color: '#93c5fd',
+    color: '#8ec6fc',
     svgPath: 'M3 16C8 12 18 10 26 13C30 10 32 8 33 9C32 12 32 18 33 21C30 20 28 17 26 18C18 20 8 18 3 16Z',
   },
 
@@ -265,7 +265,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'LC · Mayor invertebrado (profundidad >1200m)',
     iucn: 'LC',
     coordinates: [178.20, -72.50],
-    color: '#f472b6',
+    color: '#f173be',
     svgPath: 'M16 3 C12 7 11 14 12 19 C13 22 19 22 20 19 C21 14 20 7 16 3 Z M13 21 L9 30 M17 21 L19 31',
   },
   {
@@ -277,7 +277,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'VU · Ecosistema Marino Vulnerable (CCAMLR)',
     iucn: 'VU',
     coordinates: [-54.20, -75.80],
-    color: '#f472b6',
+    color: '#f173be',
     svgPath: 'M16 28 L16 12 M16 20 L10 14 M16 16 L22 10 M16 12 L12 8 M16 8 L20 4',
   },
 
@@ -291,7 +291,7 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'LC · Producción primaria récord (Sentinel-3 OLCI)',
     iucn: 'LC',
     coordinates: [168.00, -74.80],
-    color: '#10b981',
+    color: '#76b049',
     svgPath: 'M16 2L16 30M2 16L30 16M6 6L26 26M6 26L26 6M16 6L18 10L22 10L19 13L20 17L16 14L12 17L13 13L10 10L14 10Z',
   },
   {
@@ -303,21 +303,21 @@ export const POLAR_SPECIES: FaunaSpecies[] = [
     conservation: 'LC · Sumidero de CO2 masivo (MODIS-Aqua)',
     iucn: 'LC',
     coordinates: [76.50, -68.40],
-    color: '#10b981',
+    color: '#76b049',
     svgPath: 'M16 4C9 4 4 9 4 16C4 23 9 28 16 28C23 28 28 23 28 16C28 9 23 4 16 4ZM16 10C19 10 22 13 22 16C22 19 19 22 16 22C13 22 10 19 10 16C10 13 13 10 16 10Z',
   },
 ];
 
 const CATEGORY_TABS = [
-  { id: 'all', label: 'Todos', color: '#58d5e3' },
-  { id: 'penguins', label: 'Pingüinos', color: '#fbbf24' },
-  { id: 'cetaceans', label: 'Cetáceos', color: '#38bdf8' },
-  { id: 'pinnipeds', label: 'Focas', color: '#2dd4bf' },
-  { id: 'seabirds', label: 'Aves', color: '#a78bfa' },
-  { id: 'krill', label: 'Krill', color: '#fb923c' },
-  { id: 'fish', label: 'Peces / Cardúmenes', color: '#93c5fd' },
-  { id: 'phytoplankton', label: 'Fitoplancton', color: '#10b981' },
-  { id: 'benthos', label: 'Bentos & Abisal', color: '#f472b6' },
+  { id: 'all', label: 'Todos', color: '#8cc7fe' },
+  { id: 'penguins', label: 'Pingüinos', color: '#f9c023' },
+  { id: 'cetaceans', label: 'Cetáceos', color: '#64b5ff' },
+  { id: 'pinnipeds', label: 'Focas', color: '#7bbfff' },
+  { id: 'seabirds', label: 'Aves', color: '#e574b6' },
+  { id: 'krill', label: 'Krill', color: '#f89533' },
+  { id: 'fish', label: 'Peces / Cardúmenes', color: '#8ec6fc' },
+  { id: 'phytoplankton', label: 'Fitoplancton', color: '#76b049' },
+  { id: 'benthos', label: 'Bentos & Abisal', color: '#f173be' },
 ] as const;
 
 interface FaunaStripProps {
@@ -370,20 +370,20 @@ export default function FaunaStrip({ isOpen, onClose, onSelectSpecies }: FaunaSt
   return (
     <div
       aria-label="Franja de fauna polar antártica"
-      className="absolute bottom-24 left-1/2 -translate-x-1/2 z-[240] w-[96%] max-w-[1240px] bg-[#07131df4] border border-[#1f3947] rounded-2xl px-3.5 py-2.5 flex flex-col gap-2 shadow-2xl backdrop-blur-md select-none animate-in fade-in slide-in-from-bottom-2 duration-200"
+      className="absolute bottom-24 left-1/2 -translate-x-1/2 z-[240] w-[96%] max-w-[1240px] bg-[#050d32f4] border border-[#1f306b] rounded-2xl px-3.5 py-2.5 flex flex-col gap-2 shadow-2xl backdrop-blur-md select-none animate-in fade-in slide-in-from-bottom-2 duration-200"
       style={{ fontFamily: "'DM Sans', sans-serif" }}
     >
       {/* Top Header + Category Filter Chips */}
-      <div className="flex items-center justify-between gap-2 border-b border-[#1f3947]/70 pb-1.5">
+      <div className="flex items-center justify-between gap-2 border-b border-[#1f306b]/70 pb-1.5">
         <div className="flex items-center gap-2.5 shrink-0">
-          <div className="w-7 h-7 rounded-lg bg-[#58d5e3]/15 border border-[#58d5e3]/30 flex items-center justify-center text-[#58d5e3]">
+          <div className="w-7 h-7 rounded-lg bg-[#8cc7fe]/15 border border-[#8cc7fe]/30 flex items-center justify-center text-[#8cc7fe]">
             <Bird className="w-4 h-4" />
           </div>
           <div className="leading-tight text-left">
             <div className="text-xs font-bold text-white tracking-wide flex items-center gap-1.5">
               <span>CATÁLOGO DE FAUNA ANTÁRTICA</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-[#58d5e3] animate-pulse" />
-              <span className="text-[10px] font-mono text-[#72e0b5] font-normal hidden sm:inline">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#8cc7fe] animate-pulse" />
+              <span className="text-[10px] font-mono text-[#a8d887] font-normal hidden sm:inline">
                 (18 Sectores Circumpolares · OBIS & MAPPPD)
               </span>
             </div>
@@ -400,8 +400,8 @@ export default function FaunaStrip({ isOpen, onClose, onSelectSpecies }: FaunaSt
                 onClick={() => setSelectedCategory(tab.id)}
                 className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-medium transition-all shrink-0 ${
                   isActive
-                    ? 'bg-[#163647] text-white border border-[#58d5e3] shadow-sm'
-                    : 'text-[#8faab5] hover:text-white hover:bg-white/5 border border-transparent'
+                    ? 'bg-[#1c2c67] text-white border border-[#8cc7fe] shadow-sm'
+                    : 'text-[#9ba5bc] hover:text-white hover:bg-white/5 border border-transparent'
                 }`}
                 style={isActive ? { borderColor: tab.color } : {}}
               >
@@ -421,7 +421,7 @@ export default function FaunaStrip({ isOpen, onClose, onSelectSpecies }: FaunaSt
           <div className="relative">
             <button
               onClick={() => setIsDownloadMenuOpen((v) => !v)}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#10b981]/20 hover:bg-[#10b981]/30 border border-[#10b981]/50 text-[#34d399] hover:text-white text-[10.5px] font-mono font-medium transition-all shadow-sm"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#76b049]/20 hover:bg-[#76b049]/30 border border-[#76b049]/50 text-[#8dca5e] hover:text-white text-[10.5px] font-mono font-medium transition-all shadow-sm"
               title="Descargar datasets de fauna y monitoreo marino"
             >
               <Download className="w-3.5 h-3.5" />
@@ -430,10 +430,10 @@ export default function FaunaStrip({ isOpen, onClose, onSelectSpecies }: FaunaSt
             </button>
 
             {isDownloadMenuOpen && (
-              <div className="absolute right-0 bottom-full mb-2 w-64 bg-[#0a1e2b] border border-[#1e455e] rounded-xl p-1.5 shadow-2xl z-[300] font-mono text-[11px] space-y-1 backdrop-blur-lg animate-in fade-in zoom-in-95 duration-150">
-                <div className="px-2 py-1 text-[10px] text-[#8faab5] border-b border-[#142e3f] font-bold uppercase tracking-wider flex justify-between items-center">
+              <div className="absolute right-0 bottom-full mb-2 w-64 bg-[#0b1743] border border-[#293c78] rounded-xl p-1.5 shadow-2xl z-[300] font-mono text-[11px] space-y-1 backdrop-blur-lg animate-in fade-in zoom-in-95 duration-150">
+                <div className="px-2 py-1 text-[10px] text-[#9ba5bc] border-b border-[#17255b] font-bold uppercase tracking-wider flex justify-between items-center">
                   <span>Formatos de Descarga</span>
-                  <span className="text-[#34d399] font-mono font-bold">1,136 reg.</span>
+                  <span className="text-[#8dca5e] font-mono font-bold">1,136 reg.</span>
                 </div>
                 <button
                   onClick={() => {
@@ -443,7 +443,7 @@ export default function FaunaStrip({ isOpen, onClose, onSelectSpecies }: FaunaSt
                   className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-white/10 text-white flex items-center justify-between group transition-colors"
                 >
                   <span>🌍 GeoJSON Fauna Completo</span>
-                  <span className="text-[9px] text-[#58d5e3] font-semibold group-hover:underline">.geojson</span>
+                  <span className="text-[9px] text-[#8cc7fe] font-semibold group-hover:underline">.geojson</span>
                 </button>
                 <button
                   onClick={() => {
@@ -453,9 +453,9 @@ export default function FaunaStrip({ isOpen, onClose, onSelectSpecies }: FaunaSt
                   className="w-full text-left px-2 py-1.5 rounded-lg hover:bg-white/10 text-white flex items-center justify-between group transition-colors"
                 >
                   <span>📊 CSV Monitoreo Marino</span>
-                  <span className="text-[9px] text-[#34d399] font-semibold group-hover:underline">.csv</span>
+                  <span className="text-[9px] text-[#8dca5e] font-semibold group-hover:underline">.csv</span>
                 </button>
-                <div className="border-t border-[#142e3f] my-1 pt-1 px-2 text-[9px] text-[#8faab5] uppercase">
+                <div className="border-t border-[#17255b] my-1 pt-1 px-2 text-[9px] text-[#9ba5bc] uppercase">
                   Subcapas Específicas
                 </div>
                 <button
@@ -463,40 +463,40 @@ export default function FaunaStrip({ isOpen, onClose, onSelectSpecies }: FaunaSt
                     handleDownload('phyto');
                     setIsDownloadMenuOpen(false);
                   }}
-                  className="w-full text-left px-2 py-1 rounded-lg hover:bg-white/10 text-[#a7f3d0] flex items-center justify-between text-[10px]"
+                  className="w-full text-left px-2 py-1 rounded-lg hover:bg-white/10 text-[#c8edb0] flex items-center justify-between text-[10px]"
                 >
                   <span>🌱 Fitoplancton (Sentinel-3)</span>
-                  <span className="text-[8px] text-[#8faab5]">GeoJSON</span>
+                  <span className="text-[8px] text-[#9ba5bc]">GeoJSON</span>
                 </button>
                 <button
                   onClick={() => {
                     handleDownload('fish');
                     setIsDownloadMenuOpen(false);
                   }}
-                  className="w-full text-left px-2 py-1 rounded-lg hover:bg-white/10 text-[#93c5fd] flex items-center justify-between text-[10px]"
+                  className="w-full text-left px-2 py-1 rounded-lg hover:bg-white/10 text-[#8ec6fc] flex items-center justify-between text-[10px]"
                 >
                   <span>🐟 Cardúmenes Peces (EK80)</span>
-                  <span className="text-[8px] text-[#8faab5]">GeoJSON</span>
+                  <span className="text-[8px] text-[#9ba5bc]">GeoJSON</span>
                 </button>
                 <button
                   onClick={() => {
                     handleDownload('krill');
                     setIsDownloadMenuOpen(false);
                   }}
-                  className="w-full text-left px-2 py-1 rounded-lg hover:bg-white/10 text-[#fed7aa] flex items-center justify-between text-[10px]"
+                  className="w-full text-left px-2 py-1 rounded-lg hover:bg-white/10 text-[#fed6b7] flex items-center justify-between text-[10px]"
                 >
                   <span>🦐 Krill Swarms (CCAMLR)</span>
-                  <span className="text-[8px] text-[#8faab5]">GeoJSON</span>
+                  <span className="text-[8px] text-[#9ba5bc]">GeoJSON</span>
                 </button>
                 <button
                   onClick={() => {
                     handleDownload('whales');
                     setIsDownloadMenuOpen(false);
                   }}
-                  className="w-full text-left px-2 py-1 rounded-lg hover:bg-white/10 text-[#7dd3fc] flex items-center justify-between text-[10px]"
+                  className="w-full text-left px-2 py-1 rounded-lg hover:bg-white/10 text-[#98ccfe] flex items-center justify-between text-[10px]"
                 >
                   <span>🐋 Manadas Ballenas (IWC)</span>
-                  <span className="text-[8px] text-[#8faab5]">GeoJSON</span>
+                  <span className="text-[8px] text-[#9ba5bc]">GeoJSON</span>
                 </button>
               </div>
             )}
@@ -505,7 +505,7 @@ export default function FaunaStrip({ isOpen, onClose, onSelectSpecies }: FaunaSt
           {/* Close Button */}
           <button
             onClick={onClose}
-            className="w-6 h-6 rounded-md hover:bg-white/10 text-[#8faab5] hover:text-white flex items-center justify-center transition-colors shrink-0"
+            className="w-6 h-6 rounded-md hover:bg-white/10 text-[#9ba5bc] hover:text-white flex items-center justify-center transition-colors shrink-0"
             aria-label="Cerrar catálogo de fauna"
           >
             <X className="w-3.5 h-3.5" />
@@ -528,8 +528,8 @@ export default function FaunaStrip({ isOpen, onClose, onSelectSpecies }: FaunaSt
               }}
               className={`flex items-center gap-2 px-2.5 py-1.5 rounded-xl transition-all duration-150 group relative shrink-0 text-left ${
                 isSelected
-                  ? 'bg-[#122b38] border shadow-[0_0_12px_rgba(88,213,227,0.3)]'
-                  : 'hover:bg-white/5 border border-[#142938]'
+                  ? 'bg-[#142256] border shadow-[0_0_12px_rgba(140,199,254,0.3)]'
+                  : 'hover:bg-white/5 border border-[#132154]'
               }`}
               style={{
                 borderColor: isSelected ? spec.color : undefined,
@@ -558,7 +558,7 @@ export default function FaunaStrip({ isOpen, onClose, onSelectSpecies }: FaunaSt
                 <div className="flex items-center gap-1.5">
                   <span
                     className={`text-[11px] font-semibold transition-colors ${
-                      isSelected ? 'text-white' : 'text-[#cbe4ec] group-hover:text-white'
+                      isSelected ? 'text-white' : 'text-[#d9dfee] group-hover:text-white'
                     }`}
                   >
                     {spec.commonName}
@@ -577,10 +577,10 @@ export default function FaunaStrip({ isOpen, onClose, onSelectSpecies }: FaunaSt
                     {spec.iucn}
                   </span>
                 </div>
-                <div className="text-[8.5px] font-mono text-[#7e9ba6] italic truncate max-w-[130px]">
+                <div className="text-[8.5px] font-mono text-[#8c95ac] italic truncate max-w-[130px]">
                   {spec.scientificName}
                 </div>
-                <div className="text-[7.5px] font-mono text-[#58d5e3]/80 truncate max-w-[130px] flex items-center gap-1 mt-0.5">
+                <div className="text-[7.5px] font-mono text-[#8cc7fe]/80 truncate max-w-[130px] flex items-center gap-1 mt-0.5">
                   <Compass className="w-2.5 h-2.5 shrink-0" />
                   <span>{spec.sectorName.split('/')[0]}</span>
                 </div>

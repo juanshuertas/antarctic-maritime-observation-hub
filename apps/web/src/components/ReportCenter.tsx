@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { LICENCES, VISIONS, magazineHtml } from '../lib/reports/magazine';
+import { loadTrends } from '../lib/reports/trends';
 import { splatShots } from '../lib/reports/splats';
 import { seal, verifyUrl } from '../lib/credential';
 import { deviceKey, fingerprint, validOrcid } from '../lib/passport';
@@ -41,10 +42,10 @@ export default function ReportCenter({ base, view, drawn, english, conditionsAt,
   };
   const html = async () => {
     const json = JSON.parse(reportJson(built.report)), checksum = json.checksum.value as string, id = badOrcid ? '' : orcid.trim(), font = await dataUrl('fonts/Jost-Variable.woff2').catch(() => ''); let qr = '', url = '', mark = '';
-    try { const keys = await deviceKey(); url = verifyUrl(await seal({ kind: 'reporte', sha256: checksum, date: built.report.generated_utc.slice(0, 10), orcid: id }, keys)); qr = await QRCode.toDataURL(url, { errorCorrectionLevel: 'L', margin: 1, width: 760, color: { dark: '#0a1550', light: '#ffffff' } }); mark = await fingerprint(await crypto.subtle.exportKey('jwk', keys.publicKey)); } catch { setNote(t('Este navegador no permite firmar: el reporte sale sin código.', 'This browser cannot sign: the report has no code.')); }
+    try { const keys = await deviceKey(); url = verifyUrl(await seal({ kind: 'reporte', sha256: checksum, date: built.report.generated_utc.slice(0, 10), orcid: id }, keys)); qr = await QRCode.toDataURL(url, { errorCorrectionLevel: 'L', margin: 1, width: 760, color: { dark: '#00203b', light: '#ffffff' } }); mark = await fingerprint(await crypto.subtle.exportKey('jwk', keys.publicKey)); } catch { setNote(t('Este navegador no permite firmar: el reporte sale sin código.', 'This browser cannot sign: the report has no code.')); }
     if (!look) return reportHtml(scene(kind === 'data' ? '' : capture(area)), built, checksum, rightsBlock({ author, orcid: id, licence, qr, url, font }));
-    const shots = await splatShots(area.ring).catch(() => []), shotsUrl = `${location.origin}${import.meta.env.BASE_URL}observatory?ver=camaras`, shotsQr = shots.length ? await QRCode.toDataURL(shotsUrl, { margin: 1, width: 420, color: { dark: '#010178', light: '#ffffff' } }) : '';
-    return magazineHtml(scene(capture(area)), built.report, look, { title: title.trim() || look.title, author, orcid: id, licence, text, qr, url, key: mark, checksum, font, relief: await dataUrl('data/science/antartida_hielo.webp').catch(() => ''), outline: ANTARCTICA, shots, shotsUrl, shotsQr });
+    const shots = await splatShots(area.ring).catch(() => []), shotsUrl = `${location.origin}${import.meta.env.BASE_URL}observatory?ver=camaras`, shotsQr = shots.length ? await QRCode.toDataURL(shotsUrl, { margin: 1, width: 420, color: { dark: '#002644', light: '#ffffff' } }) : '';
+    return magazineHtml(scene(capture(area)), built.report, look, { title: title.trim() || look.title, author, orcid: id, licence, text, qr, url, key: mark, checksum, font, relief: await dataUrl('data/science/antartida_hielo.webp').catch(() => ''), outline: ANTARCTICA, shots, shotsUrl, shotsQr, trends: await loadTrends() });
   };
   // Con el reporte va su archivo de datos: sin él la huella no se puede comprobar.
   const both = async () => { setNote(t('Componiendo…', 'Composing…')); save(await html(), 'html', 'text/html'); save(reportJson(built.report), 'json', 'application/json'); };
@@ -61,7 +62,7 @@ export default function ReportCenter({ base, view, drawn, english, conditionsAt,
           <td><a href={`${REPORTS}${w.week}/report.html`} target="_blank" rel="noreferrer">{t('Informe', 'Report')}</a> · <a href={`${REPORTS}${w.week}/data.geojson`} download>GeoJSON</a> · <a href={`${REPORTS}${w.week}/summary.csv`} download>CSV</a> · <a href={`${REPORTS}${w.week}/audit.json`} download>JSON</a></td></tr>)}</tbody></table>}</div>
     : <div className="report-body"><form onSubmit={e => e.preventDefault()}>
       <fieldset><legend>{t('Tipo', 'Type')}</legend>{([['operational', 'Revista', 'Compuesta para leer, imprimir o presentar'], ['audit', 'Auditoría', 'Todas las capas, fuente, fecha y huella'], ['data', 'Datos', 'Registros de una capa']] as const).map(([k, name, detail]) => <label key={k}><input type="radio" name="kind" checked={kind === k} onChange={() => setKind(k)} /><span><b>{name}</b><small>{detail}</small></span></label>)}</fieldset>
-      {look && <><label className="report-field">{t('Visión', 'Angle')}<select value={vision} onChange={e => setVision(e.target.value)}>{VISIONS.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label><p className="living-source">{look.note}</p>
+      {look && <><label className="report-field">{t('Visión', 'Angle')}<select value={vision} onChange={e => setVision(e.target.value)}><optgroup label={t('Por sector', 'By sector')}>{VISIONS.filter(v => !v.group).map(v => <option key={v.id} value={v.id}>{v.name}</option>)}</optgroup><optgroup label={t('Temas del SCAR 2026', 'SCAR 2026 themes')}>{VISIONS.filter(v => v.group).map(v => <option key={v.id} value={v.id}>{v.name}</option>)}</optgroup></select></label><p className="living-source">{look.note}</p>
         <label className="report-field">{t('Título de portada', 'Cover title')}<input value={title} maxLength={70} placeholder={look.title} onChange={e => setTitle(e.target.value)} /></label></>}
       <label className="report-field">{t('Zona', 'Area')}<select value={area.id} onChange={e => setAreaId(e.target.value)}>{areas.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
       <button type="button" className="living-all" onClick={draw}>{t('Dibujar otra zona en el mapa', 'Draw another area on the map')}</button>

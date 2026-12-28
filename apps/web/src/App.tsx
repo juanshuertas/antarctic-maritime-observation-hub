@@ -26,9 +26,9 @@ const CoberturaAisRadarPage = lazy(() => import('./pages/CoberturaAisRadarPage')
 
 function PageLoader({ label = 'Cargando módulo...' }: { label?: string }) {
   return (
-    <div className="min-h-screen bg-[#07131e] flex flex-col items-center justify-center text-[#8faab5] font-mono text-xs space-y-3">
-      <div className="w-7 h-7 rounded-full border-2 border-[#35c3c8] border-t-transparent animate-spin" />
-      <span className="tracking-widest uppercase text-[10px] text-[#35c3c8]">{label}</span>
+    <div className="min-h-screen bg-[#050d32] flex flex-col items-center justify-center text-[#9ba5bc] font-mono text-xs space-y-3">
+      <div className="w-7 h-7 rounded-full border-2 border-[#6fb3f3] border-t-transparent animate-spin" />
+      <span className="tracking-widest uppercase text-[10px] text-[#6fb3f3]">{label}</span>
     </div>
   );
 }

@@ -60,15 +60,15 @@ export default function SurieWebMapView({
           : 'inset-6 md:inset-12 rounded-2xl border shadow-2xl overflow-hidden'
       }`}
       style={{
-        backgroundColor: '#0A0F1D',
+        backgroundColor: '#040b2f',
         borderColor: 'var(--amoh-border)',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.75)',
+        boxShadow: '0 25px 50px -12px rgba(0,0,0, 0.75)',
       }}
     >
       {/* Top Header / Toolbar */}
       <header
         className="h-14 px-4 border-b flex items-center justify-between shrink-0"
-        style={{ borderColor: 'var(--amoh-border)', backgroundColor: 'rgba(16, 22, 38, 0.95)' }}
+        style={{ borderColor: 'var(--amoh-border)', backgroundColor: 'rgba(8,17,58, 0.95)' }}
       >
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-500/40 flex items-center justify-center text-sky-400">
@@ -169,7 +169,7 @@ export default function SurieWebMapView({
       {/* Provenance Footer */}
       <footer
         className="h-9 px-4 border-t flex items-center justify-between text-[11px] shrink-0"
-        style={{ borderColor: 'var(--amoh-border)', backgroundColor: 'rgba(10, 15, 29, 0.95)' }}
+        style={{ borderColor: 'var(--amoh-border)', backgroundColor: 'rgba(4,11,47, 0.95)' }}
       >
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />

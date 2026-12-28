@@ -108,7 +108,8 @@ export function showValue(key: string, value: unknown): string {
   if (typeof value === 'number') return Number.isInteger(value) ? String(value) : String(Number(value.toPrecision(7)));
   return typeof value === 'object' ? JSON.stringify(value) : String(value);
 }
-export const showKey = (key: string) => key.replace(/^_+/, '').replace(/_/g, ' ');
+const PLAIN: Record<string, string> = { ccamlrregion: 'subárea CCRVMA', ccamlr_region: 'subárea CCRVMA', country: 'país', countryname: 'país', operator: 'operador', status: 'estado', season: 'temporada', species: 'especie' };
+export const showKey = (key: string) => PLAIN[key.toLowerCase()] ?? key.replace(/^_+/, '').replace(/_/g, ' ');
 export function rowName(layer: CatalogLayer, p: Props, english: boolean): string {
   const v = (layer.name && p[layer.name]) || p.name || p.title;
   if (layer.id === 'isobaths') return `${v} m`;

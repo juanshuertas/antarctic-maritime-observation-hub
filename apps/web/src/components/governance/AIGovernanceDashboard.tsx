@@ -99,13 +99,13 @@ export function AIGovernanceDashboard() {
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Top Banner */}
-      <div className="p-6 rounded-2xl bg-gradient-to-r from-[#071722] via-[#0c2333] to-[#071722] border border-[#213f52] shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-[#00a6a6]/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="p-6 rounded-2xl bg-gradient-to-r from-[#071038] via-[#0f1b4b] to-[#071038] border border-[#243672] shadow-xl relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-80 h-80 bg-[#5597d2]/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-[#00a6a6]/20 border border-[#00a6a6]/40 text-[#35c3c8] text-[10px] font-mono font-bold tracking-wider uppercase">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#5597d2]/20 border border-[#5597d2]/40 text-[#6fb3f3] text-[10px] font-mono font-bold tracking-wider uppercase">
                 ONU A/RES/78/265 • UNESCO 2021
               </span>
               <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-mono font-bold">
@@ -115,17 +115,17 @@ export function AIGovernanceDashboard() {
             <h2 className="text-xl font-bold text-white tracking-wide">
               Modelo Global de Gobierno y Ética de la Inteligencia Artificial
             </h2>
-            <p className="text-xs text-[#8faab5] max-w-3xl leading-relaxed">
+            <p className="text-xs text-[#9ba5bc] max-w-3xl leading-relaxed">
               Supervisión constitucional multilateral sobre todos los subsistemas inteligentes de AMOH:
               segregación de verdad epistémica, no beligerancia antártica, calibración Brier y primacía absoluta
-              del Control Humano Significativo (<span className="text-[#35c3c8] font-mono">Human-in-the-Loop</span>).
+              del Control Humano Significativo (<span className="text-[#6fb3f3] font-mono">Human-in-the-Loop</span>).
             </p>
           </div>
 
           <div className="flex items-center gap-2">
             <button
               onClick={loadData}
-              className="p-2 rounded-xl bg-[#092233] border border-[#183c52] text-[#8faab5] hover:text-white transition-all shadow-sm"
+              className="p-2 rounded-xl bg-[#0e1a49] border border-[#21336e] text-[#9ba5bc] hover:text-white transition-all shadow-sm"
               title="Actualizar estado de guardarraíles"
             >
               <RefreshCw className="w-4 h-4" />
@@ -134,47 +134,47 @@ export function AIGovernanceDashboard() {
         </div>
 
         {/* KPI Strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6 pt-5 border-t border-[#142e3d]">
-          <div className="p-3 rounded-xl bg-[#051119] border border-[#142e3d]">
-            <span className="text-[10px] font-mono text-[#8faab5] uppercase">Modelos Registrados</span>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-6 pt-5 border-t border-[#16255b]">
+          <div className="p-3 rounded-xl bg-[#040a2e] border border-[#16255b]">
+            <span className="text-[10px] font-mono text-[#9ba5bc] uppercase">Modelos Registrados</span>
             <p className="text-lg font-bold text-white font-mono mt-0.5">{status?.registered_models_count || 6}</p>
-            <span className="text-[9px] text-[#35c3c8] font-mono">100% Auditados</span>
+            <span className="text-[9px] text-[#6fb3f3] font-mono">100% Auditados</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-[#051119] border border-[#142e3d]">
-            <span className="text-[10px] font-mono text-[#8faab5] uppercase">Políticas Activas</span>
+          <div className="p-3 rounded-xl bg-[#040a2e] border border-[#16255b]">
+            <span className="text-[10px] font-mono text-[#9ba5bc] uppercase">Políticas Activas</span>
             <p className="text-lg font-bold text-white font-mono mt-0.5">{status?.active_policies_count || 5}</p>
             <span className="text-[9px] text-emerald-400 font-mono">Normas Bloqueantes</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-[#051119] border border-[#142e3d]">
-            <span className="text-[10px] font-mono text-[#8faab5] uppercase">Conformidad Ética</span>
-            <p className="text-lg font-bold text-[#72e0b5] font-mono mt-0.5">100.0%</p>
-            <span className="text-[9px] text-[#8faab5] font-mono">Tolerancia Cero</span>
+          <div className="p-3 rounded-xl bg-[#040a2e] border border-[#16255b]">
+            <span className="text-[10px] font-mono text-[#9ba5bc] uppercase">Conformidad Ética</span>
+            <p className="text-lg font-bold text-[#a8d887] font-mono mt-0.5">100.0%</p>
+            <span className="text-[9px] text-[#9ba5bc] font-mono">Tolerancia Cero</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-[#051119] border border-[#142e3d]">
-            <span className="text-[10px] font-mono text-[#8faab5] uppercase">Calibración Brier</span>
-            <p className="text-lg font-bold text-[#35c3c8] font-mono mt-0.5">&lt; 0.18</p>
-            <span className="text-[9px] text-[#72e0b5] font-mono">Probabilidad Óptima</span>
+          <div className="p-3 rounded-xl bg-[#040a2e] border border-[#16255b]">
+            <span className="text-[10px] font-mono text-[#9ba5bc] uppercase">Calibración Brier</span>
+            <p className="text-lg font-bold text-[#6fb3f3] font-mono mt-0.5">&lt; 0.18</p>
+            <span className="text-[9px] text-[#a8d887] font-mono">Probabilidad Óptima</span>
           </div>
 
-          <div className="p-3 rounded-xl bg-[#051119] border border-[#142e3d]">
-            <span className="text-[10px] font-mono text-[#8faab5] uppercase">Verdad Epistémica</span>
+          <div className="p-3 rounded-xl bg-[#040a2e] border border-[#16255b]">
+            <span className="text-[10px] font-mono text-[#9ba5bc] uppercase">Verdad Epistémica</span>
             <p className="text-lg font-bold text-white font-mono mt-0.5">96.8 / 100</p>
-            <span className="text-[9px] text-[#8faab5] font-mono">Fuentes Primarias</span>
+            <span className="text-[9px] text-[#9ba5bc] font-mono">Fuentes Primarias</span>
           </div>
         </div>
       </div>
 
       {/* Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-[#213f52] pb-2">
+      <div className="flex items-center gap-2 border-b border-[#243672] pb-2">
         <button
           onClick={() => setActiveTab('MODEL_CARDS')}
           className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-mono transition-all ${
             activeTab === 'MODEL_CARDS'
-              ? 'bg-[#35c3c8] text-[#06141c] font-bold shadow-sm'
-              : 'text-[#8faab5] hover:text-white hover:bg-[#0a1e2c]'
+              ? 'bg-[#6fb3f3] text-[#050d33] font-bold shadow-sm'
+              : 'text-[#9ba5bc] hover:text-white hover:bg-[#0c1743]'
           }`}
         >
           <Cpu className="w-3.5 h-3.5" />
@@ -185,8 +185,8 @@ export function AIGovernanceDashboard() {
           onClick={() => setActiveTab('POLICIES')}
           className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-mono transition-all ${
             activeTab === 'POLICIES'
-              ? 'bg-[#35c3c8] text-[#06141c] font-bold shadow-sm'
-              : 'text-[#8faab5] hover:text-white hover:bg-[#0a1e2c]'
+              ? 'bg-[#6fb3f3] text-[#050d33] font-bold shadow-sm'
+              : 'text-[#9ba5bc] hover:text-white hover:bg-[#0c1743]'
           }`}
         >
           <Scale className="w-3.5 h-3.5" />
@@ -197,8 +197,8 @@ export function AIGovernanceDashboard() {
           onClick={() => setActiveTab('HUMAN_OVERRIDE')}
           className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-mono transition-all ${
             activeTab === 'HUMAN_OVERRIDE'
-              ? 'bg-[#35c3c8] text-[#06141c] font-bold shadow-sm'
-              : 'text-[#8faab5] hover:text-white hover:bg-[#0a1e2c]'
+              ? 'bg-[#6fb3f3] text-[#050d33] font-bold shadow-sm'
+              : 'text-[#9ba5bc] hover:text-white hover:bg-[#0c1743]'
           }`}
         >
           <UserCheck className="w-3.5 h-3.5" />
@@ -209,8 +209,8 @@ export function AIGovernanceDashboard() {
           onClick={() => setActiveTab('CHARTER')}
           className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-mono transition-all ${
             activeTab === 'CHARTER'
-              ? 'bg-[#35c3c8] text-[#06141c] font-bold shadow-sm'
-              : 'text-[#8faab5] hover:text-white hover:bg-[#0a1e2c]'
+              ? 'bg-[#6fb3f3] text-[#050d33] font-bold shadow-sm'
+              : 'text-[#9ba5bc] hover:text-white hover:bg-[#0c1743]'
           }`}
         >
           <FileText className="w-3.5 h-3.5" />
@@ -223,7 +223,7 @@ export function AIGovernanceDashboard() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Models list */}
           <div className="space-y-2">
-            <span className="text-[11px] font-mono text-[#8faab5] px-1">AGENTES Y MODELOS ACTIVOS</span>
+            <span className="text-[11px] font-mono text-[#9ba5bc] px-1">AGENTES Y MODELOS ACTIVOS</span>
             {modelCards.map((model) => {
               const isSelected = selectedModel?.model_id === model.model_id;
               return (
@@ -232,20 +232,20 @@ export function AIGovernanceDashboard() {
                   onClick={() => setSelectedModel(model)}
                   className={`p-3.5 rounded-xl cursor-pointer border transition-all ${
                     isSelected
-                      ? 'bg-[#0a2336] border-[#35c3c8] shadow-md'
-                      : 'bg-[#051119] border-[#142e3d] hover:border-[#213f52]'
+                      ? 'bg-[#0f1c4b] border-[#6fb3f3] shadow-md'
+                      : 'bg-[#040a2e] border-[#16255b] hover:border-[#243672]'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-1">
                     <span className="text-xs font-bold text-white">{model.name}</span>
-                    <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-[#00a6a6]/20 text-[#35c3c8]">
+                    <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-[#5597d2]/20 text-[#6fb3f3]">
                       {model.version}
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#8faab5] line-clamp-2">{model.primary_purpose}</p>
-                  <div className="flex items-center justify-between mt-2 pt-2 border-t border-white/5 text-[10px] font-mono text-[#71909f]">
+                  <p className="text-[11px] text-[#9ba5bc] line-clamp-2">{model.primary_purpose}</p>
+                  <div className="flex items-center justify-between mt-2 pt-2 border-t border-white/5 text-[10px] font-mono text-[#818aa1]">
                     <span>Brier: &le;{model.brier_calibration_target}</span>
-                    <span className={model.human_in_the_loop_mandatory ? 'text-amber-400 font-semibold' : 'text-[#72e0b5]'}>
+                    <span className={model.human_in_the_loop_mandatory ? 'text-amber-400 font-semibold' : 'text-[#a8d887]'}>
                       {model.human_in_the_loop_mandatory ? 'HITL Obligatorio' : 'Supervisado'}
                     </span>
                   </div>
@@ -256,16 +256,16 @@ export function AIGovernanceDashboard() {
 
           {/* Model Card Detailed View */}
           {selectedModel && (
-            <div className="md:col-span-2 p-6 rounded-2xl bg-[#071722] border border-[#213f52] shadow-lg space-y-4">
-              <div className="flex items-center justify-between border-b border-[#142e3d] pb-4">
+            <div className="md:col-span-2 p-6 rounded-2xl bg-[#071038] border border-[#243672] shadow-lg space-y-4">
+              <div className="flex items-center justify-between border-b border-[#16255b] pb-4">
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="text-base font-bold text-white">{selectedModel.name}</h3>
-                    <span className="px-2 py-0.5 rounded bg-[#00a6a6]/20 text-[#35c3c8] font-mono text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded bg-[#5597d2]/20 text-[#6fb3f3] font-mono text-[10px] font-bold">
                       {selectedModel.version}
                     </span>
                   </div>
-                  <p className="text-xs text-[#8faab5] mt-0.5">{selectedModel.lead_entity}</p>
+                  <p className="text-xs text-[#9ba5bc] mt-0.5">{selectedModel.lead_entity}</p>
                 </div>
                 <div className="flex items-center gap-1.5 text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg">
                   <CheckCircle2 className="w-4 h-4" />
@@ -276,25 +276,25 @@ export function AIGovernanceDashboard() {
               <div className="space-y-3 text-xs">
                 <div>
                   <span className="font-semibold text-white/90">Propósito Primario:</span>
-                  <p className="text-[#a8c2ce] leading-relaxed mt-0.5">{selectedModel.primary_purpose}</p>
+                  <p className="text-[#b7bdcc] leading-relaxed mt-0.5">{selectedModel.primary_purpose}</p>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#051119] border border-[#142e3d] space-y-1">
+                <div className="p-3 rounded-xl bg-[#040a2e] border border-[#16255b] space-y-1">
                   <span className="font-semibold text-white/90">Anclaje Empírico (Epistemic Grounding):</span>
-                  <p className="text-[#8faab5] font-mono text-[11px]">{selectedModel.epistemic_grounding}</p>
+                  <p className="text-[#9ba5bc] font-mono text-[11px]">{selectedModel.epistemic_grounding}</p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="p-3 rounded-xl bg-[#051119] border border-[#142e3d]">
+                  <div className="p-3 rounded-xl bg-[#040a2e] border border-[#16255b]">
                     <span className="font-semibold text-white/90">Mecanismo de Consenso:</span>
-                    <p className="text-[#a8c2ce] mt-0.5 text-[11px]">{selectedModel.consensus_mechanism}</p>
+                    <p className="text-[#b7bdcc] mt-0.5 text-[11px]">{selectedModel.consensus_mechanism}</p>
                   </div>
 
-                  <div className="p-3 rounded-xl bg-[#051119] border border-[#142e3d]">
+                  <div className="p-3 rounded-xl bg-[#040a2e] border border-[#16255b]">
                     <span className="font-semibold text-white/90">Objetivos ODS de la ONU:</span>
                     <div className="flex flex-wrap gap-1 mt-1">
                       {selectedModel.un_sdgs.map((sdg) => (
-                        <span key={sdg} className="px-2 py-0.5 rounded bg-[#092233] text-[10px] font-mono text-[#35c3c8] border border-[#183c52]">
+                        <span key={sdg} className="px-2 py-0.5 rounded bg-[#0e1a49] text-[10px] font-mono text-[#6fb3f3] border border-[#21336e]">
                           ODS {sdg}
                         </span>
                       ))}
@@ -314,9 +314,9 @@ export function AIGovernanceDashboard() {
                   </ul>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#00a6a6]/10 border border-[#00a6a6]/20">
-                  <span className="text-[10px] font-mono text-[#8faab5] uppercase">Conformidad con el Tratado Antártico</span>
-                  <p className="text-[11px] text-[#35c3c8] mt-0.5">{selectedModel.treaty_compliance_notes}</p>
+                <div className="p-3 rounded-xl bg-[#5597d2]/10 border border-[#5597d2]/20">
+                  <span className="text-[10px] font-mono text-[#9ba5bc] uppercase">Conformidad con el Tratado Antártico</span>
+                  <p className="text-[11px] text-[#6fb3f3] mt-0.5">{selectedModel.treaty_compliance_notes}</p>
                 </div>
               </div>
             </div>
@@ -328,9 +328,9 @@ export function AIGovernanceDashboard() {
       {activeTab === 'POLICIES' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {policies.map((pol) => (
-            <div key={pol.policy_id} className="p-5 rounded-2xl bg-[#071722] border border-[#213f52] shadow-md space-y-3">
+            <div key={pol.policy_id} className="p-5 rounded-2xl bg-[#071038] border border-[#243672] shadow-md space-y-3">
               <div className="flex items-center justify-between">
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#00a6a6]/20 text-[#35c3c8] border border-[#00a6a6]/30">
+                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#5597d2]/20 text-[#6fb3f3] border border-[#5597d2]/30">
                   {pol.policy_id}
                 </span>
                 <span className={`px-2 py-0.5 rounded text-[9px] font-mono font-bold ${
@@ -343,9 +343,9 @@ export function AIGovernanceDashboard() {
               </div>
 
               <h4 className="text-sm font-bold text-white">{pol.title}</h4>
-              <p className="text-xs text-[#a8c2ce] leading-relaxed">{pol.description}</p>
+              <p className="text-xs text-[#b7bdcc] leading-relaxed">{pol.description}</p>
 
-              <div className="p-2.5 rounded-xl bg-[#051119] border border-[#142e3d] text-[10px] font-mono text-[#8faab5]">
+              <div className="p-2.5 rounded-xl bg-[#040a2e] border border-[#16255b] text-[10px] font-mono text-[#9ba5bc]">
                 <span className="text-white font-semibold">Base Normativa: </span>
                 <span>{pol.normative_basis}</span>
               </div>
@@ -357,15 +357,15 @@ export function AIGovernanceDashboard() {
       {/* Tab 3: Human Override Terminal */}
       {activeTab === 'HUMAN_OVERRIDE' && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="md:col-span-2 p-6 rounded-2xl bg-[#071722] border border-[#213f52] shadow-xl space-y-4">
-            <div className="border-b border-[#142e3d] pb-3">
+          <div className="md:col-span-2 p-6 rounded-2xl bg-[#071038] border border-[#243672] shadow-xl space-y-4">
+            <div className="border-b border-[#16255b] pb-3">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-xl bg-[#00a6a6]/20 text-[#35c3c8] border border-[#00a6a6]/30">
+                <div className="p-2 rounded-xl bg-[#5597d2]/20 text-[#6fb3f3] border border-[#5597d2]/30">
                   <UserCheck className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-white">Terminal Soberano de Control Humano (HITL)</h3>
-                  <p className="text-[11px] font-mono text-[#8faab5]">
+                  <p className="text-[11px] font-mono text-[#9ba5bc]">
                     Resolución A/RES/78/265 (Párrafo 5) • Prevalencia del Criterio Humano sobre la Máquina
                   </p>
                 </div>
@@ -375,22 +375,22 @@ export function AIGovernanceDashboard() {
             <form onSubmit={handleOverrideSubmit} className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] font-mono text-[#8faab5] uppercase mb-1">ID Operador / Mando</label>
+                  <label className="block text-[10px] font-mono text-[#9ba5bc] uppercase mb-1">ID Operador / Mando</label>
                   <input
                     type="text"
                     value={operatorId}
                     onChange={(e) => setOperatorId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#051119] border border-[#142e3d] text-white font-mono text-xs focus:outline-none focus:border-[#35c3c8]"
+                    className="w-full px-3 py-2 rounded-xl bg-[#040a2e] border border-[#16255b] text-white font-mono text-xs focus:outline-none focus:border-[#6fb3f3]"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-mono text-[#8faab5] uppercase mb-1">Rol Operacional Soberano</label>
+                  <label className="block text-[10px] font-mono text-[#9ba5bc] uppercase mb-1">Rol Operacional Soberano</label>
                   <select
                     value={operatorRole}
                     onChange={(e) => setOperatorRole(e.target.value as any)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#051119] border border-[#142e3d] text-white font-mono text-xs focus:outline-none focus:border-[#35c3c8]"
+                    className="w-full px-3 py-2 rounded-xl bg-[#040a2e] border border-[#16255b] text-white font-mono text-xs focus:outline-none focus:border-[#6fb3f3]"
                   >
                     <option value="CAPTAIN_OF_VESSEL">Capitán de Buque (ARC Simón Bolívar / Peace Boat)</option>
                     <option value="CHIEF_SCIENTIST">Jefe de Expedición Científica (PAC / SCAR)</option>
@@ -402,11 +402,11 @@ export function AIGovernanceDashboard() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] font-mono text-[#8faab5] uppercase mb-1">Modelo de IA a Revocar</label>
+                  <label className="block text-[10px] font-mono text-[#9ba5bc] uppercase mb-1">Modelo de IA a Revocar</label>
                   <select
                     value={targetModelId}
                     onChange={(e) => setTargetModelId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#051119] border border-[#142e3d] text-white font-mono text-xs focus:outline-none focus:border-[#35c3c8]"
+                    className="w-full px-3 py-2 rounded-xl bg-[#040a2e] border border-[#16255b] text-white font-mono text-xs focus:outline-none focus:border-[#6fb3f3]"
                   >
                     {modelCards.map((m) => (
                       <option key={m.model_id} value={m.model_id}>{m.name}</option>
@@ -415,23 +415,23 @@ export function AIGovernanceDashboard() {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-mono text-[#8faab5] uppercase mb-1">ID de Inferencia / Alerta</label>
+                  <label className="block text-[10px] font-mono text-[#9ba5bc] uppercase mb-1">ID de Inferencia / Alerta</label>
                   <input
                     type="text"
                     value={targetInferenceId}
                     onChange={(e) => setTargetInferenceId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#051119] border border-[#142e3d] text-white font-mono text-xs focus:outline-none focus:border-[#35c3c8]"
+                    className="w-full px-3 py-2 rounded-xl bg-[#040a2e] border border-[#16255b] text-white font-mono text-xs focus:outline-none focus:border-[#6fb3f3]"
                     required
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[10px] font-mono text-[#8faab5] uppercase mb-1">Acción de Anulación (Sovereign Veto)</label>
+                <label className="block text-[10px] font-mono text-[#9ba5bc] uppercase mb-1">Acción de Anulación (Sovereign Veto)</label>
                 <select
                   value={overrideAction}
                   onChange={(e) => setOverrideAction(e.target.value as any)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#051119] border border-[#142e3d] text-white font-mono text-xs focus:outline-none focus:border-[#35c3c8]"
+                  className="w-full px-3 py-2 rounded-xl bg-[#040a2e] border border-[#16255b] text-white font-mono text-xs focus:outline-none focus:border-[#6fb3f3]"
                 >
                   <option value="REVOKE_RECOMMENDATION">REVOCAR RECOMENDACIÓN NÁUTICA / TÁCTICA</option>
                   <option value="OVERRIDE_DEFCON">RECLASIFICAR ALERTA DEFCON POLAR</option>
@@ -441,12 +441,12 @@ export function AIGovernanceDashboard() {
               </div>
 
               <div>
-                <label className="block text-[10px] font-mono text-[#8faab5] uppercase mb-1">Justificación Náutica / Científica Obligatoria</label>
+                <label className="block text-[10px] font-mono text-[#9ba5bc] uppercase mb-1">Justificación Náutica / Científica Obligatoria</label>
                 <textarea
                   value={rationale}
                   onChange={(e) => setRationale(e.target.value)}
                   rows={3}
-                  className="w-full px-3 py-2 rounded-xl bg-[#051119] border border-[#142e3d] text-white font-mono text-xs focus:outline-none focus:border-[#35c3c8]"
+                  className="w-full px-3 py-2 rounded-xl bg-[#040a2e] border border-[#16255b] text-white font-mono text-xs focus:outline-none focus:border-[#6fb3f3]"
                   placeholder="Detalla las observaciones in-situ que motivan la anulación del dictamen de la IA..."
                   required
                 />
@@ -477,9 +477,9 @@ export function AIGovernanceDashboard() {
             )}
           </div>
 
-          <div className="p-6 rounded-2xl bg-[#071722] border border-[#213f52] shadow-xl space-y-4">
+          <div className="p-6 rounded-2xl bg-[#071038] border border-[#243672] shadow-xl space-y-4">
             <h4 className="text-xs font-bold text-white uppercase tracking-wider">Doctrina de Mando Polar</h4>
-            <div className="space-y-3 text-xs text-[#a8c2ce] leading-relaxed">
+            <div className="space-y-3 text-xs text-[#b7bdcc] leading-relaxed">
               <p>
                 Bajo la doctrina marítima de la Armada de Colombia y las directrices de la OMI (Código Polar),
                 <strong className="text-white"> ninguna inteligencia artificial posee responsabilidad jurídica</strong> sobre la seguridad de vidas humanas en el mar ni sobre la preservación ecológica antártica.
@@ -495,16 +495,16 @@ export function AIGovernanceDashboard() {
 
       {/* Tab 4: Charter */}
       {activeTab === 'CHARTER' && charter && (
-        <div className="p-6 rounded-2xl bg-[#071722] border border-[#213f52] shadow-xl space-y-4">
-          <div className="flex items-center justify-between border-b border-[#142e3d] pb-4">
+        <div className="p-6 rounded-2xl bg-[#071038] border border-[#243672] shadow-xl space-y-4">
+          <div className="flex items-center justify-between border-b border-[#16255b] pb-4">
             <div>
               <h3 className="text-sm font-bold text-white">{charter.title}</h3>
-              <p className="text-[11px] font-mono text-[#35c3c8]">Marco Jurídico: {charter.framework}</p>
+              <p className="text-[11px] font-mono text-[#6fb3f3]">Marco Jurídico: {charter.framework}</p>
             </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={handleCopyCharter}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#092233] border border-[#183c52] text-xs font-mono text-[#8faab5] hover:text-white transition-all"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#0e1a49] border border-[#21336e] text-xs font-mono text-[#9ba5bc] hover:text-white transition-all"
               >
                 {copiedCharter ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedCharter ? 'COPIADO' : 'COPIAR'}</span>
@@ -512,7 +512,7 @@ export function AIGovernanceDashboard() {
 
               <button
                 onClick={handleDownloadCharter}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#00a6a6] hover:bg-[#35c3c8] text-[#06141c] text-xs font-mono font-bold transition-all"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#5597d2] hover:bg-[#6fb3f3] text-[#050d33] text-xs font-mono font-bold transition-all"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>DESCARGAR .MD</span>
@@ -520,7 +520,7 @@ export function AIGovernanceDashboard() {
             </div>
           </div>
 
-          <div className="p-5 rounded-xl bg-[#051119] border border-[#142e3d] max-h-[500px] overflow-y-auto text-xs font-mono text-[#a8c2ce] whitespace-pre-wrap leading-relaxed">
+          <div className="p-5 rounded-xl bg-[#040a2e] border border-[#16255b] max-h-[500px] overflow-y-auto text-xs font-mono text-[#b7bdcc] whitespace-pre-wrap leading-relaxed">
             {charter.charter_markdown}
           </div>
         </div>

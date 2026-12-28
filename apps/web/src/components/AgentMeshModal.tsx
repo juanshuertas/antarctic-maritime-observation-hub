@@ -192,35 +192,35 @@ export default function AgentMeshModal({
       className="fixed inset-0 z-[270] bg-black/60 backdrop-blur-md flex items-center justify-center p-4 select-none animate-in fade-in duration-150"
       style={{ fontFamily: "'DM Sans', sans-serif" }}
     >
-      <div className="bg-[#05131f] border border-[#1f3947] rounded-2xl w-full max-w-3xl max-h-[85vh] shadow-2xl overflow-hidden text-[#edf5f5] flex flex-col">
+      <div className="bg-[#050d32] border border-[#1f306b] rounded-2xl w-full max-w-3xl max-h-[85vh] shadow-2xl overflow-hidden text-[#f1f3f9] flex flex-col">
         {/* Header */}
-        <div className="p-4 border-b border-[#1f3947] bg-[#030c14] flex items-center justify-between">
+        <div className="p-4 border-b border-[#1f306b] bg-[#030627] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-[#c084fc]/20 border border-[#c084fc]/40 flex items-center justify-center text-[#c084fc]">
+            <div className="w-8 h-8 rounded-lg bg-[#f071bd]/20 border border-[#f071bd]/40 flex items-center justify-center text-[#f071bd]">
               <Network className="w-4 h-4 animate-pulse" />
             </div>
             <div>
               <h2 className="text-sm font-bold text-white flex items-center gap-2">
                 <span>Malla de Agentes Locales & Pythia Everywhere</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#c084fc]/20 text-[#c084fc] border border-[#c084fc]/30">
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#f071bd]/20 text-[#f071bd] border border-[#f071bd]/30">
                   {connectionError ? 'SIN CONEXIÓN' : localCatalogReady ? 'CATÁLOGO LOCAL ACTIVO' : 'ESTADO POR VERIFICAR'}
                 </span>
               </h2>
-              <p className="text-[11px] font-mono text-[#8faab5]">
+              <p className="text-[11px] font-mono text-[#9ba5bc]">
                 Búsqueda de fuentes locales · Agentes especializados sujetos a verificación del backend
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-[#0d2232] hover:bg-[#1a384f] text-[#8faab5] hover:text-white transition-colors"
+            className="p-1.5 rounded-lg bg-[#0e1b49] hover:bg-[#1e2f6a] text-[#9ba5bc] hover:text-white transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Query Input */}
-        <div className="p-4 bg-[#081a28] border-b border-[#162f40] space-y-2">
+        <div className="p-4 bg-[#09133d] border-b border-[#17265d] space-y-2">
           {connectionError && <p role="status" className="text-xs text-amber-200">{connectionError}</p>}
           <div className="flex items-center gap-2">
             <input
@@ -229,12 +229,12 @@ export default function AgentMeshModal({
               value={queryInput}
               onChange={(e) => setQueryInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleAskPythia()}
-              className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#040e16] border border-[#1e3e54] text-xs text-white placeholder-[#5d7d90] outline-none focus:border-[#00e5ff]"
+              className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#03082a] border border-[#233571] text-xs text-white placeholder-[#627b93] outline-none focus:border-[#a3d1fe]"
             />
             <button
               onClick={() => handleAskPythia()}
               disabled={isLoading}
-              className="px-4 py-2.5 rounded-xl bg-[#00e5ff] hover:bg-[#33ebff] text-black font-bold text-xs flex items-center gap-1.5 disabled:opacity-50 transition-all"
+              className="px-4 py-2.5 rounded-xl bg-[#a3d1fe] hover:bg-[#add7fe] text-black font-bold text-xs flex items-center gap-1.5 disabled:opacity-50 transition-all"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>{isLoading ? 'Consultando...' : 'Consultar'}</span>
@@ -243,7 +243,7 @@ export default function AgentMeshModal({
 
           {/* Preset Prompts */}
           <div className="flex items-center gap-2 overflow-x-auto text-[11px] pt-1">
-            <span className="text-[#8faab5] font-mono text-[10px]">Sugerencias:</span>
+            <span className="text-[#9ba5bc] font-mono text-[10px]">Sugerencias:</span>
             {[
               '¿Qué esfuerzo pesquero se observa?',
               'Explicar condiciones oceanográficas y corrientes',
@@ -255,7 +255,7 @@ export default function AgentMeshModal({
                   setQueryInput(p);
                   handleAskPythia(p);
                 }}
-                className="px-2.5 py-1 rounded-lg bg-[#0c2333] hover:bg-[#13354c] text-[#8faab5] hover:text-white truncate max-w-[220px] transition-colors"
+                className="px-2.5 py-1 rounded-lg bg-[#0f1b4b] hover:bg-[#1b2c66] text-[#9ba5bc] hover:text-white truncate max-w-[220px] transition-colors"
               >
                 {p}
               </button>
@@ -268,35 +268,35 @@ export default function AgentMeshModal({
           {pythiaResult ? (
             <div className="space-y-4 animate-in fade-in duration-200">
               {/* Synthesized Response */}
-              <div className="p-4 rounded-xl border border-[#00e5ff]/30 bg-[#071d2b] space-y-3">
-                <div className="flex items-center justify-between border-b border-[#14344a] pb-2">
+              <div className="p-4 rounded-xl border border-[#a3d1fe]/30 bg-[#0b1641] space-y-3">
+                <div className="flex items-center justify-between border-b border-[#1b2b65] pb-2">
                   <div className="flex items-center gap-2">
-                    <Sparkles className="w-4 h-4 text-[#00e5ff]" />
+                    <Sparkles className="w-4 h-4 text-[#a3d1fe]" />
                     <span className="text-xs font-bold text-white">
                       Síntesis Multi-Agente Pythia ({pythiaResult.analysis_id})
                     </span>
                   </div>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#00e5ff]/20 text-[#00e5ff]">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#a3d1fe]/20 text-[#a3d1fe]">
                     {pythiaResult.analysis_id === 'CATÁLOGO LOCAL' ? 'ÍNDICE LOCAL' : 'CONTRATO DE EVIDENCIA'}
                   </span>
                 </div>
 
-                <p className="text-xs text-[#cadde6] whitespace-pre-line leading-relaxed">
+                <p className="text-xs text-[#d3d9e9] whitespace-pre-line leading-relaxed">
                   {pythiaResult.synthesized_response}
                 </p>
 
                 {/* Consulted Agents */}
-                {pythiaResult.consulted_mesh_agents.length > 0 && <div className="pt-2 border-t border-[#14344a] space-y-1.5">
-                  <div className="text-[10px] font-mono text-[#8faab5] uppercase">
+                {pythiaResult.consulted_mesh_agents.length > 0 && <div className="pt-2 border-t border-[#1b2b65] space-y-1.5">
+                  <div className="text-[10px] font-mono text-[#9ba5bc] uppercase">
                     Agentes Especialistas Consultados en Malla Local:
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {pythiaResult.consulted_mesh_agents.map((ag) => (
                       <span
                         key={ag.id}
-                        className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#0b283b] text-[#38bdf8] border border-[#1b435f] flex items-center gap-1"
+                        className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#122052] text-[#64b5ff] border border-[#283a76] flex items-center gap-1"
                       >
-                        <Bot className="w-3 h-3 text-[#00e5ff]" />
+                        <Bot className="w-3 h-3 text-[#a3d1fe]" />
                         <span>{ag.name}</span>
                       </span>
                     ))}
@@ -306,12 +306,12 @@ export default function AgentMeshModal({
                 {/* Pythia Specialist Lenses */}
                 {pythiaResult.consulted_specialists &&
                   pythiaResult.consulted_specialists.length > 0 && (
-                  <div className="pt-2 border-t border-[#14344a] space-y-2">
+                  <div className="pt-2 border-t border-[#1b2b65] space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="text-[10px] font-mono text-[#c084fc] uppercase">
+                      <div className="text-[10px] font-mono text-[#f071bd] uppercase">
                         Pythia Specialist Lenses:
                       </div>
-                      <div className="text-[9px] font-mono text-[#708c9b]">
+                      <div className="text-[9px] font-mono text-[#7e879d]">
                         {pythiaResult.consulted_specialists.length} / 56 seleccionados
                       </div>
                     </div>
@@ -321,11 +321,11 @@ export default function AgentMeshModal({
                         <span
                           key={role.id}
                           title={role.focus?.join(' · ')}
-                          className="text-[10px] font-mono px-2 py-1 rounded bg-[#1a1230] text-[#d8b4fe] border border-[#6d3ba3]/50 flex items-center gap-1.5"
+                          className="text-[10px] font-mono px-2 py-1 rounded bg-[#09133d] text-[#faaad5] border border-[#94266d]/50 flex items-center gap-1.5"
                         >
-                          <Bot className="w-3 h-3 text-[#c084fc]" />
+                          <Bot className="w-3 h-3 text-[#f071bd]" />
                           <span>{role.name}</span>
-                          <span className="text-[8px] text-[#9f7aea]">
+                          <span className="text-[8px] text-[#d764a9]">
                             {role.type === 'named_lens'
                               ? 'LENTE SIMULADO'
                               : role.category}
@@ -337,7 +337,7 @@ export default function AgentMeshModal({
                     {pythiaResult.consulted_specialists.some(
                       (role) => role.type === 'named_lens'
                     ) && (
-                      <div className="text-[9px] leading-relaxed text-[#718b99] border-l-2 border-[#6d3ba3] pl-2">
+                      <div className="text-[9px] leading-relaxed text-[#7d869c] border-l-2 border-[#94266d] pl-2">
                         Los nombres personales se utilizan únicamente como lentes
                         analíticos simulados. No implican participación, aval,
                         revisión, aprobación ni autoría real de estas personas.
@@ -347,23 +347,23 @@ export default function AgentMeshModal({
                 )}
 
                 {/* Evidence Contract Box */}
-                <div className="p-3 rounded-lg bg-[#040e16] border border-[#142d3d] space-y-1.5 text-[11px] font-mono text-[#8faab5]">
+                <div className="p-3 rounded-lg bg-[#03082a] border border-[#16245a] space-y-1.5 text-[11px] font-mono text-[#9ba5bc]">
                   <div className="text-white font-bold flex items-center gap-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#00e676]" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#85dc2e]" />
                     <span>Contrato de Evidencia Científica</span>
                   </div>
-                  <div className="flex flex-wrap gap-2"><span className="text-[#cadde6]">Fuentes:</span> {pythiaResult.evidence_contract.sources.length ? pythiaResult.evidence_contract.sources.map((source, index) =>
+                  <div className="flex flex-wrap gap-2"><span className="text-[#d3d9e9]">Fuentes:</span> {pythiaResult.evidence_contract.sources.length ? pythiaResult.evidence_contract.sources.map((source, index) =>
                     source.startsWith('https://') ? <a key={source} href={source} target="_blank" rel="noopener noreferrer" className="text-cyan-300 underline">[{index + 1}] Abrir fuente</a> : <span key={index}>{source}</span>
                   ) : 'Ninguna coincidencia'}</div>
-                  <div><span className="text-[#cadde6]">Incertidumbre:</span> {pythiaResult.evidence_contract.uncertainty}</div>
-                  <div><span className="text-[#cadde6]">Limitaciones:</span> {pythiaResult.evidence_contract.limitations}</div>
-                  <div><span className="text-[#cadde6]">Estado:</span> {pythiaResult.evidence_contract.human_review_state}</div>
+                  <div><span className="text-[#d3d9e9]">Incertidumbre:</span> {pythiaResult.evidence_contract.uncertainty}</div>
+                  <div><span className="text-[#d3d9e9]">Limitaciones:</span> {pythiaResult.evidence_contract.limitations}</div>
+                  <div><span className="text-[#d3d9e9]">Estado:</span> {pythiaResult.evidence_contract.human_review_state}</div>
                 </div>
 
                 {/* Suggested Map Actions */}
                 {pythiaResult.suggested_actions && pythiaResult.suggested_actions.length > 0 && (
-                  <div className="pt-2 border-t border-[#14344a] space-y-2">
-                    <div className="text-[10px] font-mono text-[#8faab5] uppercase">
+                  <div className="pt-2 border-t border-[#1b2b65] space-y-2">
+                    <div className="text-[10px] font-mono text-[#9ba5bc] uppercase">
                       Acciones Cartográficas Sugeridas (Requiere Confirmación):
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -377,7 +377,7 @@ export default function AgentMeshModal({
                               onExecuteMapAction?.('FLY_TO_SECTOR', act.sector_id);
                             }
                           }}
-                          className="px-3 py-1.5 rounded-lg bg-[#0e2c40] hover:bg-[#00e5ff] hover:text-black text-[#00e5ff] border border-[#00e5ff]/30 text-xs font-semibold flex items-center gap-1.5 transition-all"
+                          className="px-3 py-1.5 rounded-lg bg-[#152358] hover:bg-[#a3d1fe] hover:text-black text-[#a3d1fe] border border-[#a3d1fe]/30 text-xs font-semibold flex items-center gap-1.5 transition-all"
                         >
                           <span>{act.label}</span>
                           <ArrowRight className="w-3 h-3" />
@@ -391,23 +391,23 @@ export default function AgentMeshModal({
           ) : (
             /* Mesh Overview */
             <div className="space-y-3">
-              <div className="text-xs font-semibold text-[#cadde6]">
+              <div className="text-xs font-semibold text-[#d3d9e9]">
                 Especialistas configurados · el estado se consulta al backend:
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                 {agents.map((ag) => (
                   <div
                     key={ag.id}
-                    className="p-3 rounded-xl border border-[#142e3f] bg-[#071824] flex items-center gap-3"
+                    className="p-3 rounded-xl border border-[#17255b] bg-[#081139] flex items-center gap-3"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-[#112a3d] flex items-center justify-center text-[#00e5ff]">
+                    <div className="w-8 h-8 rounded-lg bg-[#142256] flex items-center justify-center text-[#a3d1fe]">
                       <Cpu className="w-4 h-4" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="text-xs font-bold text-white truncate">{ag.name}</div>
-                      <div className="text-[10px] text-[#8faab5] truncate">{ag.role}</div>
+                      <div className="text-[10px] text-[#9ba5bc] truncate">{ag.role}</div>
                     </div>
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#1c3540] text-[#a8c5d2] border border-[#365565]">
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#1b2b65] text-[#b9c0ce] border border-[#3c5368]">
                       {ag.status}
                     </span>
                   </div>
@@ -418,7 +418,7 @@ export default function AgentMeshModal({
         </div>
 
         {/* Footer */}
-        <div className="p-3 bg-[#030c14] border-t border-[#1f3947] flex items-center justify-between text-[11px] font-mono text-[#8faab5]">
+        <div className="p-3 bg-[#030627] border-t border-[#1f306b] flex items-center justify-between text-[11px] font-mono text-[#9ba5bc]">
           <span>Pythia · Verificar conexión y fuentes antes de usar resultados</span>
           <span>Contexto Actual: {currentSector}</span>
         </div>

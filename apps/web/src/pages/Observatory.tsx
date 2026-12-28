@@ -64,7 +64,7 @@ export default function Observatory() {
   const start = STARTS.includes(view) ? view as Start : undefined;
   return <div className="obs" onKeyDown={e => { if (e.key === 'Escape' && menu) close(); }}>
     <header>
-      <Link to="/observatory" className="obs-name"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d={MARK_SMALL} /></svg><b>OLEA</b><span>{t('Ojo Polar', 'Polar Eye')}</span></Link>
+      <Link to="/observatory" className="obs-name"><svg viewBox="-50 -50 100 100" aria-hidden="true"><path fill="currentColor" fillRule="evenodd" d={MARK_SMALL} /></svg><b>OLEA</b><i aria-hidden="true" /><span>{t('Ojo Polar', 'Polar Eye')}</span></Link>
       <div role="group" aria-label={t('Vista', 'View')} className="obs-views">
         <button type="button" aria-pressed={plane === 'polar' && view !== '3d'} onClick={() => { setParams({}, { replace: true }); }}>Polar</button>
         <button type="button" aria-pressed={plane === 'spilhaus' && view !== '3d'} onClick={() => { setParams({ plano: 'spilhaus' }, { replace: true }); }} title="Spilhaus · ESRI:54099">{t('Un océano', 'One ocean')}</button>
@@ -89,6 +89,6 @@ export default function Observatory() {
         <button type="button" ref={first} onClick={close}>{t('Cerrar', 'Close')}</button></p>
       {MENU.map(([es, en, items]) => <section key={es}><h2>{t(es, en)}</h2><ul>{items.map(([to, a, b, note]) => { const body = <><b>{t(a, b)}</b>{!english && note && <small>{note}</small>}</>; return <li key={to}>
         {to.startsWith('?') ? <button type="button" onClick={() => { put('ver', to.slice(5)); setMenu(false); }}>{body}</button> : to.startsWith('/') ? <Link to={to}>{body}</Link> : <a href={import.meta.env.BASE_URL + to}>{body}</a>}</li>; })}</ul></section>)}
-    </div></div>}
+      <p className="obs-made"><i aria-hidden="true" />{t('Hecho en Colombia. Proyecto independiente.', 'Made in Colombia. Independent project.')}</p></div></div>}
   </div>;
 }

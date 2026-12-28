@@ -255,20 +255,20 @@ export default function FieldLoggerPage() {
       el.className = 'w-4 h-4 rounded-full border-2 border-white shadow-lg cursor-pointer transform -translate-x-1/2 -translate-y-1/2 transition-transform hover:scale-125';
       const color =
         log.category === 'sea_ice'
-          ? '#38BDF8'
+          ? '#64b5ff'
           : log.category === 'polar_fauna'
-          ? '#4ADE80'
+          ? '#8cd650'
           : log.category === 'satellite_overpass'
-          ? '#C084FC'
-          : '#FB7185';
+          ? '#f071bd'
+          : '#fc7180';
       el.style.backgroundColor = color;
 
       const marker = new maplibregl.Marker({ element: el })
         .setLngLat([log.longitude, log.latitude])
         .setPopup(
           new maplibregl.Popup({ offset: 12 }).setHTML(`
-            <div style="color:#0f172a;font-family:sans-serif;font-size:12px;line-height:1.4;">
-              <strong style="color:#0284c7;text-transform:uppercase;">${log.category}</strong><br/>
+            <div style="color:#09133c;font-family:sans-serif;font-size:12px;line-height:1.4;">
+              <strong style="color:#2681ca;text-transform:uppercase;">${log.category}</strong><br/>
               <span>${log.utc.slice(0, 19)}</span><br/>
               <span>[${log.latitude.toFixed(4)}, ${log.longitude.toFixed(4)}]</span><br/>
               <em>${log.notes.slice(0, 60)}...</em>
@@ -576,23 +576,23 @@ export default function FieldLoggerPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#070d14] text-[#cfd9e5] font-sans antialiased selection:bg-[#ffcc00] selection:text-black">
+    <div className="min-h-screen bg-[#030829] text-[#d2d8e5] font-sans antialiased selection:bg-[#fecb4d] selection:text-black">
       {/* 1. TOP BRIDGE HUD BAR */}
-      <header className="border-b border-[#1b2a3d] bg-[#09121d]/90 backdrop-blur-md sticky top-0 z-50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-4">
+      <header className="border-b border-[#152358] bg-[#050c32]/90 backdrop-blur-md sticky top-0 z-50 px-4 py-2.5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <Link
             to="/observatory"
-            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#142030] hover:bg-[#1e2f44] text-[#8faab5] hover:text-white text-xs border border-[#23354b] transition-colors"
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#0e1a48] hover:bg-[#192860] text-[#9ba5bc] hover:text-white text-xs border border-[#1d2e69] transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Observatorio</span>
           </Link>
 
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#ffcc00] animate-pulse" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#fecb4d] animate-pulse" />
             <h1 className="text-sm font-semibold tracking-wide text-white uppercase flex items-center gap-2">
               <span>AMOH Edge Field Logger</span>
-              <span className="text-[10px] px-2 py-0.5 rounded bg-[#ffcc00]/20 text-[#ffcc00] border border-[#ffcc00]/40 font-mono">
+              <span className="text-[10px] px-2 py-0.5 rounded bg-[#fecb4d]/20 text-[#fecb4d] border border-[#fecb4d]/40 font-mono">
                 V10 PROPOSAL
               </span>
             </h1>
@@ -601,13 +601,13 @@ export default function FieldLoggerPage() {
 
         {/* Real-time Maritime Clocks */}
         <div className="flex items-center gap-4 text-xs font-mono">
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#0e1927] border border-[#1d2d42] text-[#ffcc00]">
-            <Clock className="w-3.5 h-3.5 text-[#ffcc00]" />
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#09133d] border border-[#17265d] text-[#fecb4d]">
+            <Clock className="w-3.5 h-3.5 text-[#fecb4d]" />
             <span>{utcTime}</span>
           </div>
 
-          <div className="hidden md:flex items-center gap-1.5 text-[#8faab5]">
-            <Compass className="w-3.5 h-3.5 text-[#38bdf8]" />
+          <div className="hidden md:flex items-center gap-1.5 text-[#9ba5bc]">
+            <Compass className="w-3.5 h-3.5 text-[#64b5ff]" />
             <span>{shipTime}</span>
           </div>
 
@@ -623,15 +623,15 @@ export default function FieldLoggerPage() {
       {/* 2. MAIN WORKSPACE CONTAINER */}
       <main className="max-w-7xl mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* BANNER: MOBILE COMPANION APP */}
-        <div className="lg:col-span-12 p-3 rounded-2xl bg-gradient-to-r from-[#0c2a47] via-[#103254] to-[#0c253e] border border-[#234b75] shadow-lg flex flex-wrap items-center justify-between gap-3">
+        <div className="lg:col-span-12 p-3 rounded-2xl bg-gradient-to-r from-[#152357] via-[#1b2b64] to-[#111e50] border border-[#1e4c74] shadow-lg flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#ffcc00] text-black flex items-center justify-center font-bold text-lg shadow-md">
+            <div className="w-10 h-10 rounded-xl bg-[#fecb4d] text-black flex items-center justify-center font-bold text-lg shadow-md">
               📱
             </div>
             <div>
               <div className="text-xs font-bold text-white flex items-center gap-2">
                 <span>AMOH Onboard: App Móvil para Celulares (Estilo Royal Caribbean)</span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#00e5ff]/20 text-[#00e5ff] font-mono border border-[#00e5ff]/40">
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#a3d1fe]/20 text-[#a3d1fe] font-mono border border-[#a3d1fe]/40">
                   Táctil 1-Toque
                 </span>
               </div>
@@ -644,7 +644,7 @@ export default function FieldLoggerPage() {
           <div className="flex items-center gap-2">
             <Link
               to="/onboard"
-              className="px-3.5 py-2 rounded-xl bg-[#ffcc00] hover:bg-[#e6b800] text-black font-bold text-xs uppercase tracking-wide transition-all shadow-md active:scale-95 flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl bg-[#fecb4d] hover:bg-[#edb402] text-black font-bold text-xs uppercase tracking-wide transition-all shadow-md active:scale-95 flex items-center gap-1.5"
             >
               <span>Abrir App Celular</span>
               <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -655,47 +655,47 @@ export default function FieldLoggerPage() {
         {/* LEFT COLUMN: LOGGING CONSOLE (7 cols) */}
         <section className="lg:col-span-7 space-y-5">
           {/* CAMPAIGN CONTEXT & DISCLAIMER */}
-          <div className="p-3.5 rounded-xl bg-[#0b1624] border border-[#1f3148] space-y-2">
+          <div className="p-3.5 rounded-xl bg-[#071038] border border-[#1a2a63] space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#8faab5] uppercase tracking-wider">Contexto de Campaña:</span>
+              <span className="text-xs font-semibold text-[#9ba5bc] uppercase tracking-wider">Contexto de Campaña:</span>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setExpeditionId('NG-LEX-2027-2028')}
-                  className={`text-xs px-2.5 py-1 rounded-md font-medium border transition-colors ${expeditionId === 'NG-LEX-2027-2028' ? 'bg-[#ffcc00] text-black border-[#ffcc00] shadow' : 'bg-[#122031] text-[#b0c2d4] border-[#22354c] hover:bg-[#192b42]'}`}
+                  className={`text-xs px-2.5 py-1 rounded-md font-medium border transition-colors ${expeditionId === 'NG-LEX-2027-2028' ? 'bg-[#fecb4d] text-black border-[#fecb4d] shadow' : 'bg-[#0e1a48] text-[#b9bfce] border-[#1d2e69] hover:bg-[#16255a]'}`}
                 >
                   NG-LEX 2027-2028
                 </button>
                 <button
                   onClick={() => setExpeditionId('PAC-2027-2028')}
-                  className={`text-xs px-2.5 py-1 rounded-md font-medium border transition-colors ${expeditionId === 'PAC-2027-2028' ? 'bg-[#00e5ff] text-black border-[#00e5ff] shadow' : 'bg-[#122031] text-[#b0c2d4] border-[#22354c] hover:bg-[#192b42]'}`}
+                  className={`text-xs px-2.5 py-1 rounded-md font-medium border transition-colors ${expeditionId === 'PAC-2027-2028' ? 'bg-[#a3d1fe] text-black border-[#a3d1fe] shadow' : 'bg-[#0e1a48] text-[#b9bfce] border-[#1d2e69] hover:bg-[#16255a]'}`}
                 >
                   PAC Simón Bolívar
                 </button>
                 <button
                   onClick={() => setExpeditionId('DRAKE-TRANSIT')}
-                  className={`text-xs px-2.5 py-1 rounded-md font-medium border transition-colors ${expeditionId === 'DRAKE-TRANSIT' ? 'bg-[#38bdf8] text-black border-[#38bdf8] shadow' : 'bg-[#122031] text-[#b0c2d4] border-[#22354c] hover:bg-[#192b42]'}`}
+                  className={`text-xs px-2.5 py-1 rounded-md font-medium border transition-colors ${expeditionId === 'DRAKE-TRANSIT' ? 'bg-[#64b5ff] text-black border-[#64b5ff] shadow' : 'bg-[#0e1a48] text-[#b9bfce] border-[#1d2e69] hover:bg-[#16255a]'}`}
                 >
                   Tránsito Drake
                 </button>
               </div>
             </div>
 
-            <div className="text-[11px] text-[#ffcc00]/90 bg-[#ffcc00]/10 border border-[#ffcc00]/30 rounded-lg p-2 leading-relaxed">
+            <div className="text-[11px] text-[#fecb4d]/90 bg-[#fecb4d]/10 border border-[#fecb4d]/30 rounded-lg p-2 leading-relaxed">
               <strong>Aviso Oficial de Propuesta:</strong> No se implica respaldo de National Geographic ni Lindblad Expeditions. Datos registrados con fines de investigación científica preliminar e integración Edge a bordo.
             </div>
           </div>
 
           {/* GEOLOCATION FIX HUD */}
-          <div className="p-4 rounded-xl bg-[#0d1827] border border-[#233852] space-y-3">
+          <div className="p-4 rounded-xl bg-[#08123c] border border-[#20316c] space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#38bdf8] flex items-center gap-1.5">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#64b5ff] flex items-center gap-1.5">
                 <Navigation className="w-3.5 h-3.5" /> Posición Geográfica (GNSS)
               </span>
 
               <button
                 onClick={handleCaptureGps}
                 disabled={isLocating}
-                className="text-xs px-3 py-1.5 rounded-lg bg-[#0284c7] hover:bg-[#0369a1] text-white font-medium flex items-center gap-1.5 transition-colors disabled:opacity-50 shadow-sm"
+                className="text-xs px-3 py-1.5 rounded-lg bg-[#2681ca] hover:bg-[#1c67a3] text-white font-medium flex items-center gap-1.5 transition-colors disabled:opacity-50 shadow-sm"
               >
                 <MapPin className={`w-3.5 h-3.5 ${isLocating ? 'animate-spin' : ''}`} />
                 {isLocating ? 'Obteniendo GPS...' : 'Fijar GNSS Actual'}
@@ -704,43 +704,43 @@ export default function FieldLoggerPage() {
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono text-xs">
               <div>
-                <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Latitud (°)</label>
+                <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Latitud (°)</label>
                 <input
                   type="text"
                   value={latitude}
                   onChange={(e) => setLatitude(e.target.value)}
-                  className="w-full bg-[#08101a] border border-[#203248] rounded-md px-2.5 py-1.5 text-white focus:outline-none focus:border-[#38bdf8]"
+                  className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-2.5 py-1.5 text-white focus:outline-none focus:border-[#64b5ff]"
                   placeholder="-64.8350"
                 />
               </div>
 
               <div>
-                <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Longitud (°)</label>
+                <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Longitud (°)</label>
                 <input
                   type="text"
                   value={longitude}
                   onChange={(e) => setLongitude(e.target.value)}
-                  className="w-full bg-[#08101a] border border-[#203248] rounded-md px-2.5 py-1.5 text-white focus:outline-none focus:border-[#38bdf8]"
+                  className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-2.5 py-1.5 text-white focus:outline-none focus:border-[#64b5ff]"
                   placeholder="-62.5300"
                 />
               </div>
 
               <div>
-                <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Precisión (m)</label>
+                <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Precisión (m)</label>
                 <input
                   type="number"
                   value={accuracyM}
                   onChange={(e) => setAccuracyM(parseInt(e.target.value) || 10)}
-                  className="w-full bg-[#08101a] border border-[#203248] rounded-md px-2.5 py-1.5 text-white focus:outline-none focus:border-[#38bdf8]"
+                  className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-2.5 py-1.5 text-white focus:outline-none focus:border-[#64b5ff]"
                 />
               </div>
 
               <div>
-                <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Fuente</label>
+                <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Fuente</label>
                 <select
                   value={positionSource}
                   onChange={(e) => setPositionSource(e.target.value)}
-                  className="w-full bg-[#08101a] border border-[#203248] rounded-md px-2 py-1.5 text-[#b0c2d4] focus:outline-none focus:border-[#38bdf8]"
+                  className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-2 py-1.5 text-[#b9bfce] focus:outline-none focus:border-[#64b5ff]"
                 >
                   <option value="GNSS Edge / Buque">GNSS Buque (NMEA)</option>
                   <option value="GNSS Dispositivo (Live)">GPS Dispositivo</option>
@@ -751,7 +751,7 @@ export default function FieldLoggerPage() {
 
             {/* Quick Antarctic Presets */}
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
-              <span className="text-[10px] text-[#6d889b] uppercase mr-1">Hitos Rápidos:</span>
+              <span className="text-[10px] text-[#7b849a] uppercase mr-1">Hitos Rápidos:</span>
               {PRESET_LOCATIONS.map((preset) => (
                 <button
                   key={preset.name}
@@ -761,7 +761,7 @@ export default function FieldLoggerPage() {
                     setPositionSource('Preset Geográfico');
                     if (mapRef.current) mapRef.current.flyTo({ center: [preset.lng, preset.lat], zoom: 6 });
                   }}
-                  className="text-[10px] px-2 py-0.5 rounded bg-[#132233] hover:bg-[#1c324c] text-[#a0b8cc] border border-[#21354d] transition-colors"
+                  className="text-[10px] px-2 py-0.5 rounded bg-[#0f1c4b] hover:bg-[#1b2b65] text-[#aeb4c3] border border-[#1d2e69] transition-colors"
                 >
                   {preset.name}
                 </button>
@@ -771,99 +771,99 @@ export default function FieldLoggerPage() {
 
           {/* 6 SCIENTIFIC TEMPLATE SELECTOR */}
           <div className="space-y-3">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#8faab5] block">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#9ba5bc] block">
               Tipo de Observación Polar:
             </span>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               <button
                 onClick={() => setCategory('vessel_sighting')}
-                className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${category === 'vessel_sighting' ? 'bg-[#ffcc00]/10 border-[#ffcc00] text-white shadow-lg' : 'bg-[#0d1826] border-[#1e2f42] text-[#93a7bc] hover:bg-[#132235]'}`}
+                className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${category === 'vessel_sighting' ? 'bg-[#fecb4d]/10 border-[#fecb4d] text-white shadow-lg' : 'bg-[#08123b] border-[#18285f] text-[#9ba4bb] hover:bg-[#0f1c4b]'}`}
               >
-                <Ship className={`w-5 h-5 shrink-0 ${category === 'vessel_sighting' ? 'text-[#ffcc00]' : 'text-[#8faab5]'}`} />
+                <Ship className={`w-5 h-5 shrink-0 ${category === 'vessel_sighting' ? 'text-[#fecb4d]' : 'text-[#9ba5bc]'}`} />
                 <div>
                   <div className="text-xs font-semibold">Buques / AIS</div>
-                  <div className="text-[10px] text-[#6e879c]">Validación visual</div>
+                  <div className="text-[10px] text-[#7a8399]">Validación visual</div>
                 </div>
               </button>
 
               <button
                 onClick={() => setCategory('satellite_overpass')}
-                className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${category === 'satellite_overpass' ? 'bg-[#c084fc]/10 border-[#c084fc] text-white shadow-lg' : 'bg-[#0d1826] border-[#1e2f42] text-[#93a7bc] hover:bg-[#132235]'}`}
+                className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${category === 'satellite_overpass' ? 'bg-[#f071bd]/10 border-[#f071bd] text-white shadow-lg' : 'bg-[#08123b] border-[#18285f] text-[#9ba4bb] hover:bg-[#0f1c4b]'}`}
               >
-                <Satellite className={`w-5 h-5 shrink-0 ${category === 'satellite_overpass' ? 'text-[#c084fc]' : 'text-[#8faab5]'}`} />
+                <Satellite className={`w-5 h-5 shrink-0 ${category === 'satellite_overpass' ? 'text-[#f071bd]' : 'text-[#9ba5bc]'}`} />
                 <div>
                   <div className="text-xs font-semibold">Pase Satelital</div>
-                  <div className="text-[10px] text-[#6e879c]">SAR / Ground-truth</div>
+                  <div className="text-[10px] text-[#7a8399]">SAR / Ground-truth</div>
                 </div>
               </button>
 
               <button
                 onClick={() => setCategory('sea_ice')}
-                className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${category === 'sea_ice' ? 'bg-[#38bdf8]/10 border-[#38bdf8] text-white shadow-lg' : 'bg-[#0d1826] border-[#1e2f42] text-[#93a7bc] hover:bg-[#132235]'}`}
+                className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${category === 'sea_ice' ? 'bg-[#64b5ff]/10 border-[#64b5ff] text-white shadow-lg' : 'bg-[#08123b] border-[#18285f] text-[#9ba4bb] hover:bg-[#0f1c4b]'}`}
               >
-                <Snowflake className={`w-5 h-5 shrink-0 ${category === 'sea_ice' ? 'text-[#38bdf8]' : 'text-[#8faab5]'}`} />
+                <Snowflake className={`w-5 h-5 shrink-0 ${category === 'sea_ice' ? 'text-[#64b5ff]' : 'text-[#9ba5bc]'}`} />
                 <div>
                   <div className="text-xs font-semibold">Hielo & Témpanos</div>
-                  <div className="text-[10px] text-[#6e879c]">Concentración & A-23A</div>
+                  <div className="text-[10px] text-[#7a8399]">Concentración & A-23A</div>
                 </div>
               </button>
 
               <button
                 onClick={() => setCategory('polar_fauna')}
-                className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${category === 'polar_fauna' ? 'bg-[#4ade80]/10 border-[#4ade80] text-white shadow-lg' : 'bg-[#0d1826] border-[#1e2f42] text-[#93a7bc] hover:bg-[#132235]'}`}
+                className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${category === 'polar_fauna' ? 'bg-[#8cd650]/10 border-[#8cd650] text-white shadow-lg' : 'bg-[#08123b] border-[#18285f] text-[#9ba4bb] hover:bg-[#0f1c4b]'}`}
               >
-                <Fish className={`w-5 h-5 shrink-0 ${category === 'polar_fauna' ? 'text-[#4ade80]' : 'text-[#8faab5]'}`} />
+                <Fish className={`w-5 h-5 shrink-0 ${category === 'polar_fauna' ? 'text-[#8cd650]' : 'text-[#9ba5bc]'}`} />
                 <div>
                   <div className="text-xs font-semibold">Fauna Polar</div>
-                  <div className="text-[10px] text-[#6e879c]">Cetáceos, focas, aves</div>
+                  <div className="text-[10px] text-[#7a8399]">Cetáceos, focas, aves</div>
                 </div>
               </button>
 
               <button
                 onClick={() => setCategory('oceanography_ctd')}
-                className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${category === 'oceanography_ctd' ? 'bg-[#fb7185]/10 border-[#fb7185] text-white shadow-lg' : 'bg-[#0d1826] border-[#1e2f42] text-[#93a7bc] hover:bg-[#132235]'}`}
+                className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${category === 'oceanography_ctd' ? 'bg-[#fc7180]/10 border-[#fc7180] text-white shadow-lg' : 'bg-[#08123b] border-[#18285f] text-[#9ba4bb] hover:bg-[#0f1c4b]'}`}
               >
-                <Thermometer className={`w-5 h-5 shrink-0 ${category === 'oceanography_ctd' ? 'text-[#fb7185]' : 'text-[#8faab5]'}`} />
+                <Thermometer className={`w-5 h-5 shrink-0 ${category === 'oceanography_ctd' ? 'text-[#fc7180]' : 'text-[#9ba5bc]'}`} />
                 <div>
                   <div className="text-xs font-semibold">Oceanografía & Met</div>
-                  <div className="text-[10px] text-[#6e879c]">SST, viento, estado mar</div>
+                  <div className="text-[10px] text-[#7a8399]">SST, viento, estado mar</div>
                 </div>
               </button>
 
               <button
                 onClick={() => setCategory('iaato_landing')}
-                className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${category === 'iaato_landing' ? 'bg-[#fb923c]/10 border-[#fb923c] text-white shadow-lg' : 'bg-[#0d1826] border-[#1e2f42] text-[#93a7bc] hover:bg-[#132235]'}`}
+                className={`p-3 rounded-xl border text-left flex items-start gap-2.5 transition-all ${category === 'iaato_landing' ? 'bg-[#f89533]/10 border-[#f89533] text-white shadow-lg' : 'bg-[#08123b] border-[#18285f] text-[#9ba4bb] hover:bg-[#0f1c4b]'}`}
               >
-                <Landmark className={`w-5 h-5 shrink-0 ${category === 'iaato_landing' ? 'text-[#fb923c]' : 'text-[#8faab5]'}`} />
+                <Landmark className={`w-5 h-5 shrink-0 ${category === 'iaato_landing' ? 'text-[#f89533]' : 'text-[#9ba5bc]'}`} />
                 <div>
                   <div className="text-xs font-semibold">Desembarco IAATO</div>
-                  <div className="text-[10px] text-[#6e879c]">Sitios & Zonas ASPA</div>
+                  <div className="text-[10px] text-[#7a8399]">Sitios & Zonas ASPA</div>
                 </div>
               </button>
             </div>
           </div>
 
           {/* DYNAMIC FORM PER CATEGORY */}
-          <div className="p-4 rounded-xl bg-[#0b1522] border border-[#20334a] space-y-3">
+          <div className="p-4 rounded-xl bg-[#070f37] border border-[#1c2c66] space-y-3">
             {category === 'vessel_sighting' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
-                  <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Nombre del Buque / Distintivo</label>
+                  <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Nombre del Buque / Distintivo</label>
                   <input
                     type="text"
                     value={vesselName}
                     onChange={(e) => setVesselName(e.target.value)}
                     placeholder="Ej. National Geographic Resolution"
-                    className="w-full bg-[#08101a] border border-[#203248] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#ffcc00]"
+                    className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#fecb4d]"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Tipo de Embarcación</label>
+                  <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Tipo de Embarcación</label>
                   <select
                     value={vesselType}
                     onChange={(e) => setVesselType(e.target.value)}
-                    className="w-full bg-[#08101a] border border-[#203248] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#ffcc00]"
+                    className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#fecb4d]"
                   >
                     <option value="Crucero IAATO">Crucero IAATO (Expedición)</option>
                     <option value="Buque Polar Científico">Buque Polar Científico</option>
@@ -873,21 +873,21 @@ export default function FieldLoggerPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Marcación / Distancia Visual</label>
+                  <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Marcación / Distancia Visual</label>
                   <input
                     type="text"
                     value={vesselBearing}
                     onChange={(e) => setVesselBearing(e.target.value)}
                     placeholder="Ej. 180° / 3.2 Millas Náuticas"
-                    className="w-full bg-[#08101a] border border-[#203248] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#ffcc00]"
+                    className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#fecb4d]"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Coincidencia con Pantalla AIS</label>
+                  <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Coincidencia con Pantalla AIS</label>
                   <select
                     value={vesselAisMatch}
                     onChange={(e) => setVesselAisMatch(e.target.value)}
-                    className="w-full bg-[#08101a] border border-[#203248] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#ffcc00]"
+                    className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#fecb4d]"
                   >
                     <option value="Match Visual OK">Match Visual Coincidente con AIS</option>
                     <option value="Buque Obscuro (Sin AIS)">Sin Transmisión AIS (Buque Oscuro / Silencioso)</option>
@@ -900,11 +900,11 @@ export default function FieldLoggerPage() {
             {category === 'satellite_overpass' && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div>
-                  <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Misión Satelital</label>
+                  <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Misión Satelital</label>
                   <select
                     value={satelliteMission}
                     onChange={(e) => setSatelliteMission(e.target.value)}
-                    className="w-full bg-[#08101a] border border-[#203248] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#c084fc]"
+                    className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#f071bd]"
                   >
                     <option value="Sentinel-1 SAR">Sentinel-1 (Radar SAR C-Band)</option>
                     <option value="Sentinel-2 MSI">Sentinel-2 (Multiespectral Óptico)</option>
@@ -913,11 +913,11 @@ export default function FieldLoggerPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Nubosidad (Octas)</label>
+                  <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Nubosidad (Octas)</label>
                   <select
                     value={cloudCover}
                     onChange={(e) => setCloudCover(e.target.value)}
-                    className="w-full bg-[#08101a] border border-[#203248] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#c084fc]"
+                    className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#f071bd]"
                   >
                     <option value="0/8 (Completamente Despejado)">0/8 (Completamente Despejado)</option>
                     <option value="2/8 (Parcialmente Despejado)">2/8 (Parcialmente Despejado)</option>
@@ -927,13 +927,13 @@ export default function FieldLoggerPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Estado de la Superficie del Mar</label>
+                  <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Estado de la Superficie del Mar</label>
                   <input
                     type="text"
                     value={seaState}
                     onChange={(e) => setSeaState(e.target.value)}
                     placeholder="Ej. Ondulación suave, rugosidad capilar"
-                    className="w-full bg-[#08101a] border border-[#203248] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#c084fc]"
+                    className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#f071bd]"
                   />
                 </div>
               </div>
@@ -942,11 +942,11 @@ export default function FieldLoggerPage() {
             {category === 'sea_ice' && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div>
-                  <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Concentración de Hielo (Décimas)</label>
+                  <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Concentración de Hielo (Décimas)</label>
                   <select
                     value={iceConcentration}
                     onChange={(e) => setIceConcentration(e.target.value)}
-                    className="w-full bg-[#08101a] border border-[#203248] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#38bdf8]"
+                    className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#64b5ff]"
                   >
                     <option value="1/10 - 2/10 (Agua abierta con hielo disperso)">1-2/10 (Agua abierta con hielo disperso)</option>
                     <option value="3/10 (Hielo muy abierto)">3/10 (Hielo muy abierto)</option>
@@ -956,23 +956,23 @@ export default function FieldLoggerPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Tipo de Hielo Marino</label>
+                  <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Tipo de Hielo Marino</label>
                   <input
                     type="text"
                     value={iceType}
                     onChange={(e) => setIceType(e.target.value)}
                     placeholder="Ej. Brash ice, Nilas, Pack ice"
-                    className="w-full bg-[#08101a] border border-[#203248] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#38bdf8]"
+                    className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#64b5ff]"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Témpanos / Fragmentos Relevantes</label>
+                  <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Témpanos / Fragmentos Relevantes</label>
                   <input
                     type="text"
                     value={icebergNotable}
                     onChange={(e) => setIcebergNotable(e.target.value)}
                     placeholder="Ej. Fragmentos de témpano tabular A-23A"
-                    className="w-full bg-[#08101a] border border-[#203248] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#38bdf8]"
+                    className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#64b5ff]"
                   />
                 </div>
               </div>
@@ -981,11 +981,11 @@ export default function FieldLoggerPage() {
             {category === 'polar_fauna' && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div>
-                  <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Especie Observada</label>
+                  <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Especie Observada</label>
                   <select
                     value={faunaSpecies}
                     onChange={(e) => setFaunaSpecies(e.target.value)}
-                    className="w-full bg-[#08101a] border border-[#203248] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#4ade80]"
+                    className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#8cd650]"
                   >
                     <option value="Ballena Jorobada (Megaptera novaeangliae)">Ballena Jorobada</option>
                     <option value="Orca (Orcinus orca)">Orca (Orcinus orca)</option>
@@ -998,23 +998,23 @@ export default function FieldLoggerPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Cantidad Estimada</label>
+                  <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Cantidad Estimada</label>
                   <input
                     type="text"
                     value={faunaCount}
                     onChange={(e) => setFaunaCount(e.target.value)}
                     placeholder="Ej. 2 adultos y 1 cría"
-                    className="w-full bg-[#08101a] border border-[#203248] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#4ade80]"
+                    className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#8cd650]"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Comportamiento</label>
+                  <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Comportamiento</label>
                   <input
                     type="text"
                     value={faunaBehavior}
                     onChange={(e) => setFaunaBehavior(e.target.value)}
                     placeholder="Ej. Alimentación en cardumen de krill"
-                    className="w-full bg-[#08101a] border border-[#203248] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#4ade80]"
+                    className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#8cd650]"
                   />
                 </div>
               </div>
@@ -1023,43 +1023,43 @@ export default function FieldLoggerPage() {
             {category === 'oceanography_ctd' && (
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div>
-                  <label className="text-[10px] text-[#8faab5] uppercase block mb-1">SST (Temp. Mar)</label>
+                  <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">SST (Temp. Mar)</label>
                   <input
                     type="text"
                     value={sst}
                     onChange={(e) => setSst(e.target.value)}
                     placeholder="-1.2 °C"
-                    className="w-full bg-[#08101a] border border-[#203248] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#fb7185]"
+                    className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#fc7180]"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Temp. Aire</label>
+                  <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Temp. Aire</label>
                   <input
                     type="text"
                     value={airTemp}
                     onChange={(e) => setAirTemp(e.target.value)}
                     placeholder="0.5 °C"
-                    className="w-full bg-[#08101a] border border-[#203248] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#fb7185]"
+                    className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#fc7180]"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Viento (kts / Dir)</label>
+                  <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Viento (kts / Dir)</label>
                   <input
                     type="text"
                     value={windKts}
                     onChange={(e) => setWindKts(e.target.value)}
                     placeholder="25 kts (WNW)"
-                    className="w-full bg-[#08101a] border border-[#203248] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#fb7185]"
+                    className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#fc7180]"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Presión (hPa)</label>
+                  <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Presión (hPa)</label>
                   <input
                     type="text"
                     value={baroHpa}
                     onChange={(e) => setBaroHpa(e.target.value)}
                     placeholder="988 hPa"
-                    className="w-full bg-[#08101a] border border-[#203248] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#fb7185]"
+                    className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#fc7180]"
                   />
                 </div>
               </div>
@@ -1068,33 +1068,33 @@ export default function FieldLoggerPage() {
             {category === 'iaato_landing' && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div>
-                  <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Sitio de Desembarco</label>
+                  <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Sitio de Desembarco</label>
                   <input
                     type="text"
                     value={landingSite}
                     onChange={(e) => setLandingSite(e.target.value)}
                     placeholder="Ej. Neko Harbour / Port Lockroy"
-                    className="w-full bg-[#08101a] border border-[#203248] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#fb923c]"
+                    className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#f89533]"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Pasajeros en Tierra</label>
+                  <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Pasajeros en Tierra</label>
                   <input
                     type="text"
                     value={paxCount}
                     onChange={(e) => setPaxCount(e.target.value)}
                     placeholder="Ej. 65 pax (2 tandas de Zodiac)"
-                    className="w-full bg-[#08101a] border border-[#203248] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#fb923c]"
+                    className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#f89533]"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] text-[#8faab5] uppercase block mb-1">Conformidad ASPA / Bioseguridad</label>
+                  <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">Conformidad ASPA / Bioseguridad</label>
                   <input
                     type="text"
                     value={aspaCompliance}
                     onChange={(e) => setAspaCompliance(e.target.value)}
                     placeholder="Ej. Lavado de botas y distanciamiento 5m"
-                    className="w-full bg-[#08101a] border border-[#203248] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#fb923c]"
+                    className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md px-3 py-2 text-white focus:outline-none focus:border-[#f89533]"
                   />
                 </div>
               </div>
@@ -1102,7 +1102,7 @@ export default function FieldLoggerPage() {
 
             {/* QUALITATIVE FIELD NOTES */}
             <div>
-              <label className="text-[10px] text-[#8faab5] uppercase block mb-1">
+              <label className="text-[10px] text-[#9ba5bc] uppercase block mb-1">
                 Notas Cualitativas & Observaciones Científicas
               </label>
               <textarea
@@ -1110,25 +1110,25 @@ export default function FieldLoggerPage() {
                 onChange={(e) => setNotes(e.target.value)}
                 rows={3}
                 placeholder="Describe detalles de la observación de campo, condiciones visuales, calibración con sensores a bordo..."
-                className="w-full bg-[#08101a] border border-[#203248] rounded-md p-2.5 text-xs text-white focus:outline-none focus:border-[#ffcc00] leading-relaxed resize-none font-mono"
+                className="w-full bg-[#040a2e] border border-[#1b2b65] rounded-md p-2.5 text-xs text-white focus:outline-none focus:border-[#fecb4d] leading-relaxed resize-none font-mono"
               />
             </div>
 
             {/* OBSERVER DETAILS & SAVE BUTTON */}
             <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-              <div className="text-xs text-[#8faab5]">
-                <span className="text-[10px] block uppercase text-[#617b91]">Investigador:</span>
+              <div className="text-xs text-[#9ba5bc]">
+                <span className="text-[10px] block uppercase text-[#627a92]">Investigador:</span>
                 <span className="font-semibold text-white">{observerName}</span>
               </div>
 
               <div className="flex items-center gap-2">
-                <span className="text-[11px] text-[#6d889b] font-mono hidden sm:inline">
-                  Atajo: <kbd className="px-1.5 py-0.5 rounded bg-[#162334] border border-[#253950] text-[#a5bed3]">Ctrl+Enter</kbd>
+                <span className="text-[11px] text-[#7b849a] font-mono hidden sm:inline">
+                  Atajo: <kbd className="px-1.5 py-0.5 rounded bg-[#101d4d] border border-[#21326d] text-[#b4bac9]">Ctrl+Enter</kbd>
                 </span>
 
                 <button
                   onClick={handleSaveLog}
-                  className="px-5 py-2.5 rounded-xl bg-[#ffcc00] hover:bg-[#e6b800] text-black font-semibold text-xs tracking-wide uppercase flex items-center gap-2 shadow-lg transition-transform active:scale-95 cursor-pointer"
+                  className="px-5 py-2.5 rounded-xl bg-[#fecb4d] hover:bg-[#edb402] text-black font-semibold text-xs tracking-wide uppercase flex items-center gap-2 shadow-lg transition-transform active:scale-95 cursor-pointer"
                 >
                   <Save className="w-4 h-4" /> Guardar en Bitácora Edge
                 </button>
@@ -1160,19 +1160,19 @@ export default function FieldLoggerPage() {
         {/* RIGHT COLUMN: MAP & RECORD HISTORY (5 cols) */}
         <section className="lg:col-span-5 space-y-4 flex flex-col">
           {/* MINI-MAP VIEWER */}
-          <div className="rounded-xl overflow-hidden border border-[#1d2f44] bg-[#0b1420] shadow-md flex flex-col h-64 sm:h-72">
-            <div className="px-3 py-2 bg-[#0d1826] border-b border-[#1d2f44] flex items-center justify-between text-xs">
-              <span className="font-semibold text-[#8faab5] uppercase tracking-wider flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-[#ffcc00]" /> Deriva y Puntos de Bitácora
+          <div className="rounded-xl overflow-hidden border border-[#192860] bg-[#060e35] shadow-md flex flex-col h-64 sm:h-72">
+            <div className="px-3 py-2 bg-[#08123b] border-b border-[#192860] flex items-center justify-between text-xs">
+              <span className="font-semibold text-[#9ba5bc] uppercase tracking-wider flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-[#fecb4d]" /> Deriva y Puntos de Bitácora
               </span>
-              <span className="text-[10px] font-mono text-[#627d94]">{logs.length} marcas</span>
+              <span className="text-[10px] font-mono text-[#637c95]">{logs.length} marcas</span>
             </div>
-            <div ref={mapContainerRef} className="w-full flex-1 relative bg-[#04080e]" />
+            <div ref={mapContainerRef} className="w-full flex-1 relative bg-[#020421]" />
           </div>
 
           {/* EXPORT & SYNC TOOLBAR */}
-          <div className="p-3 rounded-xl bg-[#0b1624] border border-[#1e3046] flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs text-[#8faab5]">
+          <div className="p-3 rounded-xl bg-[#071038] border border-[#192961] flex flex-wrap items-center justify-between gap-2">
+            <div className="text-xs text-[#9ba5bc]">
               <span className="font-bold text-white text-sm">{logs.length}</span> registros en nodo local
             </div>
 
@@ -1180,7 +1180,7 @@ export default function FieldLoggerPage() {
               <button
                 onClick={handleSyncAll}
                 title="Sincronizar con backend local"
-                className="p-1.5 rounded-lg bg-[#122031] hover:bg-[#1a2c42] text-[#8faab5] hover:text-white border border-[#21354d] text-xs flex items-center gap-1"
+                className="p-1.5 rounded-lg bg-[#0e1a48] hover:bg-[#16255b] text-[#9ba5bc] hover:text-white border border-[#1d2e69] text-xs flex items-center gap-1"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
               </button>
@@ -1188,7 +1188,7 @@ export default function FieldLoggerPage() {
               <button
                 onClick={handleExportGeoJson}
                 title="Descargar GeoJSON para QGIS o MapLibre"
-                className="px-2 py-1 rounded-lg bg-[#142336] hover:bg-[#1d324d] text-[#ffcc00] border border-[#ffcc00]/30 text-xs font-mono font-medium flex items-center gap-1"
+                className="px-2 py-1 rounded-lg bg-[#101d4d] hover:bg-[#1b2b65] text-[#fecb4d] border border-[#fecb4d]/30 text-xs font-mono font-medium flex items-center gap-1"
               >
                 <Download className="w-3 h-3" /> GeoJSON
               </button>
@@ -1196,7 +1196,7 @@ export default function FieldLoggerPage() {
               <button
                 onClick={handleExportCsv}
                 title="Descargar CSV para Python / Pandas / R"
-                className="px-2 py-1 rounded-lg bg-[#142336] hover:bg-[#1d324d] text-[#38bdf8] border border-[#38bdf8]/30 text-xs font-mono font-medium flex items-center gap-1"
+                className="px-2 py-1 rounded-lg bg-[#101d4d] hover:bg-[#1b2b65] text-[#64b5ff] border border-[#64b5ff]/30 text-xs font-mono font-medium flex items-center gap-1"
               >
                 <FileText className="w-3 h-3" /> CSV
               </button>
@@ -1204,7 +1204,7 @@ export default function FieldLoggerPage() {
               <button
                 onClick={handleExportMarkdown}
                 title="Descargar Reporte en Markdown"
-                className="px-2 py-1 rounded-lg bg-[#142336] hover:bg-[#1d324d] text-[#4ade80] border border-[#4ade80]/30 text-xs font-mono font-medium flex items-center gap-1"
+                className="px-2 py-1 rounded-lg bg-[#101d4d] hover:bg-[#1b2b65] text-[#8cd650] border border-[#8cd650]/30 text-xs font-mono font-medium flex items-center gap-1"
               >
                 <Copy className="w-3 h-3" /> MD
               </button>
@@ -1212,13 +1212,13 @@ export default function FieldLoggerPage() {
           </div>
 
           {/* CRUISE TIMELINE ENTRIES */}
-          <div className="flex-1 rounded-xl bg-[#0b1522] border border-[#1d2f44] p-3 flex flex-col min-h-[300px]">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#8faab5] mb-2 block">
+          <div className="flex-1 rounded-xl bg-[#070f37] border border-[#192860] p-3 flex flex-col min-h-[300px]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#9ba5bc] mb-2 block">
               Historial de Observaciones a Bordo
             </span>
 
             {logs.length === 0 ? (
-              <div className="flex-1 flex flex-col items-center justify-center text-xs text-[#526d83] font-mono py-8">
+              <div className="flex-1 flex flex-col items-center justify-center text-xs text-[#546c84] font-mono py-8">
                 <FileText className="w-8 h-8 mb-2 opacity-40" />
                 <span>No hay observaciones registradas aún.</span>
                 <span className="text-[10px]">Usa el formulario para crear el primer registro.</span>
@@ -1228,26 +1228,26 @@ export default function FieldLoggerPage() {
                 {logs.map((log) => (
                   <div
                     key={log.id}
-                    className="p-3 rounded-lg bg-[#070e17] border border-[#1b2a3d] hover:border-[#2a405a] transition-all space-y-1.5 text-xs"
+                    className="p-3 rounded-lg bg-[#03082b] border border-[#152358] hover:border-[#273975] transition-all space-y-1.5 text-xs"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span
                           className={`px-1.5 py-0.5 rounded text-[10px] font-semibold uppercase ${
                             log.category === 'vessel_sighting'
-                              ? 'bg-[#ffcc00]/20 text-[#ffcc00] border border-[#ffcc00]/40'
+                              ? 'bg-[#fecb4d]/20 text-[#fecb4d] border border-[#fecb4d]/40'
                               : log.category === 'sea_ice'
-                              ? 'bg-[#38bdf8]/20 text-[#38bdf8] border border-[#38bdf8]/40'
+                              ? 'bg-[#64b5ff]/20 text-[#64b5ff] border border-[#64b5ff]/40'
                               : log.category === 'polar_fauna'
-                              ? 'bg-[#4ade80]/20 text-[#4ade80] border border-[#4ade80]/40'
+                              ? 'bg-[#8cd650]/20 text-[#8cd650] border border-[#8cd650]/40'
                               : log.category === 'satellite_overpass'
-                              ? 'bg-[#c084fc]/20 text-[#c084fc] border border-[#c084fc]/40'
-                              : 'bg-[#fb7185]/20 text-[#fb7185] border border-[#fb7185]/40'
+                              ? 'bg-[#f071bd]/20 text-[#f071bd] border border-[#f071bd]/40'
+                              : 'bg-[#fc7180]/20 text-[#fc7180] border border-[#fc7180]/40'
                           }`}
                         >
                           {log.category.replace('_', ' ')}
                         </span>
-                        <span className="text-[10px] font-mono text-[#6d889c]">
+                        <span className="text-[10px] font-mono text-[#7b849a]">
                           {log.utc.slice(11, 19)} UTC
                         </span>
                       </div>
@@ -1261,7 +1261,7 @@ export default function FieldLoggerPage() {
                         </span>
                         <button
                           onClick={() => deleteLog(log.id)}
-                          className="text-[#516b7f] hover:text-red-400 p-0.5 transition-colors"
+                          className="text-[#5f677c] hover:text-red-400 p-0.5 transition-colors"
                           title="Eliminar observación"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -1269,17 +1269,17 @@ export default function FieldLoggerPage() {
                       </div>
                     </div>
 
-                    <div className="font-mono text-[11px] text-[#38bdf8]">
+                    <div className="font-mono text-[11px] text-[#64b5ff]">
                       [{log.latitude.toFixed(4)}°, {log.longitude.toFixed(4)}°] ±{log.accuracyM}m
                     </div>
 
-                    <p className="text-[#b2c4d6] leading-relaxed line-clamp-2">{log.notes}</p>
+                    <p className="text-[#bbc1d0] leading-relaxed line-clamp-2">{log.notes}</p>
 
                     {/* Metadata tags */}
                     {Object.keys(log.metadata).length > 0 && (
-                      <div className="flex flex-wrap gap-1 pt-1 text-[10px] text-[#718c9f] font-mono">
+                      <div className="flex flex-wrap gap-1 pt-1 text-[10px] text-[#7f889e] font-mono">
                         {Object.entries(log.metadata).map(([k, v]) => (
-                          <span key={k} className="px-1.5 py-0.5 rounded bg-[#101b2a] border border-[#1b2b3f]">
+                          <span key={k} className="px-1.5 py-0.5 rounded bg-[#0b1540] border border-[#16245a]">
                             {k}: <span className="text-white">{String(v)}</span>
                           </span>
                         ))}
