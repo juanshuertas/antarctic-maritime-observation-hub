@@ -131,6 +131,11 @@ function bedmachineSampler(grid: Grid) {
   };
 }
 
+/** Columna de hielo y lecho BedMachine v4.1 (SHA-256 verificado), para otros visores. */
+export async function loadBedMachine() {
+  return bedmachineSampler(await loadGrid('polar_twin_bedmachine'));
+}
+
 type Column = NonNullable<ReturnType<ReturnType<typeof bedmachineSampler>>>;
 const COLORS = { rock: '#8a6a48', water: '#2a77b8', grounded: '#eef4f8', floating: '#9fd6ee', air: '#0d2a35', noData: '#555366' };
 const PRESETS: Record<string, { label: string; a: [number, number]; b: [number, number] }> = {

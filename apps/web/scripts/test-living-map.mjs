@@ -36,3 +36,9 @@ for (const [windSpeed, km] of [[8, 200], [18, 600], [28, 800]]) {
   assert.ok(Math.abs(hs / want - 1) < .08);
 }
 console.log('living-map: ok');
+
+// Aviones: se agrupan por cercanía en pantalla sin perder ninguno, y los separados no se juntan.
+const { flocks } = await import('../src/lib/living/planes.ts');
+const packs = flocks([[0, 0], [5, 3], [-6, -2], [100, 0], [0, 100]].map(at => ({ at })), 40, 24);
+assert.deepEqual(packs.map(p => p.all.length), [3, 1, 1]);
+assert.deepEqual(packs[0].lead.at, [0, 0]);
