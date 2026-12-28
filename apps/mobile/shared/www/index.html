@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#02060c">
+  <title>O.L.E.A.</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="hero">
+    <img class="hero__mark" src="olea-mark.svg" alt="" width="56" height="56">
+    <div>
+      <p class="hero__kicker">Observatorio antártico y oceánico</p>
+      <h1 class="hero__title">O.L.E.A.</h1>
+      <p class="hero__lead">Mapa polar, pronóstico y ciencia abierta del océano Austral, con datos verificados y su fuente a la vista.</p>
+    </div>
+  </header>
+
+  <div id="offline" class="notice" hidden role="status">
+    <strong>Sin conexión.</strong>
+    <span id="offline-text">El observatorio usa datos en vivo; conéctate a internet para abrirlo.</span>
+    <button id="retry" class="notice__btn" type="button" hidden>Reintentar</button>
+  </div>
+
+  <main>
+    <a class="feature" data-route="observatory/" href="#">
+      <span class="feature__tag">En vivo</span>
+      <span class="feature__title">Observatorio</span>
+      <span class="feature__text">El mapa antártico con capas de hielo, corrientes, batimetría y logística.</span>
+      <span class="feature__cta">Abrir el mapa</span>
+    </a>
+
+    <h2 class="section">Explorar</h2>
+    <div class="grid">
+      <a class="card card--sdg14" data-route="pronostico" href="#">
+        <span class="card__title">Pronóstico oceánico</span>
+        <span class="card__text">Hielo marino, nivel del mar y oleaje.</span>
+      </a>
+      <a class="card card--sdg13" data-route="atlas" href="#">
+        <span class="card__title">Atlas de campo</span>
+        <span class="card__text">Lugares y observaciones del terreno.</span>
+      </a>
+      <a class="card card--sdg17" data-route="cameras" href="#">
+        <span class="card__title">Cámaras</span>
+        <span class="card__text">Cámaras abiertas en bases y puertos.</span>
+      </a>
+      <a class="card card--sdg09" data-route="science" href="#">
+        <span class="card__title">Laboratorio</span>
+        <span class="card__text">Productos científicos y métodos.</span>
+      </a>
+      <a class="card card--sdg16" data-route="sources" href="#">
+        <span class="card__title">Fuentes</span>
+        <span class="card__text">De dónde sale cada dato.</span>
+      </a>
+      <a class="card card--sdg11" data-route="stories" href="#">
+        <span class="card__title">Historias</span>
+        <span class="card__text">Relatos del océano Austral.</span>
+      </a>
+    </div>
+
+    <h2 class="section">Objetivos que acompaña</h2>
+    <ul class="goals">
+      <li class="goal goal--14"><span class="goal__n">14</span><span>Vida submarina</span></li>
+      <li class="goal goal--13"><span class="goal__n">13</span><span>Acción por el clima</span></li>
+      <li class="goal goal--17"><span class="goal__n">17</span><span>Alianzas para lograr los objetivos</span></li>
+    </ul>
+  </main>
+
+  <footer class="foot">
+    <p>Los datos se cargan desde el sitio público de O.L.E.A. Cada capa muestra su fuente y sus límites.</p>
+    <p id="version" class="foot__muted"></p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

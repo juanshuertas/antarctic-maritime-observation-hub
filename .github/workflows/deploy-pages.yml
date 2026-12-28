@@ -8,6 +8,8 @@ on:
       - 'research/olea_catalog/field_ground_truth/**'
       - 'scripts/ingest_field_observations.py'
       - 'scripts/validate_public_data.py'
+      - 'scripts/build_living_catalog.py'
+      - 'scripts/sync_quantarctica_online.py'
       - 'packages/contracts/**'
       - 'services/backend/app/**'
       - 'services/backend/scripts/export_api_static.py'
@@ -52,6 +54,10 @@ jobs:
         run: python scripts/sync_quantarctica_online.py --check
       - name: Verify heatmaps and reviewed scientific products
         run: python scripts/validate_public_data.py
+      - name: Verify that the Polar Eye catalogue matches the published files
+        run: |
+          python scripts/build_living_catalog.py > /dev/null
+          git diff --exit-code -- apps/web/public/data/science/living_catalog.json
       - name: Export static API snapshots from backend
         run: |
           pip install -r services/backend/requirements.txt
@@ -75,6 +81,8 @@ jobs:
           test -s apps/web/dist-pages-olea/data/web/tiles/gsfm_seafloor_geomorphology/0/0/0.webp
           test -s apps/web/dist-pages-olea/data/web/tiles/bedmap3_ice_thickness/0/0/0.webp
           grep -Fq '/antarctic-maritime-observation-hub/olea/assets/' apps/web/dist-pages-olea/index.html
+          node -e "const q=require('./apps/web/scripts/quarantined-pages-assets.json');for(const p of Object.keys(q.files)){const d=JSON.parse(require('fs').readFileSync('apps/web/dist-pages-olea/'+p,'utf8'));if(!d.blocked||d.features.length)throw new Error('cuarentena no aplicada: '+p)}"
+          node -e "const fs=require('fs');const r=require('./apps/web/scripts/replaced-pages-assets.json');for(const [s,ts] of Object.entries(r.files)){const a=fs.readFileSync('apps/web/public/'+s);for(const t of ts){if(!a.equals(fs.readFileSync('apps/web/dist-pages-olea/'+t)))throw new Error('reemplazo verificado no aplicado: '+t)}}"
       - name: Upload OLEA bundle
         uses: actions/upload-artifact@v4
         with:
@@ -102,6 +110,10 @@ jobs:
           if test -d pages/olea/data/live; then
             mkdir -p dist-pages-olea/data/live
             cp -a pages/olea/data/live/. dist-pages-olea/data/live/
+          fi
+          if test -d pages/olea/reports; then # los informes semanales se conservan entre despliegues
+            mkdir -p dist-pages-olea/reports
+            cp -a pages/olea/reports/. dist-pages-olea/reports/
           fi
           find pages/olea -type f -name index.html -printf '%P\n' \
             | grep -v '^index\.html$' > "$RUNNER_TEMP/olea-routes.txt"

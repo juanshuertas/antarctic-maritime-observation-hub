@@ -1,0 +1,16 @@
+[
+  { "edition_id": "eac-01-caldas", "expedition": "1", "seed": 2015, "palette": "tricolor", "anisotropy": 16, "dissolve_amount": 0.7, "splat_count": 120000 },
+  { "edition_id": "eac-02-almirante-lemaitre", "expedition": "2", "seed": 2016, "palette": "umber", "anisotropy": 18, "dissolve_amount": 0.8, "splat_count": 100000 },
+  { "edition_id": "eac-03-almirante-padilla", "expedition": "3", "seed": 2017, "palette": "charcoal", "anisotropy": 16, "dissolve_amount": 0.7, "splat_count": 110000 },
+  { "edition_id": "eac-04-almirante-tono", "expedition": "4", "seed": 2018, "palette": "slate", "anisotropy": 20, "dissolve_amount": 0.75, "splat_count": 110000 },
+  { "edition_id": "eac-05-almirante-campos", "expedition": "5", "seed": 2019, "palette": "slate", "anisotropy": 18, "dissolve_amount": 0.7, "splat_count": 120000 },
+  { "edition_id": "eac-06", "expedition": "6", "seed": 2020, "palette": "tricolor", "anisotropy": 14, "dissolve_amount": 0.75, "splat_count": 110000 },
+  { "edition_id": "eac-07", "expedition": "7", "seed": 2021, "palette": "alabaster", "anisotropy": 16, "dissolve_amount": 0.85, "splat_count": 100000 },
+  { "edition_id": "eac-08", "expedition": "8", "seed": 2022, "palette": "tricolor", "anisotropy": 16, "dissolve_amount": 0.7, "splat_count": 120000 },
+  { "edition_id": "eac-09", "expedition": "9", "seed": 2023, "palette": "charcoal", "anisotropy": 20, "dissolve_amount": 0.8, "splat_count": 100000 },
+  { "edition_id": "eac-10", "expedition": "10", "seed": 2024, "palette": "umber", "anisotropy": 18, "dissolve_amount": 0.75, "splat_count": 110000 },
+  { "edition_id": "eac-11", "expedition": "11", "seed": 2025, "palette": "slate", "anisotropy": 16, "dissolve_amount": 0.75, "splat_count": 120000 },
+  { "edition_id": "eac-12", "expedition": "12", "seed": 2026, "palette": "umber", "anisotropy": 18, "dissolve_amount": 0.7, "splat_count": 120000 },
+  { "edition_id": "eac-doce-veranos", "expedition": "todas", "seed": 12, "palette": "tricolor", "anisotropy": 16, "dissolve_amount": 0.7, "splat_count": 130000 },
+  { "edition_id": "eac-111-publicaciones", "expedition": "publicaciones", "seed": 111, "palette": "slate", "anisotropy": 18, "dissolve_amount": 0.75, "splat_count": 120000 }
+]

@@ -1,0 +1,60 @@
+{
+  "policy": "AGENTS.md · Invariantes: cero datos sintéticos. Estas capas del commit fijado de pb124-pages eran inventadas o mezclaban registros reales con relleno. scripts/build_verified_replacements.py las reconstruye desde fuentes abiertas citables (OBIS, KRILLBASE, MAPPPD, NOAA VIIRS, NASA GISTEMP, NASA Ozone Watch, GPSJam, UCDP) y import-pages-assets.mjs copia cada archivo verificado sobre sus destinos, para conservar las URL que usa la interfaz.",
+  "audit": "docs/DATA_AUDIT_2026-12-03.md",
+  "files": {
+    "data/verified_layers/fauna_whale_pods.geojson": [
+      "data/web/geojson/fauna_whale_pods.geojson"
+    ],
+    "data/verified_layers/fauna_schools_fish.geojson": [
+      "data/web/geojson/fauna_schools_fish.geojson"
+    ],
+    "data/verified_layers/fauna_krill_swarms.geojson": [
+      "data/web/geojson/fauna_krill_swarms.geojson"
+    ],
+    "data/verified_layers/phytoplankton_chlorophyll.geojson": [
+      "data/web/geojson/phytoplankton_chlorophyll.geojson"
+    ],
+    "data/verified_layers/climate_anomalies.geojson": [
+      "data/web/geojson/climate_anomalies.geojson"
+    ],
+    "data/verified_layers/antarctic_ozone.geojson": [
+      "data/web/geojson/antarctic_ozone.geojson"
+    ],
+    "data/verified_layers/gps_jamming.geojson": [
+      "data/web/geojson/gps_jamming.geojson"
+    ],
+    "data/verified_layers/conflict_zones.geojson": [
+      "data/web/geojson/conflict_zones.geojson"
+    ],
+    "data/verified_layers/fauna_benthos.geojson": [
+      "data/web/geojson/fauna_benthos.geojson"
+    ],
+    "data/verified_layers/fauna_cetaceans.geojson": [
+      "data/web/geojson/fauna_cetaceans.geojson",
+      "data/web/geojson/whales.geojson"
+    ],
+    "data/verified_layers/fauna_fish.geojson": [
+      "data/web/geojson/fauna_fish.geojson"
+    ],
+    "data/verified_layers/fauna_krill.geojson": [
+      "data/web/geojson/fauna_krill.geojson"
+    ],
+    "data/verified_layers/fauna_pinnipeds.geojson": [
+      "data/web/geojson/fauna_pinnipeds.geojson"
+    ],
+    "data/verified_layers/fauna_seabirds.geojson": [
+      "data/web/geojson/fauna_seabirds.geojson"
+    ],
+    "data/verified_layers/fauna_penguins.geojson": [
+      "data/web/geojson/fauna_penguins.geojson",
+      "data/web/geojson/penguin_colonies.geojson"
+    ],
+    "data/verified_layers/antarctic_fauna.geojson": [
+      "data/web/geojson/antarctic_fauna.geojson",
+      "data/web/geojson/antarctic_marine_monitoring_all.geojson"
+    ],
+    "data/verified_layers/antarctic_marine_monitoring.csv": [
+      "data/web/geojson/antarctic_marine_monitoring.csv"
+    ]
+  }
+}

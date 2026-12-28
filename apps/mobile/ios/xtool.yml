@@ -1,0 +1,6 @@
+version: 1
+# Cámbialo si Apple dice que ya está en uso: debe ser único en tu cuenta de Apple.
+bundleID: io.github.juanshuertas.olea
+product: OLEA
+infoPath: Info.plist
+iconPath: AppIcon.png

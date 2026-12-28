@@ -110,8 +110,8 @@ export default function Credits() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <CreditCard
-            name="God's Eye View"
-            description="Cartographic engine and geospatial navigation."
+            name="gods-eye-view · Bilawal Sidhu (MIT)"
+            description="Satellite orbit dead-reckoning code adapted for smooth orbit motion (code only; no data, models or branding)."
             link="https://github.com/bilawalsidhu/gods-eye-view"
           />
           <CreditCard

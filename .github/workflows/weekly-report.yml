@@ -1,0 +1,48 @@
+name: OLEA weekly report
+on:
+  schedule:
+    - cron: '0 8 * * 1' # lunes 08:00 UTC: cierra la semana ISO que terminó el domingo
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Día de la semana que se informa (AAAA-MM-DD). Vacío: ayer.'
+        required: false
+permissions:
+  contents: write # solo para olea/reports en la rama de Pages
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts
+            apps/web/src/lib/living
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: pb124-pages
+          path: pages
+          fetch-depth: 1
+      - name: Generate
+        env:
+          REPORT_DATE: ${{ inputs.date }}
+          INSTITUTION: ${{ vars.OLEA_REPORT_INSTITUTION || 'Observatorio O.L.E.A.' }}
+        run: |
+          python scripts/generate_weekly_report.py \
+            --data pages/olea/data --live pages/olea/data/live --out pages/olea/reports \
+            --institution "$INSTITUTION" --date "${REPORT_DATE:-$(date -u -d yesterday +%F)}"
+          for f in pages/olea/reports/*/; do (cd "$f" && sha256sum --check --quiet SHA256SUMS.txt); done
+      - name: Publish
+        working-directory: pages
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add olea/reports
+          git diff --cached --quiet && exit 0
+          git commit -m 'reports: publish OLEA weekly report'
+          git push origin HEAD:pb124-pages

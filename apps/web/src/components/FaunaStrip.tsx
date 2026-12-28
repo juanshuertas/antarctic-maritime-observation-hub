@@ -342,16 +342,16 @@ export default function FaunaStrip({ isOpen, onClose, onSelectSpecies }: FaunaSt
       filename = 'antarctic_marine_monitoring_all.csv';
     } else if (type === 'phyto') {
       url = '/data/web/geojson/phytoplankton_chlorophyll.geojson';
-      filename = 'phytoplankton_chlorophyll_sentinel3.geojson';
+      filename = 'phytoplankton_chlorophyll_viirs_2026-10.geojson';
     } else if (type === 'fish') {
       url = '/data/web/geojson/fauna_schools_fish.geojson';
-      filename = 'fauna_schools_fish_ek80.geojson';
+      filename = 'fauna_pelagic_fish_obis.geojson';
     } else if (type === 'krill') {
       url = '/data/web/geojson/fauna_krill_swarms.geojson';
-      filename = 'fauna_krill_swarms_ccamlr.geojson';
+      filename = 'fauna_krill_high_density_krillbase.geojson';
     } else if (type === 'whales') {
       url = '/data/web/geojson/fauna_whale_pods.geojson';
-      filename = 'fauna_whale_pods_iwc.geojson';
+      filename = 'fauna_cetacean_groups_obis.geojson';
     }
     const a = document.createElement('a');
     a.href = url;
