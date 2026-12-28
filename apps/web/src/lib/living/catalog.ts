@@ -74,7 +74,7 @@ export const GLYPHS = {
   rig: 'M-1-.1H-.45L-.2-1.1H.2L.45-.1H1V.35H.75V1.05H.4V.35H-.4V1.05H-.75V.35H-1Z',
   camera: 'M-1-.55H-.45L-.25-.9H.25L.45-.55H1V.75H-1ZM.4 .1A.4.4 0 1 0-.4 .1A.4.4 0 1 0 .4 .1Z',
   ship: 'M0-1.4L.75 1.1L0 .65L-.75 1.1Z',
-  plane: 'M0-1.4L.22-.5L1.35 .25V.6L.22 .3L.16 .95L.5 1.25V1.45L0 1.3L-.5 1.45V1.25L-.16 .95L-.22 .3L-1.35 .6V.25L-.22-.5Z',
+  plane: 'M0-1.5C.13-1.5 .2-1.25 .2-1V-.42L1.4 .38V.66L.2 .28L.15 .95L.52 1.24V1.46L0 1.3L-.52 1.46V1.24L-.15 .95L-.2 .28L-1.4 .66V.38L-.2-.42V-1C-.2-1.25-.13-1.5 0-1.5Z',
   summer: 'M-.9-.9H.9V.9H-.9ZM-.45-.45V.45H.45V-.45Z',
   closed: 'M-.9-.9H.9V.9H-.9ZM-.5-.25L-.25 0L-.5 .25L-.25 .5L0 .25L.25 .5L.5 .25L.25 0L.5-.25L.25-.5L0-.25L-.25-.5Z',
   satellite: 'M-.4-.4H.4V.4H-.4ZM-1.4-.3H-.6V.3H-1.4ZM.6-.3H1.4V.3H.6Z',
@@ -95,7 +95,7 @@ export function glyphSprite(name: GlyphName, color: string, radius: number, dpr:
   c.lineJoin = 'round';
   // Halo oscuro (se lee sobre hielo) y filo claro (se lee sobre mar oscuro).
   c.lineWidth = 3.4 / r; c.strokeStyle = 'rgba(2,10,20,.85)'; c.stroke(path);
-  c.lineWidth = 1.3 / r; c.strokeStyle = 'rgba(255,255,255,.9)'; c.stroke(path);
+  if (name !== 'plane') { c.lineWidth = 1.3 / r; c.strokeStyle = 'rgba(255,255,255,.9)'; c.stroke(path); } // en el avión, el filo claro tapaba las alas
   c.fillStyle = color; c.fill(path, 'evenodd');
   sprites.set(key, sprite);
   return sprite;
