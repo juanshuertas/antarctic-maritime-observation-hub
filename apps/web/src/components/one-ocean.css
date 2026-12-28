@@ -161,3 +161,9 @@
 .living-draw button {padding:5px 12px;min-height:30px;border-radius:8px;background:#0e7490;color:#fff}
 .living-draw button:disabled {opacity:.45}
 .report-body input[type=radio] {min-width:0;width:auto;margin-top:4px;accent-color:#2dd4bf}
+
+.living-law dd.open {color:#fdba74}.living-law a,.living-facts a {color:#a6daeb;text-decoration:underline}
+.living-facts {margin:4px 0 8px;padding:6px 9px;border-radius:9px;background:#0b2030}.living-facts summary {cursor:pointer;font-weight:600;color:#fff}
+.living-facts li {margin:6px 0;font-size:12px;line-height:1.4;color:#d8e7f0}
+.living-studio {position:absolute;inset:0;z-index:60;padding-top:58px;background:#f7f6f2}.living-studio iframe {width:100%;height:calc(100% - 84px);border:0;display:block}
+.living-studio>button {position:absolute;top:14px;left:50%;translate:-50% 0;z-index:1;padding:8px 14px;min-height:36px;border-radius:9px;background:#0b2030;color:#fff}

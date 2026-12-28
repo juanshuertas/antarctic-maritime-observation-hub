@@ -24,7 +24,8 @@ interface PhotoBook { species: Record<string, Photo>; satellites: Record<string,
 interface Placed { x: number; y: number; layer: CatalogLayer; rows: number[]; photo?: Photo }
 interface Mover { at: XY; title: string; layer: CatalogLayer; props: Props; follow: string; photo?: Photo; heading?: number; horizonKm?: number; color?: string }
 
-const BALANCED = ['currents', 'migrations', 'satellites', 'vessels', 'aircraft', 'photos', 'heat_all_antarctic_species', 'bases', 'cables', 'minerals'];
+const GEOPOLITICS = ['grey_zones', 'ccamlr_areas', 'mpa', 'claims', 'treaty_presence', 'treaty_inspections', 'colombia'];
+const BALANCED = ['currents', 'migrations', 'satellites', 'vessels', 'aircraft', 'photos', 'heat_all_antarctic_species', 'bases', 'cables', 'minerals', 'colombia'];
 const HEAVY = 6_000_000;
 const SEA = [[-7000, 3, 14, 34], [-4000, 7, 34, 66], [-1500, 14, 58, 96], [-300, 30, 92, 126], [0, 44, 112, 142]];
 const ICE = [[0, 158, 184, 202], [800, 186, 206, 220], [2500, 214, 228, 238], [4200, 236, 244, 250]];
@@ -91,7 +92,7 @@ export default function LivingMap({ english, onSea }: { english: boolean; onSea?
   const [distance, setDistance] = useState('');
   const [picked, setPicked] = useState<Picked | null>(null);
   const [failed, setFailed] = useState(false);
-  const [drawer, setDrawer] = useState(false), [reports, setReports] = useState<Omit<ComponentProps<typeof ReportCenter>, 'drawn' | 'english' | 'conditionsAt' | 'capture' | 'close' | 'draw' | 'activate'> | null>(null), [drawing, setDrawing] = useState(false), [drawn, setDrawn] = useState<Area | null>(null), [corners, setCorners] = useState(0);
+  const [drawer, setDrawer] = useState(false), [studio, setStudio] = useState(''), [reports, setReports] = useState<Omit<ComponentProps<typeof ReportCenter>, 'drawn' | 'english' | 'conditionsAt' | 'capture' | 'close' | 'draw' | 'activate'> | null>(null), [drawing, setDrawing] = useState(false), [drawn, setDrawn] = useState<Area | null>(null), [corners, setCorners] = useState(0);
   const [following, setFollowing] = useState<string | null>(null);
   const [feed, setFeed] = useState(() => window.innerWidth >= 1200), [items, setItems] = useState<FeedItem[]>([]), [tracks, setTracks] = useState<TrackStatus | null>(null);
   const [baseFilter, setBaseFilter] = useState<BaseFilter>(ANY_BASE), [trafficFilter, setTrafficFilter] = useState<TrafficFilter>('all');
@@ -837,8 +838,8 @@ export default function LivingMap({ english, onSea }: { english: boolean; onSea?
     <div className="one-ocean-hud living-hud">
       {catalog && <LivingPanel catalog={catalog} on={on} status={status} times={times} english={english} toggle={toggle}
         options={{ labels, photos, measuring, distance }} setLabels={setLabels} setPhotos={setPhotos} setMeasuring={setMeasuring}
-        preset={kind => setOn(kind === 'balanced' ? BALANCED : kind === 'all' ? everything : kind === 'heat' ? ['currents', ...catalog.layers.filter(l => l.group === 'heat').map(l => l.id)] : [])}
-        feed={feed} setFeed={setFeed} openReports={() => void openReports()} openData={() => setDrawer(true)} heavy={HEAVY} />}
+        preset={kind => setOn(kind === 'balanced' ? BALANCED : kind === 'all' ? everything : kind === 'geo' ? GEOPOLITICS : kind === 'heat' ? ['currents', ...catalog.layers.filter(l => l.group === 'heat').map(l => l.id)] : [])}
+        feed={feed} setFeed={setFeed} openReports={() => void openReports()} openData={() => setDrawer(true)} openStudio={() => setStudio('todas')} heavy={HEAVY} />}
       <div className="ocean-glass ocean-clock">
         <div className="ocean-row">
           <button type="button" onClick={() => setPlaying(p => !p)} aria-label={playing ? (english ? 'Pause' : 'Pausar') : (english ? 'Play' : 'Reproducir')}>{playing ? 'Ⅱ' : '▶'}</button>
@@ -862,7 +863,10 @@ export default function LivingMap({ english, onSea }: { english: boolean; onSea?
       conditionsAt={a => engine.current.conditions(a)} capture={a => engine.current.capture(a)} close={() => setReports(null)} activate={id => toggle([id], true)} draw={() => { setReports(null); setMeasuring(false); setPicked(null); setCorners(0); engine.current.clearMeasure(); setDrawing(true); }} /></Suspense>}
     {feed && !picked && <LivingFeed items={items} bases={loaded.current.get('bases')?.rows.map(r => r.props) ?? []} base={baseFilter} traffic={trafficFilter} status={tracks} english={english} setBase={setBaseFilter} setTraffic={setTrafficFilter} close={() => setFeed(false)}
       choose={i => { engine.current.go(i.x, i.y, 6); const [lon, lat] = fromPolar(i.x, i.y); setPicked({ lon, lat, lines: [], hits: [i.hit] }); }} />}
-    {picked && <LivingCard picked={picked} openSea={onSea && (() => onSea(picked.lon, picked.lat, true))} english={english} following={following} times={times} close={() => setPicked(null)}
+    {studio && <div className="living-studio" role="dialog" aria-modal="true" aria-label={english ? '4D art' : 'Obras 4D'} onKeyDown={e => { if (e.key === 'Escape') setStudio(''); }}>
+      <button type="button" autoFocus onClick={() => setStudio('')}>{english ? 'Back to the map' : 'Volver al mapa'}</button>
+      <iframe title={english ? '4D art' : 'Obras 4D'} src={`${import.meta.env.BASE_URL}studio/index.html?expedition=${encodeURIComponent(studio)}&palette=tricolor&t=0.7`} /></div>}
+    {picked && <LivingCard picked={picked} openStudio={setStudio} openSea={onSea && (() => onSea(picked.lon, picked.lat, true))} english={english} following={following} times={times} close={() => setPicked(null)}
       follow={id => { setFollowing(id); if (id) engine.current.zoom(1.8); }} />}
     {drawer && catalog && <Suspense fallback={null}><LivingData catalog={catalog} loaded={loaded.current} on={on} times={times} english={english} close={() => setDrawer(false)} activate={id => toggle([id], true)}
       show={(hit, x, y) => { setDrawer(false); toggle([hit.layer.id], true); engine.current.go(x, y, 9); const [lon, lat] = fromPolar(x, y); setPicked({ lon, lat, lines: [], hits: [{ ...hit, photo: engine.current.photo(hit.layer, hit.props) }] }); }} /></Suspense>}
