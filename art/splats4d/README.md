@@ -22,8 +22,8 @@ Las doce expediciones del Programa Antártico Colombiano, más «Doce veranos» 
 | Anillo | Proyectos, investigadores y lances de roseta. Son cantidades: no ocupan un lugar |
 | Hebras de viento | ERA5 de las fechas de esa expedición, doce días por vuelta |
 
-- **Columnas cambiadas:** 44 estaciones vienen con latitud y longitud invertidas en el informe original (BAT1–BAT18, BAT20 y NYU1–NYU29). Solo al revés caen en el estrecho de Gerlache; llevan `columns_swapped`.
-- **Sobre tierra:** 8 estaciones caen en tierra o hielo según IBCSO y se dibujan sin profundidad.
+- **Columnas cambiadas:** 44 estaciones vienen con latitud y longitud invertidas en el informe original (BAT1–BAT18, BAT20 y NYU1–NYU29). Solo al revés caen en el estrecho de Gerlache; llevan `columns_swapped`. En la serie NYU, la lectura corregida queda a 2–50 km de las otras estaciones del mismo día; la impresa, a 135–273 km.
+- **Sobre tierra:** 8 estaciones caen en tierra o hielo según IBCSO y se dibujan sin profundidad. Seis son de la serie NYU: puede haber error de posición en el informe.
 - **Fechas:** la VIII y la X no publican fechas; se usa el verano austral. El final de la XII es aproximado.
 - **Sin dato:** la CCO no publica cuántos investigadores hubo en la X. No se dibuja corriente, porque no hay un campo de esas fechas.
 - **Cifras:** las de cada página no suman el total del folleto oficial (104 proyectos y 247 investigadores).
