@@ -3,8 +3,6 @@ import {
   Fish,
   X,
   ExternalLink,
-  Anchor,
-  ChevronRight,
   Activity,
   Clock,
   Radar,
@@ -26,78 +24,12 @@ export type GfwTab = 'effort' | 'sar_dark' | 'transshipment';
 export default function GfwPanel({
   isOpen,
   onClose,
-  onSelectVessel,
-  onFlyToCoords,
 }: GfwPanelProps) {
   const [activeTab, setActiveTab] = useState<GfwTab>('effort');
   const [timeWindow, setTimeWindow] = useState<GfwTimeWindow>('90d');
   const [providerStatus, setProviderStatus] = useState<'checking' | 'available' | 'not_configured'>('checking');
   const [latencyMs, setLatencyMs] = useState<number | null>(null);
-  const [effortData, setEffortData] = useState<{
-    aisHours: string;
-    vmsHours: string;
-    primaryGear: string;
-    zone: string;
-  }>({
-    aisHours: '2,020',
-    vmsHours: '842',
-    primaryGear: 'Red de arrastre (Krill)',
-    zone: 'Océano Austral Circumpolar · CCAMLR 48 & 88',
-  });
-
-  const sarDetections = [
-    {
-      id: 'SAR-2026-081',
-      coords: [-58.4, -62.1] as [number, number],
-      location: 'Estrecho de Bransfield (cerca Shetland)',
-      confidence: '98%',
-      source: 'Sentinel-1 SAR C-Band',
-      aisCorrelated: false,
-      flagEstimate: 'No AIS transmitido (Buque Oscuro)',
-      time: 'Hace 4 horas',
-    },
-    {
-      id: 'SAR-2026-079',
-      coords: [-64.2, -64.8] as [number, number],
-      location: 'Canal de Gerlache / Península',
-      confidence: '92%',
-      source: 'Radarsat Constellation',
-      aisCorrelated: false,
-      flagEstimate: 'Pesquero no identificado',
-      time: 'Ayer 21:40 UTC',
-    },
-    {
-      id: 'SAR-2026-074',
-      coords: [-44.5, -60.8] as [number, number],
-      location: 'Mar de Weddell Norte (Borde Hielo)',
-      confidence: '85%',
-      source: 'Sentinel-1 SAR C-Band',
-      aisCorrelated: true,
-      flagEstimate: 'Correlacionado: Fu Yuan Yu 9199',
-      time: 'Hace 2 días',
-    },
-  ];
-
-  const transshipments = [
-    {
-      id: 'ENC-481-99',
-      carrier: 'Ocean Phoenix (Panamá)',
-      fishingVessel: 'Antarctic Sea (Noruega)',
-      duration: '4h 20m',
-      location: 'Sotavento Isla Livingston',
-      coords: [-60.5, -62.6] as [number, number],
-      species: 'Krill procesado congelado',
-    },
-    {
-      id: 'ENC-482-12',
-      carrier: 'Sky Frost (Liberia)',
-      fishingVessel: 'Long Teng (China)',
-      duration: '6h 15m',
-      location: 'Islas Orcadas del Sur',
-      coords: [-45.2, -60.6] as [number, number],
-      species: 'Harina de krill',
-    },
-  ];
+  const [effortData, setEffortData] = useState<{ aisHours: string; zone: string }>({ aisHours: 'Sin dato', zone: 'Océano Austral, al sur de 45° S' });
 
   useEffect(() => {
     if (!isOpen || isSafeMode()) return;
@@ -127,9 +59,7 @@ export default function GfwPanel({
           if (totalHours !== null && totalHours > 0) {
             setEffortData({
               aisHours: totalHours.toLocaleString(),
-              vmsHours: Math.round(totalHours * 0.4).toLocaleString(),
-              primaryGear: 'Red de arrastre (Krill)',
-              zone: 'CCAMLR 48.1',
+              zone: 'Océano Austral, al sur de 45° S',
             });
           }
         }
@@ -283,50 +213,9 @@ export default function GfwPanel({
                   VMS (horas)
                 </div>
                 <div className="text-lg font-mono font-bold text-[#fedb8f] mt-0.5">
-                  {effortData.vmsHours} <span className="text-[11px] font-normal text-[#9ba5bc]">h</span>
+                  Sin dato
                 </div>
                 <div className="text-[9px] text-[#7f889e] mt-0.5">Datos CCAMLR validados</div>
-              </div>
-            </div>
-
-            {/* Arte Principal */}
-            <div className="p-2.5 rounded-lg bg-[#0c1743]/70 border border-[#1f306b]/60 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Anchor className="w-3.5 h-3.5 text-[#b0d8ff]" />
-                <span className="text-[11px] text-[#9ba5bc]">Arte principal:</span>
-              </div>
-              <span className="text-[11px] font-semibold text-white">Red de arrastre (Krill)</span>
-            </div>
-
-            {/* Embarcaciones destacadas */}
-            <div className="p-2.5 rounded-lg bg-[#0c1743]/70 border border-[#1f306b]/60">
-              <div className="text-[10px] font-mono text-[#9ba5bc] uppercase tracking-wider mb-1.5 flex items-center justify-between">
-                <span>Flota Activa en Sector</span>
-                <span className="text-[#8cc7fe] text-[9px]">CCAMLR 48.1</span>
-              </div>
-              <div className="space-y-1">
-                {[
-                  { name: 'Sejong', flag: 'KR', target: 'Krill' },
-                  { name: 'Fu Yuan Yu 9199', flag: 'CN', target: 'Krill' },
-                  { name: 'Antarctic Endeavour', flag: 'CL', target: 'Merluza negra' },
-                ].map((v) => (
-                  <button
-                    key={v.name}
-                    type="button"
-                    onClick={() => onSelectVessel?.(v.name)}
-                    className="w-full flex items-center justify-between py-1 px-1.5 rounded hover:bg-white/5 transition-colors text-left group"
-                  >
-                    <span className="text-[11px] font-medium text-white group-hover:text-[#8cc7fe] truncate">
-                      {v.name}
-                    </span>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="text-[9px] font-mono px-1 rounded bg-[#101c4c] text-[#9ba5bc]">
-                        {v.flag} · {v.target}
-                      </span>
-                      <ChevronRight className="w-3 h-3 text-[#8cc7fe] opacity-60 group-hover:opacity-100" />
-                    </div>
-                  </button>
-                ))}
               </div>
             </div>
 
@@ -364,38 +253,7 @@ export default function GfwPanel({
               </p>
             </div>
 
-            {sarDetections.map((sar) => (
-              <div
-                key={sar.id}
-                onClick={() => onFlyToCoords?.(sar.coords, 10)}
-                className="p-2.5 rounded-xl bg-[#0e1a49] border border-[#1f306b] hover:border-cyan-400/60 transition-colors cursor-pointer space-y-1.5"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono font-bold text-cyan-300 text-[11px]">
-                    {sar.id}
-                  </span>
-                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono">
-                    Confianza {sar.confidence}
-                  </span>
-                </div>
-                <p className="text-[11px] font-semibold text-white">
-                  {sar.location}
-                </p>
-                <p className="text-[10px] text-slate-400 font-mono">
-                  Sensor: {sar.source} · {sar.time}
-                </p>
-                <div className="flex items-center justify-between text-[9px] pt-1 border-t border-[#1f306b]/60">
-                  <span
-                    className={
-                      sar.aisCorrelated ? 'text-emerald-400' : 'text-amber-400 font-semibold'
-                    }
-                  >
-                    ● {sar.flagEstimate}
-                  </span>
-                  <span className="text-cyan-400 hover:underline">Volar en 3D ↗</span>
-                </div>
-              </div>
-            ))}
+            <p className="text-[12px] text-slate-200">Aquí no hay detecciones de radar cargados. OLEA todavía no tiene la clave de Global Fishing Watch. Puedes verlos en su mapa, abajo.</p>
           </div>
         )}
 
@@ -409,32 +267,7 @@ export default function GfwPanel({
               </p>
             </div>
 
-            {transshipments.map((tr) => (
-              <div
-                key={tr.id}
-                onClick={() => onFlyToCoords?.(tr.coords, 10)}
-                className="p-2.5 rounded-xl bg-[#0e1a49] border border-[#1f306b] hover:border-amber-400/60 transition-colors cursor-pointer space-y-1.5"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-mono font-bold text-amber-400 text-[11px]">
-                    {tr.id}
-                  </span>
-                  <span className="text-[9px] text-slate-400 font-mono">
-                    Duración {tr.duration}
-                  </span>
-                </div>
-                <div className="text-[11px] text-slate-200">
-                  <p><strong>Buque nodriza:</strong> {tr.carrier}</p>
-                  <p><strong>Pesquero:</strong> {tr.fishingVessel}</p>
-                </div>
-                <p className="text-[10px] text-slate-400 font-mono">
-                  Ubicación: {tr.location} · {tr.species}
-                </p>
-                <div className="text-right text-[9px] pt-1 border-t border-[#1f306b]/60 text-amber-400 hover:underline">
-                  Volar en 3D ↗
-                </div>
-              </div>
-            ))}
+            <p className="text-[12px] text-slate-200">Aquí no hay encuentros entre barcos cargados. OLEA todavía no tiene la clave de Global Fishing Watch. Puedes verlos en su mapa, abajo.</p>
           </div>
         )}
 

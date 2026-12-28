@@ -30,6 +30,11 @@ jobs:
           OPENSKY_CLIENT_SECRET: ${{ secrets.OPENSKY_CLIENT_SECRET }}
           OLEA_ADSB_FEEDS: ${{ vars.OLEA_ADSB_FEEDS || 'adsb.lol' }}
         run: python scripts/collect_tracks.py --out pages/olea/data/live
+      - name: Collect Global Fishing Watch events (skipped with a warning without a key)
+        continue-on-error: true
+        env:
+          TOKEN_GFW: ${{ secrets.TOKEN_GFW }}
+        run: python scripts/collect_gfw_events.py --out pages/olea/data/live
       - name: Check optional media connectors
         env:
           WINDY_API_KEY: ${{ secrets.WINDY_API_KEY }}

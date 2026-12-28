@@ -25,6 +25,7 @@ export const GOALS: Goal[] = [
   { id: 'despierta', name: 'Está vivo', how: 'Despierta una lámina con la cámara', points: 20, group: 'Mirar' },
   { id: 'viva', name: 'Una base en el bolsillo', how: 'Adopta una base con tu tarjeta', points: 20, group: 'Comprobar' },
   { id: 'postal', name: 'Desde el sur, con cariño', how: 'Comparte una postal', points: 10, group: 'Contar' },
+  { id: 'accion', name: 'Manos a la obra', how: 'Haz una acción y márcala', points: 15, group: 'Contar' },
   { id: 'fiesta', name: 'Pista de hielo', how: 'Se escucha música cerca del hielo', points: 15, group: 'Contar', secret: true },
 ];
 const KEY = 'olea:logros:v1';

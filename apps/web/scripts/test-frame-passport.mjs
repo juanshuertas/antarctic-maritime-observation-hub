@@ -37,3 +37,4 @@ assert.equal(wrap.length, 1); assert.ok(Math.abs(wrap[0].x - .9875) < 1e-9 && Ma
 assert.equal(joinWindows([{ window: { x: 3900, width: 1000 }, boxes: [thing(.2, .1)] }, { window: { x: 0, width: 1000 }, boxes: [thing(.1, .1)] }], 4000).length, 1);
 assert.deepEqual(countLabels(['tanque o domo', 'tanque o domo', 'edificio', 'edificio', 'contenedor', 'contenedor', 'muelle', 'vehículo', 'vehículo', 'ave marina', 'ave marina', 'avión', 'avión'].map(label => ({ label }))), ['2 tanques o domos', '2 edificios', '2 contenedores', '1 muelle', '2 vehículos', '2 aves marinas', '2 aviones']);
 console.log('frame-passport: ok');
+await import('./test-panorama.mjs'); await import('./test-radio.mjs');

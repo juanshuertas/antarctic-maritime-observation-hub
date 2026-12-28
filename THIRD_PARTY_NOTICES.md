@@ -78,3 +78,9 @@ licencias, listadas en `pnpm-lock.yaml`.
 - **opus-mt** (Universidad de Helsinki, CC BY 4.0), versión ONNX de Xenova: traducción de reportes cuando el navegador no trae traductor.
 - **Unsplash** (licencia Unsplash): fotos grabadas del pasaporte (`brand/billete.py`), de Derek Oyen, Jean Pierre Cabáni, Tam Minton, Francesco Ungaro, DD Wido, chinstrapphotography, Iswanto Arif y Conservation Commons. https://unsplash.com/license
 - **Depth Anything V2 small** (Apache-2.0): profundidad del escáner 3D, en el navegador. https://huggingface.co/onnx-community/depth-anything-v2-small
+
+## Estudio de reels
+
+- **mp4-muxer 5.2.2** (MIT, Copyright (c) 2023 Vanilagy): copiado en `apps/web/src/vendor/mp4-muxer/` con su licencia. Arma el MP4. https://github.com/Vanilagy/mp4-muxer
+- **Whisper tiny** (OpenAI, MIT), versión ONNX de onnx-community: subtítulos desde la voz, en el navegador y solo si se piden. https://github.com/openai/whisper
+- **HyperFrames** (HeyGen, Apache-2.0): referencia para dibujar cuadro a cuadro. No se copió código. https://github.com/heygen-com/hyperframes

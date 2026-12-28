@@ -77,6 +77,7 @@ export const GLYPHS = {
   plane: 'M0-1.5C.13-1.5 .2-1.25 .2-1V-.42L1.4 .38V.66L.2 .28L.15 .95L.52 1.24V1.46L0 1.3L-.52 1.46V1.24L-.15 .95L-.2 .28L-1.4 .66V.38L-.2-.42V-1C-.2-1.25-.13-1.5 0-1.5Z',
   summer: 'M-.9-.9H.9V.9H-.9ZM-.45-.45V.45H.45V-.45Z',
   closed: 'M-.9-.9H.9V.9H-.9ZM-.5-.25L-.25 0L-.5 .25L-.25 .5L0 .25L.25 .5L.5 .25L.25 0L.5-.25L.25-.5L0-.25L-.25-.5Z',
+  runway: 'M-.5-1.3H.5V1.3H-.5ZM-.12-.95V-.45H.12V-.95ZM-.12-.25V.25H.12V-.25ZM-.12 .45V.95H.12V.45Z',
   satellite: 'M-.4-.4H.4V.4H-.4ZM-1.4-.3H-.6V.3H-1.4ZM.6-.3H1.4V.3H.6Z',
 } as const;
 export type GlyphName = keyof typeof GLYPHS;
