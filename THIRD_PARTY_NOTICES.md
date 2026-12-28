@@ -33,3 +33,14 @@ licencias, listadas en `pnpm-lock.yaml`.
 - El visor web de wildflow.ai no es de código abierto: solo se usó como referencia. En el
   cuaderno se usa la biblioteca `wildflow-splat` (MIT, Sergei Nozdrenkov) para dividir
   inmersiones largas.
+
+## Ojo Polar: datos y métodos añadidos el 27 dic 2026
+
+- **2Retr0/GodotOceanWaves** (MIT, Copyright (c) 2024 Ethan Truong): arquitectura del oleaje por cascadas FFT. `apps/web/src/lib/fluids/ocean-fft.ts` está reescrito para WebGL2 a partir de las ecuaciones; no copia sus archivos.
+- **BarentsWatch / Kystverket**: "Data delivered by BarentsWatch". "Contains data under the Norwegian Licence for Open Government Data (NLOD) 2.0 distributed by the Norwegian Coastal Administration".
+- **Open Waters AIS** (receptores voluntarios) y **adsb.lol**: ODbL 1.0. Open Waters es gratuito solo para uso no comercial.
+- **TeleGeography, Submarine Cable Map**: trazado de cables. Confirmar condiciones antes de un uso comercial.
+- **OpenStreetMap**: plataformas costa afuera, ODbL 1.0.
+- **InterRidge Vents Database v3.4**: CC BY-NC-SA 4.0 (uso no comercial).
+- **PetroChron Antarctica**, **Polar Rock Repository**, **SCAR GeoMAP**, **IODP** y **PB2002**, vía Quantarctica 4: ver la cita dentro de cada archivo de `data/verified_layers/`.
+- **Fotos por objeto** (`object_photos.json`): solo enlaces; autor y licencia en cada entrada.

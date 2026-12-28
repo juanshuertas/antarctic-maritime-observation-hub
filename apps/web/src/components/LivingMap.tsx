@@ -1,43 +1,36 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// «Ojo Polar»: un solo mapa polar (EPSG:3031) donde se mueven a la vez corrientes, viento,
-// migraciones, satélites y barcos sobre el relieve IBCSO, con las fotos y la cobertura de radar.
-// El movimiento de los animales es el de mapped.earth reimplementado en fluid-migration-engine.ts.
-// Cada capa dice su fuente y su fecha: no todas son del mismo momento. Sin dato no se dibuja.
-import { useEffect, useRef, useState } from 'react';
+// «Ojo Polar»: un solo mapa polar (EPSG:3031) con todos los datos reales del repositorio. El catálogo
+// (science/living_catalog.json) se calcula de los archivos publicados; aquí solo se dibuja lo que
+// existe. El movimiento de los animales es el de mapped.earth reimplementado en fluid-migration-engine.ts.
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 import './one-ocean.css';
-import { loadPolarSmoc, samplePolarSmoc, toPolar, fromPolar, type PolarSmoc } from '../lib/polar-smoc-field';
+import { loadPolarSmoc, toPolar, fromPolar, samplePolarSmoc, type PolarSmoc } from '../lib/polar-smoc-field';
 import { loadFrozenWind, sampleFrozenWind } from '../lib/olea-frozen-gfs-preview';
-import {
-  advanceAnnualClock, buildFluidCorridor, streakAlpha, streakAt, streakTailDays, MAPPED_EARTH_STREAK,
-  type FluidCorridor, type MultispeciesDoc,
-} from '../lib/fluid-migration-engine';
+import { advanceAnnualClock, buildFluidCorridor, streakAlpha, streakAt, streakTailDays, MAPPED_EARTH_STREAK, type FluidCorridor, type MultispeciesDoc } from '../lib/fluid-migration-engine';
+import { FLOW, GUST, formatNumber, formatTime, glyphSprite, rampColor, scaleOf, type Catalog, type CatalogLayer } from '../lib/living/catalog';
+import { Tracers, advect, fibonacciCap, planeField, samplePlane, tracerAlpha, type PlaneField } from '../lib/living/flow';
+import { DATA, WORLD, cellCorners, distanceToShape, insideShape, loadLayer, rowName, showValue, type Loaded, type Props } from '../lib/living/store';
+import LivingPanel from './LivingPanel';
+import LivingCard, { type Hit, type Photo, type Picked } from './LivingCard';
+import type { Area, Condition, Track } from '../lib/reports/build';
+import LivingFeed, { type FeedItem, type TrackStatus } from './LivingFeed';
+import { ANY_BASE, baseGlyph, keepsBase, keepsTrack, type BaseFilter, type TrafficFilter } from '../lib/living/bases';
 
-type LayerId = 'currents' | 'wind' | 'migrations' | 'satellites' | 'vessels' | 'photos' | 'radar' | 'stations';
-interface Layer { id: LayerId; es: string; en: string; color: string; srcEs: string; srcEn: string; on: boolean }
-const LAYERS: Layer[] = [
-  { id: 'currents', es: 'Corrientes', en: 'Currents', color: '#5ad8e6', srcEs: 'Modelo MeteoFrance SMOC', srcEn: 'MeteoFrance SMOC model', on: true },
-  { id: 'wind', es: 'Viento', en: 'Wind', color: '#c4b5fd', srcEs: 'NOAA GFS archivado, 18 dic 2026', srcEn: 'Archived NOAA GFS, 18 Dec 2026', on: false },
-  { id: 'migrations', es: 'Migraciones', en: 'Migrations', color: '#fb7185', srcEs: 'RAATD, 17 especies; varios años en un solo ciclo', srcEn: 'RAATD, 17 species; several years in one cycle', on: true },
-  { id: 'satellites', es: 'Satélites', en: 'Satellites', color: '#facc15', srcEs: 'Órbita calculada (SGP4), ahora', srcEn: 'Computed orbit (SGP4), now', on: true },
-  { id: 'vessels', es: 'Barcos', en: 'Vessels', color: '#ffffff', srcEs: 'AIS abierto, últimos 15 min', srcEn: 'Open AIS, last 15 min', on: true },
-  { id: 'photos', es: 'Fotos de personas', en: 'People’s photos', color: '#ff7ad9', srcEs: 'iNaturalist y Wikimedia Commons', srcEn: 'iNaturalist and Wikimedia Commons', on: true },
-  { id: 'radar', es: 'Sin paso de radar', en: 'No radar pass', color: '#ef4444', srcEs: 'Sentinel-1, Península, verano 2023-24', srcEn: 'Sentinel-1, Peninsula, 2023-24 summer', on: false },
-  { id: 'stations', es: 'Bases e instalaciones', en: 'Stations', color: '#fdba74', srcEs: 'Catálogo COMNAP', srcEn: 'COMNAP catalogue', on: false },
-];
+const LivingData = lazy(() => import('./LivingData'));
+const ReportCenter = lazy(() => import('./ReportCenter'));
 
 type XY = [number, number];
-interface Spot { layer: LayerId; at: XY; title: string; lines: string[]; url?: string; image?: string; follow?: string; horizonKm?: number; heading?: number }
-interface Card { title: string; lines: string[]; url?: string; image?: string; follow?: string }
-interface Feature { geometry: { type: string; coordinates: number[] & number[][] & number[][][] }; properties: Record<string, unknown> }
+interface PhotoBook { species: Record<string, Photo>; satellites: Record<string, Photo>; stations: Record<string, Photo>; vessels: Record<string, Photo> }
+interface Placed { x: number; y: number; layer: CatalogLayer; rows: number[]; photo?: Photo }
+interface Mover { at: XY; title: string; layer: CatalogLayer; props: Props; follow: string; photo?: Photo; heading?: number; horizonKm?: number; color?: string }
 
-const WORLD = toPolar(0, -50)[1];
+const BALANCED = ['currents', 'migrations', 'satellites', 'vessels', 'aircraft', 'photos', 'heat_all_antarctic_species', 'bases', 'cables', 'minerals'];
+const HEAVY = 6_000_000;
 const SEA = [[-7000, 3, 14, 34], [-4000, 7, 34, 66], [-1500, 14, 58, 96], [-300, 30, 92, 126], [0, 44, 112, 142]];
 const ICE = [[0, 158, 184, 202], [800, 186, 206, 220], [2500, 214, 228, 238], [4200, 236, 244, 250]];
-const FLOW = ['#2f8fb0', '#4fbfd4', '#8fe3e6', '#d6f8f2', '#ffffff'];
-const GUST = ['#6d5bb0', '#9482dc', '#b9abf5', '#ddd6fe', '#ffffff'];
 const MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const BASE = import.meta.env.BASE_URL + 'data/science/';
+const EARTH_M = 6371008.8;
 
 function ramp(table: number[][], z: number, out: number[]) {
   let i = 1;
@@ -74,53 +67,120 @@ function paintRelief(elevation: (lon: number, lat: number) => number, w: number,
   return canvas;
 }
 
-export default function LivingMap({ english }: { english: boolean }) {
-  const relief = useRef<HTMLCanvasElement>(null), flow = useRef<HTMLCanvasElement>(null), marks = useRef<HTMLCanvasElement>(null);
-  const [on, setOn] = useState<Record<LayerId, boolean>>(() => Object.fromEntries(LAYERS.map(l => [l.id, l.on])) as Record<LayerId, boolean>);
-  const [status, setStatus] = useState<Partial<Record<LayerId, string>>>({});
+const greatCircle = (a: XY, b: XY) => {
+  const r = Math.PI / 180, h = Math.sin((b[1] - a[1]) * r / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin((b[0] - a[0]) * r / 2) ** 2;
+  return 2 * EARTH_M * Math.asin(Math.min(1, Math.sqrt(h)));
+};
+
+const FEED_STATUS: Record<string, string> = { ok: 'conectado', sin_clave: 'requiere clave en entorno', error: 'desconectado', sin_detecciones: 'conectado, sin detecciones' };
+const externalFeeds = (catalog: Catalog, tracks: TrackStatus | null) => [
+  ...(tracks ? tracks.providers.map(p => ({ name: p.provider, status: FEED_STATUS[p.status] ?? p.status })) : [{ name: 'Colector de aviones y barcos', status: 'desconectado: aún no publica datos' }]),
+  ...catalog.not_drawn.filter(d => d.status.startsWith('requiere clave')).map(d => ({ name: d.id, status: d.status })),
+];
+
+export default function LivingMap({ english, onSea }: { english: boolean; onSea?: (lon: number, lat: number, open?: boolean) => void }) {
+  const sea = useRef(onSea); sea.current = onSea;
+  const relief = useRef<HTMLCanvasElement>(null), flow = useRef<HTMLCanvasElement>(null), marks = useRef<HTMLCanvasElement>(null), tip = useRef<HTMLDivElement>(null);
+  const [catalog, setCatalog] = useState<Catalog | null>(null);
+  const [on, setOn] = useState<string[]>(BALANCED);
+  const [status, setStatus] = useState<Record<string, string>>({});
+  const [times, setTimes] = useState<Record<string, string>>({});
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [day, setDay] = useState(() => Math.floor((Date.now() - Date.UTC(new Date().getUTCFullYear(), 0, 1)) / 86_400_000) % 365);
-  const [card, setCard] = useState<Card | null>(null);
+  const [labels, setLabels] = useState(true), [photos, setPhotos] = useState(true), [measuring, setMeasuring] = useState(false);
+  const [distance, setDistance] = useState('');
+  const [picked, setPicked] = useState<Picked | null>(null);
   const [failed, setFailed] = useState(false);
-  const live = useRef({ on, playing, english });
-  live.current = { on, playing, english };
+  const [drawer, setDrawer] = useState(false), [reports, setReports] = useState<Omit<ComponentProps<typeof ReportCenter>, 'drawn' | 'english' | 'conditionsAt' | 'capture' | 'close' | 'draw' | 'activate'> | null>(null), [drawing, setDrawing] = useState(false), [drawn, setDrawn] = useState<Area | null>(null), [corners, setCorners] = useState(0);
   const [following, setFollowing] = useState<string | null>(null);
-  const target = useRef<string | null>(null);
-  target.current = following;
-  const clock = useRef(day), redraw = useRef(() => {});
-  const zoomBy = useRef((_factor: number) => {});
-
-  useEffect(() => { redraw.current(); }, [on]);
+  const [feed, setFeed] = useState(() => window.innerWidth >= 1200), [items, setItems] = useState<FeedItem[]>([]), [tracks, setTracks] = useState<TrackStatus | null>(null);
+  const [baseFilter, setBaseFilter] = useState<BaseFilter>(ANY_BASE), [trafficFilter, setTrafficFilter] = useState<TrafficFilter>('all');
+  const live = useRef({ on, playing, english, labels, photos, measuring, following, feed, baseFilter, trafficFilter, drawing });
+  live.current = { on, playing, english, labels, photos, measuring, following, feed, baseFilter, trafficFilter, drawing };
+  const clock = useRef(day), loaded = useRef(new Map<string, Loaded>());
+  const engine = useRef({ sync: () => {}, zoom: (_f: number) => {}, go: (_x: number, _y: number, _z?: number) => {}, clearMeasure: () => {}, photo: (_l: CatalogLayer, _p: Props): Photo | undefined => undefined,
+    view: (): Area => ({ id: 'vista', name: 'Vista actual', ring: [] }), tracks: (): Track[] => [], conditions: (_a: Area): Condition[] => [], prepare: () => Promise.resolve(), capture: (_a: Area): string => '', corners: (): XY[] => [] });
 
   useEffect(() => {
+    let gone = false;
+    fetch(DATA + 'science/living_catalog.json').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(c => { if (!gone) setCatalog(c); }).catch(() => { if (!gone) setFailed(true); });
+    return () => { gone = true; };
+  }, []);
+  useEffect(() => { engine.current.sync(); }, [on, labels, photos, feed, baseFilter, trafficFilter]);
+  useEffect(() => { if (!measuring) { engine.current.clearMeasure(); setDistance(''); } }, [measuring]);
+
+  useEffect(() => {
+    if (!catalog) return;
+    const byId = new Map(catalog.layers.map(l => [l.id, l]));
     const t = (es: string, en: string) => (live.current.english ? en : es);
-    const say = (id: LayerId, text: string) => { if (!abort.signal.aborted) setStatus(s => ({ ...s, [id]: text })); };
     const abort = new AbortController();
+    const say = (id: string, text: string) => { if (!abort.signal.aborted) setStatus(s => ({ ...s, [id]: text })); };
+    const shown = (id: string) => live.current.on.includes(id);
+    const count = (n: number) => n.toLocaleString(live.current.english ? 'en' : 'es-CO');
     const base = relief.current!, water = flow.current!, top = marks.current!;
     const bc = base.getContext('2d')!, wc = water.getContext('2d')!, tc = top.getContext('2d')!;
-    const stillCanvas = document.createElement('canvas'), sc = stillCanvas.getContext('2d')!;
+    const make = () => { const c = document.createElement('canvas'); return { c, g: c.getContext('2d')! }; };
+    const under = make(), still = make();
     let w = 1, h = 1, dpr = 1, cx = 0, cy = 0, scale = 1, fit = 1;
+    let frozen = { cx: 0, cy: 0, scale: 1 }; // encuadre con el que se pintaron las capas quietas
     let elevation: ((lon: number, lat: number) => number) | null = null;
     let world: HTMLCanvasElement | null = null;
     let sharp: { canvas: HTMLCanvasElement; x0: number; y0: number; size: number } | null = null;
-    let settle: ReturnType<typeof setTimeout> | undefined, frame = 0, last = performance.now(), shownDay = -1;
-    let currents: PolarSmoc | null = null, windReady = false;
-    let corridors: FluidCorridor[] = [];
-    let species: MultispeciesDoc['species'] | null = null;
-    const spots: Partial<Record<LayerId, Spot[]>> = {};
-    let radar: XY[][] = [], archive: XY[][] = [];
+    let settle: ReturnType<typeof setTimeout> | undefined, frame = 0, last = performance.now(), shownDay = -1, shownMonth = -1, quality = 1, pace = 17;
+    let smoc: PolarSmoc | null = null, currentField: PlaneField | null = null, windField: PlaneField | null = null;
+    let corridors: FluidCorridor[] = [], species: MultispeciesDoc['species'] | null = null;
     let orbits: typeof import('../lib/observatory-orbits') | null = null;
-    let heads: { at: XY; corridor: FluidCorridor }[] = [];
+    let movers: Mover[] = [], ships: Mover[] = [], planes: Mover[] = [], reported: Mover[] = [], trails: Record<string, [string, number, number][]> = {}, heads: { at: XY; corridor: FluidCorridor }[] = [];
+    let placed: Placed[] = [], book: PhotoBook | null = null, iceCells: Map<number, number> | null = null;
+    let measure: XY[] = [];
 
     const sx = (x: number) => (x - cx) * scale + w / 2, sy = (y: number) => h / 2 - (y - cy) * scale;
     const toWorld = (px: number, py: number): XY => [cx + (px - w / 2) / scale, cy - (py - h / 2) / scale];
+    const seen = (x: number, y: number, pad = 20) => x > -pad && y > -pad && x < w + pad && y < h + pad;
 
+    // --- Fotos: una por objeto cuando existe con licencia abierta ---
+    const photoOf = (layer: CatalogLayer, p: Props): Photo | undefined => {
+      if (p.thumb_url) return { img: String(p.thumb_url), by: String(p.author ?? ''), lic: String(p.license ?? ''), url: String(p.source_url ?? '') };
+      if (layer.id === 'recent_media' && p.media_url) return { img: String(p.media_url), by: String(p.attribution ?? ''), lic: String(p.licence ?? ''), url: String(p.page ?? '') };
+      if (!book) return undefined;
+      if (layer.id === 'satellites') return book.satellites[String(p.norad_id)];
+      if (layer.id === 'vessels') return book.vessels[String(p.mmsi)];
+      if (layer.photo === '@stations') return book.stations[String(p.base)];
+      if (layer.photo?.startsWith('=')) return book.species[layer.photo.slice(1)];
+      const name = layer.id === 'migrations' ? p.scientific : layer.photo && p[layer.photo];
+      return name ? book.species[String(name).split(' ').slice(0, 2).join(' ')] : undefined;
+    };
+    engine.current.photo = photoOf;
+    const small = (url: string) => url.replace(/\/medium\./, '/square.').replace(/width=\d+/, 'width=120');
+    const badges = new Map<string, HTMLCanvasElement | null>();
+    let refresh: ReturnType<typeof setTimeout> | undefined;
+    const badge = (photo: Photo, color: string): HTMLCanvasElement | null => {
+      const key = photo.img + color, ready = badges.get(key);
+      if (ready !== undefined) return ready;
+      badges.set(key, null);
+      const image = new Image(); image.referrerPolicy = 'no-referrer'; image.decoding = 'async';
+      image.onload = () => {
+        const { c, g } = make(), size = 76, side = Math.min(image.width, image.height);
+        c.width = c.height = size;
+        g.beginPath(); g.arc(size / 2, size / 2, size / 2 - 1, 0, 7); g.fillStyle = 'rgba(2,10,20,.85)'; g.fill();
+        g.beginPath(); g.arc(size / 2, size / 2, size / 2 - 5, 0, 7); g.fillStyle = color; g.fill();
+        g.beginPath(); g.arc(size / 2, size / 2, size / 2 - 9, 0, 7); g.clip();
+        g.drawImage(image, (image.width - side) / 2, (image.height - side) / 2, side, side, 7, 7, size - 14, size - 14);
+        badges.set(key, c);
+        clearTimeout(refresh); refresh = setTimeout(() => { if (!abort.signal.aborted) paintStill(); }, 150);
+      };
+      image.src = small(photo.img);
+      return null;
+    };
+
+    // --- Fondo ---
     const drawBase = () => {
       bc.setTransform(dpr, 0, 0, dpr, 0, 0);
       bc.fillStyle = '#02070f'; bc.fillRect(0, 0, w, h);
       if (world) bc.drawImage(world, sx(-WORLD), sy(WORLD), 2 * WORLD * scale, 2 * WORLD * scale);
       if (sharp) bc.drawImage(sharp.canvas, sx(sharp.x0), sy(sharp.y0), sharp.canvas.width * sharp.size * scale, sharp.canvas.height * sharp.size * scale);
-      bc.strokeStyle = 'rgba(210,235,250,.13)'; bc.lineWidth = 1; bc.fillStyle = 'rgba(210,235,250,.5)'; bc.font = '10px system-ui';
+      bc.save(); placeFrozen(bc); bc.drawImage(under.c, 0, 0, w, h); bc.restore();
+      bc.strokeStyle = 'rgba(210,235,250,.13)'; bc.lineWidth = 1; bc.fillStyle = 'rgba(210,235,250,.6)'; bc.font = '10px system-ui';
       for (const lat of [-60, -70, -80]) {
         const r = toPolar(0, lat)[1] * scale;
         bc.beginPath(); bc.arc(sx(0), sy(0), r, 0, 2 * Math.PI); bc.stroke();
@@ -131,106 +191,306 @@ export default function LivingMap({ english }: { english: boolean }) {
         bc.beginPath(); bc.moveTo(sx(a[0]), sy(a[1])); bc.lineTo(sx(b[0]), sy(b[1])); bc.stroke();
       }
     };
+    /** Lleva lo ya pintado al encuadre actual mientras el usuario arrastra o acerca. */
+    const placeFrozen = (g: CanvasRenderingContext2D) => {
+      const k = scale / frozen.scale;
+      g.translate(sx(frozen.cx) - w / 2 * k, sy(frozen.cy) - h / 2 * k); g.scale(k, k);
+    };
+    const clipWorld = (g: CanvasRenderingContext2D) => { g.beginPath(); g.arc(sx(0), sy(0), WORLD * scale, 0, 7); g.clip(); };
 
-    // Lo que no se mueve se dibuja una vez por encuadre.
-    const drawStill = () => {
-      sc.setTransform(dpr, 0, 0, dpr, 0, 0); sc.clearRect(0, 0, w, h);
-      if (live.current.on.radar) {
-        sc.fillStyle = 'rgba(239,68,68,.34)'; sc.beginPath();
-        for (const ring of radar) { ring.forEach(([x, y], i) => (i ? sc.lineTo(sx(x), sy(y)) : sc.moveTo(sx(x), sy(y)))); sc.closePath(); }
-        sc.fill();
-      }
-      const zoom = scale / fit;
-      for (const id of ['stations', 'photos'] as const) {
-        if (!live.current.on[id]) continue;
-        const r = Math.min(5, (id === 'photos' ? 1.3 : 2.2) + Math.log2(Math.max(1, zoom)) * 0.8);
-        sc.fillStyle = LAYERS.find(l => l.id === id)!.color; sc.globalAlpha = 0.85; sc.beginPath();
-        for (const { at } of spots[id] ?? []) {
-          const x = sx(at[0]), y = sy(at[1]);
-          if (x < -9 || y < -9 || x > w + 9 || y > h + 9) continue;
-          sc.moveTo(x + r, y); sc.arc(x, y, r, 0, 2 * Math.PI);
+    const active = () => live.current.on.map(id => loaded.current.get(id)).filter((l): l is Loaded => !!l && shown(l.layer.id));
+    const month = () => new Date(Date.UTC(2026, 0, 1 + clock.current)).getUTCMonth() + 1;
+
+    // --- Campos y mapas de calor, debajo de las partículas ---
+    const paintUnder = () => {
+      const g = under.g;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h); g.save(); clipWorld(g);
+      const fields = active().filter(l => l.layer.how === 'field'), main = fields[fields.length - 1];
+      for (const l of fields) {
+        const { layer } = l, bins = new Map<number, Path2D>();
+        // Con muchos campos a la vez solo se rellena el de arriba; los demás siguen en la leyenda y en el inspector.
+        if (l !== main && fields.length > 4) continue;
+        g.globalAlpha = l === main ? 0.66 : 0.9;
+        const taken = new Set<number>(), offset = fields.indexOf(l) * 5;
+        for (const row of l.rows) {
+          const x = sx(row.x), y = sy(row.y);
+          if (!seen(x, y, 90 + scale * 80000)) continue;
+          const value = row.props[layer.value!];
+          if (typeof value !== 'number' || layer.skip0 && value === 0) continue;
+          const bin = Math.round(scaleOf(layer, value) * 40);
+          let path = bins.get(bin); if (!path) bins.set(bin, path = new Path2D());
+          if (l === main) {
+            // Medio píxel de solape: sin él aparecen juntas entre celdas vecinas.
+            const c = cellCorners(layer, row); c.forEach(([a, b], i) => { const p = sx(a) + (i === 1 || i === 2 ? .4 : -.4), q = sy(b) + (i > 1 ? -.4 : .4); if (i) path!.lineTo(p, q); else path!.moveTo(p, q); }); path.closePath();
+          } else {
+            // Un campo secundario se muestra como puntos separados para no tapar al principal.
+            const key = Math.floor((x + offset) / 13) * 4096 + Math.floor((y + offset) / 13);
+            if (taken.has(key)) continue;
+            taken.add(key); path.rect(x - 1.5, y - 1.5, 3, 3);
+          }
         }
-        sc.fill(); sc.globalAlpha = 1;
+        for (const [bin, path] of bins) { g.fillStyle = `rgb(${rampColor(layer.ramp!, bin / 40)})`; g.fill(path); }
+      }
+      g.globalAlpha = 1;
+      const heats = active().filter(l => l.layer.how === 'heat');
+      if (heats.length) {
+        const f = 3, gw = Math.ceil(w / f), gh = Math.ceil(h / f), radius = Math.max(8, Math.min(48, 110_000 * scale)) / f, reach = Math.ceil(radius * 2.4);
+        for (const l of heats) {
+          const sum = new Float32Array(gw * gh);
+          for (const row of l.rows) {
+            if (l.layer.month && row.props[l.layer.month] !== month()) continue;
+            const x = sx(row.x) / f, y = sy(row.y) / f;
+            if (x < -reach || y < -reach || x > gw + reach || y > gh + reach) continue;
+            const v = l.layer.value ? row.props[l.layer.value] : 1, weight = l.layer.value ? (typeof v === 'number' && v > 0 ? 0.08 + scaleOf(l.layer, v) : 0) : 1;
+            if (!weight) continue;
+            for (let j = Math.max(0, Math.ceil(y - reach)); j <= Math.min(gh - 1, y + reach); j++) for (let i = Math.max(0, Math.ceil(x - reach)); i <= Math.min(gw - 1, x + reach); i++)
+              sum[j * gw + i] += weight * Math.exp(-((i - x) ** 2 + (j - y) ** 2) / (2 * radius * radius / 2.2));
+          }
+          let peak = 0; const some = sum.filter(v => v > 1e-3).sort(); peak = some[Math.floor(some.length * .985)] ?? 0;
+          if (!peak) continue;
+          const { c, g: k } = make(); c.width = gw; c.height = gh;
+          const image = k.createImageData(gw, gh);
+          for (let i = 0; i < sum.length; i++) {
+            const s = Math.min(1, Math.sqrt(sum[i] / peak)); if (s < 0.06) continue;
+            const [r, a, b] = rampColor('heat', s); image.data.set([r, a, b, 255 * Math.min(.74, s * 1.15)], i * 4);
+          }
+          k.putImageData(image, 0, 0);
+          g.globalAlpha = heats.length > 1 ? 0.7 : 1; g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, gw * f, gh * f); g.globalAlpha = 1;
+        }
+      }
+      g.restore();
+    };
+
+    // --- Líneas, áreas, flechas, glifos, fotos y etiquetas ---
+    const trace = (g: CanvasRenderingContext2D | Path2D, l: Loaded, close: boolean) => {
+      const [x0, y1] = toWorld(0, 0), [x1, y0] = toWorld(w, h);
+      for (const s of l.shapes) {
+        if (s.box[2] < x0 || s.box[0] > x1 || s.box[3] < y0 || s.box[1] > y1) continue;
+        if (close && Math.max(s.box[2] - s.box[0], s.box[3] - s.box[1]) * scale < 0.6) continue;
+        for (const r of s.rings) {
+          let px = sx(r[0]), py = sy(r[1]); g.moveTo(px, py);
+          for (let i = 2; i < r.length; i += 2) {
+            const x = sx(r[i]), y = sy(r[i + 1]);
+            if (Math.abs(x - px) + Math.abs(y - py) < 0.8 && i < r.length - 2) continue;
+            g.lineTo(x, y); px = x; py = y;
+          }
+          if (close) g.closePath();
+        }
       }
     };
+    const arrow = (g: CanvasRenderingContext2D, x: number, y: number, vx: number, vy: number, length: number, color: string) => {
+      const k = length / Math.hypot(vx, vy), ex = x + vx * k, ey = y + vy * k, a = Math.atan2(vy, vx);
+      g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey);
+      for (const s of [-1, 1]) { g.moveTo(ex, ey); g.lineTo(ex - 4.5 * Math.cos(a + s * .5), ey - 4.5 * Math.sin(a + s * .5)); }
+      g.lineWidth = 3.4; g.strokeStyle = 'rgba(2,10,20,.72)'; g.stroke(); g.lineWidth = 1.5; g.strokeStyle = color; g.stroke();
+    };
+    const paintStill = () => {
+      const g = still.g, zoom = scale / fit, near = Math.log2(Math.max(1, zoom));
+      frozen = { cx, cy, scale };
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, still.c.width, still.c.height);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.save(); clipWorld(g); g.lineJoin = g.lineCap = 'round';
+      placed = [];
+      const boxes: [number, number, number, number][] = [];
+      const free = (x: number, y: number, a: number, b: number) => {
+        if (boxes.some(q => x < q[2] && x + a > q[0] && y < q[3] && y + b > q[1])) return false;
+        boxes.push([x, y, x + a, y + b]); return true;
+      };
+      const write = (text: string, x: number, y: number, color: string) => {
+        g.font = '600 11px system-ui'; const wide = g.measureText(text).width;
+        if (!free(x - 2, y - 9, wide + 4, 13)) return;
+        g.lineWidth = 3; g.strokeStyle = 'rgba(2,10,20,.88)'; g.strokeText(text, x, y); g.fillStyle = color; g.fillText(text, x, y);
+      };
+      const list = active();
+      for (const l of list) if (l.layer.how === 'area') {
+        const path = new Path2D(); trace(path, l, true);
+        g.fillStyle = l.layer.color!; g.globalAlpha = l.layer.id === 'radar' ? .34 : .14; g.fill(path, 'evenodd');
+        g.globalAlpha = .9; g.lineWidth = 1; g.strokeStyle = l.layer.color!; g.stroke(path); g.globalAlpha = 1;
+      }
+      for (const l of list) if (l.shapes.length && l.layer.how !== 'area') {
+        const path = new Path2D(); trace(path, l, false);
+        const strong = l.layer.id === 'cables' || l.layer.id === 'plates', thin = l.layer.id === 'isobaths' || l.layer.id === 'orbits';
+        if (!thin) { g.lineWidth = strong ? 4.5 : 3; g.strokeStyle = 'rgba(2,10,20,.6)'; g.stroke(path); }
+        g.lineWidth = strong ? 2.2 : thin ? .8 : 1.3; g.globalAlpha = thin ? .5 : .95; g.strokeStyle = l.layer.color!; g.stroke(path); g.globalAlpha = 1;
+        if (strong && live.current.labels) for (const s of l.shapes) {
+          const r = s.rings[0], m = Math.floor(r.length / 4) * 2, x = sx(r[m]), y = sy(r[m + 1]);
+          if (seen(x, y, 0) && zoom > 2.5) write(rowName(l.layer, l.rows[s.row].props, live.current.english), x + 6, y, l.layer.color!);
+        }
+      }
+      // Análisis fijo: flechas quietas. Lo que se mueve son siempre trazadores calculados.
+      if (shown('wind_arrows') && windField) {
+        const v = new Float64Array(2), n = Math.min(60_000, Math.round(520 * zoom * zoom));
+        for (const [lon, lat] of fibonacciCap(n, -60)) {
+          const [x, y] = toPolar(lon, lat), px = sx(x), py = sy(y);
+          if (!seen(px, py) || !samplePlane(windField, x, y, v)) continue;
+          const speed = Math.hypot(v[0], v[1]); if (speed < .5) continue;
+          arrow(g, px, py, v[0], -v[1], 7 + Math.min(13, speed * .7), GUST.colors[Math.min(4, Math.floor(speed / GUST.step))]);
+        }
+      }
+      for (const l of list) if (l.layer.how === 'arrow') {
+        const taken = new Set<number>();
+        for (const row of l.rows) {
+          const x = sx(row.x), y = sy(row.y), key = Math.floor(x / 22) * 4096 + Math.floor(y / 22);
+          if (!seen(x, y) || taken.has(key)) continue;
+          taken.add(key);
+          const speed = Number(row.props[l.layer.value!]), a = (Number(row.props[l.layer.bearing!]) + row.lon) * Math.PI / 180;
+          arrow(g, x, y, Math.sin(a), -Math.cos(a), 6 + 12 * scaleOf(l.layer, speed), `rgb(${rampColor(l.layer.ramp!, scaleOf(l.layer, speed))})`);
+        }
+      }
+      for (const l of list) if (l.layer.how === 'dots') {
+        g.fillStyle = l.layer.color!; g.globalAlpha = .75; const s = 1.1 + near * .35; g.beginPath();
+        for (const row of l.rows) { const x = sx(row.x), y = sy(row.y); if (seen(x, y)) g.rect(x - s / 2, y - s / 2, s, s); }
+        g.fill(); g.globalAlpha = 1;
+      }
+      // Glifos: los que caen juntos se agrupan; al acercarse se separan.
+      const groups: Placed[] = [];
+      for (const l of list) if (l.layer.how === 'glyph' || l.layer.id === 'cables') {
+        const size = zoom > 14 ? 9 : zoom > 3 ? 24 : 32, cells = new Map<number, Placed>();
+        l.rows.forEach((row, i) => {
+          if (l.layer.id === 'cables' && !row.props.tipo || l.layer.id === 'bases' && !keepsBase(row.props, live.current.baseFilter)) return;
+          const x = sx(row.x), y = sy(row.y);
+          if (!seen(x, y)) return;
+          const key = Math.floor(x / size) * 4096 + Math.floor(y / size), cell = cells.get(key);
+          if (cell) cell.rows.push(i); else { const p = { x: row.x, y: row.y, layer: l.layer, rows: [i] }; cells.set(key, p); groups.push(p); }
+        });
+      }
+      for (const p of groups) {
+        const l = loaded.current.get(p.layer.id)!, props = l.rows[p.rows[0]].props, { layer } = p, x = sx(p.x), y = sy(p.y);
+        let r = 2.9 + Math.min(3, near * .8) + Math.min(4, Math.log2(p.rows.length) * .7), color = layer.color!;
+        if (layer.size) r += 5 * Math.sqrt(Math.max(0, Number(props[layer.size]) || 0) / (layer.size === 'mag' ? 9 : 25_000));
+        if (layer.value) { const values = p.rows.map(i => l.rows[i].props[layer.value!]).filter((v): v is number => typeof v === 'number'); color = values.length ? `rgb(${rampColor(layer.ramp!, scaleOf(layer, Math.max(...values)))})` : '#64748b'; }
+        let glyph = layer.glyph ?? 'circle';
+        if (layer.id === 'bases') {
+          const best = p.rows.map(i => l.rows[i].props).find(q => q.webcam_url) ?? props, style = baseGlyph(best);
+          glyph = style.glyph; color = style.color; r = Math.max(4.5, r);
+          if (best.webcam_url) { g.beginPath(); g.arc(x, y, r + 5, 0, 7); g.lineWidth = 4; g.strokeStyle = 'rgba(2,10,20,.7)'; g.stroke(); g.lineWidth = 1.8; g.strokeStyle = '#22d3ee'; g.stroke(); }
+        }
+        const sprite = glyphSprite(glyph, color, Math.min(13, r), dpr), size = sprite.width / dpr;
+        g.drawImage(sprite, x - size / 2, y - size / 2, size, size);
+        placed.push(p);
+      }
+      if (live.current.photos) {
+        const room = Math.min(46, Math.round(w * h / 26_000)), spots: XY[] = [];
+        const order = groups.map(p => { const l = loaded.current.get(p.layer.id)!; for (const i of p.rows.slice(0, 6)) { const photo = photoOf(p.layer, l.rows[i].props); if (photo) return { p: { ...p, photo }, n: p.rows.length }; } return null; })
+          .filter((v): v is { p: Placed & { photo: Photo }; n: number } => !!v).sort((a, b) => b.n - a.n);
+        const each = new Map<string, number>(); // reparte los puestos entre capas
+        const share = Math.max(5, Math.ceil(room / Math.max(1, new Set(order.map(o => o.p.layer.id)).size)));
+        for (const { p } of order) {
+          if (spots.length >= room) break;
+          const x = sx(p.x), y = sy(p.y), used = each.get(p.layer.id) ?? 0;
+          if (used >= share || !seen(x, y, -8) || spots.some(s => Math.hypot(s[0] - x, s[1] - y) < 44)) continue;
+          spots.push([x, y]); each.set(p.layer.id, used + 1);
+          const image = badge(p.photo, p.layer.color!), r = zoom > 3 ? 19 : 15;
+          if (image) { g.drawImage(image, x - r, y - r, r * 2, r * 2); boxes.push([x - r, y - r, x + r, y + r]); }
+        }
+      }
+      if (live.current.labels) for (const p of groups) {
+        const l = loaded.current.get(p.layer.id)!, x = sx(p.x), y = sy(p.y);
+        if (p.rows.length > 9) write(count(p.rows.length), x + 10, y + 4, '#fff');
+        else if (p.rows.length === 1 && (p.layer.label && zoom > 1.8 || zoom > (p.layer.photo === '@stations' ? 2.5 : 9))) write(rowName(p.layer, l.rows[p.rows[0]].props, live.current.english).slice(0, 34), x + 10, y + 4, '#f1f5f9');
+      }
+      g.restore();
+    };
+    let telling: ReturnType<typeof setTimeout> | undefined;
+    /** Actualiza la lista lateral con lo que quedó a la vista. */
+    const tell = () => {
+      clearTimeout(telling); if (!live.current.feed) return;
+      telling = setTimeout(() => {
+        const out: FeedItem[] = [];
+        for (const s of traffic()) if (seen(sx(s.at[0]), sy(s.at[1]), 0)) out.push({ key: `${s.layer.id}${s.props.id ?? s.props.mmsi}`, kind: 'traffic', x: s.at[0], y: s.at[1], time: String(s.props.timestamp_utc ?? s.props.timestamp ?? ''), hit: { layer: s.layer, title: s.title, props: s.props, photo: s.photo } });
+        for (const [id, kind, most] of [['bases', 'base', 120], ['recent_media', 'photo', 60], ['photos', 'photo', 60]] as const) {
+          const l = loaded.current.get(id); if (!l || !shown(id)) continue; let n = 0;
+          for (let i = 0; i < l.rows.length && n < most; i++) {
+            const row = l.rows[i]; if (!seen(sx(row.x), sy(row.y), 0) || id === 'bases' && !keepsBase(row.props, live.current.baseFilter)) continue;
+            n++; out.push({ key: id + i, kind, x: row.x, y: row.y, hit: { layer: l.layer, title: rowName(l.layer, row.props, live.current.english), props: row.props, photo: photoOf(l.layer, row.props), at: [row.lon, row.lat] } });
+          }
+        }
+        if (!abort.signal.aborted) setItems(out);
+      }, 120);
+    };
+    const repaint = () => { tell(); paintStill(); paintUnder(); drawBase(); wc.clearRect(0, 0, w, h); };
 
     const moved = () => {
       const limit = WORLD * 0.95;
       cx = Math.max(-limit, Math.min(limit, cx)); cy = Math.max(-limit, Math.min(limit, cy));
-      wc.clearRect(0, 0, w, h); drawBase(); drawStill();
-      clearTimeout(settle);
+      wc.clearRect(0, 0, w, h); drawBase(); clearTimeout(settle);
       settle = setTimeout(() => {
-        if (!elevation || abort.signal.aborted) return;
-        const size = 1 / scale / Math.min(dpr, 1.5), [x0, y0] = toWorld(0, 0);
-        sharp = { canvas: paintRelief(elevation, Math.ceil(w / scale / size), Math.ceil(h / scale / size), x0, y0, size), x0, y0, size };
-        drawBase();
-      }, 260);
+        if (abort.signal.aborted) return;
+        if (elevation) {
+          const size = 1 / scale / Math.min(dpr, 1.5), [x0, y0] = toWorld(0, 0);
+          sharp = { canvas: paintRelief(elevation, Math.ceil(w / scale / size), Math.ceil(h / scale / size), x0, y0, size), x0, y0, size };
+        }
+        repaint();
+      }, 180);
     };
-    redraw.current = () => { wc.clearRect(0, 0, w, h); drawStill(); };
-
     const resize = () => {
-      const box = top.getBoundingClientRect(), first = w === 1;
-      const zoom = scale / fit;
+      const box = top.getBoundingClientRect(), first = w === 1, zoom = scale / fit;
       w = Math.max(2, box.width); h = Math.max(2, box.height); dpr = Math.min(2, window.devicePixelRatio || 1);
-      for (const c of [base, top, stillCanvas]) { c.width = w * dpr; c.height = h * dpr; }
-      water.width = w; water.height = h;
+      for (const c of [base, top, under.c, still.c]) { c.width = w * dpr; c.height = h * dpr; }
+      const fd = Math.min(dpr, 1.5); water.width = w * fd; water.height = h * fd; wc.setTransform(fd, 0, 0, fd, 0, 0);
       fit = Math.min(w, h) / (2 * WORLD) * (w < 768 ? 1 : 0.94);
       scale = first ? fit : fit * zoom;
       if (first) cy = -Math.min(45, h * 0.05) / scale; // deja libre la barra de abajo
-      sharp = null; moved();
+      sharp = null; repaint(); moved();
     };
 
-    // --- Partículas: agua y viento comparten el mismo integrador ---
-    type Particle = { x: number; y: number; age: number; wind: boolean };
-    const particles: Particle[] = [];
-    const sampleFlow = (wind: boolean, x: number, y: number): [number, number, number] | null => {
-      const [lon, lat] = fromPolar(x, y);
-      const s = wind ? (windReady ? sampleFrozenWind(lon, lat) : null) : currents && samplePolarSmoc(currents, lon, lat);
-      if (!s) return null;
-      const a = lon * Math.PI / 180, c = Math.cos(a), n = Math.sin(a);
-      return [s.u * c + s.v * n, -s.u * n + s.v * c, Math.hypot(s.u, s.v)];
+    // --- Trazadores ---
+    const MAX = 5200, tracers = new Tracers(MAX), step = new Float64Array(2), at = new Float64Array(2);
+    const seg = new Float32Array(MAX * 4), bucket = new Uint8Array(MAX), order = new Uint16Array(MAX), starts = new Uint16Array(41);
+    const spawn = (i: number) => {
+      if (scale / fit > 1.6) { const p = toWorld(Math.random() * w, Math.random() * h); tracers.spawn(i, p[0], p[1]); return; }
+      const r = WORLD * Math.sqrt(Math.random()), a = Math.random() * 2 * Math.PI; tracers.spawn(i, r * Math.sin(a), r * Math.cos(a));
     };
-    const spawn = (p: Particle) => {
-      const r = WORLD * Math.sqrt(Math.random()), a = Math.random() * 2 * Math.PI;
-      const inView = scale / fit > 1.6;
-      [p.x, p.y] = inView ? toWorld(Math.random() * w, Math.random() * h) : [r * Math.sin(a), r * Math.cos(a)];
-      p.age = Math.random() * 40;
-    };
+    const EDGE_WIND = toPolar(0, -60)[1], FADE = toPolar(0, -58)[1] - toPolar(0, -60)[1];
     const drawFlow = (dt: number) => {
-      const both = live.current.on.currents && live.current.on.wind;
-      const target = !live.current.on.currents && !live.current.on.wind ? 0 : w < 768 ? 1500 : 4200;
-      while (particles.length < target) { const p = { x: 0, y: 0, age: 0, wind: false }; spawn(p); particles.push(p); }
-      particles.length = Math.min(particles.length, target);
+      const water_ = shown('currents') && currentField, air = shown('wind') && windField;
+      const want = !water_ && !air ? 0 : Math.round(Math.min(MAX, w * h / 210 * Math.min(1.2, Math.sqrt(dpr))) * quality);
+      while (tracers.count < want) { spawn(tracers.count); tracers.age[tracers.count] = Math.random() * 60; tracers.count++; }
+      tracers.count = want;
       wc.globalCompositeOperation = 'destination-out'; wc.fillStyle = `rgba(0,0,0,${1 - 0.945 ** dt})`; wc.fillRect(0, 0, w, h);
       wc.globalCompositeOperation = 'source-over';
-      const paths = new Map<string, Path2D>();
-      particles.forEach((p, i) => {
-        p.wind = both ? i % 3 === 0 : live.current.on.wind;
-        const v = sampleFlow(p.wind, p.x, p.y);
-        p.age += dt;
-        if (!v || p.age > 130) { spawn(p); return; }
+      if (!want) return;
+      starts.fill(0);
+      for (let i = 0; i < want; i++) {
+        bucket[i] = 40; // fuera de dibujo
+        const wind = air && (!water_ || i % 3 === 0), f = wind ? windField! : currentField!;
+        at[0] = tracers.x[i]; at[1] = tracers.y[i]; tracers.age[i] += dt;
         // Acelerado para que se vea: 1 m/s de agua = 3 px por fotograma; el viento, 25 veces menos.
-        const k = (p.wind ? 0.12 : 3) * dt / scale, x = p.x + v[0] * k, y = p.y + v[1] * k;
-        const color = (p.wind ? GUST : FLOW)[Math.min(4, Math.floor(p.wind ? v[2] / 5 : v[2] / 0.18))];
-        let path = paths.get(color);
-        if (!path) paths.set(color, path = new Path2D());
-        path.moveTo(sx(p.x), sy(p.y)); path.lineTo(sx(x), sy(y));
-        p.x = x; p.y = y;
-      });
-      wc.lineWidth = 1.15; wc.globalAlpha = 0.8;
-      for (const [color, path] of paths) { wc.strokeStyle = color; wc.stroke(path); }
+        if (tracers.age[i] > tracers.life[i] || !advect(f, at, (wind ? 0.12 : 3) * dt / scale, step)) { spawn(i); continue; }
+        const speed = Math.hypot(step[0], step[1]), r = Math.hypot(at[0], at[1]);
+        let alpha = tracerAlpha(tracers.age[i], tracers.life[i], r, wind ? EDGE_WIND : WORLD, FADE);
+        // Sobre hielo compacto los trazadores se atenúan para no tapar la concentración medida.
+        if (iceCells) alpha *= 1 - .7 * (iceCells.get(Math.round(at[0] / 25_000) * 1000 + Math.round(at[1] / 25_000)) ?? 0) / 100;
+        seg[i * 4] = sx(tracers.x[i]); seg[i * 4 + 1] = sy(tracers.y[i]); seg[i * 4 + 2] = sx(at[0]); seg[i * 4 + 3] = sy(at[1]);
+        tracers.x[i] = at[0]; tracers.y[i] = at[1];
+        const level = Math.min(3, Math.floor(alpha * 4));
+        if (alpha > .06) bucket[i] = (wind ? 20 : 0) + Math.min(4, Math.floor(speed / (wind ? GUST.step : FLOW.step))) * 4 + level;
+      }
+      for (let i = 0; i < want; i++) starts[bucket[i]]++;
+      let total = 0; for (let b = 0; b <= 40; b++) { const n = starts[b]; starts[b] = total; total += n; }
+      for (let i = 0; i < want; i++) order[starts[bucket[i]]++] = i;
+      wc.lineWidth = scale / fit > 3 ? 1.6 : 1.25; wc.lineCap = 'round';
+      for (let k = 0; k < want;) {
+        const b = bucket[order[k]]; if (b === 40) break;
+        wc.beginPath();
+        for (; k < want && bucket[order[k]] === b; k++) { const i = order[k] * 4; wc.moveTo(seg[i], seg[i + 1]); wc.lineTo(seg[i + 2], seg[i + 3]); }
+        wc.strokeStyle = (b >= 20 ? GUST : FLOW).colors[Math.floor(b % 20 / 4)]; wc.globalAlpha = .25 + .2 * (b % 4 + .5); wc.stroke();
+      }
       wc.globalAlpha = 1;
     };
 
+    // --- Animales ---
+    const animals = byId.get('migrations')!;
+    const animalInfo = (c: FluidCorridor) => {
+      const sp = species?.[c.speciesCode] as Record<string, string> | undefined;
+      return { title: (live.current.english ? sp?.common_en : sp?.common_es) ?? c.speciesCommonEs, props: { scientific: sp?.scientific ?? '', individuo: c.id } as Props };
+    };
     const drawAnimals = () => {
-      heads = [];
-      const tails = new Map<string, Path2D[]>(), dots = new Map<string, Path2D>();
-      const length = streakTailDays(8);
+      const tails = new Map<string, Path2D[]>(), dots = new Map<string, Path2D>(), length = streakTailDays(8);
       for (const corridor of corridors) {
         const streak = streakAt(corridor, clock.current, length);
         if (!streak || Math.hypot(...streak.head) > WORLD) continue;
         const x = sx(streak.head[0]), y = sy(streak.head[1]);
-        if (x < -20 || y < -20 || x > w + 20 || y > h + 20) continue;
+        if (!seen(x, y)) continue;
         heads.push({ at: streak.head, corridor });
         let tail = tails.get(corridor.color);
         if (!tail) tails.set(corridor.color, tail = Array.from({ length: MAPPED_EARTH_STREAK.samples }, () => new Path2D()));
@@ -244,23 +504,28 @@ export default function LivingMap({ english }: { english: boolean }) {
       for (const [color, tail] of tails) { tc.strokeStyle = color; tail.forEach((path, k) => { tc.globalAlpha = Math.min(1, streakAlpha(k / tail.length) * 1.7); tc.stroke(path); }); }
       tc.globalAlpha = 1; tc.lineWidth = 0.8; tc.strokeStyle = 'rgba(2,7,15,.8)';
       for (const [color, path] of dots) { tc.stroke(path); tc.fillStyle = color; tc.fill(path); }
+      if (!live.current.photos) return;
+      // Una foto en movimiento por especie; cuando quedan pocos animales a la vista, una por animal.
+      const all = heads.length <= 36, done = new Set<string>();
+      for (const { at: p, corridor } of heads) {
+        if (!all && done.has(corridor.speciesCode)) continue;
+        done.add(corridor.speciesCode);
+        const photo = photoOf(animals, animalInfo(corridor).props), image = photo && badge(photo, corridor.color);
+        if (image) tc.drawImage(image, sx(p[0]) - 16, sy(p[1]) - 16, 32, 32);
+      }
     };
 
+    const orbitLayer = byId.get('satellites')!, shipLayer = byId.get('vessels')!;
     const drawSatellites = () => {
-      const now = orbits?.reckonedSatellitePositions();
-      spots.satellites = (now?.features ?? []).filter(f => f.geometry.coordinates[1] < -50).map(f => {
-        const p = f.properties!;
-        return { layer: 'satellites', at: toPolar(f.geometry.coordinates[0], f.geometry.coordinates[1]), title: String(p.name),
-          follow: `s${p.norad_id}`,
-          horizonKm: 6371 * Math.acos(6371 / (6371 + Number(p.altitude_km))), lines: [`${p.altitude_km} km ${t('de altura', 'altitude')} · ${p.velocity_kms} km/s`, t('Posición calculada, no medida', 'Computed position, not measured'), String(p.source)] };
+      movers = (orbits?.reckonedSatellitePositions()?.features ?? []).filter(f => f.geometry.coordinates[1] < -50).map(f => {
+        const p = f.properties as Props;
+        return { at: toPolar(f.geometry.coordinates[0], f.geometry.coordinates[1]), title: String(p.name), layer: orbitLayer, props: p, follow: `s${p.norad_id}`,
+          photo: photoOf(orbitLayer, p), horizonKm: 6371 * Math.acos(6371 / (6371 + Number(p.altitude_km))) };
       });
-      tc.strokeStyle = 'rgba(250,204,21,.22)'; tc.lineWidth = 1; tc.beginPath();
-      for (const line of archive) line.forEach(([x, y], i) => (i ? tc.lineTo(sx(x), sy(y)) : tc.moveTo(sx(x), sy(y))));
-      tc.stroke();
-      tc.font = '600 11px system-ui'; tc.lineJoin = 'round'; tc.fillStyle = '#facc15';
-      for (const s of spots.satellites) {
+      const used: number[][] = [];
+      for (const s of movers) {
         const x = sx(s.at[0]), y = sy(s.at[1]);
-        if (s.follow === target.current) {
+        if (s.follow === live.current.following) {
           // Círculo desde el que el satélite está sobre el horizonte. Es geometría, no lo que su sensor captura.
           const [lon, lat] = fromPolar(...s.at), r = s.horizonKm! / 6371, a = lat * Math.PI / 180;
           tc.beginPath();
@@ -270,217 +535,336 @@ export default function LivingMap({ english }: { english: boolean }) {
             const q = toPolar(o * 180 / Math.PI, f * 180 / Math.PI);
             if (k) tc.lineTo(sx(q[0]), sy(q[1])); else tc.moveTo(sx(q[0]), sy(q[1]));
           }
-          tc.fillStyle = 'rgba(250,204,21,.07)'; tc.fill(); tc.strokeStyle = 'rgba(250,204,21,.7)'; tc.stroke(); tc.fillStyle = '#facc15';
+          tc.fillStyle = 'rgba(250,204,21,.07)'; tc.fill(); tc.lineWidth = 1; tc.strokeStyle = 'rgba(250,204,21,.7)'; tc.stroke();
         }
-        tc.fillRect(x - 2.5, y - 2.5, 5, 5); tc.strokeStyle = 'rgba(2,7,15,.85)'; tc.lineWidth = 3; tc.strokeText(s.title, x + 7, y + 3); tc.fillText(s.title, x + 7, y + 3);
+        const image = live.current.photos && s.photo && badge(s.photo, '#facc15');
+        if (image) tc.drawImage(image, x - 16, y - 16, 32, 32);
+        else { const g = glyphSprite('satellite', '#facc15', 6, dpr), size = g.width / dpr; tc.drawImage(g, x - size / 2, y - size / 2, size, size); }
+        if (!live.current.labels || used.some(q => Math.abs(q[0] - x) < 78 && Math.abs(q[1] - y) < 13)) continue;
+        used.push([x, y]);
+        tc.font = '600 11px system-ui'; tc.lineJoin = 'round'; tc.strokeStyle = 'rgba(2,10,20,.88)'; tc.lineWidth = 3; tc.fillStyle = '#fde68a';
+        tc.strokeText(s.title, x + (image ? 19 : 10), y + 4); tc.fillText(s.title, x + (image ? 19 : 10), y + 4);
       }
     };
-
+    const traffic = () => {
+      const f = live.current.trafficFilter, boats = new Map<string, Mover>();
+      if (shown('vessels')) for (const s of [...reported, ...ships]) boats.set(String(s.props.id ?? s.props.mmsi), s);
+      return [...boats.values(), ...(shown('aircraft') ? planes : [])].filter(s => keepsTrack({ kind: s.layer.id === 'aircraft' ? 'aircraft' : 'vessel', zone: fromPolar(...s.at)[1] < -60 ? 'antarctic_lt_60S' : 'gateway_50_60S' }, f));
+    };
     const drawVessels = () => {
-      tc.fillStyle = '#fff'; tc.strokeStyle = '#02070f'; tc.lineWidth = 1;
-      for (const s of spots.vessels ?? []) {
-        tc.save(); tc.translate(sx(s.at[0]), sy(s.at[1])); tc.rotate(s.heading ?? 0);
-        tc.beginPath(); tc.moveTo(0, -6); tc.lineTo(4, 5); tc.lineTo(-4, 5); tc.closePath(); tc.fill(); tc.stroke(); tc.restore();
+      const near = traffic();
+      tc.lineWidth = 1.4; tc.lineCap = 'round';
+      for (const s of near) { // estela: solo posiciones observadas en corridas anteriores
+        const line = trails[`${s.props.kind}:${s.props.id}`]; if (!line || line.length < 2) continue;
+        tc.beginPath(); line.forEach(([, lon, lat], i) => { const [a, b] = toPolar(lon, lat); if (i) tc.lineTo(sx(a), sy(b)); else tc.moveTo(sx(a), sy(b)); }); tc.strokeStyle = s.layer.color!; tc.globalAlpha = .6; tc.stroke(); tc.globalAlpha = 1;
       }
+      for (const s of near) {
+        const x = sx(s.at[0]), y = sy(s.at[1]), g = glyphSprite(s.layer.glyph!, s.props.data_freshness === 'stale' ? '#94a3b8' : s.layer.color!, s.layer.id === 'aircraft' ? 8 : 7, dpr), size = g.width / dpr;
+        tc.save(); tc.translate(x, y); tc.rotate(s.heading ?? 0); tc.drawImage(g, -size / 2, -size / 2, size, size); tc.restore();
+        const image = live.current.photos && s.photo && badge(s.photo, '#ffffff'); if (image) tc.drawImage(image, x + 8, y - 24, 32, 32);
+      }
+    };
+    const drawMeasure = () => {
+      if (!measure.length) return;
+      const ends = measure.map(p => toPolar(...p));
+      tc.strokeStyle = '#fde047'; tc.fillStyle = '#fde047'; tc.lineWidth = 2; tc.beginPath();
+      if (live.current.drawing) { ends.forEach(([x, y], i) => { if (i) tc.lineTo(sx(x), sy(y)); else tc.moveTo(sx(x), sy(y)); }); tc.closePath(); tc.fillStyle = 'rgba(253,224,71,.16)'; tc.fill(); tc.stroke(); tc.fillStyle = '#fde047'; }
+      else if (ends.length === 2) {
+        const v = measure.map(([lo, la]) => { const a = la * Math.PI / 180, b = lo * Math.PI / 180; return [Math.cos(a) * Math.cos(b), Math.cos(a) * Math.sin(b), Math.sin(a)]; });
+        for (let k = 0; k <= 48; k++) {
+          const q = [0, 1, 2].map(i => v[0][i] * (1 - k / 48) + v[1][i] * k / 48), [x, y] = toPolar(Math.atan2(q[1], q[0]) * 180 / Math.PI, Math.atan2(q[2], Math.hypot(q[0], q[1])) * 180 / Math.PI);
+          if (k) tc.lineTo(sx(x), sy(y)); else tc.moveTo(sx(x), sy(y));
+        }
+        tc.stroke();
+      }
+      for (const [x, y] of ends) { tc.beginPath(); tc.arc(sx(x), sy(y), 5, 0, 7); tc.fill(); }
     };
 
     const draw = (now: number) => {
       frame = requestAnimationFrame(draw);
       const ms = Math.min(100, now - last); last = now;
       if (document.hidden) return;
-      const { on: shown, playing: run } = live.current;
-      if (run) { clock.current = advanceAnnualClock(clock.current, ms, 4); drawFlow(ms / 16.7); }
+      // Si el equipo no da más de ~40 fps, menos partículas; nunca menos datos.
+      pace += (ms - pace) * .03;
+      quality = Math.max(.3, Math.min(1, quality * (pace > 25 ? .995 : pace < 19 ? 1.004 : 1)));
+      if (live.current.playing) { clock.current = advanceAnnualClock(clock.current, ms, 4); drawFlow(ms / 16.7); }
       if (Math.floor(clock.current) !== shownDay) setDay(shownDay = Math.floor(clock.current));
-      tc.setTransform(1, 0, 0, 1, 0, 0); tc.clearRect(0, 0, top.width, top.height); tc.drawImage(stillCanvas, 0, 0);
-      tc.setTransform(dpr, 0, 0, dpr, 0, 0);
-      heads = [];
-      if (shown.migrations) drawAnimals();
-      if (shown.satellites) drawSatellites();
-      if (shown.vessels) drawVessels();
-      if (target.current) {
-        const at = spots.satellites?.find(s => s.follow === target.current)?.at ?? heads.find(d => `a${d.corridor.id}` === target.current)?.at;
-        if (!at) setFollowing(null); // salió de la zona o terminó su recorrido
-        else if (Math.hypot(at[0] - cx, at[1] - cy) * scale > 1) { cx = at[0]; cy = at[1]; sharp = null; drawBase(); drawStill(); }
+      if (month() !== shownMonth) { shownMonth = month(); if (active().some(l => l.layer.month)) { paintUnder(); drawBase(); } }
+      tc.setTransform(1, 0, 0, 1, 0, 0); tc.clearRect(0, 0, top.width, top.height);
+      tc.setTransform(dpr, 0, 0, dpr, 0, 0); tc.save(); placeFrozen(tc); tc.drawImage(still.c, 0, 0, w, h); tc.restore();
+      heads = []; if (!shown('satellites')) movers = [];
+      if (shown('migrations')) drawAnimals();
+      if (shown('satellites')) drawSatellites();
+      if (shown('vessels') || shown('aircraft')) drawVessels();
+      drawMeasure();
+      const id = live.current.following;
+      if (id) {
+        const p = movers.find(s => s.follow === id)?.at ?? heads.find(d => `a${d.corridor.id}` === id)?.at;
+        if (!p) setFollowing(null); // salió de la zona o terminó su recorrido
+        else if (Math.hypot(p[0] - cx, p[1] - cy) * scale > 1) { cx = p[0]; cy = p[1]; if (Math.hypot(cx - frozen.cx, cy - frozen.cy) * scale > w / 3) repaint(); else drawBase(); }
       }
+    };
+
+    // --- Inspector ---
+    const REACH = 14; // radio de 14 px: zona táctil de 28 px, mayor que el mínimo de 24
+    const hitsAt = (px: number, py: number): Hit[] => {
+      const [x, y] = toWorld(px, py), hits: (Hit & { d: number })[] = [], reach = REACH / scale;
+      const add = (d: number, hit: Hit) => hits.push({ ...hit, d });
+      for (const s of [...(shown('satellites') ? movers : []), ...traffic()]) {
+        const d = Math.hypot(sx(s.at[0]) - px, sy(s.at[1]) - py); if (d < REACH + 4) add(d - 6, { layer: s.layer, title: s.title, props: s.props, photo: s.photo, follow: s.layer.id === 'satellites' ? s.follow : undefined });
+      }
+      for (const { at: p, corridor } of heads) {
+        const d = Math.hypot(sx(p[0]) - px, sy(p[1]) - py); if (d >= REACH) continue;
+        const info = animalInfo(corridor); add(d, { layer: animals, ...info, photo: photoOf(animals, info.props), follow: `a${corridor.id}` });
+      }
+      for (const p of placed) {
+        const d = Math.hypot(sx(p.x) - px, sy(p.y) - py); if (d >= REACH + (p.photo ? 4 : 0)) continue;
+        const l = loaded.current.get(p.layer.id)!;
+        p.rows.slice(0, 40).forEach((i, k) => add(d + k * .01, { layer: p.layer, title: rowName(p.layer, l.rows[i].props, live.current.english), props: l.rows[i].props, photo: photoOf(p.layer, l.rows[i].props), at: [l.rows[i].lon, l.rows[i].lat] }));
+      }
+      for (const l of active()) {
+        const put = (d: number, row: Loaded['rows'][number]) => add(d, { layer: l.layer, title: rowName(l.layer, row.props, live.current.english), props: row.props, at: l.shapes.length ? undefined : [row.lon, row.lat] });
+        if (l.layer.how === 'area') { for (const s of l.shapes) if (insideShape(s, x, y)) put(40, l.rows[s.row]); continue; }
+        if (l.shapes.length) { for (const s of l.shapes) { const d = distanceToShape(s, x, y, reach * .7); if (d < reach * .7) put(d * scale + 8, l.rows[s.row]); } continue; }
+        if (l.layer.how === 'field' || l.layer.how === 'heat' || l.layer.how === 'dots' || l.layer.how === 'arrow') {
+          const max = l.layer.how === 'field' ? Math.max(l.layer.cell_deg ? 111_000 * Math.max(l.layer.cell_deg[1], l.layer.cell_deg[0] * .5) : (l.layer.cell_km ?? 25) * 750, reach * .5) : reach;
+          let best = max, row: Loaded['rows'][number] | null = null;
+          for (const r of l.rows) { const d = Math.hypot(r.x - x, r.y - y); if (d < best && (!l.layer.month || r.props[l.layer.month] === month())) { best = d; row = r; } }
+          if (row) put(60, row);
+        }
+      }
+      return hits.sort((a, b) => a.d - b.d).slice(0, 60);
+    };
+    const here = (x: number, y: number) => {
+      const [lon, lat] = fromPolar(x, y), z = elevation?.(lon, lat), c = smoc && samplePolarSmoc(smoc, lon, lat), a = windField ? sampleFrozenWind(lon, lat) : null;
+      const n = (v: number) => formatNumber(Math.round(v * 100) / 100, live.current.english), toward = (u: number, v: number) => Math.round((Math.atan2(u, v) * 180 / Math.PI + 360) % 360);
+      const lines: [string, string, string][] = [];
+      if (z !== undefined && Number.isFinite(z)) lines.push([z < 0 ? t('Fondo marino', 'Seabed') : t('Superficie', 'Surface'), `${n(z)} m`, 'IBCSO v2']);
+      if (c) lines.push([t('Corriente, modelo', 'Current, model'), `${n(c.speed)} m/s ${t('hacia', 'toward')} ${toward(c.u, c.v)}°`, `SMOC · ${formatTime(smoc!.valid_time_utc)}`]);
+      if (a) lines.push([t('Viento, análisis', 'Wind, analysis'), `${n(a.speed_ms)} m/s ${t('hacia', 'toward')} ${toward(a.u, a.v)}°`, 'GFS · 2026-12-18 12:00 UTC']);
+      return { lon, lat, lines };
+    };
+    const pick = ([px, py]: XY) => {
+      const [x, y] = toWorld(px, py);
+      if (Math.hypot(x, y) > WORLD) { setPicked(null); return; }
+      if (live.current.drawing) { const [lon, lat] = fromPolar(x, y); measure.push([lon, lat]); setCorners(measure.length); return; }
+      if (live.current.measuring) {
+        const [lon, lat] = fromPolar(x, y); measure = measure.length === 2 ? [[lon, lat]] : [...measure, [lon, lat]];
+        const m = measure.length === 2 ? greatCircle(measure[0], measure[1]) : 0;
+        setDistance(m ? `${formatNumber(m / 1000, live.current.english)} km · ${formatNumber(m / 1852, live.current.english)} ${t('millas náuticas', 'nautical miles')}` : '');
+        return;
+      }
+      const place = here(x, y), z = elevation?.(place.lon, place.lat) ?? 0;
+      if (z < 0) sea.current?.(place.lon, place.lat);
+      setPicked({ ...place, sea: z < 0, hits: hitsAt(px, py) });
     };
 
     // --- Interacción ---
     const pointers = new Map<number, XY>();
-    let travelled = 0, pinch = 0;
+    let travelled = 0, pinch = 0, hover = 0;
     const local = (e: { clientX: number; clientY: number }): XY => { const b = top.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
     const zoomAt = (factor: number, [px, py]: XY) => {
       const [wx, wy] = toWorld(px, py);
-      scale = Math.max(fit * 0.8, Math.min(fit * 30, scale * factor));
+      scale = Math.max(fit * 0.8, Math.min(fit * 60, scale * factor));
       cx = wx - (px - w / 2) / scale; cy = wy + (py - h / 2) / scale; moved();
     };
-    zoomBy.current = factor => zoomAt(factor, [w / 2, h / 2]);
-    const down = (e: PointerEvent) => { top.setPointerCapture(e.pointerId); pointers.set(e.pointerId, local(e)); if (pointers.size === 1) travelled = 0; pinch = 0; };
+    const hide = () => { if (tip.current) tip.current.hidden = true; };
+    const point = ([px, py]: XY) => {
+      const box = tip.current; if (!box) return;
+      const [x, y] = toWorld(px, py); if (Math.hypot(x, y) > WORLD) { hide(); return; }
+      const hit = hitsAt(px, py)[0], place = here(x, y), v = hit?.layer.value && hit.props[hit.layer.value];
+      const spot = `${formatNumber(-place.lat, false)}° S, ${formatNumber(Math.abs(place.lon), false)}° ${place.lon < 0 ? t('O', 'W') : 'E'}`;
+      box.textContent = hit ? `${hit.title}${v !== undefined && v !== '' ? ` · ${showValue(hit.layer.value!, v)} ${hit.layer.unit ?? ''}` : ''}\n${live.current.english ? hit.layer.en : hit.layer.es}\n${spot}` : `${spot}${place.lines[0] ? `\n${place.lines[0][0]}: ${place.lines[0][1]}` : ''}`;
+      box.hidden = false; box.style.transform = `translate(${Math.min(w - 230, px + 16)}px,${Math.min(h - 70, py + 14)}px)`;
+    };
+    const down = (e: PointerEvent) => { hide(); top.setPointerCapture(e.pointerId); pointers.set(e.pointerId, local(e)); if (pointers.size === 1) travelled = 0; pinch = 0; };
     const move = (e: PointerEvent) => {
-      const before = pointers.get(e.pointerId);
-      if (!before) return;
-      const at = local(e); pointers.set(e.pointerId, at);
+      const before = pointers.get(e.pointerId), p = local(e);
+      if (!before) { if (e.pointerType === 'mouse' && performance.now() - hover > 70) { hover = performance.now(); point(p); } return; }
+      pointers.set(e.pointerId, p);
       if (pointers.size === 2) {
         const [a, b] = [...pointers.values()], gap = Math.hypot(a[0] - b[0], a[1] - b[1]);
         if (pinch) zoomAt(gap / pinch, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
         pinch = gap; travelled = 99; return;
       }
       if (travelled > 5) setFollowing(null);
-      travelled += Math.hypot(at[0] - before[0], at[1] - before[1]);
-      cx -= (at[0] - before[0]) / scale; cy += (at[1] - before[1]) / scale; moved();
+      travelled += Math.hypot(p[0] - before[0], p[1] - before[1]);
+      cx -= (p[0] - before[0]) / scale; cy += (p[1] - before[1]) / scale; moved();
     };
-    const up = (e: PointerEvent) => {
-      if (!pointers.delete(e.pointerId) || travelled > 5 || e.type === 'pointercancel') return;
-      pick(local(e));
-    };
-    const pick = ([px, py]: XY) => {
-      let best = 13, found: Card | null = null;
-      const near = (at: XY, make: () => Card) => { const d = Math.hypot(sx(at[0]) - px, sy(at[1]) - py); if (d < best) { best = d; found = make(); } };
-      for (const l of LAYERS) if (live.current.on[l.id]) for (const s of spots[l.id] ?? []) near(s.at, () => s);
-      for (const { at, corridor } of heads) near(at, () => {
-        const sp = species?.[corridor.speciesCode] as Record<string, string> | undefined;
-        return { follow: `a${corridor.id}`, title: (live.current.english ? sp?.common_en : sp?.common_es) ?? corridor.speciesCommonEs,
-          lines: [sp?.scientific ?? '', t('Recorrido real de un animal con transmisor', 'Real track of one tagged animal'), `RAATD · ${corridor.id}`] };
-      });
-      if (!found) {
-        const [x, y] = toWorld(px, py);
-        if (Math.hypot(x, y) > WORLD) { setCard(null); return; }
-        const [lon, lat] = fromPolar(x, y), z = elevation?.(lon, lat), c = currents && samplePolarSmoc(currents, lon, lat);
-        const n = (v: number, d: number) => v.toLocaleString(live.current.english ? 'en' : 'es-CO', { maximumFractionDigits: d });
-        found = { title: `${n(-lat, 2)}° S, ${n(Math.abs(lon), 2)}° ${lon < 0 ? t('O', 'W') : 'E'}`, lines: [
-          z === undefined ? '' : z < 0 ? `${t('Fondo marino', 'Seabed')}: ${n(-z, 0)} m` : `${t('Superficie', 'Surface')}: ${n(z, 0)} m`,
-          c ? `${t('Corriente', 'Current')}: ${n(c.speed, 2)} m/s ${t('hacia', 'toward')} ${n((Math.atan2(c.u, c.v) * 180 / Math.PI + 360) % 360, 0)}°` : t('Sin dato de corriente aquí', 'No current data here'),
-          'IBCSO v2 · MeteoFrance SMOC'] };
-      }
-      setCard(found);
-    };
+    const up = (e: PointerEvent) => { if (pointers.delete(e.pointerId) && travelled <= 5 && e.type !== 'pointercancel') pick(local(e)); };
     const wheel = (e: WheelEvent) => { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * 0.0016), local(e)); };
     const key = (e: KeyboardEvent) => {
-      const step = 60 / scale, go: Record<string, () => void> = {
-        ArrowLeft: () => { cx -= step; }, ArrowRight: () => { cx += step; }, ArrowUp: () => { cy += step; }, ArrowDown: () => { cy -= step; } };
-      if (e.key === '+' || e.key === '=') zoomBy.current(1.4);
-      else if (e.key === '-') zoomBy.current(1 / 1.4);
+      const s = 60 / scale, go: Record<string, () => void> = {
+        ArrowLeft: () => { cx -= s; }, ArrowRight: () => { cx += s; }, ArrowUp: () => { cy += s; }, ArrowDown: () => { cy -= s; } };
+      if (e.key === '+' || e.key === '=') zoomAt(1.4, [w / 2, h / 2]);
+      else if (e.key === '-') zoomAt(1 / 1.4, [w / 2, h / 2]);
       else if (e.key === 'Enter') pick([w / 2, h / 2]);
       else if (go[e.key]) { go[e.key](); moved(); } else return;
       e.preventDefault();
     };
-    top.addEventListener('pointerdown', down); top.addEventListener('pointermove', move);
+    top.addEventListener('pointerdown', down); top.addEventListener('pointermove', move); top.addEventListener('pointerleave', hide);
     top.addEventListener('pointerup', up); top.addEventListener('pointercancel', up);
     top.addEventListener('wheel', wheel, { passive: false }); top.addEventListener('keydown', key);
-    const observer = new ResizeObserver(resize); observer.observe(top); resize();
+
+    // --- Carga: una capa a la vez; si falla, lo dice en su fila ---
+    const started = new Set<string>();
+    let queue = Promise.resolve();
+    const special: Record<string, () => Promise<string>> = {
+      currents: async () => { smoc = await loadPolarSmoc(); currentField = planeField((lon, lat) => samplePolarSmoc(smoc!, lon, lat), smoc.half, smoc.step); return ''; },
+      migrations: async () => {
+        const doc = await fetch(DATA + animals.file, { signal: abort.signal }).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }) as MultispeciesDoc;
+        species = doc.species; corridors = doc.individuals.map(i => buildFluidCorridor(i, toPolar, 4)); return `${count(corridors.length)} ${t('animales', 'animals')}`;
+      },
+      satellites: async () => {
+        const m = await import('../lib/observatory-orbits'), { catalogDate } = await m.getActiveSatellitePositions();
+        orbits = m; setTimes(s => ({ ...s, satellites: catalogDate ?? '' })); return '';
+      },
+      vessels: async () => {
+        const { fetchOpenVessels } = await import('../lib/open-vessel-feed'), { data } = await fetchOpenVessels(86_400);
+        await readTracks();
+        ships = data.features.map(f => {
+          const p = f.properties as Props, [lon, lat] = (f.geometry as unknown as { coordinates: XY }).coordinates, course = Number(p.heading ?? p.cog ?? p.course);
+          return { at: toPolar(lon, lat), title: String(p.name || `MMSI ${p.mmsi}`), layer: shipLayer, props: p, follow: '', photo: photoOf(shipLayer, p), heading: Number.isFinite(course) && course < 361 ? (course + lon) * Math.PI / 180 : 0 };
+        });
+        const n = new Set([...ships, ...reported].map(s => String(s.props.id ?? s.props.mmsi))).size;
+        return n ? count(n) : t('ninguno recibido ahora', 'none received now');
+      },
+    };
+    special.aircraft = async () => { await readTracks(); return planes.length ? count(planes.length) : t('ninguno recibido ahora', 'none received now'); };
+    /** Lo que publica scripts/collect_tracks.py. Si aún no existe o no hay red, el mapa sigue sin él. */
+    const readTracks = async () => {
+      const read = (n: string) => fetch(DATA + 'live/' + n, { signal: abort.signal, cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+      const [found, past, state] = await Promise.all(['tracks.geojson', 'history.json', 'status.json'].map(read));
+      if (abort.signal.aborted) return;
+      if (state?.providers) setTracks(state);
+      trails = past?.tracks ?? {}; planes = []; reported = [];
+      for (const f of (found?.features ?? []) as { geometry: { coordinates: XY }; properties: Props }[]) {
+        const p = f.properties, plane = p.kind === 'aircraft', layer = plane ? byId.get('aircraft')! : shipLayer, [lon, lat] = f.geometry.coordinates;
+        (plane ? planes : reported).push({ at: toPolar(lon, lat), title: String(p.callsign ?? p.name ?? p.id), layer, props: p, follow: '', photo: plane ? undefined : photoOf(shipLayer, { mmsi: p.id }), heading: (Number(p.heading_deg ?? 0) + lon) * Math.PI / 180 });
+      }
+    };
+    special.wind = special.wind_arrows = async () => { await loadFrozenWind(); windField ??= planeField(sampleFrozenWind, 3_400_000, 50_000); return ''; };
+    const sync = () => {
+      for (const id of live.current.on) {
+        const layer = byId.get(id); if (!layer || started.has(id)) continue;
+        started.add(id); say(id, t('cargando…', 'loading…'));
+        queue = queue.then(async () => {
+          if (abort.signal.aborted || !shown(id)) { started.delete(id); say(id, ''); return; }
+          try {
+            if (special[id]) say(id, await special[id]());
+            else {
+              const data = await loadLayer(layer, abort.signal); loaded.current.set(id, data);
+              if (data.time) setTimes(s => ({ ...s, [id]: data.time! }));
+              say(id, `${count(data.rows.length)} ${t(data.rows.length === 1 ? 'registro' : 'registros', data.rows.length === 1 ? 'record' : 'records')}`);
+            }
+          } catch { started.delete(id); say(id, t('no disponible ahora', 'unavailable now')); }
+          if (!abort.signal.aborted) { cacheIce(); repaint(); }
+        });
+      }
+      cacheIce(); repaint();
+    };
+    const cacheIce = () => {
+      const l = active().filter(q => q.layer.id.startsWith('osi438')).pop();
+      iceCells = l ? new Map(l.rows.map(r => [Math.round(r.x / 25_000) * 1000 + Math.round(r.y / 25_000), Number(r.props.value)])) : null;
+    };
+    const view = (): Area => {
+      // El borde de la pantalla, recortado al límite del dato (50° S).
+      const ring: XY[] = [], edge = (px: number, py: number) => { let [x, y] = toWorld(px, py); const r = Math.hypot(x, y), k = r > WORLD * .999 ? WORLD * .999 / r : 1; x *= k; y *= k; const [lon, lat] = fromPolar(x, y); const back = ring[ring.length - 1]; ring.push([back ? lon + 360 * Math.round((back[0] - lon) / 360) : lon, lat]); };
+      for (let i = 0; i < 24; i++) edge(w * i / 24, 0); for (let i = 0; i < 24; i++) edge(w, h * i / 24); for (let i = 0; i < 24; i++) edge(w - w * i / 24, h); for (let i = 0; i < 24; i++) edge(0, h - h * i / 24);
+      return { id: 'vista', name: t('Vista actual', 'Current view'), ring };
+    };
+    const conditions = (area: Area): Condition[] => {
+      const pts = area.ring.map(p => toPolar(p[0], p[1])), x = area.id === 'vista' ? cx : pts.reduce((a, p) => a + p[0], 0) / pts.length, y = area.id === 'vista' ? cy : pts.reduce((a, p) => a + p[1], 0) / pts.length;
+      const place = here(x, y), out: Condition[] = [{ name: 'Centro (WGS84)', value: `${place.lat.toFixed(3)}, ${place.lon.toFixed(3)}`, source: 'Centro de la zona' }, ...place.lines.map(([name, value, source]) => ({ name, value, source }))];
+      if (smoc && !place.lines.some(l => /SMOC/.test(l[2]))) out.push({ name: 'Corriente', value: 'sin dato en el centro', source: 'SMOC: tierra, hielo o fuera de la rejilla' });
+      if (!windField) out.push({ name: 'Viento', value: 'capa no cargada', source: 'Activa «Viento» para incluirlo' });
+      const ice = active().filter(l => l.layer.id.startsWith('osi438') || l.layer.id === 'era5_sic').pop();
+      if (ice) { let best = 60_000, row: Loaded['rows'][number] | null = null; for (const r of ice.rows) { const d = Math.hypot(r.x - x, r.y - y); if (d < best) { best = d; row = r; } } out.push({ name: 'Hielo marino', value: row ? `${showValue('', row.props.value)} %` : 'sin dato en el centro', source: `${ice.layer.source} · ${formatTime(ice.layer.time)}` }); }
+      else out.push({ name: 'Hielo marino', value: 'capa no cargada', source: 'Activa una capa de hielo para incluirlo' });
+      return out;
+    };
+    /** Imagen del mapa sin fotos de terceros: el navegador no deja exportar un lienzo que las contenga. */
+    const capture = (area: Area) => {
+      const photosOn = live.current.photos, { c, g } = make(), was = { cx, cy, scale, sharp }, zone = area.ring.map(p => toPolar(p[0], p[1])), whole = area.id === 'vista';
+      live.current.photos = false;
+      if (!whole) {
+        const xs = zone.map(p => p[0]), ys = zone.map(p => p[1]), [a, b, d, e] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+        cx = (a + b) / 2; cy = (d + e) / 2; scale = Math.min(w / (b - a), h / (e - d)) * .92;
+        if (elevation) { const size = 1 / scale, [x0, y0] = toWorld(0, 0); sharp = { canvas: paintRelief(elevation, Math.ceil(w), Math.ceil(h), x0, y0, size), x0, y0, size }; }
+      }
+      still.c.width = still.c.width; top.width = top.width; // eslint-disable-line no-self-assign
+      paintStill(); paintUnder(); drawBase(); c.width = w * dpr; c.height = h * dpr;
+      g.drawImage(base, 0, 0); if (whole) g.drawImage(water, 0, 0, c.width, c.height);
+      tc.setTransform(dpr, 0, 0, dpr, 0, 0); tc.save(); placeFrozen(tc); tc.drawImage(still.c, 0, 0, w, h); tc.restore();
+      heads = []; if (shown('migrations')) drawAnimals(); if (shown('satellites')) drawSatellites(); drawVessels(); g.drawImage(top, 0, 0);
+      if (!whole) { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.beginPath(); zone.forEach(([x, y], i) => { if (i) g.lineTo(sx(x), sy(y)); else g.moveTo(sx(x), sy(y)); }); g.closePath(); g.lineWidth = 2; g.strokeStyle = '#fde047'; g.stroke(); }
+      let out = ''; try { out = c.toDataURL('image/jpeg', .88); } catch { /* sin imagen: el reporte sale con sus tablas */ }
+      ({ cx, cy, scale, sharp } = was); live.current.photos = photosOn; repaint(); return out;
+    };
+    engine.current = { sync, photo: photoOf, view, conditions, capture, prepare: () => special.wind().then(() => {}).catch(() => {}), corners: () => measure,
+      tracks: () => traffic().map(s => { const [lon, lat] = fromPolar(...s.at); return { layer: s.layer, title: s.title, props: s.props, lon, lat }; }), zoom: f => zoomAt(f, [w / 2, h / 2]), clearMeasure: () => { measure = []; },
+      go: (x, y, z) => { cx = x; cy = y; if (z) scale = Math.max(scale, fit * z); moved(); } };
+    const observer = new ResizeObserver(resize); observer.observe(top); resize(); sync();
     frame = requestAnimationFrame(draw);
-
-    // --- Datos: cada fuente carga por su cuenta y, si falla, lo dice en su fila ---
-    const json = (name: string) => fetch(BASE + name, { signal: abort.signal }).then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); });
-    const load = (id: LayerId, job: () => Promise<string>) => { job().then(text => { say(id, text); if (!abort.signal.aborted) drawStill(); }).catch(() => say(id, t('no disponible ahora', 'unavailable now'))); };
-    const count = (n: number) => n.toLocaleString(live.current.english ? 'en' : 'es-CO');
-
+    fetch(DATA + 'science/object_photos.json', { signal: abort.signal }).then(r => r.ok ? r.json() : null).then(d => { if (d && !abort.signal.aborted) { book = d; repaint(); } }).catch(() => {});
     import('../lib/world-polar-twin').then(m => m.loadIbcsoElevation()).then(sample => {
       if (abort.signal.aborted) return;
       elevation = sample; world = paintRelief(sample, 900, 900, -WORLD, WORLD, 2 * WORLD / 900); moved();
     }).catch(() => { if (!abort.signal.aborted) setFailed(true); });
-    load('currents', async () => { currents = await loadPolarSmoc(); return currents.valid_time_utc.slice(0, 16).replace('T', ' ') + ' UTC'; });
-    load('wind', async () => { await loadFrozenWind(); windReady = true; return ''; });
-    load('migrations', async () => {
-      const doc = await json('multispecies_migrations.json') as MultispeciesDoc;
-      species = doc.species; corridors = doc.individuals.map(i => buildFluidCorridor(i, toPolar, 4));
-      return t(`${count(corridors.length)} animales`, `${count(corridors.length)} animals`);
-    });
-    load('photos', async () => {
-      const { features } = await json('people_photos.geojson') as { features: Feature[] };
-      spots.photos = features.map(({ geometry, properties: p }) => ({ layer: 'photos', at: toPolar(geometry.coordinates[0], geometry.coordinates[1]),
-        title: String(p.title), url: String(p.source_url), image: p.thumb_url ? String(p.thumb_url) : undefined,
-        lines: [`© ${p.author} · ${p.license}`, [p.date, p.origin].filter(Boolean).join(' · '), p.approx ? t('Ubicación aproximada (10 km)', 'Approximate location (10 km)') : ''] }));
-      return t(`${count(features.length)} fotos`, `${count(features.length)} photos`);
-    });
-    load('radar', async () => {
-      const doc = await json('radar_coverage_peninsula.geojson') as { features: Feature[]; metadata: { cells: number; cells_never_covered: number } };
-      radar = doc.features.filter(f => f.properties.weeks === 0).map(f => {
-        const [[west, south], , [east, north]] = f.geometry.coordinates[0] as unknown as XY[], n = Math.max(1, Math.ceil((east - west) / 2));
-        const edge = (lat: number) => Array.from({ length: n + 1 }, (_, i) => toPolar(west + (east - west) * i / n, lat));
-        return [...edge(south), ...edge(north).reverse()];
-      });
-      return `${Math.round(100 * doc.metadata.cells_never_covered / doc.metadata.cells)} % ${t('del área analizada', 'of the area analysed')}`;
-    });
-    load('stations', async () => {
-      const { features } = await json('olea_visual_coverage.geojson') as { features: Feature[] };
-      spots.stations = features.filter(f => f.properties.kind !== 'piloto' && f.geometry.coordinates[1] < -60).map(({ geometry, properties: p }) => ({
-        layer: 'stations', at: toPolar(geometry.coordinates[0], geometry.coordinates[1]), title: String(p.name),
-        lines: [String(p.description ?? '').split('.')[0]], url: String(p.source_url) }));
-      return count(spots.stations.length);
-    });
-    load('satellites', async () => {
-      try {
-        const m = await import('../lib/observatory-orbits');
-        const { catalogDate } = await m.getActiveSatellitePositions();
-        orbits = m;
-        return `${t('órbitas del', 'orbits from')} ${catalogDate}`;
-      } catch {
-        const { features } = await json('olea_orbits_archive_20261218.geojson') as { features: Feature[] };
-        archive = features.map(f => (f.geometry.coordinates as number[][]).filter(c => c[1] < -50).map(c => toPolar(c[0], c[1])));
-        return t('sin datos ahora; trazas archivadas del 18 dic', 'no data now; archived tracks from 18 Dec');
-      }
-    });
-    const refreshVessels = () => load('vessels', async () => {
-      const { fetchOpenVessels } = await import('../lib/open-vessel-feed');
-      const { data } = await fetchOpenVessels();
-      spots.vessels = (data.features as unknown as Feature[]).map(({ geometry, properties: p }) => {
-        const [lon, lat] = geometry.coordinates, course = Number(p.cog ?? p.course ?? p.heading);
-        return { layer: 'vessels', at: toPolar(lon, lat), title: String(p.name || `MMSI ${p.mmsi}`), heading: Number.isFinite(course) ? (course + lon) * Math.PI / 180 : 0,
-          lines: [String(p.timestamp ?? '').slice(0, 16).replace('T', ' ') + ' UTC', String(p.source)] };
-      });
-      return data.features.length ? count(data.features.length) : t('ninguno recibido ahora', 'none received now');
-    });
-    refreshVessels();
-    const vesselTimer = setInterval(refreshVessels, 60_000);
+    const vesselTimer = setInterval(() => { for (const id of ['vessels', 'aircraft']) if (shown(id)) special[id]().then(s => { say(id, s); tell(); }).catch(() => {}); }, 60_000);
     const orbitTimer = setInterval(() => { orbits?.getActiveSatellitePositions().catch(() => {}); }, 25 * 60_000);
-
     return () => {
-      abort.abort(); cancelAnimationFrame(frame); clearTimeout(settle); clearInterval(vesselTimer); clearInterval(orbitTimer); observer.disconnect();
-      top.removeEventListener('pointerdown', down); top.removeEventListener('pointermove', move);
+      abort.abort(); cancelAnimationFrame(frame); clearTimeout(settle); clearTimeout(refresh); clearTimeout(telling); clearInterval(vesselTimer); clearInterval(orbitTimer); observer.disconnect();
+      top.removeEventListener('pointerdown', down); top.removeEventListener('pointermove', move); top.removeEventListener('pointerleave', hide);
       top.removeEventListener('pointerup', up); top.removeEventListener('pointercancel', up);
       top.removeEventListener('wheel', wheel); top.removeEventListener('keydown', key);
     };
-  }, [english]);
+  }, [english, catalog]);
 
+  const toggle = useCallback((ids: string[], value: boolean) => setOn(s => value ? [...s.filter(id => !ids.includes(id)), ...ids] : s.filter(id => !ids.includes(id))), []);
+  // El hielo medido queda arriba: es el campo que más ayuda a leer el resto.
+  // Se congela lo que había al abrir: el reporte describe un instante, no un mapa que sigue moviéndose.
+  const openReports = async () => { await engine.current.prepare(); if (catalog) setReports({ view: engine.current.view(), base: { catalog, on, loaded: loaded.current, times, status, tracks: engine.current.tracks(), feeds: externalFeeds(catalog, tracks) } }); };
+  const everything = useMemo(() => [...catalog?.layers.filter(l => (l.bytes ?? 0) < HEAVY && l.id !== 'osi438_20250808').map(l => l.id) ?? [], 'osi438_20250808'], [catalog]);
   const date = new Date(Date.UTC(2026, 0, 1 + day));
   const label = `${date.getUTCDate()} ${(english ? MONTHS_EN : MONTHS_ES)[date.getUTCMonth()]}`;
   return <section className="living-map" aria-label={english ? 'Living map of Antarctica' : 'Mapa vivo de la Antártida'}>
     <canvas ref={relief} aria-hidden="true" /><canvas ref={flow} aria-hidden="true" />
     <canvas ref={marks} tabIndex={0} role="application" data-testid="living-map"
       aria-label={english ? 'Map. Drag to move, scroll to zoom, tap for details. Arrow keys, plus and minus also work.' : 'Mapa. Arrastra para mover, rueda para acercar, toca para ver detalles. También sirven las flechas, más y menos.'} />
-    {failed && <p role="alert" className="living-alert">{english ? 'The relief could not be loaded.' : 'No se pudo cargar el relieve.'}</p>}
+    <div ref={tip} className="living-tip" hidden aria-hidden="true" />
+    {failed && <p role="alert" className="living-alert">{english ? 'Part of the map could not be loaded.' : 'No se pudo cargar una parte del mapa.'}</p>}
     <div className="one-ocean-hud living-hud">
-      <details className="ocean-glass ocean-settings" open={window.innerWidth >= 768}>
-        <summary>{english ? 'Polar Eye · all in one' : 'Ojo Polar · todo en uno'}</summary>
-        {LAYERS.map(l => <label key={l.id} className="living-row">
-          <input type="checkbox" checked={on[l.id]} onChange={e => setOn(s => ({ ...s, [l.id]: e.target.checked }))} />
-          <span className="living-swatch" style={{ background: l.color }} aria-hidden="true" />
-          <span><b>{english ? l.en : l.es}</b><small>{[english ? l.srcEn : l.srcEs, status[l.id]].filter(Boolean).join(' · ')}</small></span>
-        </label>)}
-        <small className="block">{english ? 'Currents and wind are sped up so they can be seen. Layers have different dates.' : 'Las corrientes y el viento van acelerados para que se vean. Las capas tienen fechas distintas.'}</small>
-      </details>
+      {catalog && <LivingPanel catalog={catalog} on={on} status={status} times={times} english={english} toggle={toggle}
+        options={{ labels, photos, measuring, distance }} setLabels={setLabels} setPhotos={setPhotos} setMeasuring={setMeasuring}
+        preset={kind => setOn(kind === 'balanced' ? BALANCED : kind === 'all' ? everything : kind === 'heat' ? ['currents', ...catalog.layers.filter(l => l.group === 'heat').map(l => l.id)] : [])}
+        feed={feed} setFeed={setFeed} openReports={() => void openReports()} openData={() => setDrawer(true)} heavy={HEAVY} />}
       <div className="ocean-glass ocean-clock">
         <div className="ocean-row">
           <button type="button" onClick={() => setPlaying(p => !p)} aria-label={playing ? (english ? 'Pause' : 'Pausar') : (english ? 'Play' : 'Reproducir')}>{playing ? 'Ⅱ' : '▶'}</button>
-          <strong>{label}</strong><span>{english ? 'Day of the year · migrations' : 'Día del año · migraciones'}</span>
+          <strong>{label}</strong><span>{english ? 'Day of the year · animals' : 'Día del año · animales'}</span>
         </div>
         <input type="range" min="0" max="364" value={day} aria-label={english ? 'Day of the year' : 'Día del año'} aria-valuetext={label}
           onChange={e => { clock.current = Number(e.target.value); setDay(clock.current); }} />
       </div>
     </div>
     <div className="living-zoom ocean-glass">
-      <button type="button" onClick={() => zoomBy.current(1.6)} aria-label={english ? 'Zoom in' : 'Acercar'}>+</button>
-      <button type="button" onClick={() => zoomBy.current(1 / 1.6)} aria-label={english ? 'Zoom out' : 'Alejar'}>−</button>
+      <button type="button" onClick={() => engine.current.zoom(1.6)} aria-label={english ? 'Zoom in' : 'Acercar'}>+</button>
+      <button type="button" onClick={() => engine.current.zoom(1 / 1.6)} aria-label={english ? 'Zoom out' : 'Alejar'}>−</button>
     </div>
-    {card && <aside className="living-card ocean-glass" aria-live="polite">
-      <button type="button" className="living-close" onClick={() => setCard(null)} aria-label={english ? 'Close' : 'Cerrar'}>×</button>
-      <h2>{card.title}</h2>
-      {card.image && <img key={card.image} src={card.image} alt={card.title} referrerPolicy="no-referrer" onError={e => { e.currentTarget.hidden = true; }} />}
-      {card.lines.filter(Boolean).map(line => <p key={line}>{line}</p>)}
-      {card.follow && <button type="button" className="living-follow" aria-pressed={following === card.follow}
-        onClick={() => { const next = following === card.follow ? null : card.follow!; setFollowing(next); if (next) zoomBy.current(1.8); }}>
-        {following === card.follow ? (english ? 'Stop following' : 'Dejar de seguir') : (english ? 'Follow' : 'Seguir')}</button>}
-      {card.url?.startsWith('https://') && <a href={card.url} target="_blank" rel="noreferrer">{english ? 'See source' : 'Ver fuente'}</a>}
-    </aside>}
+    {drawing && <div className="living-draw ocean-glass" role="status"><span>{english ? `Tap the corners of the area (${corners})` : `Toca las esquinas de la zona (${corners})`}</span>
+      <button type="button" disabled={corners < 3} onClick={() => {
+        // Longitudes continuas: una zona puede cruzar los 180°.
+        const ring: XY[] = []; for (const [lon, lat] of engine.current.corners()) { const back = ring[ring.length - 1]; ring.push([back ? lon + 360 * Math.round((back[0] - lon) / 360) : lon, lat]); }
+        setDrawn({ id: 'zona', name: english ? 'Drawn area' : 'Zona dibujada', ring }); setDrawing(false); engine.current.clearMeasure(); void openReports();
+      }}>{english ? 'Use it' : 'Usar'}</button><button type="button" onClick={() => { setDrawing(false); engine.current.clearMeasure(); }}>{english ? 'Cancel' : 'Cancelar'}</button></div>}
+    {reports && catalog && <Suspense fallback={null}><ReportCenter {...reports} drawn={drawn} english={english}
+      conditionsAt={a => engine.current.conditions(a)} capture={a => engine.current.capture(a)} close={() => setReports(null)} activate={id => toggle([id], true)} draw={() => { setReports(null); setMeasuring(false); setPicked(null); setCorners(0); engine.current.clearMeasure(); setDrawing(true); }} /></Suspense>}
+    {feed && !picked && <LivingFeed items={items} bases={loaded.current.get('bases')?.rows.map(r => r.props) ?? []} base={baseFilter} traffic={trafficFilter} status={tracks} english={english} setBase={setBaseFilter} setTraffic={setTrafficFilter} close={() => setFeed(false)}
+      choose={i => { engine.current.go(i.x, i.y, 6); const [lon, lat] = fromPolar(i.x, i.y); setPicked({ lon, lat, lines: [], hits: [i.hit] }); }} />}
+    {picked && <LivingCard picked={picked} openSea={onSea && (() => onSea(picked.lon, picked.lat, true))} english={english} following={following} times={times} close={() => setPicked(null)}
+      follow={id => { setFollowing(id); if (id) engine.current.zoom(1.8); }} />}
+    {drawer && catalog && <Suspense fallback={null}><LivingData catalog={catalog} loaded={loaded.current} on={on} times={times} english={english} close={() => setDrawer(false)} activate={id => toggle([id], true)}
+      show={(hit, x, y) => { setDrawer(false); toggle([hit.layer.id], true); engine.current.go(x, y, 9); const [lon, lat] = fromPolar(x, y); setPicked({ lon, lat, lines: [], hits: [{ ...hit, photo: engine.current.photo(hit.layer, hit.props) }] }); }} /></Suspense>}
   </section>;
 }

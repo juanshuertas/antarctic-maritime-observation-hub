@@ -1,0 +1,47 @@
+name: OLEA aircraft and vessels
+# Cada 3 horas: 12 consultas a adsb.lol por corrida (96 al día; el cupo sin clave es de 500).
+on:
+  schedule:
+    - cron: '19 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write # solo para olea/data/live en la rama de Pages
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: pb124-pages
+          path: pages
+          fetch-depth: 1
+      - name: Collect observed positions
+        env:
+          TOKEN_GFW: ${{ secrets.TOKEN_GFW }}
+          OPENSKY_CLIENT_ID: ${{ secrets.OPENSKY_CLIENT_ID }}
+          OPENSKY_CLIENT_SECRET: ${{ secrets.OPENSKY_CLIENT_SECRET }}
+          OLEA_ADSB_FEEDS: ${{ vars.OLEA_ADSB_FEEDS || 'adsb.lol' }}
+        run: python scripts/collect_tracks.py --out pages/olea/data/live
+      - name: Check optional media connectors
+        env:
+          WINDY_API_KEY: ${{ secrets.WINDY_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          MAPILLARY_TOKEN: ${{ secrets.MAPILLARY_TOKEN }}
+        run: python scripts/collect_optional_media.py --bases pages/olea/data/bases_antarticas_olea.geojson --out pages/olea/data/live
+      - name: Publish
+        working-directory: pages
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add olea/data/live
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'data: refresh observed aircraft and vessels'
+          git push origin HEAD:pb124-pages
