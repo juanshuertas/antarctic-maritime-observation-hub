@@ -19,7 +19,27 @@
    "sha256": "eff5e798687c7834c65c58983c4a0f2210376414cafbd1cc013c4719c5026cb5",
    "image": "20261228T024414Z.webp",
    "depth": "20261228T024414Z_d.webp",
-   "objects": []
+   "objects": [
+    {
+     "label": "tanque o domo",
+     "score": 0.306,
+     "box_rel": [
+      0.6652,
+      0.7289,
+      0.9046,
+      0.9072
+     ]
+    }
+   ],
+   "vocabulary": 2
+  },
+  {
+   "t": "2026-12-28T09:51:49Z",
+   "sha256": "d70179ccb839979b5283202fee21f80be8129d03e0486a6732bb4c881bf01028",
+   "image": "20261228T095149Z.webp",
+   "depth": "20261228T095149Z_d.webp",
+   "objects": [],
+   "vocabulary": 2
   }
  ]
 }

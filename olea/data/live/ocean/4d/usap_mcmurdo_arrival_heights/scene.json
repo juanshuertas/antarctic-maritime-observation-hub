@@ -19,7 +19,8 @@
    "sha256": "5b12603d35db7aa52db04dfa08b3c282f95b37df7f95a6696a2f35d47d4078e5",
    "image": "20261228T055857Z.webp",
    "depth": "20261228T055857Z_d.webp",
-   "objects": []
+   "objects": [],
+   "vocabulary": 2
   }
  ]
 }
