@@ -21,7 +21,7 @@ const ObservationModal = lazy(() => import('../components/ObservationModal'));
 const TOP: [string, string, string, string][] = [['?ver=satelites', 'Qué se mueve ahora', 'What is moving now', 'var(--turquesa)'], ['?ver=observar', 'Registrar algo', 'Record something', 'var(--amarillo)'], ['?ver=reportes', 'Hacer un reporte', 'Make a report', 'var(--naranja)'], ['/laminas', 'Arte con datos', 'Data art', 'var(--rosa)']];
 const MENU: [string, string, [string, string, string, string][]][] = [
   ['Mirar', 'Look', [
-    ['?ver=camaras', 'Cámaras en vivo', 'Live cameras', 'televisión bases barcos youtube 4D'], ['?ver=3d', 'Mapa 3D', '3D map', 'tierra globo satélites'], ['?ver=puente', 'Desde un barco', 'From a ship', 'vista de puente navegación'], ['?ver=fondo', 'Fondo del mar', 'Seabed', 'fotos weddell 3D'], ['inmersion/', 'Bajo el hielo', 'Under the ice', 'especies buceo'], ['?ver=modelos', 'Visor 3D', '3D viewer', 'rov modelo glb splat'], ['?ver=redes', 'Redes', 'Social', 'actividad mapa de calor'],
+    ['?ver=camaras', 'Cámaras en vivo', 'Live cameras', 'televisión bases barcos youtube 4D'], ['?ver=satelital', 'Satélites', 'Satellites', 'imágenes nasa modis viirs worldview hielo nubes descargar comparar'], ['?ver=3d', 'Mapa 3D', '3D map', 'tierra globo satélites'], ['?ver=puente', 'Desde un barco', 'From a ship', 'vista de puente navegación'], ['?ver=fondo', 'Fondo del mar', 'Seabed', 'fotos weddell 3D'], ['inmersion/', 'Bajo el hielo', 'Under the ice', 'especies buceo'], ['?ver=modelos', 'Visor 3D', '3D viewer', 'rov modelo glb splat'], ['?ver=redes', 'Redes', 'Social', 'actividad mapa de calor'],
   ]],
   ['Entender', 'Understand', [
     ['/pronostico', 'Pronóstico', 'Forecast', 'drake hielo nivel del mar'], ['?ver=batimetria', 'Profundidades', 'Depths', 'batimetría'], ['?ver=geofisica', 'Geofísica', 'Geophysics', 'gravedad sismos placas'], ['/expeditions', 'Expediciones', 'Expeditions', 'colombia programas historia'], ['/revistas', 'Revistas', 'Magazines', 'informes scar sectores'], ['?ver=ods', 'Objetivos globales', 'Global goals', 'ods desarrollo sostenible'], ['?ver=datos', 'Datos y fuentes', 'Data and sources', 'capas licencia procedencia'],
@@ -35,14 +35,14 @@ const MENU: [string, string, [string, string, string, string][]][] = [
   ['Archivo', 'Archive', [['/cobertura-ais-radar', 'AIS y radar, Livingston', 'AIS and radar, Livingston', 'cuaderno'], ['/mapas-clasicos', 'Mapas anteriores', 'Earlier maps', 'globo mercator'], ['/credits', 'Créditos y licencias', 'Credits and licences', '']]],
 ];
 const plain = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-const STARTS = ['datos', 'reportes', 'camaras', 'obras', 'sala', 'puente', 'ods', 'satelites', 'batimetria', 'geofisica', 'redes'];
+const STARTS = ['datos', 'reportes', 'camaras', 'obras', 'sala', 'puente', 'ods', 'satelites', 'satelital', 'batimetria', 'geofisica', 'redes'];
 
 export default function Observatory() {
   const [params, setParams] = useSearchParams(), { language, setLanguage } = useI18nStore();
   const english = language !== 'es', t = (es: string, en: string) => (english ? en : es);
   const plane = params.get('plano') === 'spilhaus' ? 'spilhaus' : 'polar', view = params.get('ver') ?? '';
   const [menu, setMenu] = useState(false), [find, setFind] = useState(''), [intro, setIntro] = useState(() => !view && introDue()), [sea, setSea] = useState<[number, number] | null>(null), opener = useRef<HTMLButtonElement>(null), first = useRef<HTMLButtonElement>(null);
-  const put = (key: string, value: string | null) => setParams(p => { const q = new URLSearchParams(p); if (value) q.set(key, value); else q.delete(key); return q; }, { replace: true });
+  const put = (key: string, value: string | null) => setParams(p => { const q = new URLSearchParams(p); if (value) q.set(key, value); else q.delete(key); if (value === 'satelital') q.delete('plano'); return q; }, { replace: true });
   useEffect(() => { document.title = 'OLEA · Ojo Polar'; const id = setTimeout(() => earn('mapa'), introDue() ? 14000 : 6000); return () => clearTimeout(id); }, []);
   useEffect(() => { const goal = ({ '3d': 'orbita', puente: 'puente', datos: 'fuentes' } as Record<string, string>)[view]; if (goal) earn(goal); }, [view]);
   useEffect(() => { if (menu) first.current?.focus(); }, [menu]);

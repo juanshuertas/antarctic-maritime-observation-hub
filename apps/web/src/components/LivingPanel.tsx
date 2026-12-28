@@ -38,9 +38,9 @@ function Scale({ layer, english }: { layer: CatalogLayer; english: boolean }) {
   return null;
 }
 
-export default function LivingPanel({ catalog, on, status, times, english, toggle, options, setLabels, setPhotos, setMeasuring, feed, setFeed, preset, bring, note, openData, openReports, openStudio, openCameras, openGoals, heavy }: {
+export default function LivingPanel({ catalog, on, status, times, english, toggle, options, setLabels, setPhotos, setMeasuring, feed, setFeed, preset, bring, note, openData, openReports, openStudio, openCameras, openGoals, satellites, openSatellites, heavy }: {
   catalog: Catalog; on: string[]; status: Record<string, string>; times: Record<string, string>; english: boolean; heavy: number;
-  toggle: (ids: string[], value: boolean) => void; preset: (kind: Preset) => void; openData: () => void; openReports: () => void; openStudio: () => void; openCameras: () => void; openGoals: () => void;
+  toggle: (ids: string[], value: boolean) => void; preset: (kind: Preset) => void; openData: () => void; openReports: () => void; openStudio: () => void; openCameras: () => void; openGoals: () => void; satellites: boolean; openSatellites: () => void;
   options: { labels: boolean; photos: boolean; measuring: boolean; distance: string };
   setLabels: (v: boolean) => void; setPhotos: (v: boolean) => void; setMeasuring: (v: boolean) => void; feed: boolean; setFeed: (v: boolean) => void; bring: (f?: File) => void; note: string;
 }) {
@@ -57,6 +57,7 @@ export default function LivingPanel({ catalog, on, status, times, english, toggl
   return <details className="ocean-glass ocean-settings living-panel" >
     <summary>{t('Capas y leyenda', 'Layers and legend')}</summary>
     <div className="looks-grid" role="group" aria-label={t('Qué ver', 'What to see')}>{LOOKS.map(([k, es, en, color, d]) => <button key={k} type="button" onClick={() => preset(k)}><svg viewBox="-12 -12 24 24" style={{ color }} aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" /></svg>{t(es, en)}</button>)}</div>
+    <button type="button" className="sat-open" aria-pressed={satellites} onClick={openSatellites}>{t('Satélites: elige sensor y día', 'Satellites: pick sensor and day')}</button>
     <div className="living-buttons">
       <button type="button" aria-pressed={feed} onClick={() => setFeed(!feed)}>{t('A la vista', 'In view')}</button><button type="button" aria-pressed={options.labels} onClick={() => setLabels(!options.labels)}>{t('Nombres', 'Labels')}</button><button type="button" aria-pressed={options.photos} onClick={() => setPhotos(!options.photos)}>{t('Fotos', 'Photos')}</button><button type="button" aria-pressed={options.measuring} onClick={() => setMeasuring(!options.measuring)}>{t('Medir', 'Measure')}</button>
       <label className="cam-file">{t('Traer mi archivo', 'Bring my file')}<input type="file" accept=".geojson,.json,.csv,.gpx,.kml,.txt" onChange={e => { bring(e.target.files?.[0]); e.target.value = ''; }} /></label>

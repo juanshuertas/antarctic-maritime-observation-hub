@@ -22,6 +22,7 @@ const DATA = `${import.meta.env?.BASE_URL ?? '/'}data/`, cache = new Map<string,
 const get = (p: string) => { if (!cache.has(p)) { const q = fetch(DATA + p).then(r => { if (!r.ok) throw new Error(p); return r.json(); }); q.catch(() => cache.delete(p)); cache.set(p, q); } return cache.get(p)!; };
 export const WORKS: Work[] = [
   { id: 'corrientes', title: 'El mar da vueltas', how: 'Cada línea sigue el agua un rato. Las gruesas van más rápido.', source: 'MeteoFrance SMOC, vía Open-Meteo. CC BY 4.0', url: 'https://open-meteo.com/en/docs/marine-weather-api', shuffles: 'Otros puntos de partida', load: () => loadPolarSmoc() },
+  { id: 'cifras', title: 'El mar es un número', how: 'Cada cifra es la velocidad del agua en ese punto, en centímetros por segundo, girada hacia donde va.', source: 'MeteoFrance SMOC, vía Open-Meteo. CC BY 4.0', url: 'https://open-meteo.com/en/docs/marine-weather-api', load: () => loadPolarSmoc() },
   { id: 'migraciones', title: 'Nadie vive quieto', how: 'Cada línea es un animal con un rastreador. Un color por grupo.', source: 'RAATD, Ropert-Coudert et al. 2020. CC BY 4.0', url: 'https://zenodo.org/records/3722948', shuffles: 'Otros 600 animales', load: () => get('science/multispecies_migrations.json') },
   { id: 'hielo', title: 'Así está el hielo hoy', how: 'Cinco mares. Cuanto más grande el pétalo, más mar congelado.', source: 'NSIDC, Sea Ice Index v4', url: 'https://nsidc.org/data/g02135', load: () => get('live/ocean/sea_ice_forecast.json') },
   { id: 'noche', title: 'La noche que dura meses', how: 'Un anillo es un día; la vuelta entera, 24 horas. Oscuro es noche, el color del medio es crepúsculo y el claro, sol.', source: 'Cálculo solar de la NOAA para la posición de la base', url: 'https://gml.noaa.gov/grad/solcalc/solareqns.PDF', shuffles: 'Otra base', load: () => get('bases_antarticas_olea.geojson') },
@@ -71,6 +72,14 @@ export function make(id: string, data: unknown, look: Look, seed: number, cy: nu
     }
     const tones = [ink, c[2], c[2], c[0], c[1]];
     return { body: bins.map((d, i) => `<path d="${d}" fill="none" stroke="${tones[i]}" stroke-width="${[1.1, 1.8, 2.7, 3.8, 5.2][i]}" stroke-opacity="${i ? 1 : .55}" stroke-linecap="round" stroke-linejoin="round"/>`).join(''), rows: [['Hora del modelo', field.valid_time_utc], ['Líneas', num(drawn)], ['Línea más rápida, en promedio', `${num(top, 2)} m/s`]], head: [`${num(top * 3.6, 1)} km/h`, 'la línea más rápida'], note: `Modelo del ${field.valid_time_utc.slice(0, 10)}` };
+  }
+  if (id === 'cifras') {
+    const field = data as Field, step = R / 30, k = 4_850_000 / R, tones = [c[1], c[2], c[0], ink]; let body = '', count = 0, best = 0, sum = 0;
+    for (let j = -30; j <= 30; j++) for (let i = -30; i <= 30; i++) {
+      const px = (i + (j & 1) / 2) * step, py = j * step; if (Math.hypot(px, py) > R) continue; const x = px * k, y = -py * k, [lon, lat] = fromPolar(x, y), v = samplePolarSmoc(field, lon, lat); if (!v) continue; const cm = Math.round(v.speed * 100), L = lon * Math.PI / 180; let a = Math.atan2(-(-v.u * Math.sin(L) + v.v * Math.cos(L)), v.u * Math.cos(L) + v.v * Math.sin(L)) * 180 / Math.PI; if (a > 90) a -= 180; if (a < -90) a += 180;
+      const t = Math.min(1, cm / 45), size = step * (.62 + .85 * t); body += `<text transform="translate(${f(cx + px)} ${f(cy + py)}) rotate(${a.toFixed(0)})" font-size="${f(size)}" font-weight="${t > .5 ? 800 : 600}" text-anchor="middle" fill="${look.id === 'nacar' ? ['#7df5dc', '#74b4ff', '#b18cff', '#ff97cd', '#ffcf9a', '#b4ffd6'][Math.floor((a + 90) / 30.01 + 6) % 6] : tones[t < .15 ? 0 : t < .35 ? 1 : t < .65 ? 2 : 3]}" fill-opacity="${(.38 + .62 * Math.min(1, t * 2.4)).toFixed(2)}">${cm}</text>`; count++; sum += cm; best = Math.max(best, cm);
+    }
+    return { body, rows: [['Hora del modelo', field.valid_time_utc], ['Puntos', num(count)], ['Promedio de los puntos', `${num(sum / count, 1)} cm/s`], ['El más rápido', `${best} cm/s`]], head: [`${best} cm/s`, 'el punto más rápido de la lámina'], note: `Modelo del ${field.valid_time_utc.slice(0, 10)}` };
   }
   if (id === 'migraciones') {
     const doc = data as { individuals: Track[] }, k = R / 5_600_000, pool = [...doc.individuals]; for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }

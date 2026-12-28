@@ -8,7 +8,7 @@ import { PRODUCTS, type Group, type Product } from '../lib/shop';
 import { inkOn } from '../lib/palette';
 
 const LIKED = 'olea:tienda:v1', B = import.meta.env.BASE_URL, liked = (): string[] => { try { const v = JSON.parse(localStorage.getItem(LIKED) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
-const GROUPS: ('Todo' | 'Del mar' | Group)[] = ['Todo', 'Del mar', 'Coleccionables', 'Piezas únicas', 'Casa', 'Juego', 'Vestir', 'Escritorio'];
+const GROUPS: ('Todo' | 'Del mar' | Group)[] = ['Todo', 'Ropa y calle', 'Tablas', 'Coleccionables', 'Casa', 'Piezas únicas', 'Del mar'];
 const VOWS: [string, string][] = [['Decir de dónde salió el plástico', 'Cada pieza llevará el lugar de recolección, el peso y el porcentaje reciclado. Sin prueba del proveedor, no se imprime la palabra «reciclado».'],
   ['Limpiar el sur con cada venta', 'La idea es que una parte fija vaya a recoger basura marina en la Antártida. Falta firmar con una organización que trabaje allí; hasta entonces no se cobra ni se promete una cifra.'],
   ['Empacar sin plástico', 'Papel reciclado y nada más. Seguimos los criterios del Blue Standard de Oceanic Global. OLEA todavía no tiene esa verificación y no usa su sello.'],
@@ -27,6 +27,6 @@ export default function ShopPage() {
     <h2>Lo que prometemos antes de vender</h2><div className="vow">{VOWS.map(([a, b]) => <details key={a}><summary>{a}</summary><p>{b}</p></details>)}</div>
     <dialog ref={box} className="shop-card" onClose={() => setOpen(null)} onClick={e => { if (e.target === e.currentTarget) box.current?.close(); }} aria-label={open?.name}>{open && <div style={{ background: open.floor, color: inkOn(open.floor) }}><img src={`${B}marca/merch/${open.id}.webp`} alt={`${open.name}, imagen en 3D`} width="1200" height="1200" /><div><h2>{open.name}</h2><p>{open.line}</p><p>{open.made}</p><small>{open.plan}</small>
       {open.buy ? <a className="plain-main" href={open.buy.url} target="_blank" rel="noreferrer">Comprar por {open.buy.price}</a> : open.id === 'afiches' ? <Link className="plain-main" to="/laminas">Hacer el mío</Link> : <button type="button" className="plain-main" aria-pressed={mine.includes(open.id)} onClick={() => like(open.id)}>{mine.includes(open.id) ? 'Guardado en tu lista' : 'Lo quiero'}</button>}
-      {open.id === 'tarjetas' && <Link className="plain-main plain-more" to="/aportes">Ver cómo funciona</Link>}{open.id === 'rov' && <Link className="plain-main plain-more" to="/observatory?ver=modelos">Verlo en 3D</Link>}<button type="button" className="plain-main plain-more" onClick={() => box.current?.close()}>Cerrar</button></div></div>}</dialog>
+      {(open.id === 'tarjetas' || open.id === 'acero') && <Link className="plain-main plain-more" to="/aportes">Ver cómo funciona</Link>}{open.id === 'rov' && <Link className="plain-main plain-more" to="/observatory?ver=modelos">Verlo en 3D</Link>}<button type="button" className="plain-main plain-more" onClick={() => box.current?.close()}>Cerrar</button></div></div>}</dialog>
     {mine.length > 0 && <p className="easel-end">Tu lista: {mine.map(id => PRODUCTS.find(p => p.id === id)?.name).filter(Boolean).join(', ')}. Se guarda en este navegador.</p>}</div>;
 }

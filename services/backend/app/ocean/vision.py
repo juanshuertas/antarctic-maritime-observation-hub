@@ -7,7 +7,8 @@ Two layers, both reported separately so nobody mistakes one for the other:
    (He, Sun & Tang 2011). They describe the picture, not the scene: "white" can be snow, ice,
    cloud or fog, and the index says only that.
 2. Open-vocabulary object detection with OWLv2 (google/owlv2-base-patch16-ensemble, Apache-2.0):
-   penguins, seals, whales, birds, icebergs, ships, boats, aircraft and vehicles. On the USAP
+   penguins, seals, whales, birds, icebergs, ships, boats, aircraft, vehicles and station
+   structures. Panoramas are read in overlapping windows that wrap around 360 degrees. On the USAP
    frames of 27 Dec 2026 it boxed the penguins of Torgersen Island and the icebergs of Palmer and
    gave no boxes at Hut Point; it is still NOT validated against human labels, so counts are
    candidates. People are never counted, stored or reported. If transformers or its weights are
@@ -96,8 +97,11 @@ OBJECTS = {  # what the model is asked -> (published label, minimum score)
     "a photo of a penguin": ("pingüino", 0.30), "a photo of a seal": ("foca", 0.35), "a photo of a whale": ("ballena", 0.40),
     "a photo of a flying seabird": ("ave marina", 0.35), "a photo of an iceberg": ("témpano", 0.28), "a photo of a ship": ("barco", 0.35),
     "a photo of a small boat": ("bote", 0.35), "a photo of an airplane": ("avión", 0.40), "a photo of a helicopter": ("helicóptero", 0.40),
-    "a photo of a truck": ("vehículo", 0.35), "a photo of a building": (None, 0.20), "a photo of a person": (None, 0.20),
+    "a photo of a truck": ("vehículo", 0.35), "a photo of a building": ("edificio", 0.30), "a photo of a shipping container": ("contenedor", 0.30),
+    "a photo of a storage tank": ("tanque o domo", 0.30), "a photo of a radar dome": ("tanque o domo", 0.30), "a photo of a pier": ("muelle", 0.30),
+    "a photo of a person": (None, 0.20),
 }
+VOCABULARY = 2  # raise it when OBJECTS changes: frames read with an older list are read again
 OWL = "google/owlv2-base-patch16-ensemble"
 _OWL: Any = None
 _OWL_ERROR: str | None = None
@@ -131,13 +135,35 @@ def tidy(found: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [k for k in kept if sum(q is not k and q["label"] == k["label"] and _overlap(k["box_rel"], q["box_rel"])[1] > 0.8 for q in kept) < 2]
 
 
-def detect_objects(image) -> dict[str, Any]:
-    owl = _owl()
-    if owl is None:
-        return {**detect_vessels(image), "fallback_reason": _OWL_ERROR}
+PANORAMA = 2.2  # wider than this, a picture is read in overlapping windows
+
+
+def windows(w: int, h: int) -> list[tuple[int, int]]:
+    """(x, width) of each window. A 360-degree panorama (2:1 or wider than PANORAMA) also wraps past its right edge."""
+    if w / h < PANORAMA:
+        return [(0, w)]
+    side = min(w, round(h * 1.6))
+    n = max(1, -(-w // round(side * 0.75)))
+    return [(round(i * w / n), side) for i in range(n)]
+
+
+def _window(image, x: int, width: int):
+    """Crop that continues at the left edge when it runs past the right one."""
+    from PIL import Image
+
+    w, h = image.size
+    if x + width <= w:
+        return image.crop((x, 0, x + width, h))
+    out = Image.new("RGB", (width, h))
+    out.paste(image.crop((x, 0, w, h)), (0, 0))
+    out.paste(image.crop((0, 0, x + width - w, h)), (w - x, 0))
+    return out
+
+
+def _find(image) -> list[dict[str, Any]]:
     import torch
 
-    processor, model = owl
+    processor, model = _owl()
     prompts, side, (w, h) = list(OBJECTS), max(image.size), image.size
     inputs = processor(images=image, text=[prompts], return_tensors="pt")
     with torch.no_grad():
@@ -149,13 +175,37 @@ def detect_objects(image) -> dict[str, Any]:
         x0, y0, x1, y1 = (min(1.0, max(0.0, v / d)) for v, d in zip(box, (w, h, w, h)))
         if score >= minimum and x1 - x0 > 0.004 and y1 - y0 > 0.004:
             found.append({"label": name, "score": round(score, 3), "box_rel": [round(v, 4) for v in (x0, y0, x1, y1)]})
-    # Buildings and people compete for boxes so that they are not called something else; neither is published.
-    objects = [q for q in tidy(found) if q["label"]]
+    return found
+
+
+def merge_windows(parts: list[tuple[int, int, list[dict[str, Any]]]], w: int) -> list[dict[str, Any]]:
+    """Window boxes to whole-picture boxes. A box cut by a window edge is left to the neighbour that sees it whole."""
+    out = []
+    for x, width, found in parts:
+        for q in found:
+            x0, y0, x1, y1 = q["box_rel"]
+            if width < w and (x0 < 0.004 or x1 > 0.996) and x1 - x0 < 0.25:
+                continue
+            a, b = (x + x0 * width) / w, (x + x1 * width) / w
+            if a >= 1:
+                a, b = a - 1, b - 1
+            out.append({**q, "box_rel": [round(a, 4), y0, round(min(1.0, b), 4), y1]})
+    return out
+
+
+def detect_objects(image) -> dict[str, Any]:
+    if _owl() is None:
+        return {**detect_vessels(image), "fallback_reason": _OWL_ERROR}
+    w, h = image.size
+    parts = [(x, width, _find(_window(image, x, width))) for x, width in windows(w, h)]
+    # People compete for boxes so that they are not called something else; they are never published.
+    objects = [q for q in tidy(merge_windows(parts, w)) if q["label"]]
     counts: dict[str, int] = {}
     for q in objects:
         counts[q["label"]] = counts.get(q["label"], 0) + 1
     vessels = [{"score": q["score"], "box_rel": q["box_rel"]} for q in objects if q["label"] in ("barco", "bote")]
     return {"status": "ok", "model": f"{OWL} (Apache-2.0), vocabulario abierto, sin validar con etiquetas humanas", "validated": False,
+            "windows": len(parts), "vocabulary": VOCABULARY,
             "objects": objects, "counts": counts, "candidate_count": len(vessels), "vessel_candidates": vessels}
 
 

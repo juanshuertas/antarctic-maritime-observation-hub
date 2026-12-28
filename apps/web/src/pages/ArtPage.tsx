@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Taller de láminas: eliges datos, color y formato; te llevas el archivo. No hay venta ni pago.
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import './plain.css';
 import './art.css';
@@ -9,7 +9,9 @@ import { download, paint, pdf, sheet, standalone } from '../lib/pdf';
 import { earn } from '../lib/achievements';
 
 
-const NacreSphere = lazy(() => import('../components/NacreSphere'));
+const NacreSphere = lazy(() => import('../components/NacreSphere')), SplatPainting = lazy(() => import('../components/SplatPainting')), NightWalk = lazy(() => import('../components/NightWalk'));
+/** Espera a que la obra esté cerca de la pantalla: dos escenas 3D a la vez pesan mucho. */
+function Later({ children }: { children: ReactNode }) { const box = useRef<HTMLDivElement>(null), [near, setNear] = useState(false); useEffect(() => { const w = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); w.disconnect(); } }, { rootMargin: '200px' }); w.observe(box.current!); return () => w.disconnect(); }, []); return <div ref={box} style={{ minHeight: near ? undefined : '60vh' }}>{near && children}</div>; }
 export default function ArtPage() {
   const [params] = useSearchParams(), [id, setId] = useState(() => WORKS.some(w => w.id === params.get('obra')) || params.get('obra') === 'frase' ? params.get('obra')! : WORKS[0].id), [data, setData] = useState<Record<string, unknown>>({}), [lookId, setLook] = useState('nacar'), [seed, setSeed] = useState(1), [format, setFormat] = useState<Format>('afiche'), [title, setTitle] = useState(''), [wall, setWall] = useState(false), [note, setNote] = useState(''), [table, setTable] = useState(false), [alive, setAlive] = useState(false);
   const words = id === 'frase', work = WORKS.find(w => w.id === id) ?? WORKS[0], look = LOOKS.find(l => l.id === lookId)!;
@@ -30,7 +32,13 @@ export default function ArtPage() {
   return <div className="plain atelier"><nav><Link to="/observatory">Volver al mapa</Link><Link to="/tienda">Tienda</Link><Link to="/observatory?ver=sala">Sala de arte</Link></nav>
     <h1>Datos incrustados en nácar</h1>
     <Suspense fallback={<div className="nacre" />}><NacreSphere /></Suspense>
-    <p className="nacre-say">Gírala. Cada astilla es un dato real del sur y cambia de color según desde dónde la mires. El nácar sobre laca es un oficio japonés de siglos; aquí lo hace el código.</p>
+    <p className="nacre-say">Gírala. Cada cifra es la velocidad del agua en ese punto, en centímetros por segundo, y cambia de color según desde dónde la mires. El nácar sobre laca es un oficio japonés de siglos; aquí lo hace el código.</p>
+    <h2>Un cuadro que se puede rodear</h2>
+    <Later><Suspense fallback={<div className="nacre" />}><SplatPainting /></Suspense></Later>
+    <p className="nacre-say">La Península Antártica en pinceladas. El relieve y el rumbo del agua son datos; la luz y el barquito, no.</p>
+    <h2>La noche polar</h2>
+    <Later><Suspense fallback={<div className="nacre" />}><NightWalk /></Suspense></Later>
+    <p className="nacre-say">Un viaje de las Shetland del Sur al mar de Ross. Cada farol es una base y cada esfera, un sitio que la gente visita. El relieve y las corrientes también son datos; la aurora y la nieve, no.</p>
     <h2>Cuelga un dato</h2>
     <section className="easel">
       <div className="easel-view" data-wall={wall || undefined} data-format={format}>{made ? <div className="print" data-alive={alive || undefined} dangerouslySetInnerHTML={{ __html: made.svg }} /> : <p role="status">{note}</p>}</div>

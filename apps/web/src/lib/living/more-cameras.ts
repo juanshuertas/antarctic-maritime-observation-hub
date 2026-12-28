@@ -21,4 +21,7 @@ export const MORE_CAMERAS: MoreCamera[] = [
   { name: 'TawakiCam, islas Antípodas', operator: 'Tawaki Project', url: 'https://tawaki.cam/antipodes/', kind: 'youtube', channel: 'UCTFPgfMQCgFqgKXf5f3pqfw', es: 'Pingüinos subantárticos. Transmite por temporadas; se anunció su regreso para enero de 2027', en: 'Sub-Antarctic penguins. Seasonal; announced to return in January 2027' },
   { name: 'Bajo el hielo de McMurdo', operator: 'MOO, Paul A. Cziko', url: 'https://moo-antarctica.net/live', kind: 'youtube', channel: 'UCCvuxF3iI3R47VmriWKn60Q', es: 'El observatorio se retiró en 2019. El canal conserva sus videos', en: 'The observatory was removed in 2019. The channel keeps its videos' },
 ];
+/** Páginas de operadores que admiten verse dentro de otra (revisado el 28 dic 2026: sin X-Frame-Options ni
+ * frame-ancestors). Se muestran enteras, con su marca; OLEA no copia ni analiza la imagen. */
+export const framed = (url: string) => /^https:\/\/((awi|viking|hlkf)\.panomax\.com|www\.bas\.ac\.uk|www\.antarctica\.gov\.au|tawaki\.cam)\//.test(url);
 export const liveEmbed = (channel: string) => `https://www.youtube-nocookie.com/embed/live_stream?channel=${channel}`;

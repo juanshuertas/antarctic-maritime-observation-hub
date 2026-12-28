@@ -525,8 +525,8 @@ def manga():
     stage("verde", (0, -1.4, 8.0), (0, -.12, 0), 62, sweep=False, key=(-4.4, 2.4, 2.9), power=1.15, size=1.5); from shapely.geometry import Polygon
     half = [(0, -1.5), (1.0, -1.5), (.98, -.4), (1.0, .36), (1.82, -1.12), (2.2, -.92), (1.42, 1.02), (.96, 1.36), (.42, 1.48), (0, 1.48)]; o = half + [(-x, y) for x, y in reversed(half[1:-1])]; ell = lambda ry, y: Polygon([(.42 * math.cos(a), y + ry * math.sin(a)) for a in (i / 60 * 2 * math.pi for i in range(60))])
     W = 4.6; k = 100 / W; X, Y = (lambda x: 50 + x * k), (lambda y: 50 - y * k); arm = lambda sx, t: f'<g transform="translate({X(sx * 1.36):.1f} {Y(.72):.1f}) rotate({64 if sx > 0 else -64})">{words(t, 1 if sx > 0 else -35, 1.7, 4.5, C["amarillo"])}</g>'
-    body = rings(50, Y(.18), .165, ("hueso", "naranja", "noche", "rosa", "turquesa"), 9, 6.6) + words("al sur de todo", 34.4, Y(-.98), 5.3, C["hueso"]) + arm(1, "CERO HABITANTES") + arm(-1, "29 PAÍSES VOTAN")
-    cloth("manga", o, (ell(.2, 1.52), ell(.2, 1.52)), .042, material("algodon", "#0c0c18", .95, weave=.5, scale=240, image=art("manga", 100, 100, body, px=3600)), (-W / 2, -W / 2, W, W), puff=3.0, folds=.05, seed=5, lift=.05, open_edges=((-.5, .9, .5, 1.6), (-1.02, -1.6, 1.02, -1.47))); shoot("manga")
+    body = rings(50, Y(.18), .165, ("hueso", "naranja", "noche", "rosa", "turquesa"), 9, 6.6) + words("al sur de todo", 34.4, Y(-.98), 5.3, C["hueso"]) + arm(1, "SIN VECINOS") + arm(-1, "29 PAÍSES VOTAN")
+    cloth("manga", o, (ell(.2, 1.52), ell(.2, 1.52)), .042, material("algodon", "#0c0c18", .95, weave=.5, scale=240, image=art("manga", 100, 100, body, px=3600)), (-W / 2, -W / 2, W, W), puff=3.0, folds=.02, seed=2, lift=.05, open_edges=((-.5, .9, .5, 1.6), (-1.02, -1.6, 1.02, -1.47))); shoot("manga")
 
 
 def reloj90():
@@ -665,5 +665,186 @@ def tarjetas():
     shoot("tarjetas")
 
 
+
+def chip(parent, x=-.86, y=.1, z=.0185):
+    """Chip de contacto: una placa de metal con sus contactos, dibujada desde cero."""
+    g = 'fill="none" stroke="#2c2618" stroke-width="3"'; plate = f'<rect width="120" height="94" rx="15" fill="#d9c492"/><rect x="42" y="26" width="36" height="42" rx="9" {g}/><path d="M0 26H36Q42 26 42 32M0 47H42M0 68H36Q42 68 42 62M120 26H84Q78 26 78 32M120 47H78M120 68H84Q78 68 78 62M60 0V26M60 68V94" {g}/>'
+    i = art("placa", 120, 94, plate, px=960); m = material("placa", "#d9c492", .34, metal=.85, image=i); nt = m.node_tree; b = nt.nodes["Principled BSDF"]; b.inputs["Emission Color"].default_value = (.7, .55, .28, 1); b.inputs["Emission Strength"].default_value = .06
+    bpy.ops.mesh.primitive_plane_add(size=1); q = bpy.context.object; q.scale = (.36, .282, 1); bpy.ops.object.transform_apply(scale=True); q.data.materials.append(m); q.parent = parent; q.location = (x, y, z)
+    a = nt.nodes.new("ShaderNodeTexImage"); a.image = i; nt.links.new(a.outputs[1], b.inputs["Alpha"]); return q
+
+
+def arrecife(W, H_, seed=8, tilt=1.36):
+    """Arrecife de nácar que crece desde la esquina de abajo: imagen con transparencia."""
+    import numpy as np; from PIL import Image
+    maze = np.asarray(Image.fromarray((laberinto(420, 5200, seed) * 255).astype("uint8")).resize((W, H_), Image.LANCZOS)) / 255.; yy, xx = np.mgrid[0:H_, 0:W]; reef = np.clip((yy / H_ * 1.15 + xx / W * .95 - tilt + .07 * np.sin(xx / 90.) + .05 * np.sin(xx / 37. + 2)) * 7, 0, 1)
+    r = np.asarray(Image.fromarray(np.random.default_rng(2).integers(0, 255, (68, 107), dtype="uint8")).resize((W, H_), Image.NEAREST)) / 255.; Image.fromarray((np.dstack([r, r, .4 + .6 * r, maze * reef]) * 255).astype("uint8")).save(T / f"arrecife{seed}.png"); return bpy.data.images.load(str(T / f"arrecife{seed}.png"))
+
+
+def placa():
+    """La tarjeta de acero, acostada en el origen."""
+    shell = arrecife(1712, 1080); engrave = art("grabado", 856, 540, logo(94, 84, 30, "#fff") + words("Custodio del arrecife", 64, 150, 23, "#fff", 500) + mark(735, 104, 58, "#fff") + words("MUESTRA", 64, 372, 18, "#fff", 600), px=2568)
+    m, b, t = lacquer("acero", shell, base=(.012, .012, .014, 1)); n, l = m.node_tree.nodes, m.node_tree.links; [l.remove(k) for k in list(b.inputs["Metallic"].links)]; b.inputs["Metallic"].default_value = .92; b.inputs["Roughness"].default_value = .4; b.inputs["Coat Weight"].default_value = .1; b.inputs["Anisotropic"].default_value = .6
+    co = n.new("ShaderNodeTexCoord"); mp = n.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (2, 420, 2); l.new(co.outputs["Object"], mp.inputs[0]); br = n.new("ShaderNodeTexNoise"); br.inputs["Scale"].default_value = 3; br.inputs["Detail"].default_value = 5; l.new(mp.outputs[0], br.inputs["Vector"]); bu = n.new("ShaderNodeBump"); bu.inputs["Strength"].default_value = .1; bu.inputs["Distance"].default_value = .01; l.new(br.outputs[0], bu.inputs["Height"]); b2 = n.new("ShaderNodeBump"); b2.inputs["Strength"].default_value = .8; b2.inputs["Distance"].default_value = .012; l.new(t.outputs[1], b2.inputs["Height"]); l.new(bu.outputs[0], b2.inputs["Normal"]); l.new(b2.outputs[0], b.inputs["Normal"])
+    e = n.new("ShaderNodeTexImage"); e.image = engrave; u = n.new("ShaderNodeUVMap"); u.uv_map = "UVMap"; l.new(u.outputs[0], e.inputs[0]); sil = n.new("ShaderNodeBsdfPrincipled"); sil.inputs["Base Color"].default_value = (.72, .73, .76, 1); sil.inputs["Metallic"].default_value = 1; sil.inputs["Roughness"].default_value = .32; mx = n.new("ShaderNodeMixShader"); l.new(e.outputs[1], mx.inputs[0]); l.new(b.outputs[0], mx.inputs[1]); l.new(sil.outputs[0], mx.inputs[2]); l.new(mx.outputs[0], n["Material Output"].inputs[0])
+    hx, hy, r_ = 1.284, .81, .12; pts = [(sx * (hx - r_) + r_ * math.cos(a + o), sy * (hy - r_) + r_ * math.sin(a + o)) for sx, sy, o in ((1, 1, 0), (-1, 1, math.pi / 2), (-1, -1, math.pi), (1, -1, 1.5 * math.pi)) for a in (k / 16 * math.pi / 2 for k in range(17))]; bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap"); top = [bm.verts.new((x, y, .017)) for x, y in pts]; low = [bm.verts.new((x, y, -.017)) for x, y in pts]; fs = [bm.faces.new(top), bm.faces.new(low[::-1])] + [bm.faces.new((low[k], low[(k + 1) % len(pts)], top[(k + 1) % len(pts)], top[k])) for k in range(len(pts))]
+    for f_ in fs:
+        f_.material_index = 0 if f_ is fs[0] else 1
+        for lp in f_.loops: lp[uv].uv = (lp.vert.co.x / 2 / hx + .5, lp.vert.co.y / 2 / hy + .5)
+    me = bpy.data.meshes.new("acero"); bm.to_mesh(me); bm.free(); o = link(me, "acero", m, material("canto", "#c4c8cf", .22, metal=1)); bv = o.modifiers.new("b", "BEVEL"); bv.width = .006; bv.segments = 2; chip(o); return o
+
+
+def acero():
+    """Tarjeta de acero negro: grabado láser y arrecife en relieve. Diseño propio, sin banco ni red de pago."""
+    s = night((-.55, -6.9, 1.75), (0, 0, .93), 78, (((-3.6, -2.2, 4.2), .8, 4.4, 330, (1, .96, .92)), ((3.8, -2.4, 2.8), .45, 4.4, 240, (.78, .86, 1)), ((0, 3, 3.6), 6.5, .5, 260, (1, .8, .7)), ((0, -7, 5.2), 6, .5, 200, (1, 1, 1)))); s.world.node_tree.nodes["Background"].inputs[1].default_value = .3; bpy.data.materials["fondo"].node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (.05, .052, .06, 1)
+    o = placa(); o.rotation_euler = (math.pi / 2 - .07, 0, .1); o.location = (0, 0, .84); shoot("acero")
+
+
+def caja():
+    """La caja abierta: tarjeta de acero, pasaporte, ficha de nácar y carta. Todo es de muestra."""
+    night((-.7, -7.4, 5.6), (0, .5, .72), 58, (((-4.2, -1.6, 4.8), 1.2, 4.4, 460, (1, .95, .9)), ((4.4, -1.8, 3.4), .6, 4.4, 320, (.76, .85, 1)), ((0, -3, 6.5), 5, 1.2, 260, (1, .93, .86)), ((0, -7, 3.4), 6, .5, 160, (1, 1, 1))))
+    skin = material("funda", "#101016", .55, weave=.12, scale=320, bump=.05); rect = lambda w, d: [(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)]
+    slab("paredes", rect(3.96, 2.76), [rect(3.74, 2.54)], 0, .62, skin, .012); box("cuna", 3.76, 2.56, .43, material("terciopelo", "#1b1b4a", .98, sheen=.6), (0, 0, .01), bevel=.004); c = placa(); c.location = (-.54, .46, .46)
+    gold = "#ecd9a0"; cover = f'<rect width="88" height="125" fill="{C["noche"]}"/>' + words("PASAPORTE", 16.5, 24, 9, gold, 600) + mark(44, 66, 25, gold) + words("OLEA", 31, 110, 10, gold); box("hojas", .96, 1.38, .07, material("papel", "#f6f1e6", .9), (1.31, .42, .442), bevel=.01); box("cubierta", 1.0, 1.42, .014, material("cuero", "noche", .55), (1.31, .42, .512), bevel=.006, face=material("cara", "noche", .5, image=art("pasaporte", 88, 125, cover), weave=.2, scale=300, bump=.05))
+    card = '<rect width="250" height="78" fill="#f6f1e6"/>' + words("Gracias por cuidar algo", 18, 35, 16.5, "#14144a", 600) + words("que tal vez nunca veas.", 18, 58, 16.5, "#14144a", 600); box("carta", 2.3, .7176, .012, material("canto2", "#f6f1e6", .9), (-.52, -.79, .442), bevel=.003, face=material("carta", "#f6f1e6", .9, image=art("carta", 250, 78, card)))
+    m, _, _ = lacquer("ficha", art("ficha", 200, 200, f'<g fill="none">{shards(flow(1800, seed=4, steps=26), lambda q: 100 + q[0] * 98, lambda q: 100 - q[1] * 98, .9, 3)}</g>', px=1200)); bpy.ops.mesh.primitive_cylinder_add(vertices=160, radius=.33, depth=.06); f = bpy.context.object; f.location = (1.31, -.79, .475); bv = f.modifiers.new("b", "BEVEL"); bv.width = .012; bv.segments = 3; u = f.data.uv_layers[0]; u.name = "UVMap"; f.data.materials.append(m)
+    for p in f.data.polygons:
+        for li in p.loop_indices: q = f.data.vertices[f.data.loops[li].vertex_index].co; u.data[li].uv = (q.x / .66 + .5, q.y / .66 + .5)
+    lid = box("tapa grande", 4.0, .42, 2.8, skin, bevel=.014); lid.location = (0, 2.05, 1.38); lid.rotation_euler = (-.17, 0, 0)
+    def sheet(mat, y): bpy.ops.mesh.primitive_plane_add(size=1); q = bpy.context.object; q.scale = (3.94, 2.74, 1); bpy.ops.object.transform_apply(scale=True); q.data.materials.append(mat); q.parent = lid; q.location = (0, y, 0); q.rotation_euler = (math.pi / 2, 0, 0)
+    mt, b, _ = lacquer("tapa", arrecife(1712, 1190, 5, 1.42), base=(.01, .01, .014, 1)); b.inputs["Coat Weight"].default_value = .15; sheet(mt, -.213)
+    e = art("lema", 394, 274, logo(56, 54, 20, "#f4f1e8") + words("Pesa. Como la responsabilidad.", 36, 98, 13.5, "#f4f1e8", 500)); mm = material("lema", "#f4f1e8", .5); nt = mm.node_tree; ti = nt.nodes.new("ShaderNodeTexImage"); ti.image = e; nt.links.new(ti.outputs[1], nt.nodes["Principled BSDF"].inputs["Alpha"]); sheet(mm, -.216); shoot("caja")
+
+
+def tenis():
+    """Tenis de patinar: lona, puntera cosida y suela de hojuelas. El costado lleva una corriente, no una marca."""
+    import random
+    stage("naranja", (-.7, -7.6, 3.5), (.03, .06, .34), 68, key=(-3.6, -1.2, 4.6), size=1.8, power=1.05); L0, L1 = -1.42, 1.5
+    def half(x):
+        k = max(0, min(1, (x + .95) / 1.6)); w = .4 + .13 * (k * k * (3 - 2 * k)) - .05 * math.exp(-((x + .15) / .4) ** 2); a = max(0, 1 - max(0, (-1.02 - x) / .4) ** 2); b = max(0, 1 - max(0, (x - .92) / .58) ** 2.3); return w * math.sqrt(a * b)
+    def tall(x): t = max(0, min(1, (x + .3) / 1.45)); return .8 + .13 * math.exp(-((x + 1.35) / .3) ** 2) - .45 * (t * t * (3 - 2 * t)) ** .8 - .16 * max(0, (x - 1.1) / .4) ** 2
+    def lift(x): t = max(0, min(1, (x + .5) / .62)); return .78 + .22 * t ** .7
+    def shoe(name, base, ink, sole, chips, at, turn, side):
+        n, m = 190, 44; v, uv = [], []
+        for sg in (1, -1):
+            for i in range(n + 1):
+                x = L0 + (L1 - L0) * (1 - math.cos(math.pi * i / n)) / 2; w, h, top = half(x), tall(x), lift(x)
+                for j in range(m + 1):
+                    q = j / m * top; th = q * math.pi / 2; y = w * math.cos(th) ** .62 if th < 1.5707 else 0; z = h * math.sin(th) ** .86; lean = -.05 * (z / .9) ** 2 if x < -1 else 0; v.append((x - lean * (1 if x < -1 else 0), sg * y, .2 + z)); uv.append(((x - L0) / (L1 - L0), q))
+        k = (n + 1) * (m + 1); f = [tuple(o + q for q in ((i * (m + 1) + j, (i + 1) * (m + 1) + j, (i + 1) * (m + 1) + j + 1, i * (m + 1) + j + 1)[::1 if o else -1])) for o in (0, k) for i in range(n) for j in range(m)]
+        me = bpy.data.meshes.new(name); me.from_pydata(v, [], f); u = me.uv_layers.new(name="UVMap")
+        for p in me.polygons:
+            p.use_smooth = True
+            for li in p.loop_indices: u.data[li].uv = uv[me.loops[li].vertex_index]
+        st = f'fill="none" stroke="{C["hueso"]}" stroke-width="2.2" stroke-dasharray="7 4.5"'; X = lambda x: (x - L0) / (L1 - L0) * 1000; toe = f'M{X(.72)} 400Q{X(.98)} 250 {X(.66)} 0H1000V400Z'; heel = f'M0 400H{X(-.86)}Q{X(-1.06)} 230 {X(-.98)} 60H0Z'; wave = lambda d: f'M{X(-.98)} {300 - d}C{X(-.7)} {170 - d} {X(-.5)} {190 - d} {X(-.28)} {262 - d}C{X(-.06)} {334 - d} {X(.2)} {344 - d} {X(.52)} {150 - d}'
+        body = f'<rect width="1000" height="400" fill="{C.get(base, base)}"/>' + "".join(f'<path d="{wave(d)}" fill="none" stroke="{C[c]}" stroke-width="{w}" stroke-linecap="round"/>' for d, w, c in ((-26, 7, ink[2]), (0, 21, ink[0]), (22, 7, ink[1]))) + f'<path d="{toe}" fill="{C[ink[3]]}"/><path d="{heel}" fill="{C[ink[3]]}"/><path d="M{X(.7)} 392Q{X(.955)} 250 {X(.64)} 8M{X(.67)} 392Q{X(.925)} 250 {X(.61)} 8" {st}/><path d="M{X(-.84)} 392Q{X(-1.03)} 230 {X(-.95)} 66M{X(-.84)} 96Q{X(-.5)} 112 {X(-.28)} 60L{X(-.02)} 40" {st}/>'
+        cl = material("lona" + name, base, .95, weave=.8, scale=60, bump=.3, image=art("t" + name, 1000, 400, body)); o = link(me, name, cl, material("forro" + name, ink[1], .95, weave=.5, scale=60)); sd = o.modifiers.new("s", "SOLIDIFY"); sd.thickness = .045; sd.offset = -1; sd.material_offset = 1; sd.material_offset_rim = 1; parts = [o]
+        xs = [L0 + (L1 - L0) * (1 - math.cos(math.pi * i / 90)) / 2 for i in range(91)]; ring = [(x + (.05 if x > .9 else -.045 if x < -1.1 else 0) * min(1, abs(x - .0)), half(x) + .035) for x in xs]; ring = ring + [(x, -y) for x, y in reversed(ring[1:-1])]; rub = terrazzo("suela" + name, sole, chips, 9, .55)
+        a = slab("suela", ring, [], 0, .25, rub, .03); g = slab("huella", [(x * 1.004, y * 1.012) for x, y in ring], [], -.002, .055, material("goma" + name, ink[1], .7), .015); parts += [a, g]
+        # Borde acolchado: sigue la boca del zapato.
+        def mouth(x, sg): th = lift(x) * math.pi / 2; return (x, sg * (half(x) * math.cos(th) ** .62 if th < 1.57 else 0), .2 + tall(x) * math.sin(th) ** .86)
+        lip = [mouth(x, 1) for x in (-1.39, -1.3, -1.1, -.8, -.5, -.25, -.06, .06)] ; parts.append(tube("ribete", lip + [mouth(x, -1) for x in (.06, -.06, -.25, -.5, -.8, -1.1, -1.3)], .036, material("rib" + name, ink[3], .9, weave=.4, scale=50), cyclic=True))
+        # Lengüeta y cordones.
+        w_, g_ = 14, 26; tv = [((.52 - .86 * j / g_), (i / w_ - .5) * (.36 + .14 * j / g_), .2 + tall(.52 - .86 * j / g_) * (1 if j < 12 else 1) + .035 + .2 * max(0, (j - 14) / 12) ** 1.2 - .5 * ((i / w_ - .5) ** 2) * (.3 + .1 * j / g_)) for j in range(g_ + 1) for i in range(w_ + 1)]; tm = bpy.data.meshes.new("l"); tm.from_pydata(tv, [], [(j * (w_ + 1) + i, j * (w_ + 1) + i + 1, (j + 1) * (w_ + 1) + i + 1, (j + 1) * (w_ + 1) + i) for j in range(g_) for i in range(w_)]); [setattr(p, "use_smooth", True) for p in tm.polygons]; tg = link(tm, "lengüeta", material("len" + name, ink[1], .95, weave=.6, scale=60)); q = tg.modifiers.new("s", "SOLIDIFY"); q.thickness = .05; q.offset = 0; q = tg.modifiers.new("b", "BEVEL"); q.width = .02; q.segments = 3; parts.append(tg)
+        cord = material("cordon" + name, "hueso", .9, weave=.6, scale=90); eye = material("ojal" + name, "#d9dde2", .25, metal=1); rows = [.5 - .125 * i for i in range(6)]
+        def on(x, y): z = tall(x); w = half(x) or .1; c_ = max(0, 1 - (abs(y) / w) ** (1 / .62 * 1.0)); return .2 + z * (c_ ** .43 if c_ else 0) + .055
+        for i, x in enumerate(rows):
+            r_ = .15 + .012 * i; za, zc = on(x, r_), on(x, 0) + .02 + .012 * i; parts.append(tube("cordon", [(x, -r_ - .03, za - .02), (x + .004, -r_ * .6, (za + zc) / 2 + .02), (x + .006, 0, zc + .012), (x + .004, r_ * .6, (za + zc) / 2 + .02), (x, r_ + .03, za - .02)], .026, cord))
+            if i < 5: x2 = rows[i + 1]; z2 = on(x2, r_); [parts.append(tube("cruce", [(x, -sg * r_, za - .01), ((x + x2) / 2, 0, zc + .004), (x2, sg * r_, z2 - .01)], .022, cord)) for sg in (1, -1)]
+        x = rows[-1]; zc = on(x, 0) + .1
+        for sg in (1, -1): parts.append(tube("lazo", [(x, 0, zc), (x + .1, sg * .2, zc + .05), (x + .2, sg * .42, zc - .13), (x + .3, sg * .36, zc - .2), (x + .16, sg * .16, zc - .02), (x, 0, zc)], .023, cord)); parts.append(tube("punta", [(x, 0, zc), (x + .16, sg * .1, zc + .0), (x + .34, sg * .24, zc - .2), (x + .4, sg * .5, zc - .42)], .021, cord))
+        e = bpy.data.objects.new("par", None); bpy.context.scene.collection.objects.link(e)
+        for o_ in parts: o_.parent = e
+        e.location = at; e.rotation_euler = turn; return e
+    shoe("izq", "noche", ("rosa", "turquesa", "amarillo", "violeta"), "#f4efe4", ("turquesa", "rosa", "noche", "amarillo", "naranja"), (-.42, -.62, 0), (0, 0, .16), 1)
+    shoe("der", "noche", ("rosa", "turquesa", "amarillo", "violeta"), "#f4efe4", ("turquesa", "rosa", "noche", "amarillo", "naranja"), (.5, .82, 0), (0, 0, -.42), -1); shoot("tenis")
+
+
+def fantasma():
+    """Un pingüino que ya no está: alas de plumas, aureola y manchas, como las camisetas de banda de 2006."""
+    import random; r = random.Random(6); o = ""
+    for col, dx, dy in ((C["rosa"], -.9, .5), (C["turquesa"], .9, -.4), ("#f7f4ea", 0, 0)):
+        g = ""
+        for sg in (1, -1):
+            for row, (n, L, w) in enumerate(((9, 33, 3.3), (8, 24, 3), (6, 15, 2.6))):
+                for i in range(n):
+                    a = math.radians(-58 + i * (108 / n) + row * 4); x, y = 50 + sg * (8.5 + i * .25), 35 + i * 1.15 + row * .8; l = L * (1 - .52 * (i / n) ** 1.5); x2, y2 = x + sg * l * math.cos(a), y + l * math.sin(a) * .82; nx, ny = sg * (y2 - y) / l * w * .5, -sg * (x2 - x) / l * w * .5; tone = "" if (i + row) % 2 else ' opacity=".82"'; g += f'<path{tone} d="M{x:.1f} {y:.1f}Q{(x + x2) / 2 + nx:.1f} {(y + y2) / 2 + ny - 3:.1f} {x2:.1f} {y2:.1f}Q{(x + x2) / 2 - nx:.1f} {(y + y2) / 2 - ny - 1:.1f} {x:.1f} {y + 1.2:.1f}Z"/>'
+        g += '<path d="M50 17C43.5 17 40.5 22 40.5 28C38 34 36.5 42 37.5 51C38.4 60 41 66 40 74L43.6 70.5L46.4 76L50 71.2L53.6 76L56.4 70.5L60 74C59 66 61.6 60 62.5 51C63.5 42 62 34 59.5 28C59.5 22 56.5 17 50 17Z"/><ellipse cx="50" cy="11.4" rx="9.5" ry="2.5" fill="none" stroke="currentColor" stroke-width="1.3"/>'
+        for _ in range(46): x, y, q = r.gauss(50, 24), r.gauss(46, 20), r.random() ** 3 * .9 + .12; g += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{q:.2f}"/>'
+        r.seed(6); o += f'<g transform="translate({dx} {dy})" fill="{col}" color="{col}"{"" if dx == 0 else " opacity=%s.9%s" % (chr(34), chr(34))}>{g}</g>'
+    x_ = lambda x: f'<path d="M{x - 1.5} 24.3l3 3m0-3l-3 3" stroke="#15151c" stroke-width="1" stroke-linecap="round"/>'
+    return o + '<path d="M50 34C44.6 34 42.6 41 42.8 50C43 57 45 62 50 66C55 62 57 57 57.2 50C57.4 41 55.4 34 50 34Z" fill="#15151c"/><path d="M50 41c-2.4-3.4-6-.6-4.2 2.6c1 1.8 3 3 4.2 4.6c1.2-1.6 3.2-2.8 4.2-4.6c1.8-3.2-1.8-6-4.2-2.6Z" fill="#e4154c"/>' + x_(46.6) + x_(53.4) + '<path d="M48 28.6h4l-2 3.4Z" fill="#f26a1b"/>'
+
+
+def sudadera():
+    from shapely.geometry import Polygon
+    stage("rosa", (0, -1.5, 8.6), (0, .22, 0), 64, sweep=False, key=(-4.4, 2.4, 2.9), power=1.35, size=1.5)
+    half = [(0, -1.5), (.95, -1.5), (1.0, -1.3), (.99, -.4), (.98, .3), (1.5, -.95), (1.6, -1.12), (1.98, -.96), (1.92, -.78), (1.5, .72), (1.24, 1.16), (.86, 1.34), (.66, 1.42), (.72, 1.75), (.64, 2.1), (.4, 2.36), (.16, 2.45), (0, 2.46)]; o = half + [(-x, y) for x, y in reversed(half[1:-1])]
+    face = Polygon([(.42 * math.cos(a) * (1 - .12 * math.sin(a)), 1.76 + (.5 if math.sin(a) > 0 else .47) * math.sin(a)) for a in (i / 70 * 2 * math.pi for i in range(70))]); none = Polygon([(9, 9), (9.1, 9), (9, 9.1)])
+    ink, st = "#15151c", 'fill="none" stroke="#4a4a58" stroke-width=".32"'; Y = lambda y: (2.6 - y) / 4.2 * 100; X = lambda x: (x + 2.1) / 4.2 * 100; rib = lambda x0, y0, x1, y1, n, dx, dy: "".join(f'<path d="M{x0 + (x1 - x0) * i / n:.2f} {y0 + (y1 - y0) * i / n:.2f}l{dx} {dy}" stroke="#2f2f3b" stroke-width=".42"/>' for i in range(n + 1))
+    body = rib(X(-.98), Y(-1.3), X(.98), Y(-1.3), 58, 0, 5) + "".join(rib(X(s * 1.53), Y(-.9), X(s * 1.95), Y(-.76), 14, s * 1.8, 4.6) for s in (1, -1)) + f'<path d="M{X(-1)} {Y(-1.3)}H{X(1)}M{X(-.52)} {Y(-1.27)}L{X(-.56)} {Y(-.92)}L{X(-.36)} {Y(-.62)}H{X(.36)}L{X(.56)} {Y(-.92)}L{X(.52)} {Y(-1.27)}M{X(.98)} {Y(.3)}Q{X(1.0)} {Y(.9)} {X(.86)} {Y(1.34)}M{X(-.98)} {Y(.3)}Q{X(-1.0)} {Y(.9)} {X(-.86)} {Y(1.34)}" {st}/>'
+    body += f'<g transform="translate({X(-.94)} {Y(1.16)}) scale(.448)">{fantasma()}</g>' + words("MUERTO DE FRÍO", X(-.8), Y(-.43), 4.3, "#f7f4ea", 900) + words("gracias por preguntar", X(-.42), Y(-.55), 2.0, C["rosa"], 600)
+    m = material("felpa", ink, .98, sheen=.35, weave=.5, scale=180, image=art("sud", 100, 100, body, px=4096)); cloth("sudadera", o, (face, none), .042, m, (-2.1, -1.6, 4.2, 4.2), frames=(9, 30), puff=2.4, folds=.04, seed=5, open_edges=((-1.1, -1.6, 1.1, -1.45), (1.4, -1.3, 2.1, -.9), (-2.1, -1.3, -1.4, -.9)))
+    cord = material("cordon", "hueso", .9, weave=.5, scale=90)
+    for sg in (1, -1):
+        q = tube("cordon", [(sg * .2, 1.33, .21), (sg * .215, 1.2, .22), (sg * .23, 1.0, .19), (sg * (.2 + .05 * (sg > 0)), .74, .19), (sg * .24, .56 - .08 * (sg > 0), .185)], .017, cord)
+        lathe("ojal", [(.018, .02), (.04, .02), (.045, 0)], material("ojal", "#cfd3da", .25, metal=1), n=40, at=(sg * .2, 1.335, .2)); y = .56 - .08 * (sg > 0); tube("punta", [(sg * .24, y, .185), (sg * .243, y - .1, .182)], .022, material("herrete", "#cfd3da", .3, metal=1))
+    shoot("sudadera")
+
+
+def noche():
+    """Camiseta con una obra 4D hecha de puntos de luz. La imagen es la de la galería."""
+    import base64, io; from PIL import Image
+    src_ = next(p for p in (Path("/tmp/claude-0/noche.png"), Path("/tmp/claude-0/cov/mar-gerlache.png"), ROOT / "public/studio/galeria/mar-gerlache.webp") if p.exists()); i = Image.open(src_).convert("RGB"); k = min(i.size); i = i.crop((int(i.width * .04), int(i.height * .14), int(i.width * .96), i.height)); i = i.resize((1500, round(1500 * i.height / i.width))); b = io.BytesIO(); i.save(b, "PNG")
+    body = f'<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".16" stop-color="#fff"/></linearGradient></defs><image x="4" y="0" width="92" height="86" xlink:href="data:image/png;base64,{base64.b64encode(b.getvalue()).decode()}" xmlns:xlink="http://www.w3.org/1999/xlink"/>' + words("Seis meses de noche.", 5, 92, 7, "#f1edff", 700) + words("Y tú con sueño.", 5, 98, 4.6, C["aurora"], 500); tee("noche", "aurora", "#07070c", body, 12)
+
+
+def kril():
+    """Kril de escritorio: resina translúcida, ojos negros y puntos que brillan, como el de verdad."""
+    s = stage("turquesa", (-.3, -7.2, 2.1), (-.2, 0, 1.15), 62, key=(-3.2, 1.8, 4.4), power=1.0, size=1.6)
+    def gel(name, c, a=.86, rough=.16): m = material(name, c, rough, coat=.6); b = m.node_tree.nodes["Principled BSDF"]; b.inputs["Transmission Weight"].default_value = a; b.inputs["IOR"].default_value = 1.33; b.inputs["Subsurface Weight"].default_value = .2; b.inputs["Emission Color"].default_value = rgb(c); b.inputs["Emission Strength"].default_value = .1; return m
+    body, soft, deep = gel("cuerpo", "#ff9c86"), gel("patas", "#ffb7a2", .6, .25), gel("rojo", "#e5442f", .5, .3); s.cycles.max_bounces = 12; s.cycles.transmission_bounces = 10; ink = material("ojo", "#08080c", .08, coat=1)
+    # Espina: cabeza a la izquierda, cola que cae a la derecha.
+    P = [(-1.28, 1.62), (-.95, 1.72), (-.5, 1.78), (0, 1.74), (.45, 1.6), (.85, 1.34), (1.12, .98), (1.22, .62)]; c = bpy.data.curves.new("e", "CURVE")
+    def at(t): q = t * (len(P) - 1); i = min(len(P) - 2, int(q)); f = q - i; g = lambda k: Vector(P[max(0, min(len(P) - 1, k))]); a, b_, c_, d = g(i - 1), g(i), g(i + 1), g(i + 2); return .5 * ((2 * b_) + (c_ - a) * f + (2 * a - 5 * b_ + 4 * c_ - d) * f * f + (3 * b_ - a - 3 * c_ + d) * f ** 3)
+    def frame(t): p, q = at(max(0, t - .01)), at(min(1, t + .01)); d = (q - p).normalized(); return at(t), d, Vector((-d.y, d.x))
+    rad = lambda t: (.05 + .27 * min(1, t / .2) ** .6) if t < .2 else .32 - .02 * (t - .2) / .2 if t < .42 else .3 * (1 - (t - .42) / .66) ** .8 + .02
+    def seg(t0, t1, k, mat, n=64, m=26):
+        v = []
+        for i in range(m + 1):
+            f = i / m; t = t0 + (t1 - t0) * f; p, d, u = frame(t); R = rad(t) * k * (1 + .07 * math.sin(math.pi * f)) * (min(1, f / .06) ** .5 if f < .06 else min(1, (1 - f) / .06) ** .5 if f > .94 else 1)
+            for j in range(n): a = 2 * math.pi * j / n; v.append((p.x + u.x * R * math.sin(a), .74 * R * math.cos(a), p.y + u.y * R * math.sin(a)))
+        me = bpy.data.meshes.new("anillo"); me.from_pydata(v, [], [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(m) for j in range(n)] + [tuple(range(n))[::-1], tuple(range(m * n, m * n + n))]); [setattr(p, "use_smooth", True) for p in me.polygons]; return link(me, "anillo", mat)
+    seg(.0, .42, 1, body, m=50); cuts = [.41, .51, .605, .695, .78, .86, .955]
+    for a, b in zip(cuts, cuts[1:]): seg(a, b + .012, 1.0, body)
+    seg(.1, .38, .42, deep)                                                       # estómago
+    tube("tripa", [(at(t).x, 0, at(t).y + .02) for t in (.36, .5, .65, .8, .93)], .03, deep)
+    p, d, u = frame(.965)
+    for k in (-.5, -.2, .2, .5):                                                  # abanico de la cola
+        a = Vector((d.x * math.cos(k) - d.y * math.sin(k), d.x * math.sin(k) + d.y * math.cos(k))); tip = p + a * .42; o = tube("cola", [(p.x, k * .1, p.y), ((p.x + tip.x) / 2, k * .22, (p.y + tip.y) / 2), (tip.x, k * .34, tip.y)], .045, soft); o.data.bevel_factor_mapping_end = "SPLINE"; [setattr(q, "radius", r) for q, r in zip(o.data.splines[0].bezier_points, (.7, 1.5, .35))]
+    glow = bpy.data.materials.new("luz"); glow.use_nodes = True; g = glow.node_tree.nodes["Principled BSDF"]; g.inputs["Emission Color"].default_value = (.1, .75, 1, 1); g.inputs["Emission Strength"].default_value = 1.6
+    def ball(p, r, m): bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=r, location=p); o = bpy.context.object; o.data.materials.append(m); [setattr(q, "use_smooth", True) for q in o.data.polygons]; return o
+    for sg in (1, -1):
+        h = at(.05); ball((h.x + .02, sg * .2, h.y + .06), .112, ink)
+        for k, (dx, dz, L) in enumerate(((-.5, .5, 1), (-.62, .22, 1))): tube("antena", [(h.x - .06, sg * .07, h.y - .02), (h.x - .3, sg * .14, h.y + .05 + .08 * k), (h.x + dx, sg * .26, h.y + dz * .8), (h.x + dx + .25 - .5 * k, sg * .4, h.y + dz + .22)], .013, soft)
+        for i in range(8):                                                        # canasta de patas
+            t = .1 + i * .036; b = at(t); r_ = rad(t); q = tube("pata", [(b.x, sg * .12, b.y - r_ * .8), (b.x - .13, sg * .23, b.y - r_ - .22), (b.x - .02 - .02 * i, sg * .15, b.y - r_ - .47 + .012 * i)], .018, soft); [setattr(z, "radius", w) for z, w in zip(q.data.splines[0].bezier_points, (1.4, 1, .4))]
+        for i in range(5):                                                        # patas nadadoras
+            t = .46 + i * .092; b, d, u = frame(t); r_ = rad(t); f = Vector((-u.x, -u.y)); q = tube("aleta", [(b.x + f.x * r_ * .8, sg * .09, b.y + f.y * r_ * .8), (b.x + f.x * (r_ + .14) - d.x * .06, sg * .15, b.y + f.y * (r_ + .14) - d.y * .06), (b.x + f.x * (r_ + .3) + d.x * .03, sg * .13, b.y + f.y * (r_ + .3) + d.y * .03)], .042, soft); [setattr(z, "radius", w) for z, w in zip(q.data.splines[0].bezier_points, (.8, 1.3, .4))]; ball((b.x + f.x * r_ * .97, sg * .045, b.y + f.y * r_ * .97), .03, glow)
+    slab("base", circle(.62), [], 0, .17, terrazzo("base", "noche", ("naranja", "rosa", "turquesa", "amarillo", "#ffffff"), 11), .035); lathe("vara", [(.022, 0), (.022, 1.36)], material("laton", "#d9b36a", .25, metal=1), n=40, at=(0, 0, .15)); shoot("kril")
+
+
+def tope():
+    """Tope de puerta: la punta se ve; lo que sostiene va debajo."""
+    import random; r = random.Random(11); stage("amarillo", (-3.5, -5.6, 2.5), (0, .1, .6), 62, key=(-4, -1.4, 3.8), power=1.05, size=1.7)
+    door = material("puerta", "azul", .5, coat=.25); d = box("puerta", .24, 4.2, 7, door, (.55, 1.5, .34), bevel=.02)
+    bm = bmesh.new()
+    for _ in range(64):
+        x = r.uniform(-1.2, 1.3); top = .1 + .78 * max(0, min(1, (.3 - x) / .85)) ** .8 if x > -.55 else .88 + .5 * (1 - abs(x + .85) / .4 if abs(x + .85) < .4 else 0); w = .62 * (1 - .35 * abs(x) / 1.3); bm.verts.new((x, r.uniform(-w, w) * (1 - .4 * (r.random() > .5)), 0 if r.random() < .4 else top * r.uniform(.72, 1)))
+    for x, y, z in ((-.86, .05, 1.46), (1.42, -.4, .03), (1.42, .4, .03), (1.3, .3, .14), (1.3, -.3, .14)): bm.verts.new((x, y, z))
+    bmesh.ops.convex_hull(bm, input=bm.verts); [bm.verts.remove(v) for v in [v for v in bm.verts if not v.link_faces]]; me = bpy.data.meshes.new("tope"); bm.to_mesh(me); bm.free(); o = link(me, "tope", terrazzo("tope", "#f3f8fb", ("azul", "turquesa", "hielo", "noche", "aurora"), 8, .38)); b = o.modifiers.new("b", "BEVEL"); b.width = .022; b.segments = 3; b.angle_limit = .2; o.location = (0, -.1, 0); shoot("tope")
+
+
+
 if __name__ == "__main__":
-    for k in [a for a in sys.argv[1:] if a[0] != "-" and not a.endswith(".glb")] or ["camiseta", "taza", "botella", "gorro", "bolsa", "libretas", "pines", "afiches", "frase", "nacar", "carro", "bandeja", "reloj", "tempano", "pinguinos", "rov", "tablas", "snowboard", "manga", "correa", "radio", "paraguas", "vela", "tarjeta"]: globals()[k]()
+    for k in [a for a in sys.argv[1:] if a[0] != "-" and not a.endswith(".glb")] or ["camiseta", "taza", "botella", "gorro", "bolsa", "libretas", "pines", "afiches", "frase", "nacar", "carro", "bandeja", "reloj", "tempano", "pinguinos", "rov", "tablas", "snowboard", "manga", "correa", "radio", "paraguas", "vela", "tarjeta", "tarjetas", "acero", "caja", "tenis", "sudadera", "noche", "kril", "tope"]: globals()[k]()
