@@ -9,8 +9,8 @@ export const newId = () => { const a = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', r = c
 
 /** Lo que el titular decide mostrar, y hasta cuándo sirve (segundos desde 1970). */
 export type Shown = Partial<Record<'nombre' | 'orcid' | 'viaje' | 'registros' | 'sellos' | 'sur60', string>>;
-export type Token = { kind: 'muestra'; id: string; date: string; until: number; shown: Shown } | { kind: 'tarjeta'; id: string; date: string } | { kind: 'reporte'; sha256: string; date: string; orcid: string };
-const body = (t: Token) => t.kind === 'muestra' ? ['s1', t.id, t.date.replace(/-/g, ''), t.until.toString(36), toUrl64(new TextEncoder().encode(JSON.stringify(t.shown)))] : t.kind === 'tarjeta' ? ['p1', t.id, t.date.replace(/-/g, '')] : ['r1', toUrl64(Uint8Array.from(t.sha256.match(/../g)!, h => parseInt(h, 16))), t.date.replace(/-/g, ''), t.orcid.replace(/-/g, '') || '0'];
+export type Token = { kind: 'muestra'; id: string; date: string; until: number; shown: Shown } | { kind: 'tarjeta'; id: string; date: string; base?: string } | { kind: 'reporte'; sha256: string; date: string; orcid: string };
+const body = (t: Token) => t.kind === 'muestra' ? ['s1', t.id, t.date.replace(/-/g, ''), t.until.toString(36), toUrl64(new TextEncoder().encode(JSON.stringify(t.shown)))] : t.kind === 'tarjeta' ? t.base ? ['p2', t.id, t.date.replace(/-/g, ''), toUrl64(new TextEncoder().encode(t.base.slice(0, 48)))] : ['p1', t.id, t.date.replace(/-/g, '')] : ['r1', toUrl64(Uint8Array.from(t.sha256.match(/../g)!, h => parseInt(h, 16))), t.date.replace(/-/g, ''), t.orcid.replace(/-/g, '') || '0'];
 
 export async function seal(t: Token, keys: CryptoKeyPair): Promise<string> {
   const text = [...body(t), toUrl64(await crypto.subtle.exportKey('raw', keys.publicKey))].join('.');
@@ -22,6 +22,7 @@ export async function unseal(code: string): Promise<{ token: Token; key: string 
     if (!await crypto.subtle.verify(HASH, key, from64(p[p.length - 1]), new TextEncoder().encode(text))) return null;
     const date = p[2].replace(/^(\d{4})(\d\d)(\d\d)$/, '$1-$2-$3'), mark = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', pub)).slice(0, 6), b => b.toString(16).padStart(2, '0')).join(' ').toUpperCase();
     if (p[0] === 'p1' && p.length === 5) return { token: { kind: 'tarjeta', id: p[1], date }, key: mark };
+    if (p[0] === 'p2' && p.length === 6) return { token: { kind: 'tarjeta', id: p[1], date, base: new TextDecoder().decode(from64(p[3])).slice(0, 60) }, key: mark };
     if (p[0] === 's1' && p.length === 7) { const raw = JSON.parse(new TextDecoder().decode(from64(p[4]))) as Record<string, unknown>, shown: Shown = {}; for (const k of ['nombre', 'orcid', 'viaje', 'registros', 'sellos', 'sur60'] as const) if (typeof raw[k] === 'string') shown[k] = (raw[k] as string).slice(0, 80); return { token: { kind: 'muestra', id: p[1], date, until: parseInt(p[3], 36), shown }, key: mark }; }
     if (p[0] === 'r1' && p.length === 6) return { token: { kind: 'reporte', sha256: Array.from(from64(p[1]), b => b.toString(16).padStart(2, '0')).join(''), date, orcid: p[3] === '0' ? '' : p[3].replace(/(.{4})(?=.)/g, '$1-') }, key: mark };
     return null;

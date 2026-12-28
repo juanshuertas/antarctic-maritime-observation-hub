@@ -28,4 +28,12 @@ assert.ok(validOrcid('0000-0002-1825-0097') && !validOrcid('0000-0002-1825-0098'
 // 4. Firma: cualquier cambio la invalida.
 const signed = JSON.parse(JSON.stringify(await sign({ format: 'olea-pasaporte/1', notice: 'n', holder: { name: 'P', orcid: '', campaign: '' }, stamps: [], records: [at({})], issued: '2027-01-05T11:00:00Z' }, await newKey())));
 assert.equal((await verify(signed)).ok, true); signed.passport.holder.name = 'Q'; assert.equal((await verify(signed)).ok, false); assert.equal((await verify({})).ok, false);
+// 5. Fotos 360: las ventanas cubren todo el círculo y un objeto partido por el borde se cuenta una vez.
+const { countLabels, joinWindows, windowsOf } = await import('../src/lib/detect.ts');
+assert.deepEqual(windowsOf(1600, 900), [{ x: 0, width: 1600 }]);
+const views = windowsOf(4000, 1000), covered = new Set(); for (const v of views) for (let i = 0; i < v.width; i += 10) covered.add(Math.floor((v.x + i) % 4000 / 10)); assert.equal(covered.size, 400); assert.ok(views.some(v => v.x + v.width > 4000));
+const thing = (x, w) => ({ label: 'barco', score: .8, x, y: .4, w, h: .1 }), wrap = joinWindows([{ window: { x: 3500, width: 1000 }, boxes: [thing(.45, .1), thing(.95, .05)] }, { window: { x: 0, width: 1000 }, boxes: [thing(0, .05)] }], 4000);
+assert.equal(wrap.length, 1); assert.ok(Math.abs(wrap[0].x - .9875) < 1e-9 && Math.abs(wrap[0].w - .025) < 1e-9);
+assert.equal(joinWindows([{ window: { x: 3900, width: 1000 }, boxes: [thing(.2, .1)] }, { window: { x: 0, width: 1000 }, boxes: [thing(.1, .1)] }], 4000).length, 1);
+assert.deepEqual(countLabels(['tanque o domo', 'tanque o domo', 'edificio', 'edificio', 'contenedor', 'contenedor', 'muelle', 'vehículo', 'vehículo', 'ave marina', 'ave marina', 'avión', 'avión'].map(label => ({ label }))), ['2 tanques o domos', '2 edificios', '2 contenedores', '1 muelle', '2 vehículos', '2 aves marinas', '2 aviones']);
 console.log('frame-passport: ok');

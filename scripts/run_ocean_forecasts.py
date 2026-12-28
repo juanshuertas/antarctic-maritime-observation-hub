@@ -111,7 +111,7 @@ def main() -> int:
                 publish(job, "cameras.json", product)
                 if not args.no_detect:
                     from app.ocean import camera_4d, vision
-                    print("4D frames recognised:", camera_4d.label_frames(out, vision.detect_objects))
+                    print("4D frames recognised:", camera_4d.label_frames(out, vision.detect_objects, vision.VOCABULARY))
                 publish(job, "cameras_history.json", {"generated_utc": iso(now), **history})
             elif job == "anomalies":
                 detail, geojson = sea_level_anomaly.run(args.cache, now)

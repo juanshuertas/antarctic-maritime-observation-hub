@@ -193,18 +193,20 @@ def publish_frame(out: Path, meta: dict[str, Any], data: bytes, sha256: str, t: 
     return True
 
 
-def label_frames(out: Path, detect: Callable[[Image.Image], dict[str, Any]]) -> int:
-    """Recognise the published keyframes that have no boxes yet (made before the detector existed)."""
+def label_frames(out: Path, detect: Callable[[Image.Image], dict[str, Any]], vocabulary: int = 0) -> int:
+    """Recognise the published keyframes that have no boxes yet, or boxes from an older word list."""
     done = 0
     for index in sorted((out / "4d").glob("*/scene.json")):
         doc = json.loads(index.read_text())
         for f in doc["frames"]:
-            if "objects" in f:
+            if "objects" in f and f.get("vocabulary", 0) == vocabulary:
                 continue
             found = detect(Image.open(index.parent / f["image"]).convert("RGB")).get("objects")
             if found is None:  # only the older detector is available: leave the frame for the next run
                 return done
             f["objects"] = found
+            if vocabulary:
+                f["vocabulary"] = vocabulary
             done += 1
         index.write_text(json.dumps(doc, ensure_ascii=False, indent=1))
     return done

@@ -62,3 +62,6 @@ licencias, listadas en `pnpm-lock.yaml`.
 - **Letra**: Jost (OFL). Futura no se distribuye con OLEA.
 - La paleta parte del manual de Marca País Colombia. No se usan su logotipo ni sus ilustraciones.
 - **Expediciones del mundo**: Wikipedia, «List of Antarctic expeditions» (CC BY-SA 4.0), Wikidata (CC0), miembros de COMNAP y Comisión Colombiana del Océano.
+- **jsQR** (Apache-2.0): lectura del código de las láminas vivas.
+- **Sitios visitados por turistas**: IAATO, vía Quantarctica 4 (NPI/SCAR). **Escalas anunciadas de cruceros**: hechos tomados de páginas públicas de Peace Boat y National Geographic-Lindblad, 16 de septiembre de 2026.
+- **Tienda y mockups**: diseños propios trazados con Blender (brand/merch.py). El nácar sobre laca es una técnica tradicional japonesa; no se copia la obra de ningún artista. Apple Watch es marca de Apple Inc.; OLEA no tiene relación con ella.

@@ -6,7 +6,8 @@ import type { LocalRecord } from '../components/ObservationModal';
 
 export interface Station { name: string; country: string; lon: number; lat: number }
 export interface Stamp { id: string; place: string; detail: string; date: string; lat: number; lon: number; record: string; accuracy: number | null }
-export interface Holder { name: string; orcid: string; campaign: string }
+export interface Holder { name: string; orcid: string; campaign: string; from?: string; craft?: string; vows?: string[]; note?: string }
+export const VOWS = ['Dejar cada lugar como lo encontré', 'Guardar la distancia con los animales', 'Decir de dónde sale cada dato', 'Compartir lo que aprenda', 'Usar menos plástico', 'Contar también lo que no sé'];
 export interface Passport { format: 'olea-pasaporte/1'; notice: string; holder: Holder; stamps: Stamp[]; records: LocalRecord[]; issued: string }
 export interface Signed { passport: Passport; algorithm: 'ECDSA P-256 / SHA-256'; public_key: JsonWebKey; signature: string }
 

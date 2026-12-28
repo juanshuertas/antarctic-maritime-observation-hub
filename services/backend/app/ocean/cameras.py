@@ -131,8 +131,8 @@ def check_camera(cam: Camera, now: datetime, previous: dict[str, Any] | None, de
         digest = sha256_bytes(data)
         entry.update({"media_url": url, "sha256": digest, "image_time_utc": image_time, "bytes": len(data)})
         known = (previous or {}).get("analysis") or {}
-        # A frame analysed before the current detector existed is analysed again.
-        if known and previous.get("sha256") == digest and (not detect or "objects" in (known.get("detection") or {})):
+        # A frame analysed with an older detector or word list is analysed again.
+        if known and previous.get("sha256") == digest and (not detect or (known.get("detection") or {}).get("vocabulary") == vision.VOCABULARY):
             entry["analysis"] = previous["analysis"]
             entry["unchanged_since"] = previous.get("unchanged_since") or previous.get("checked_utc")
         else:
@@ -203,7 +203,7 @@ def run(now: datetime, previous_product: dict[str, Any] | None, history: dict[st
         "method": {
             "descriptors": "brillo, contraste, nitidez (varianza del laplaciano), fracción de píxeles blancos, índice de bruma por canal oscuro",
             "detection": "OWLv2 base (Apache-2.0) con vocabulario abierto: pingüinos, focas, ballenas, aves, témpanos, "
-                         "barcos, botes, aeronaves y vehículos. Nunca personas. Son candidatos: falta comparar con conteos "
+                         "barcos, botes, aeronaves, vehículos y construcciones. Nunca personas. Son candidatos: falta comparar con conteos "
                          "humanos, y un animal tapado por otro no se cuenta. Un barco que reaparece en el mismo sitio en "
                          ">=4 fotogramas distintos se marca como objeto fijo.",
             "caveat": "Los descriptores miden la imagen, no la escena: 'blanco' puede ser nieve, hielo, nube o niebla.",

@@ -2,19 +2,21 @@
 // De una receta y los datos horneados a la lista de gaussianas. Sin reloj ni azar del navegador:
 // la misma receta da exactamente los mismos búferes, byte a byte.
 export const PALETTES = {
+  noche: { name: 'Noche polar', night: true, bg: '#030308', dark: '#b99bff', mid: '#5a45c8', light: '#6f9cff', flow: '#3f9fb4', current: '#3dffd0', wind: '#c06bff', third: '#ffcf8a' },
   charcoal: { name: 'Charcoal Drift', bg: '#f7f6f2', dark: '#26282a', mid: '#8a8781', light: '#d8d1c4', flow: '#5b6368', current: '#1fb5cf', wind: '#e0452b' },
   umber: { name: 'Sonder Umber', bg: '#f7f2e8', dark: '#3a2a20', mid: '#94765c', light: '#e6d6bd', flow: '#75604d', current: '#c9892b', wind: '#e8a23a' },
   slate: { name: 'Crosswalk Slate', bg: '#ffffff', dark: '#2b323a', mid: '#87919b', light: '#d5dbe0', flow: '#5d6872', current: '#1546c8', wind: '#c3172e', third: '#f2c014' },
   tricolor: { name: 'Tricolor Austral', bg: '#f8f7f3', dark: '#24282c', mid: '#85888b', light: '#d9d6cd', flow: '#5c666e', current: '#1d4ea3', wind: '#c8232c', third: '#e9ab00' },
   alabaster: { name: 'Alabaster Bathymetry', bg: '#fbfaf7', dark: '#17243a', mid: '#8b97a8', light: '#e2e5e8', flow: '#6a7789', current: '#6a7789', wind: '#6a7789', gravity: '#b8892b' },
 };
-export const DEFAULTS = { edition_id: 'olea-0001', seed: 60, week_iso: '2026-W52', region: 'peninsula', palette: 'charcoal', anisotropy: 14, dissolve_amount: .7, splat_count: 90000, bg_tone: '', expedition: '' };
+export const DEFAULTS = { edition_id: 'olea-0001', seed: 60, week_iso: '2026-W52', region: 'peninsula', palette: 'noche', anisotropy: 14, dissolve_amount: .7, splat_count: 90000, bg_tone: '', expedition: '' };
 export const LOOP_SECONDS = 24;
 
 export function recipe(input = {}) {
-  const r = { ...DEFAULTS }; for (const k of Object.keys(r)) if (input[k] !== undefined && input[k] !== null && input[k] !== '') r[k] = typeof r[k] === 'number' ? Number(input[k]) : String(input[k]);
+  const r = { ...DEFAULTS }; if (!input.palette || input.palette === 'noche') r.splat_count = 190000; // de noche cada punto es más fino: caben más
+  for (const k of Object.keys(r)) if (input[k] !== undefined && input[k] !== null && input[k] !== '') r[k] = typeof r[k] === 'number' ? Number(input[k]) : String(input[k]);
   r.splat_count = Math.round(Math.max(25000, Math.min(250000, r.splat_count || 0))); r.anisotropy = Math.max(1, Math.min(28, r.anisotropy || 1)); r.dissolve_amount = Math.max(0, Math.min(1, r.dissolve_amount || 0));
-  r.seed = Math.trunc(r.seed) || 0; if (!PALETTES[r.palette]) r.palette = 'charcoal'; if (!/^#[0-9a-f]{6}$/i.test(r.bg_tone)) r.bg_tone = PALETTES[r.palette].bg; r.edition_id = r.edition_id.replace(/[^\w-]/g, '').slice(0, 40) || 'olea';
+  r.seed = Math.trunc(r.seed) || 0; if (!PALETTES[r.palette]) r.palette = 'noche'; if (!/^#[0-9a-f]{6}$/i.test(r.bg_tone)) r.bg_tone = PALETTES[r.palette].bg; r.edition_id = r.edition_id.replace(/[^\w-]/g, '').slice(0, 40) || 'olea';
   return r;
 }
 const rng = seed => () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };

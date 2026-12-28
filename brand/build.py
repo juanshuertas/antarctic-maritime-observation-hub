@@ -24,7 +24,8 @@ from shapely.geometry import Polygon
 ROOT = Path(__file__).resolve().parents[1] / "apps/web"
 OUT = ROOT / "public/marca"
 NAVY, ICE = "#000078", "#ffffff"
-COLORS = {"azul_noche": NAVY, "azul": "#0071bb", "rojo": "#e4154c", "amarillo": "#ffc30c", "verde": "#71b03c", "violeta": "#9a166f"}
+COLORS = {"azul_noche": NAVY, "azul": "#0071bb", "rojo": "#e4154c", "amarillo": "#ffc30c", "verde": "#71b03c", "violeta": "#9a166f",
+          "naranja": "#f26a1b", "rosa": "#ef7fae", "esmeralda": "#00845c", "cafe": "#6b3a21", "turquesa": "#12a7a7", "hielo": "#cfe8f5", "kril": "#ff8a73", "aurora": "#b9a5ee"}
 R = 50.0
 
 
@@ -76,7 +77,8 @@ def svg(body, box, title="OLEA"):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True); files = {}
-    for old in OUT.iterdir(): old.unlink()
+    for old in OUT.iterdir():
+        if old.is_file(): old.unlink()
     mark = lambda c, hole=HOLE: f'<path fill="{c}" fill-rule="evenodd" d="{DISC}{hole}"/>'
     for name, c in (("azul", NAVY), ("blanco", ICE), ("negro", "#000000")):
         files[f"simbolo-{name}.svg"] = svg(mark(c), (-50, -50, 100, 100)); files[f"logo-{name}.svg"] = svg(mark(c) + f'<path fill="{c}" d="{WORD}"/>', (-50, -50, END + 50, 100))

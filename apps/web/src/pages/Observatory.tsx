@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Página principal: un mapa, tres vistas y un menú corto. Todo lo demás se abre encima del mapa.
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import './observatory.css';
 import { SUPPORTED_LANGUAGES, useI18nStore } from '../lib/i18n';
@@ -17,58 +17,38 @@ const SeabedView = lazy(() => import('../components/SeabedView'));
 const OceanWaves = lazy(() => import('../components/OceanWaves'));
 const ObservationModal = lazy(() => import('../components/ObservationModal'));
 
+/** Lo que más se usa va arriba, grande. Lo demás, por lo que uno quiere hacer. */
+const TOP: [string, string, string, string][] = [['?ver=satelites', 'Qué se mueve ahora', 'What is moving now', 'var(--turquesa)'], ['?ver=observar', 'Registrar algo', 'Record something', 'var(--amarillo)'], ['?ver=reportes', 'Hacer un reporte', 'Make a report', 'var(--naranja)'], ['/laminas', 'Arte con datos', 'Data art', 'var(--rosa)']];
 const MENU: [string, string, [string, string, string, string][]][] = [
-  ['Ver en el mapa', 'See on the map', [
-    ['?ver=satelites', 'Satélites, aviones y barcos', 'Satellites, aircraft and ships', 'Lo que se está moviendo ahora'],
-    ['?ver=3d', 'Mapa 3D', '3D map', 'La Tierra con sus satélites, barcos, aviones y bases'],
-    ['?ver=modelos', 'Visor 3D', '3D viewer', 'Mira de cerca el ROV, un bloque de la Antártida o tu propio modelo'],
-    ['?ver=puente', 'Vista de puente', 'Bridge view', 'Un barco real desde atrás, con el fondo y la costa que tiene cerca'],
-    ['?ver=fondo', 'Fondo marino en 3D', 'Seabed in 3D', 'Fotos reales del mar de Weddell, para recorrerlas de cerca'],
-    ['?ver=batimetria', 'Batimetría', 'Bathymetry', 'Profundidades y nombres del fondo'],
-    ['?ver=geofisica', 'Geofísica', 'Geophysics', 'Gravedad, sedimento, placas, fallas y sismos'],
-    ['?ver=redes', 'Actividad en redes', 'Social activity', 'Mapa de calor con lo publicado en los últimos 30 días'],
-    ['?ver=camaras', 'Cámaras en vivo y 4D', 'Cameras, live and 4D', 'Bases, barcos polares y YouTube, con lo que reconoce el modelo'],
-    ['?ver=ods', 'Objetivos de Desarrollo Sostenible', 'Sustainable Development Goals', 'Qué capas responden a cada ODS'],
-    ['?ver=datos', 'Datos y fuentes', 'Data and sources', 'Cada capa con su origen, licencia y huella'],
+  ['Mirar', 'Look', [
+    ['?ver=camaras', 'Cámaras en vivo', 'Live cameras', 'televisión bases barcos youtube 4D'], ['?ver=satelital', 'Satélites', 'Satellites', 'imágenes nasa modis viirs worldview hielo nubes descargar comparar'], ['?ver=3d', 'Mapa 3D', '3D map', 'tierra globo satélites'], ['?ver=puente', 'Desde un barco', 'From a ship', 'vista de puente navegación'], ['?ver=fondo', 'Fondo del mar', 'Seabed', 'fotos weddell 3D'], ['inmersion/', 'Bajo el hielo', 'Under the ice', 'especies buceo'], ['?ver=modelos', 'Visor 3D', '3D viewer', 'rov modelo glb splat'], ['?ver=redes', 'Redes', 'Social', 'actividad mapa de calor'],
   ]],
-  ['Investigadores', 'Researchers', [
-    ['/passport', 'Pasaporte y tarjeta NFC', 'Passport and NFC card', 'Tu libreta, sellos y credencial firmada'],
-    ['/logros', 'Logros y pregunta del día', 'Achievements and daily question', 'Lo que has mirado, comprobado y registrado'],
-    ['/opportunities', 'Oportunidades', 'Opportunities', 'Becas y convocatorias con su fecha de cierre'],
-    ['/revistas', 'Revistas e informes', 'Magazines and reports', 'Por sector y por tema del SCAR 2026, con tu firma y código QR'],
-    ['/verificar', 'Verificar una credencial o reporte', 'Verify a credential or report', ''],
-    ['/expeditions', 'Expediciones', 'Expeditions', 'Las doce de Colombia y las de los 34 programas antárticos'],
+  ['Entender', 'Understand', [
+    ['/pronostico', 'Pronóstico', 'Forecast', 'drake hielo nivel del mar'], ['?ver=batimetria', 'Profundidades', 'Depths', 'batimetría'], ['?ver=geofisica', 'Geofísica', 'Geophysics', 'gravedad sismos placas'], ['/expeditions', 'Expediciones', 'Expeditions', 'colombia programas historia'], ['/revistas', 'Revistas', 'Magazines', 'informes scar sectores'], ['?ver=ods', 'Objetivos globales', 'Global goals', 'ods desarrollo sostenible'], ['?ver=datos', 'Datos y fuentes', 'Data and sources', 'capas licencia procedencia'],
   ]],
-  ['Teléfono y campo', 'Phone and field', [
-    ['?ver=observar', 'Observar', 'Observe', 'Registrar lo que ves, con foto y posición'],
-    ['/telefono', 'Conectar mi teléfono', 'Connect my phone', 'Pasa registros y posición con un código QR'],
-    ['/core11', 'Core 11, el ROV de OLEA', 'Core 11, OLEA’s ROV', 'El robot submarino que sale de este proyecto'],
-    ['/field/device-test', 'Probar sensores', 'Test sensors', 'GPS, cámara y brújula'],
+  ['Participar', 'Take part', [
+    ['/passport', 'Mi pasaporte', 'My passport', 'tarjeta nfc sellos credencial'], ['/logros', 'Mis logros', 'My achievements', 'pregunta del día copos'], ['/opportunities', 'Becas y plazos', 'Grants and deadlines', 'oportunidades convocatorias'], ['/telefono', 'Conectar mi teléfono', 'Connect my phone', 'qr app'], ['/verificar', 'Verificar un código', 'Verify a code', 'credencial reporte firma'], ['/field/device-test', 'Probar sensores', 'Test sensors', 'gps brújula cámara'],
   ]],
-  ['Obras y océano', 'Art and ocean', [
-    ['?ver=sala', 'Sala de arte y eventos', 'Art hall and events', 'Recorre las obras, crea un evento o usa el modo DJ'],
-    ['?ver=obras', 'Obras 4D y cuadros de fluidos', '4D art and fluid paintings', 'Expediciones, mares y corrientes'],
-    ['/pronostico', 'Pronóstico', 'Forecast', 'Drake, nivel del mar y hielo'],
-    ['inmersion/', 'Bajo el hielo', 'Under the ice', '39 especies antárticas'],
-    ['/cobertura-ais-radar', 'AIS y radar en Livingston', 'AIS and radar, Livingston', 'Abre la salida del cuaderno'],
-    ['/mapas-clasicos', 'Mapas anteriores', 'Earlier maps', 'Globo, satélite y Mercator'],
-    ['/marca', 'Marca', 'Brand', 'Logo, colores y archivos para descargar'],
-    ['/credits', 'Créditos y licencias', 'Credits and licences', ''],
+  ['Crear', 'Create', [
+    ['?ver=obras', 'Obras 4D', '4D art', 'galería fluidos expediciones mares'], ['?ver=sala', 'Sala y eventos', 'Hall and events', 'dj exposición'], ['/viva', 'Lámina viva', 'Living print', 'realidad aumentada cámara'], ['/tienda', 'Tienda', 'Shop', 'objetos merch plástico reciclado'], ['/aportes', 'Aportes', 'Giving', 'tarjeta débito crédito corales manglares criptomoneda fondo'], ['/core11', 'Core 11', 'Core 11', 'rov robot submarino'], ['/marca', 'Marca', 'Brand', 'logo colores manual'],
   ]],
+  ['Archivo', 'Archive', [['/cobertura-ais-radar', 'AIS y radar, Livingston', 'AIS and radar, Livingston', 'cuaderno'], ['/mapas-clasicos', 'Mapas anteriores', 'Earlier maps', 'globo mercator'], ['/credits', 'Créditos y licencias', 'Credits and licences', '']]],
 ];
-const STARTS = ['datos', 'reportes', 'camaras', 'obras', 'sala', 'puente', 'ods', 'satelites', 'batimetria', 'geofisica', 'redes'];
+const plain = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const STARTS = ['datos', 'reportes', 'camaras', 'obras', 'sala', 'puente', 'ods', 'satelites', 'satelital', 'batimetria', 'geofisica', 'redes'];
 
 export default function Observatory() {
   const [params, setParams] = useSearchParams(), { language, setLanguage } = useI18nStore();
   const english = language !== 'es', t = (es: string, en: string) => (english ? en : es);
   const plane = params.get('plano') === 'spilhaus' ? 'spilhaus' : 'polar', view = params.get('ver') ?? '';
-  const [menu, setMenu] = useState(false), [intro, setIntro] = useState(() => !view && introDue()), [sea, setSea] = useState<[number, number] | null>(null), opener = useRef<HTMLButtonElement>(null), first = useRef<HTMLButtonElement>(null);
-  const put = (key: string, value: string | null) => setParams(p => { const q = new URLSearchParams(p); if (value) q.set(key, value); else q.delete(key); return q; }, { replace: true });
+  const [menu, setMenu] = useState(false), [find, setFind] = useState(''), [intro, setIntro] = useState(() => !view && introDue()), [sea, setSea] = useState<[number, number] | null>(null), opener = useRef<HTMLButtonElement>(null), first = useRef<HTMLButtonElement>(null);
+  const put = (key: string, value: string | null) => setParams(p => { const q = new URLSearchParams(p); if (value) q.set(key, value); else q.delete(key); if (value === 'satelital') q.delete('plano'); return q; }, { replace: true });
   useEffect(() => { document.title = 'OLEA · Ojo Polar'; const id = setTimeout(() => earn('mapa'), introDue() ? 14000 : 6000); return () => clearTimeout(id); }, []);
   useEffect(() => { const goal = ({ '3d': 'orbita', puente: 'puente', datos: 'fuentes' } as Record<string, string>)[view]; if (goal) earn(goal); }, [view]);
   useEffect(() => { if (menu) first.current?.focus(); }, [menu]);
   const close = () => { setMenu(false); opener.current?.focus(); };
   const start = STARTS.includes(view) ? view as Start : undefined;
+  const item = (to: string, name: string, style?: CSSProperties) => to.startsWith('?') ? <button key={to} type="button" style={style} onClick={() => { put('ver', to.slice(5)); setMenu(false); }}>{name}</button> : to.startsWith('/') ? <Link key={to} to={to} style={style}>{name}</Link> : <a key={to} href={import.meta.env.BASE_URL + to} style={style}>{name}</a>;
   const introEnd = useCallback(() => setIntro(false), []);
   return <div className="obs" onKeyDown={e => { if (e.key === 'Escape' && menu) close(); }}>
     {intro && <Intro english={english} done={introEnd} />}
@@ -97,8 +77,9 @@ export default function Observatory() {
     {menu && <div className="obs-menu" role="dialog" aria-modal="true" aria-label={t('Menú', 'Menu')} onClick={e => { if (e.target === e.currentTarget) close(); }}><div>
       <p><label>{t('Idioma', 'Language')} <select value={language} onChange={e => setLanguage(e.target.value as typeof language)}>{SUPPORTED_LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.nativeName}</option>)}</select></label>
         <button type="button" ref={first} onClick={close}>{t('Cerrar', 'Close')}</button></p>
-      {MENU.map(([es, en, items]) => <section key={es}><h2>{t(es, en)}</h2><ul>{items.map(([to, a, b, note]) => { const body = <><b>{t(a, b)}</b>{!english && note && <small>{note}</small>}</>; return <li key={to}>
-        {to.startsWith('?') ? <button type="button" onClick={() => { put('ver', to.slice(5)); setMenu(false); }}>{body}</button> : to.startsWith('/') ? <Link to={to}>{body}</Link> : <a href={import.meta.env.BASE_URL + to}>{body}</a>}</li>; })}</ul></section>)}
+      <input type="search" value={find} onChange={e => setFind(e.target.value)} placeholder={t('¿Qué buscas?', 'What are you looking for?')} aria-label={t('Buscar en el menú', 'Search the menu')} />
+      {!find.trim() && <div className="obs-top">{TOP.map(([to, a, b, color]) => item(to, t(a, b), { background: color }))}</div>}
+      <div className="obs-groups">{MENU.map(([es, en, items]) => { const list = items.filter(([, a, b, more]) => !find.trim() || plain(`${a} ${b} ${more} ${es}`).includes(plain(find.trim()))); return list.length > 0 && <section key={es}><h2>{t(es, en)}</h2><ul>{list.map(([to, a, b]) => <li key={to}>{item(to, t(a, b))}</li>)}</ul></section>; })}</div>
       <button type="button" className="obs-again" onClick={() => { setMenu(false); setIntro(true); }}>{t('Ver la entrada otra vez', 'Play the intro again')}</button>
       <p className="obs-made"><i aria-hidden="true" />{t('Hecho en Colombia. Proyecto independiente.', 'Made in Colombia. Independent project.')}</p></div></div>}
   </div>;

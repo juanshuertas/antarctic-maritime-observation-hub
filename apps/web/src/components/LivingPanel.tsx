@@ -3,7 +3,9 @@ import { useMemo, useState } from 'react';
 import { LawFacts } from './LivingLaw';
 import { FLOW, GLYPHS, GROUPS, GUST, KIND_EN, formatNumber, formatTime, rampCss, type Catalog, type CatalogLayer } from '../lib/living/catalog';
 
-export type Preset = 'balanced' | 'all' | 'heat' | 'geo' | 'sky' | 'seabed' | 'geophysics' | 'social' | 'none';
+export type Preset = 'live' | 'balanced' | 'all' | 'heat' | 'geo' | 'sky' | 'seabed' | 'geophysics' | 'social' | 'none';
+
+const LOOKS: [Preset, string, string, string, string][] = [['live', 'En vivo', 'Live', '#ff8a73', 'M0 0h.01M-5 5A7 7 0 0 1-5-5M5-5A7 7 0 0 1 5 5M-8 8A11 11 0 0 1-8-8M8-8A11 11 0 0 1 8 8'], ['balanced', 'Lo esencial', 'Essentials', '#ffffff', 'M-8-3L0-8L8-3L0 2ZM-8 3L0 8L8 3'], ['heat', 'Vida', 'Life', '#ef7fae', 'M-9 1C-5-6 4-6 8 0C4 6-5 6-9 1ZM8 0L10-4M8 0L10 4'], ['sky', 'Cielo y mar', 'Sky and sea', '#ffc30c', 'M-3-3H3V3H-3ZM-10-2H-3V2H-10ZM3-2H10V2H3Z'], ['seabed', 'Fondo', 'Seabed', '#12a7a7', 'M-10 6L-4-4L0 2L4-6L10 6Z'], ['geophysics', 'Geofísica', 'Geophysics', '#71b03c', 'M-10 0H-5L-2-8L2 8L5 0H10'], ['social', 'Redes', 'Social', '#b9a5ee', 'M-8-7H8V4H0L-5 8V4H-8Z'], ['geo', 'Tratado', 'Treaty', '#f26a1b', 'M-6 9V-9M-6-8H7L4-4L7 0H-6'], ['all', 'Todo', 'All', '#cfe8f5', 'M-8-8H-2V-2H-8ZM2-8H8V-2H2ZM-8 2H-2V8H-8ZM2 2H8V8H2Z'], ['none', 'Limpiar', 'Clear', '#dfe3ff', 'M-6-6L6 6M6-6L-6 6']];
 
 /** El mismo dibujo que usa el mapa: glifo, línea, área, flecha o escala. */
 function Mark({ layer }: { layer: CatalogLayer }) {
@@ -36,11 +38,11 @@ function Scale({ layer, english }: { layer: CatalogLayer; english: boolean }) {
   return null;
 }
 
-export default function LivingPanel({ catalog, on, status, times, english, toggle, options, setLabels, setPhotos, setMeasuring, feed, setFeed, preset, openData, openReports, openStudio, openCameras, openGoals, heavy }: {
+export default function LivingPanel({ catalog, on, status, times, english, toggle, options, setLabels, setPhotos, setMeasuring, feed, setFeed, preset, bring, note, openData, openReports, openStudio, openCameras, openGoals, satellites, openSatellites, heavy }: {
   catalog: Catalog; on: string[]; status: Record<string, string>; times: Record<string, string>; english: boolean; heavy: number;
-  toggle: (ids: string[], value: boolean) => void; preset: (kind: Preset) => void; openData: () => void; openReports: () => void; openStudio: () => void; openCameras: () => void; openGoals: () => void;
+  toggle: (ids: string[], value: boolean) => void; preset: (kind: Preset) => void; openData: () => void; openReports: () => void; openStudio: () => void; openCameras: () => void; openGoals: () => void; satellites: boolean; openSatellites: () => void;
   options: { labels: boolean; photos: boolean; measuring: boolean; distance: string };
-  setLabels: (v: boolean) => void; setPhotos: (v: boolean) => void; setMeasuring: (v: boolean) => void; feed: boolean; setFeed: (v: boolean) => void;
+  setLabels: (v: boolean) => void; setPhotos: (v: boolean) => void; setMeasuring: (v: boolean) => void; feed: boolean; setFeed: (v: boolean) => void; bring: (f?: File) => void; note: string;
 }) {
   const [query, setQuery] = useState('');
   const t = (es: string, en: string) => (english ? en : es);
@@ -54,28 +56,13 @@ export default function LivingPanel({ catalog, on, status, times, english, toggl
   </label>;
   return <details className="ocean-glass ocean-settings living-panel" >
     <summary>{t('Capas y leyenda', 'Layers and legend')}</summary>
+    <div className="looks-grid" role="group" aria-label={t('Qué ver', 'What to see')}>{LOOKS.map(([k, es, en, color, d]) => <button key={k} type="button" onClick={() => preset(k)}><svg viewBox="-12 -12 24 24" style={{ color }} aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" /></svg>{t(es, en)}</button>)}</div>
+    <button type="button" className="sat-open" aria-pressed={satellites} onClick={openSatellites}>{t('Satélites: elige sensor y día', 'Satellites: pick sensor and day')}</button>
     <div className="living-buttons">
-      <button type="button" onClick={() => preset('balanced')}>{t('Equilibrado', 'Balanced')}</button>
-      <button type="button" onClick={() => preset('heat')}>{t('Mapas de calor', 'Heat maps')}</button>
-      <button type="button" onClick={() => preset('social')}>{t('Redes', 'Social')}</button>
-      <button type="button" onClick={() => preset('sky')}>{t('Satélites y tráfico', 'Satellites and traffic')}</button>
-      <button type="button" onClick={() => preset('seabed')}>{t('Batimetría', 'Bathymetry')}</button>
-      <button type="button" onClick={() => preset('geophysics')}>{t('Geofísica', 'Geophysics')}</button>
-      <button type="button" onClick={() => preset('geo')}>{t('Geopolítica', 'Geopolitics')}</button>
-      <button type="button" onClick={() => preset('all')}>{t('Ver todo', 'Show all')}</button>
-      <button type="button" onClick={() => preset('none')}>{t('Limpiar', 'Clear')}</button>
-    </div>
-    <div className="living-buttons">
-      <button type="button" className="living-main" onClick={openData}>{t('Datos', 'Data')}</button>
-      <button type="button" className="living-main" onClick={openReports}>{t('Reportes', 'Reports')}</button>
-      <button type="button" className="living-main" onClick={openCameras}>{t('Cámaras 4D', '4D cameras')}</button>
-      <button type="button" className="living-main" onClick={openStudio}>{t('Obras 4D', '4D art')}</button>
-      <button type="button" className="living-main" onClick={openGoals}>{t('ODS', 'SDGs')}</button>
-      <button type="button" aria-pressed={feed} onClick={() => setFeed(!feed)}>{t('A la vista', 'In view')}</button>
-      <button type="button" aria-pressed={options.labels} onClick={() => setLabels(!options.labels)}>{t('Etiquetas', 'Labels')}</button>
-      <button type="button" aria-pressed={options.photos} onClick={() => setPhotos(!options.photos)}>{t('Fotos', 'Photos')}</button>
-      <button type="button" aria-pressed={options.measuring} onClick={() => setMeasuring(!options.measuring)}>{t('Medir', 'Measure')}</button>
-    </div>
+      <button type="button" aria-pressed={feed} onClick={() => setFeed(!feed)}>{t('A la vista', 'In view')}</button><button type="button" aria-pressed={options.labels} onClick={() => setLabels(!options.labels)}>{t('Nombres', 'Labels')}</button><button type="button" aria-pressed={options.photos} onClick={() => setPhotos(!options.photos)}>{t('Fotos', 'Photos')}</button><button type="button" aria-pressed={options.measuring} onClick={() => setMeasuring(!options.measuring)}>{t('Medir', 'Measure')}</button>
+      <label className="cam-file">{t('Traer mi archivo', 'Bring my file')}<input type="file" accept=".geojson,.json,.csv,.gpx,.kml,.txt" onChange={e => { bring(e.target.files?.[0]); e.target.value = ''; }} /></label>
+    </div>{note && <p className="living-note" role="status">{note}</p>}
+    <details className="living-group living-open"><summary>{t('Abrir', 'Open')}</summary><div className="living-buttons"><button type="button" onClick={openReports}>{t('Reportes', 'Reports')}</button><button type="button" onClick={openCameras}>{t('Cámaras', 'Cameras')}</button><button type="button" onClick={openStudio}>{t('Obras 4D', '4D art')}</button><button type="button" onClick={openGoals}>{t('ODS', 'SDGs')}</button><button type="button" onClick={openData}>{t('Datos', 'Data')}</button></div></details>
     {options.measuring && <p className="living-note" role="status">{options.distance ? <><strong>{options.distance}</strong><br />{t('Arco más corto sobre una esfera de radio 6.371.008,8 m. No es una ruta de navegación.', 'Shortest arc on a sphere of radius 6,371,008.8 m. Not a navigation route.')}</> : t('Toca dos puntos del mapa.', 'Tap two points on the map.')}</p>}
     <input type="search" className="living-search" value={query} onChange={e => setQuery(e.target.value)} placeholder={t('Buscar entre las capas', 'Search layers')} aria-label={t('Buscar capa', 'Search layer')} />
     {!found && on.includes('grey_zones') && <LawFacts english={english} />}

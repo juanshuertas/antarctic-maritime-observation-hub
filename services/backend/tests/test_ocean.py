@@ -286,3 +286,20 @@ def test_vision_tidy_keeps_one_box_per_object_and_drops_group_boxes():
     found = [{"label": "pingüino", "score": s, "box_rel": q} for s, q in ((0.9, a), (0.6, [0.11, 0.1, 0.2, 0.3]), (0.8, b), (0.4, [0.05, 0.05, 0.45, 0.35]))]
     assert [q["box_rel"] for q in vision.tidy(found)] == [a, b]
     assert "persona" not in {v[0] for v in vision.OBJECTS.values()}
+
+
+from app.ocean import vision  # noqa: E402
+
+
+def test_panorama_windows_cover_the_circle_and_wrap():
+    assert vision.windows(1280, 720) == [(0, 1280)]
+    parts = vision.windows(4000, 800)
+    covered = {(x + i) % 4000 for x, width in parts for i in range(0, width, 10)}
+    assert len(covered) == 400 and any(x + width > 4000 for x, width in parts)
+
+
+def test_window_boxes_return_to_the_whole_picture():
+    whole = {"label": "témpano", "score": 0.8, "box_rel": [0.5, 0.2, 0.6, 0.4]}
+    cut = {"label": "témpano", "score": 0.8, "box_rel": [0.9, 0.2, 1.0, 0.4]}
+    out = vision.merge_windows([(3600, 1280, [whole, cut])], 4000)
+    assert len(out) == 1 and out[0]["box_rel"] == [0.06, 0.2, 0.092, 0.4]

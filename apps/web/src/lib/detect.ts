@@ -36,4 +36,18 @@ export const loadDetector = (progress?: (percent: number) => void) => loading ??
     return { boxes: all.filter(a => a.box.label && a.box.score >= .36).map(a => a.box), people: all.filter(a => a.name === 'person').map(a => a.box) };
   };
 })().catch(e => { loading = null; throw e; });
-export const countLabels = (tracks: { label: string }[]) => { const m = new Map<string, number>(); for (const t of tracks) m.set(t.label, (m.get(t.label) ?? 0) + 1); return [...m].map(([k, n]) => `${n} ${n === 1 ? k : k.replace(/ón$/, 'ones').replace(/([aeiouóé])$/, '$1s').replace(/([^aeiousé])$/, '$1es')}`); };
+const LINKS = new Set(['o', 'y', 'de', 'del', 'a']);
+export const plural = (label: string) => label.split(' ').map(w => LINKS.has(w) ? w : w.replace(/ón$/, 'ones').replace(/([aeiouóé])$/, '$1s').replace(/([^aeiousé])$/, '$1es')).join(' ');
+export const sayCounts = (counts: Iterable<[string, number]>) => [...counts].map(([k, n]) => `${n} ${n === 1 ? k : plural(k)}`);
+export const countLabels = (tracks: { label: string }[]) => { const m = new Map<string, number>(); for (const t of tracks) m.set(t.label, (m.get(t.label) ?? 0) + 1); return sayCounts(m); };
+
+/** Una foto 360 (casi el doble de ancha que de alta, o más) se lee por ventanas que se solapan y dan la vuelta. */
+export const isPanorama = (w: number, h: number) => w / h >= 1.9;
+export interface Window { x: number; width: number }
+export const windowsOf = (w: number, h: number): Window[] => { if (!isPanorama(w, h)) return [{ x: 0, width: w }]; const width = Math.min(w, Math.round(h * 1.2)), n = Math.max(1, Math.ceil(w / (width * .7))); return Array.from({ length: n }, (_, i) => ({ x: Math.round(i * w / n), width })); };
+/** Pasa las cajas de cada ventana a la foto entera. La que quedó cortada en un borde se deja a la ventana vecina, que la ve completa. */
+export function joinWindows(parts: { window: Window; boxes: Box[] }[], w: number): Box[] {
+  const all = parts.flatMap(({ window: v, boxes }) => boxes.filter(b => v.width >= w || b.w >= .3 || b.x > .004 && b.x + b.w < .996).map(b => { const x = (v.x + b.x * v.width) / w; return { ...b, x: x >= 1 ? x - 1 : x, w: b.w * v.width / w }; })).sort((a, b) => b.score - a.score), kept: Box[] = [];
+  for (const b of all) if (kept.every(k => k.label !== b.label || [-1, 0, 1].every(s => iou(k, { ...b, x: b.x + s }) < .45))) kept.push(b);
+  return kept;
+}

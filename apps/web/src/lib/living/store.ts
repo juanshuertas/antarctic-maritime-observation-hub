@@ -4,6 +4,7 @@
 import { toPolar } from '../polar-smoc-field';
 import { POLAR_EDGE, type Frame } from './frame';
 import type { CatalogLayer } from './catalog';
+import { localFeatures } from './local';
 
 export type Props = Record<string, unknown>;
 export interface Shape { rings: Float64Array[]; box: [number, number, number, number]; row: number }
@@ -22,9 +23,9 @@ function readLive(id: string, doc: Record<string, unknown>): { features: RawFeat
 }
 
 export async function loadLayer(layer: CatalogLayer, signal: AbortSignal, frame: Frame): Promise<Loaded> {
-  const response = await fetch(DATA + layer.file, { signal });
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  const doc = await response.json();
+  const response = layer.local ? null : await fetch(DATA + layer.file, { signal, cache: layer.live ? 'no-cache' : 'default' });
+  if (response && !response.ok) throw new Error(`HTTP ${response.status}`);
+  const doc = response ? await response.json() : { features: localFeatures(layer.id) };
   const { features, time } = layer.live ? readLive(layer.id, doc) : { features: doc.features as RawFeature[], time: undefined };
   const rows: Loaded['rows'] = [], shapes: Shape[] = [];
   const step = layer.how === 'area' ? 1.5 : 4;

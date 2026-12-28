@@ -64,6 +64,9 @@ importers:
       idb:
         specifier: ^8.0.4
         version: 8.0.4
+      jsqr:
+        specifier: ^1.4.0
+        version: 1.4.0
       lerc:
         specifier: ^2.0.0
         version: 2.0.0
@@ -1579,6 +1582,9 @@ packages:
 
   json-with-bigint@3.5.12:
     resolution: {integrity: sha512-uwbF/wSSuOgC7qqlq27Xp5B6a2MHVug3t0idZdTqu0JnlFvgJuH7ju+KAk/J06C7GfhoYy2gnb9wz2INqcne7w==}
+
+  jsqr@1.4.0:
+    resolution: {integrity: sha512-dxLob7q65Xg2DvstYkRpkYtmKm2sPJ9oFhrhmudT1dZvNFFTlroai3AWSpLey/w5vMcLBXRgOJsbXpdN9HzU/A==}
 
   jsts@2.7.1:
     resolution: {integrity: sha512-x2wSZHEBK20CY+Wy+BPE7MrFQHW6sIsdaGUMEqmGAio+3gFzQaBYPwLRonUfQf9Ak8pBieqj9tUofX1+WtAEIg==}
@@ -4150,6 +4156,8 @@ snapshots:
   json-stringify-pretty-compact@4.0.0: {}
 
   json-with-bigint@3.5.12: {}
+
+  jsqr@1.4.0: {}
 
   jsts@2.7.1: {}
 

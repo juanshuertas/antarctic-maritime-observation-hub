@@ -26,4 +26,4 @@ for (const id of [...doc.expeditions.map(e => e.id), 'todas', 'publicaciones']) 
   if (e.wind) assert.equal(e.wind.length, 12); console.log('expedición', id, a.marks, 'marcas');
 }
 const own = readCsv('nombre;latitud;longitud;fecha\nA;-62,2;-58,9;02/01/2027 08:30\nB;-64,5;-62,3;01/01/2027\nmal;10;20;', 'mia.csv'); assert.deepEqual(own.stations.map(s => s.name), ['B', 'A']); assert.equal(own.skipped, 1); assert.throws(() => readCsv('a,b\n1,2', 'x'));
-assert.equal(Object.keys(PALETTES).length, 5); assert.equal(recipe({ splat_count: 9e9, anisotropy: 99 }).splat_count, 250000); console.log('splats4d: ok');
+assert.equal(Object.keys(PALETTES).length, 6); assert.equal(recipe({ splat_count: 9e9, anisotropy: 99 }).splat_count, 250000); console.log('splats4d: ok');

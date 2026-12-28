@@ -17,6 +17,10 @@ const FieldFly = lazy(() => import('./pages/FieldFly'));
 const MobileContribute = lazy(() => import('./pages/MobileContribute'));
 const ExpeditionsPage = lazy(() => import('./pages/ExpeditionsPage'));
 const BrandPage = lazy(() => import('./pages/BrandPage'));
+const ArtPage = lazy(() => import('./pages/ArtPage'));
+const AlivePage = lazy(() => import('./pages/AlivePage'));
+const ShopPage = lazy(() => import('./pages/ShopPage'));
+const GivingPage = lazy(() => import('./pages/GivingPage'));
 const LibraryPage = lazy(() => import('./pages/LibraryPage'));
 const GoalsPage = lazy(() => import('./pages/GoalsPage'));
 const PhonePage = lazy(() => import('./pages/PhonePage'));
@@ -145,6 +149,10 @@ export default function App() {
           {/* Pasaporte científico de campo: una sola página. */}
           <Route path="/passport" element={<PassportPage />} />
           <Route path="/marca" element={<BrandPage />} />
+          <Route path="/tienda" element={<ShopPage />} />
+          <Route path="/aportes" element={<GivingPage />} />
+          <Route path="/laminas" element={<ArtPage />} />
+          <Route path="/viva" element={<AlivePage />} />
           <Route path="/logros" element={<GoalsPage />} />
           <Route path="/revistas" element={<LibraryPage />} />
           <Route path="/telefono" element={<PhonePage />} />
