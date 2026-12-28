@@ -76,4 +76,5 @@ licencias, listadas en `pnpm-lock.yaml`.
 - **SECOP II**, Colombia Compra Eficiente (CC BY-SA 4.0): licitaciones (`scripts/collect_tenders.py`).
 - **OWLv2** (Google, Apache-2.0), versión ONNX de Xenova: «Reconocer lo que veo» en OLEA TV.
 - **opus-mt** (Universidad de Helsinki, CC BY 4.0), versión ONNX de Xenova: traducción de reportes cuando el navegador no trae traductor.
-
+- **Unsplash** (licencia Unsplash): fotos grabadas del pasaporte (`brand/billete.py`), de Derek Oyen, Jean Pierre Cabáni, Tam Minton, Francesco Ungaro, DD Wido, chinstrapphotography, Iswanto Arif y Conservation Commons. https://unsplash.com/license
+- **Depth Anything V2 small** (Apache-2.0): profundidad del escáner 3D, en el navegador. https://huggingface.co/onnx-community/depth-anything-v2-small
