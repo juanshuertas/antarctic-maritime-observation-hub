@@ -2,20 +2,20 @@
 // Trazadores de corriente y viento. Se integran en el plano EPSG:3031, donde el polo es un punto
 // cualquiera: no hay división por cos(latitud), así que ni se aceleran ni se apilan cerca de 90° S.
 // Punto medio (RK2); memoria fija en arreglos tipados, sin crear objetos por fotograma.
-import { fromPolar } from '../polar-smoc-field';
+import { POLAR, type Frame } from './frame';
 
 export interface PlaneField { half: number; step: number; n: number; u: Float32Array; v: Float32Array }
 type Sample = { u: number; v: number } | null;
 
 /** Pasa un campo este/norte a componentes del plano polar, en m/s. Sin dato queda NaN. */
-export function planeField(sample: (lon: number, lat: number) => Sample, half: number, step: number): PlaneField {
+export function planeField(sample: (lon: number, lat: number) => Sample, half: number, step: number, frame: Frame = POLAR): PlaneField {
   const n = Math.round(2 * half / step) + 1, u = new Float32Array(n * n).fill(NaN), v = new Float32Array(n * n).fill(NaN);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
     const x = -half + i * step, y = -half + j * step;
     if (!x && !y) continue;
-    const [lon, lat] = fromPolar(x, y), s = sample(lon, lat);
+    const [lon, lat] = frame.inverse(x, y), s = sample(lon, lat);
     if (!s) continue;
-    const a = lon * Math.PI / 180, c = Math.cos(a), k = Math.sin(a);
+    const a = frame.turn(lon, lat), c = Math.cos(a), k = Math.sin(a);
     u[j * n + i] = s.u * c + s.v * k; v[j * n + i] = -s.u * k + s.v * c;
   }
   return { half, step, n, u, v };

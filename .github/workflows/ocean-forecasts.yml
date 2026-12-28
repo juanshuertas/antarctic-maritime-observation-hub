@@ -54,6 +54,7 @@ jobs:
           case "${{ steps.pick.outputs.jobs }}" in
             *cameras*|*media*)
               pip install --index-url https://download.pytorch.org/whl/cpu torch torchvision
+              pip install 'transformers>=4.45,<6'   # Depth Anything V2 Small: relief of the 4D camera scenes
               command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg) ;;
             *anomalies*)
               pip install --index-url https://download.pytorch.org/whl/cpu torch ;;
@@ -64,6 +65,7 @@ jobs:
           path: |
             .cache/ocean
             ~/.cache/torch/hub
+            ~/.cache/huggingface/hub
           key: ocean-cache-${{ github.run_id }}
           restore-keys: ocean-cache-
       - name: Run ${{ steps.pick.outputs.jobs }}

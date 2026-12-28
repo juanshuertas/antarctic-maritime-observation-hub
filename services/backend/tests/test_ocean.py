@@ -227,3 +227,54 @@ def test_vision_descriptors_on_constructed_image():
     d = vision.descriptors(img)
     assert 0.45 < d["white_pixel_share"] < 0.55
     assert d["dark_frame"] is False
+
+
+# ----------------------------------------------------------------------------- 4D camera scenes
+def _picture(color: tuple[int, int, int]) -> bytes:
+    import io
+
+    from PIL import Image
+    out = io.BytesIO()
+    Image.new("RGB", (64, 36), color).save(out, "JPEG")
+    return out.getvalue()
+
+
+def test_4d_lift_keeps_the_picture_seen_from_the_camera():
+    from app.ocean import camera_4d
+    disparity = np.linspace(0, 1, 36 * 64).reshape(36, 64)
+    s = camera_4d.lift(np.zeros((36, 64, 3), np.uint8), disparity)
+    tan = np.tan(np.radians(camera_4d.FOV_DEG) / 2)
+    x, y, z = s["xyz"].T
+    assert np.allclose(((x / -z) / (2 * tan * 64 / 36) + .5) * 64 - .5, np.tile(np.arange(64), 36), atol=1e-3)
+    assert np.allclose((.5 - (y / -z) / (2 * tan)) * 36 - .5, np.repeat(np.arange(36), 64), atol=1e-3)
+    assert abs(-z.max() - 1) < 1e-5 and abs(-z.min() - camera_4d.FAR) < 1e-4
+    assert camera_4d.read_ply_count(camera_4d.ply(s, "prueba")) == 36 * 64
+
+
+def test_4d_scene_spaces_prunes_and_never_repeats_a_frame(tmp_path):
+    from app.ocean import camera_4d
+    depth = lambda image: np.full((9, 16), .5)
+    meta = {"key": "cam", "name": "Cam", "credit": "NSF"}
+    put = lambda sha, t: camera_4d.publish_frame(tmp_path, meta, _picture((9, 9, 9)), sha, t, depth)
+    assert put("a", "2026-12-01T00:00:00Z")
+    assert not put("a", "2026-12-01T09:00:00Z")   # same picture
+    assert not put("b", "2026-12-01T03:00:00Z")   # too soon
+    assert put("b", "2026-12-01T06:00:00Z")
+    assert put("c", "2026-12-08T03:00:00Z")       # the first one is now older than a week
+    doc = json.loads((tmp_path / "4d/cam/scene.json").read_text())
+    assert [f["sha256"] for f in doc["frames"]] == ["b", "c"] and doc["relief"] == "estimado"
+    assert len(list((tmp_path / "4d/cam").glob("*.webp"))) == 4
+
+
+def test_4d_frames_only_from_cameras_that_allow_it():
+    seen = []
+    getter = lambda url, params=None, **kw: b"x.jpg,Live" if params else _picture((120, 130, 140))
+    now = datetime(2026, 12, 28, tzinfo=timezone.utc)
+    usap = next(c for c in cameras.CAMERAS if c.key == "usap_palmer")
+    entry = cameras.check_camera(usap, now, None, detect=False, getter=getter, on_frame=lambda *a: seen.append(a[0].key))
+    assert seen == ["usap_palmer"] and "NSF" not in entry["licence"] and "National Science Foundation" in entry["credit"]
+    casey = next(c for c in cameras.CAMERAS if c.key == "aad_casey")
+    html = b'src="https://images.antarctica.gov.au/webcams/casey/2026/12/09/C2612090136s.jpg"'
+    pages = lambda url, params=None, **kw: _picture((1, 2, 3)) if url.endswith(".jpg") else html
+    entry = cameras.check_camera(casey, now, None, detect=False, getter=pages, on_frame=lambda *a: seen.append(a[0].key))
+    assert seen == ["usap_palmer"] and entry["status"] == "live" and "sin alterar" in entry["licence"]

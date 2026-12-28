@@ -167,3 +167,24 @@
 .living-facts li {margin:6px 0;font-size:12px;line-height:1.4;color:#d8e7f0}
 .living-studio {position:absolute;inset:0;z-index:60;padding-top:58px;background:#f7f6f2}.living-studio iframe {width:100%;height:calc(100% - 84px);border:0;display:block}
 .living-studio>button {position:absolute;top:14px;left:50%;translate:-50% 0;z-index:1;padding:8px 14px;min-height:36px;border-radius:9px;background:#0b2030;color:#fff}
+.cam-body {flex:1;min-height:0;display:grid;grid-template-columns:19rem minmax(0,1fr)}
+.cam-body nav {overflow:auto;border-right:1px solid #24465a;padding:6px 0}
+.cam-body nav p {margin:12px 16px}
+.cam-body main {overflow:auto;padding-bottom:16px}
+.cam-row {padding:9px 16px;border-bottom:1px solid #173244}
+.cam-row[aria-current] {background:#0f2a3c}
+.cam-row b {display:block;font-weight:600;color:#fff}
+.cam-row small {display:block;color:#a9c1ce;font-size:11.5px}
+.cam-row span {display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:5px;align-items:center}
+.cam-row button,.cam4d-time button,.cam-file {padding:4px 10px;min-height:28px;border-radius:8px;background:#0e7490;color:#fff;cursor:pointer}
+.cam-row button:last-child:not(:first-child) {background:#163248}
+.cam-file {background:#163248;padding:6px 12px;min-height:32px}.cam-file input {position:absolute;opacity:0;width:1px;min-width:0;height:1px;padding:0}
+.cam-file:focus-within {outline:2px solid #38bdf8}
+.cam4d {padding:0 16px;max-width:1180px}.cam4d p {margin:8px 0;max-width:68ch}
+.cam4d-stage {position:relative;aspect-ratio:16/9;max-height:calc(100vh - 17rem);background:#050b12;border-radius:10px;overflow:hidden}
+.cam4d-stage canvas {position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.cam4d-stage p {position:absolute;inset:45% 0 auto;text-align:center;max-width:none}
+.cam4d-time {display:flex;gap:12px;align-items:center;margin-top:10px}
+.cam4d-time input {flex:1;min-width:0;padding:0;accent-color:#2dd4bf}
+.cam4d-time strong {white-space:nowrap;color:#fff}
+@media (max-width:767px) {.cam-body {display:flex;flex-direction:column;overflow:auto}.cam-body main {order:-1}.cam-body nav,.cam-body main {overflow:visible;border:0}.cam-sheet header {gap:8px}}

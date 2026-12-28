@@ -4,60 +4,20 @@
 
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import MapPage from './pages/MapPage';
 
 // =========================================================================
 // ROUTE LAZY LOADING: MINIMAL INITIAL CHUNK, INSTANT LOAD (APPLE STANDARD)
 // =========================================================================
-const Explore = lazy(() => import('./pages/Explore'));
-const Observations = lazy(() => import('./pages/Observations'));
-const ReviewMatch = lazy(() => import('./pages/ReviewMatch'));
-const Governance = lazy(() => import('./pages/Governance'));
+const Observatory = lazy(() => import('./pages/Observatory'));
+const PassportPage = lazy(() => import('./pages/PassportPage'));
+const MapPage = lazy(() => import('./pages/MapPage'));
 const FieldFly = lazy(() => import('./pages/FieldFly'));
 const MobileContribute = lazy(() => import('./pages/MobileContribute'));
-const DesignSystem = lazy(() => import('./pages/DesignSystem'));
 const Credits = lazy(() => import('./pages/Credits'));
-const SourcesPage = lazy(() => import('./pages/SourcesPage'));
-const ScienceLabPage = lazy(() => import('./pages/ScienceLabPage'));
-const ReportsPage = lazy(() => import('./pages/ReportsPage'));
 const OpportunitiesPage = lazy(() => import('./pages/OpportunitiesPage'));
-const ContextPage = lazy(() => import('./pages/ContextPage'));
-const BriefingPage = lazy(() => import('./pages/BriefingPage'));
-const StoriesPage = lazy(() => import('./pages/StoriesPage'));
 const DeviceTestPage = lazy(() => import('./pages/DeviceTestPage'));
-const CameraWall = lazy(() => import('./pages/CameraWall'));
 const OceanForecastPage = lazy(() => import('./pages/OceanForecastPage'));
 const CoberturaAisRadarPage = lazy(() => import('./pages/CoberturaAisRadarPage'));
-const FieldAtlas = lazy(() => import('./pages/FieldAtlas'));
-const ScenarioLab = lazy(() => import('./pages/ScenarioLab'));
-const IntelligencePortal = lazy(() => import('./pages/IntelligencePortal'));
-const Overview = lazy(() => import('./pages/Overview'));
-const FieldLoggerPage = lazy(() => import('./pages/FieldLoggerPage'));
-const OnboardAppPage = lazy(() => import('./pages/OnboardAppPage'));
-const ScienceHubWallPage = lazy(() => import('./pages/ScienceHubWallPage'));
-
-// =========================================================================
-// ROUTE LAZY LOADING: PASSPORT MODULE
-// =========================================================================
-const PassportLayout = lazy(() => import('./passport/PassportLayout'));
-const PassportHome = lazy(() => import('./passport/PassportHome'));
-const PassportIdentity = lazy(() => import('./passport/PassportIdentity'));
-const PassportJourney = lazy(() => import('./passport/PassportJourney'));
-const PassportMap = lazy(() => import('./passport/PassportMap'));
-const PassportObservations = lazy(() => import('./passport/PassportObservations'));
-const PassportStamps = lazy(() => import('./passport/PassportStamps'));
-const PassportExpeditions = lazy(() => import('./passport/PassportExpeditions'));
-const PassportDatasets = lazy(() => import('./passport/PassportDatasets'));
-const PassportPublications = lazy(() => import('./passport/PassportPublications'));
-const PassportCredentials = lazy(() => import('./passport/PassportCredentials'));
-const PassportAchievements = lazy(() => import('./passport/PassportAchievements'));
-const PassportRewards = lazy(() => import('./passport/PassportRewards'));
-const PassportSmartCard = lazy(() => import('./passport/PassportSmartCard'));
-const PassportVerify = lazy(() => import('./passport/PassportVerify'));
-const PassportGallery = lazy(() => import('./passport/PassportGallery'));
-const PassportApply = lazy(() => import('./passport/PassportApply'));
-const PassportPrivacy = lazy(() => import('./passport/PassportPrivacy'));
-const PassportShowcase = lazy(() => import('./passport/PassportShowcase'));
 
 function PageLoader({ label = 'Cargando módulo...' }: { label?: string }) {
   return (
@@ -131,76 +91,51 @@ export default function App() {
         <Routes>
           {/* Map-first: the full AMOH app opens into the observatory. */}
           <Route path="/" element={<Navigate to="/observatory" replace />} />
-          <Route path="/observatory" element={<MapPage />} />
-          <Route path="/briefing" element={<BriefingPage />} />
-          <Route path="/explore" element={<Explore />} />
-          <Route path="/explore/*" element={<Explore />} />
+          <Route path="/observatory" element={<Observatory />} />
+          <Route path="/mapas-clasicos" element={<MapPage />} />
+          <Route path="/briefing" element={<Navigate to="/observatory" replace />} />
+          <Route path="/explore" element={<Navigate to="/observatory" replace />} />
+          <Route path="/explore/*" element={<Navigate to="/observatory" replace />} />
           <Route path="/map" element={<Navigate to="/observatory" replace />} />
-          <Route path="/sources" element={<SourcesPage />} />
-          <Route path="/data-sources" element={<Navigate to="/sources" replace />} />
-          <Route path="/science" element={<ScienceLabPage />} />
-          <Route path="/science/*" element={<ScienceLabPage />} />
-          <Route path="/reports" element={<ReportsPage />} />
-          <Route path="/reports/*" element={<ReportsPage />} />
+          <Route path="/sources" element={<Navigate to="/observatory?ver=datos" replace />} />
+          <Route path="/data-sources" element={<Navigate to="/observatory?ver=datos" replace />} />
+          <Route path="/science" element={<Navigate to="/observatory" replace />} />
+          <Route path="/science/*" element={<Navigate to="/observatory" replace />} />
+          <Route path="/reports" element={<Navigate to="/observatory?ver=reportes" replace />} />
+          <Route path="/reports/*" element={<Navigate to="/observatory?ver=reportes" replace />} />
           <Route path="/opportunities" element={<OpportunitiesPage />} />
-          <Route path="/context" element={<ContextPage />} />
-          <Route path="/stories" element={<StoriesPage />} />
-          <Route path="/cameras" element={<CameraWall />} />
+          <Route path="/context" element={<Navigate to="/observatory" replace />} />
+          <Route path="/stories" element={<Navigate to="/observatory" replace />} />
+          <Route path="/cameras" element={<Navigate to="/observatory?ver=camaras" replace />} />
           <Route path="/pronostico" element={<OceanForecastPage />} />
           <Route path="/forecast" element={<Navigate to="/pronostico" replace />} />
           <Route path="/cobertura-ais-radar" element={<CoberturaAisRadarPage />} />
-          <Route path="/atlas" element={<FieldAtlas />} />
-          <Route path="/field/atlas" element={<FieldAtlas />} />
-          <Route path="/scenarios" element={<ScenarioLab />} />
-          <Route path="/lab" element={<Navigate to="/scenarios" replace />} />
-          <Route path="/intelligence" element={<IntelligencePortal />} />
-          <Route path="/observations" element={<Observations />} />
-          <Route path="/review" element={<ReviewMatch />} />
-          <Route path="/governance" element={<Governance />} />
-          <Route path="/overview" element={<Overview />} />
+          <Route path="/atlas" element={<Navigate to="/observatory" replace />} />
+          <Route path="/field/atlas" element={<Navigate to="/observatory" replace />} />
+          <Route path="/scenarios" element={<Navigate to="/observatory" replace />} />
+          <Route path="/lab" element={<Navigate to="/observatory" replace />} />
+          <Route path="/intelligence" element={<Navigate to="/observatory" replace />} />
+          <Route path="/observations" element={<Navigate to="/observatory" replace />} />
+          <Route path="/review" element={<Navigate to="/observatory" replace />} />
+          <Route path="/governance" element={<Navigate to="/observatory" replace />} />
+          <Route path="/overview" element={<Navigate to="/observatory" replace />} />
           {/* Standalone — no AppShell chrome, this is what the QR code opens on a phone. */}
           <Route path="/fieldfly" element={<FieldFly />} />
           <Route path="/contribute" element={<MobileContribute />} />
           <Route path="/field/device-test" element={<DeviceTestPage />} />
           <Route path="/device-test" element={<Navigate to="/field/device-test" replace />} />
-          <Route path="/field-logger" element={<FieldLoggerPage />} />
-          <Route path="/bitacora" element={<Navigate to="/field-logger" replace />} />
-          <Route path="/onboard" element={<OnboardAppPage />} />
-          <Route path="/bordo" element={<Navigate to="/onboard" replace />} />
-          <Route path="/app" element={<Navigate to="/onboard" replace />} />
-          <Route path="/science-hub" element={<ScienceHubWallPage />} />
-          <Route path="/science-hub-wall" element={<Navigate to="/science-hub" replace />} />
-          <Route path="/kiosk" element={<Navigate to="/science-hub" replace />} />
+          <Route path="/field-logger" element={<Navigate to="/observatory?ver=observar" replace />} />
+          <Route path="/bitacora" element={<Navigate to="/observatory?ver=observar" replace />} />
+          <Route path="/onboard" element={<Navigate to="/observatory?ver=observar" replace />} />
+          <Route path="/bordo" element={<Navigate to="/observatory?ver=observar" replace />} />
+          <Route path="/app" element={<Navigate to="/observatory?ver=observar" replace />} />
+          <Route path="/science-hub" element={<Navigate to="/observatory" replace />} />
+          <Route path="/science-hub-wall" element={<Navigate to="/observatory" replace />} />
+          <Route path="/kiosk" element={<Navigate to="/observatory" replace />} />
 
-          {/* Antarctica World Passport — Scientific Connected Edition (Lazy Loaded) */}
-          <Route
-            path="/passport"
-            element={
-              <Suspense fallback={<PageLoader label="Cargando Pasaporte Polar..." />}>
-                <PassportLayout />
-              </Suspense>
-            }
-          >
-            <Route index element={<PassportHome />} />
-            <Route path="showcase" element={<PassportShowcase />} />
-            <Route path="apply" element={<PassportApply />} />
-            <Route path="id" element={<PassportIdentity />} />
-            <Route path="journey" element={<PassportJourney />} />
-            <Route path="map" element={<PassportMap />} />
-            <Route path="observations" element={<PassportObservations />} />
-            <Route path="stamps" element={<PassportStamps />} />
-            <Route path="expeditions" element={<PassportExpeditions />} />
-            <Route path="datasets" element={<PassportDatasets />} />
-            <Route path="publications" element={<PassportPublications />} />
-            <Route path="credentials" element={<PassportCredentials />} />
-            <Route path="achievements" element={<PassportAchievements />} />
-            <Route path="rewards" element={<PassportRewards />} />
-            <Route path="smart-card" element={<PassportSmartCard />} />
-            <Route path="verify" element={<PassportVerify />} />
-            <Route path="gallery" element={<PassportGallery />} />
-            <Route path="privacy" element={<PassportPrivacy />} />
-            <Route path="security" element={<PassportPrivacy />} />
-          </Route>
+          {/* Pasaporte científico de campo: una sola página. */}
+          <Route path="/passport" element={<PassportPage />} />
+          <Route path="/passport/*" element={<Navigate to="/passport" replace />} />
 
           {/* AMOH Expeditions — Master Engine (Lazy Loaded) */}
           <Route
@@ -264,7 +199,7 @@ export default function App() {
             <Route path="lessons" element={<ExpeditionLessons />} />
           </Route>
 
-          <Route path="/design-system" element={<DesignSystem />} />
+          <Route path="/design-system" element={<Navigate to="/observatory" replace />} />
           <Route path="/credits" element={<Credits />} />
           <Route path="*" element={<Navigate to="/observatory" replace />} />
         </Routes>

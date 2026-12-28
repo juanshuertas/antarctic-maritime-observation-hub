@@ -31,11 +31,11 @@ function Body({ hit, english, times, following, follow }: { hit: Hit; english: b
   </>;
 }
 
-export default function LivingCard({ picked, english, times, following, follow, close, openSea, openStudio }: {
-  picked: Picked; openSea?: () => void; openStudio: (id: string) => void; english: boolean; times: Record<string, string>; following: string | null; follow: (id: string | null) => void; close: () => void;
+export default function LivingCard({ picked, english, times, following, follow, close, openSea, openStudio, openCamera }: {
+  picked: Picked; openSea?: () => void; openStudio: (id: string) => void; openCamera: (key: string) => void; english: boolean; times: Record<string, string>; following: string | null; follow: (id: string | null) => void; close: () => void;
 }) {
   const [first, ...rest] = picked.hits, [limit, setLimit] = useState(12);
-  const place = `${Math.abs(picked.lat).toFixed(3)}° S, ${Math.abs(picked.lon).toFixed(3)}° ${picked.lon < 0 ? (english ? 'W' : 'O') : 'E'}`;
+  const place = `${Math.abs(picked.lat).toFixed(3)}° ${picked.lat < 0 ? 'S' : 'N'}, ${Math.abs(picked.lon).toFixed(3)}° ${picked.lon < 0 ? (english ? 'W' : 'O') : 'E'}`;
   const station = first?.layer.id === 'bases';
   const nearby = <LivingNearby lon={first?.at?.[0] ?? picked.lon} lat={first?.at?.[1] ?? picked.lat} base={station ? first.props : undefined} english={english} />;
   return <aside className="living-card ocean-glass" aria-live="polite">
@@ -44,6 +44,7 @@ export default function LivingCard({ picked, english, times, following, follow, 
     {first && <p className="living-layer">{english ? first.layer.en : first.layer.es}</p>}
     {station && nearby}
     {first && <Body key={first.title + JSON.stringify(first.props).length} hit={first} english={english} times={times} following={following} follow={follow} />}
+    {first?.layer.id === 'cameras' && <button type="button" className="living-follow" onClick={() => openCamera(String(first.props.key))}>{english ? 'Open the camera' : 'Abrir la cámara'}</button>}
     {first?.layer.id === 'colombia' && <button type="button" className="living-follow" onClick={() => openStudio(String(first.props.obra))}>{english ? 'See its 4D artwork' : 'Ver su obra 4D'}</button>}
     <LivingLaw lon={first?.at?.[0] ?? picked.lon} lat={first?.at?.[1] ?? picked.lat} english={english} />
     {!station && nearby}

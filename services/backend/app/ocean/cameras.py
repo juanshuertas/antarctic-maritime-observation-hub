@@ -1,9 +1,10 @@
 """Monitoring of public webcams at Antarctic stations and aboard ships.
 
-Only cameras whose current-image URL was verified on 9 Dec 2026 are listed. None of these
-operators publishes a licence that allows republishing the frames, so OLEA stores only
-what it measures (see ``vision.py``), the image timestamp, its SHA-256 and links to the
-operator's page; the picture stays on the operator's site. A camera that is offline or
+Only cameras whose current-image URL was verified are listed. OLEA stores what it measures (see
+``vision.py``), the image timestamp, its SHA-256 and links to the operator's page. Pictures:
+usap.gov declares its webcam pages public domain and asks to credit NSF, so those cameras also
+feed the 4D scenes (``camera_4d.py``). The Australian Antarctic Division only allows unaltered,
+non-commercial copies: its pictures stay on its site. A camera that is offline or
 seasonal is reported as such, never filled in.
 """
 from __future__ import annotations
@@ -23,7 +24,10 @@ from .common import http_get, iso, sha256_bytes
 USAP_API = "https://www.usap.gov/components/webcams.cfc"
 USAP_IMAGE = "https://www.usap.gov/videoclipsandmaps/SouthPoleWebcam/{file}"
 AAD_PAGE = "https://www.antarctica.gov.au/antarctic-operations/webcams/{slug}/"
-NO_LICENCE = "Sin licencia de republicación verificada: OLEA guarda métricas, hora, SHA-256 y enlace; no la imagen."
+AAD_LICENCE = ("© Commonwealth of Australia: solo copias sin alterar y sin fines comerciales. OLEA guarda métricas, "
+               "hora, SHA-256 y enlace; no la imagen ni una escena 4D.")
+USAP_LICENCE = "Dominio público según los metadatos de la página de cámaras de usap.gov."
+USAP_CREDIT = "U.S. National Science Foundation / U.S. Antarctic Program"
 HISTORY_DAYS = 7
 PERSISTENT_MIN_FRAMES = 4     # a box seen in this many earlier distinct frames is a fixed object
 PERSISTENT_IOU = 0.5
@@ -59,8 +63,12 @@ CAMERAS = (
            "https://www.usap.gov/videoclipsandmaps/palwebcam.cfm", "usap", "Palmer/penguin"),
     Camera("usap_mcmurdo_arrival_heights", "McMurdo · Arrival Heights", "USAP / NSF", "station", -77.8463, 166.6682,
            "https://www.usap.gov/videoclipsandmaps/mcmwebcam.cfm", "usap", "McMurdo/arrivalHeights"),
-    Camera("usap_mcmurdo_boresite", "McMurdo · Bore Site", "USAP / NSF", "station", -77.8463, 166.6682,
+    Camera("usap_mcmurdo_boresite", "McMurdo · Observation Hill", "USAP / NSF", "station", -77.8463, 166.6682,
            "https://www.usap.gov/videoclipsandmaps/mcmwebcam.cfm", "usap", "McMurdo/boreSite"),
+    Camera("usap_mcmurdo_hut_point", "McMurdo · Hut Point y Royal Society Range", "USAP / NSF", "station", -77.8463, 166.6682,
+           "https://www.usap.gov/videoclipsandmaps/mcmwebcam.cfm", "usap", "McMurdo/aimsCam"),
+    Camera("usap_mcmurdo_pier", "McMurdo · muelle", "USAP / NSF", "station", -77.8463, 166.6682,
+           "https://www.usap.gov/videoclipsandmaps/mcmwebcam.cfm", "usap", "McMurdo/mobileCam"),
     Camera("usap_southpole_aro", "Polo Sur · ARO", "USAP / NSF", "station", -90.0, 0.0,
            "https://www.usap.gov/videoclipsandmaps/spwebcam.cfm", "usap", "SouthPole/aro"),
 )
@@ -111,10 +119,12 @@ RESOLVERS: dict[str, Callable[..., tuple[str, str | None]]] = {
 
 
 def check_camera(cam: Camera, now: datetime, previous: dict[str, Any] | None, detect: bool = True,
-                 getter: Callable[..., bytes] = http_get) -> dict[str, Any]:
+                 getter: Callable[..., bytes] = http_get, on_frame: Callable[..., None] | None = None) -> dict[str, Any]:
     entry: dict[str, Any] = {"key": cam.key, "name": cam.name, "operator": cam.operator, "kind": cam.kind,
                              "lat": cam.lat, "lon": cam.lon, "page": cam.page, "checked_utc": iso(now),
-                             "licence": NO_LICENCE, "stored_image": None}
+                             "licence": USAP_LICENCE if cam.resolver == "usap" else AAD_LICENCE, "stored_image": None}
+    if cam.resolver == "usap":
+        entry["credit"] = USAP_CREDIT
     try:
         url, image_time = RESOLVERS[cam.resolver](cam, getter)
         data = getter(url, timeout=60)
@@ -127,6 +137,12 @@ def check_camera(cam: Camera, now: datetime, previous: dict[str, Any] | None, de
             frame = _frame_from_video(data) if cam.resolver == "aad_video" else data
             entry["analysis"] = vision.analyse(frame, detect=detect)
         entry["status"] = "live"
+        stale = entry.get("unchanged_since")
+        if on_frame and cam.resolver == "usap" and not stale:
+            try:
+                on_frame(cam, entry, data)
+            except Exception as exc:  # the 4D scene is an extra: it never breaks the monitor
+                entry["scene_4d_error"] = f"{type(exc).__name__}: {str(exc)[:160]}"
     except LookupError as exc:
         entry.update({"status": "offline", "reason": str(exc)[:200]})
     except Exception as exc:
@@ -176,9 +192,10 @@ def update_history(history: dict[str, list[dict[str, Any]]], entries: list[dict[
 
 
 def run(now: datetime, previous_product: dict[str, Any] | None, history: dict[str, list] | None,
-        detect: bool = True, getter: Callable[..., bytes] = http_get) -> tuple[dict[str, Any], dict[str, list]]:
+        detect: bool = True, getter: Callable[..., bytes] = http_get,
+        on_frame: Callable[..., None] | None = None) -> tuple[dict[str, Any], dict[str, list]]:
     prev = {c["key"]: c for c in (previous_product or {}).get("cameras", [])}
-    entries = [check_camera(cam, now, prev.get(cam.key), detect, getter) for cam in CAMERAS]
+    entries = [check_camera(cam, now, prev.get(cam.key), detect, getter, on_frame) for cam in CAMERAS]
     product = {
         "product": "olea_camera_monitor", "generated_utc": iso(now), "kind": "observation_metrics",
         "method": {

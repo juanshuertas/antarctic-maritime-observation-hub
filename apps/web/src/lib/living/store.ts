@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Carga de una capa: conserva cada registro tal como viene en el archivo y precalcula su geometría
-// polar una sola vez, en arreglos tipados.
+// en el plano elegido una sola vez, en arreglos tipados.
 import { toPolar } from '../polar-smoc-field';
+import { POLAR_EDGE, type Frame } from './frame';
 import type { CatalogLayer } from './catalog';
 
 export type Props = Record<string, unknown>;
@@ -20,7 +21,7 @@ function readLive(id: string, doc: Record<string, unknown>): { features: RawFeat
   return { time, features: list.filter(p => Number.isFinite(Number(p.lat ?? p.latitude)) && Number(p.lat ?? p.latitude) < -50).map(p => point(p.lon ?? p.longitude, p.lat ?? p.latitude, p)) };
 }
 
-export async function loadLayer(layer: CatalogLayer, signal: AbortSignal): Promise<Loaded> {
+export async function loadLayer(layer: CatalogLayer, signal: AbortSignal, frame: Frame): Promise<Loaded> {
   const response = await fetch(DATA + layer.file, { signal });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   const doc = await response.json();
@@ -34,9 +35,9 @@ export async function loadLayer(layer: CatalogLayer, signal: AbortSignal): Promi
       if (i) {
         const q = line[i - 1]; let dx = p[0] - q[0]; if (dx > 180) dx -= 360; if (dx < -180) dx += 360;
         const parts = layer.id === 'orbits' ? 1 : Math.min(240, Math.ceil(Math.abs(dx) / step));
-        for (let k = 1; k < parts; k++) out.push(...toPolar(q[0] + dx * k / parts, q[1] + (p[1] - q[1]) * k / parts));
+        for (let k = 1; k < parts; k++) out.push(...frame.forward(q[0] + dx * k / parts, q[1] + (p[1] - q[1]) * k / parts));
       }
-      out.push(...toPolar(p[0], Math.max(-90, Math.min(0, p[1]))));
+      out.push(...frame.forward(p[0], Math.max(-90, Math.min(0, p[1]))));
     });
     target.push(Float64Array.from(out));
   };
@@ -54,9 +55,9 @@ export async function loadLayer(layer: CatalogLayer, signal: AbortSignal): Promi
       else if (g.type === 'MultiPolygon') { (c as number[][][][]).forEach(poly => poly.forEach(line => path(line, rings))); anchor ??= (c as number[][][][])[0]?.[0]?.[0] ?? null; }
     }
     if (!anchor) return;
-    const south = rings.length ? rings.some(r => { for (let i = 0; i < r.length; i += 2) if (Math.hypot(r[i], r[i + 1]) < WORLD) return true; return false; }) : anchor[1] < -50;
+    const south = rings.length ? rings.some(r => { for (let i = 0; i < r.length; i += 2) if (frame.inverse(r[i], r[i + 1])[1] < -50) return true; return false; }) : anchor[1] < -50;
     if (!south) return;
-    const [x, y] = toPolar(anchor[0], anchor[1]);
+    const [x, y] = frame.forward(anchor[0], anchor[1]);
     rows.push({ lon: anchor[0], lat: anchor[1], x, y, props: f.properties ?? {} });
     if (rings.length) {
       const box: Shape['box'] = [Infinity, Infinity, -Infinity, -Infinity];
@@ -70,16 +71,16 @@ export async function loadLayer(layer: CatalogLayer, signal: AbortSignal): Promi
   return { layer, rows, shapes, time };
 }
 
-export const WORLD = toPolar(0, -50)[1];
+export const WORLD = POLAR_EDGE;
 
 /** Celda del dato en el plano polar: el tamaño dibujado es el del producto, no uno decorativo. */
-export function cellCorners(layer: CatalogLayer, row: Loaded['rows'][number]): [number, number][] {
+export function cellCorners(layer: CatalogLayer, row: Loaded['rows'][number], frame: Frame): [number, number][] {
   if (layer.cell_deg) {
     const [a, b] = [layer.cell_deg[0] / 2, layer.cell_deg[1] / 2], s = Math.max(-90, row.lat - b), n = row.lat + b;
-    return [toPolar(row.lon - a, s), toPolar(row.lon + a, s), toPolar(row.lon + a, n), toPolar(row.lon - a, n)];
+    return ([[row.lon - a, s], [row.lon + a, s], [row.lon + a, n], [row.lon - a, n]] as const).map(p => frame.forward(p[0], p[1]));
   }
-  const h = (layer.cell_km ?? 25) * 500;
-  return [[row.x - h, row.y - h], [row.x + h, row.y - h], [row.x + h, row.y + h], [row.x - h, row.y + h]];
+  const h = (layer.cell_km ?? 25) * 500, [x, y] = toPolar(row.lon, row.lat);
+  return ([[-h, -h], [h, -h], [h, h], [-h, h]] as const).map(([a, b]) => frame.warp(x + a, y + b));
 }
 
 export function insideShape(s: Shape, x: number, y: number): boolean {
