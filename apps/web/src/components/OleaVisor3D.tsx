@@ -1,417 +1,69 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Visor 3D propio de OLEA: relieve IBCSO v2 (SHA-256 verificado) en proyección polar,
-// satélites de observación con etiqueta a su altura real (SGP4 + estima, técnica adaptada
-// de gods-eye-view, MIT) con clic para seguir, y carga local de modelos del ROV (.glb) o
-// splats (.ply/.spz/.splat/.ksplat) exportados por el cuaderno OLEA_completo (sección 23).
-// Splats con Spark (MIT, World Labs). Nada se inventa: sin archivo no hay modelo del ROV.
+// Visor 3D: objetos para mirar de cerca y por todos lados. No es el mapa 3D (LivingGlobe), que muestra la
+// Tierra con lo que se mueve. Aquí van el ROV, un bloque de la Antártida con y sin hielo, y tus archivos
+// .glb o splats, que se abren en este equipo y no se suben. Splats con Spark (MIT, World Labs).
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { CSS2DObject, CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
-import type { FeatureCollection, Point } from 'geojson';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import './one-ocean.css';
 
-const R_KM = 6371;
-const KM_PER_UNIT = 100;
-const NORTH_EDGE = -50;
-const RELIEF_EXAGGERATION = 25;
-const GRID = 320;
-const SAT_MAX_LAT = -45;
-
-/** Proyección estereográfica polar sur, en unidades de 100 km (x este, z hacia el meridiano 180°). */
-function project(lonDeg: number, latDeg: number) {
-  const colat = ((90 + latDeg) * Math.PI) / 180;
-  const r = (2 * R_KM * Math.tan(colat / 2)) / KM_PER_UNIT;
-  const lon = (lonDeg * Math.PI) / 180;
-  return { x: r * Math.sin(lon), z: r * Math.cos(lon) };
-}
-
-function unproject(x: number, z: number) {
-  const r = Math.hypot(x, z) * KM_PER_UNIT;
-  const lat = (2 * Math.atan(r / (2 * R_KM)) * 180) / Math.PI - 90;
-  const lon = (Math.atan2(x, z) * 180) / Math.PI;
-  return { lon, lat };
-}
-
-/** Paleta propia de OLEA para el relieve (no copia otros sitios). */
-function reliefColor(elevationM: number, out: THREE.Color) {
-  if (elevationM > 0) return out.setRGB(0.78 + Math.min(1, elevationM / 4000) * 0.2, 0.86 + Math.min(1, elevationM / 4000) * 0.12, 0.92);
-  const t = Math.min(1, -elevationM / 6000);
-  // somero → profundo: turquesa grisáceo → azul tinta
-  return out.setRGB(0.36 - 0.33 * t, 0.62 - 0.52 * t, 0.66 - 0.48 * t);
-}
-
-async function buildRelief(): Promise<THREE.Mesh> {
-  const { loadIbcsoElevation } = await import('../lib/world-polar-twin');
-  const sample = await loadIbcsoElevation();
-  const edge = project(0, NORTH_EDGE).z;
-  const positions = new Float32Array((GRID + 1) * (GRID + 1) * 3);
-  const colors = new Float32Array(positions.length);
-  const inside = new Uint8Array((GRID + 1) * (GRID + 1));
-  const color = new THREE.Color();
-  for (let j = 0; j <= GRID; j++) {
-    for (let i = 0; i <= GRID; i++) {
-      const k = j * (GRID + 1) + i;
-      const x = -edge + (2 * edge * i) / GRID;
-      const z = -edge + (2 * edge * j) / GRID;
-      const { lon, lat } = unproject(x, z);
-      const ok = lat <= NORTH_EDGE;
-      inside[k] = ok ? 1 : 0;
-      const elevation = ok ? sample(lon, lat) : 0;
-      positions[k * 3] = x;
-      positions[k * 3 + 1] = ((elevation / 1000) / KM_PER_UNIT) * RELIEF_EXAGGERATION;
-      positions[k * 3 + 2] = z;
-      reliefColor(elevation, color);
-      colors[k * 3] = color.r;
-      colors[k * 3 + 1] = color.g;
-      colors[k * 3 + 2] = color.b;
-    }
-  }
-  const index: number[] = [];
-  for (let j = 0; j < GRID; j++) {
-    for (let i = 0; i < GRID; i++) {
-      const a = j * (GRID + 1) + i;
-      const b = a + 1;
-      const c = a + GRID + 1;
-      const d = c + 1;
-      if (inside[a] && inside[b] && inside[c] && inside[d]) index.push(a, c, b, b, c, d);
-    }
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  geometry.setIndex(index);
-  geometry.computeVertexNormals();
-  return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 }));
-}
-
-type SatProps = { norad_id: number; name: string; altitude_km: number; source: string };
-type SatView = { group: THREE.Group; marker: THREE.Mesh; tether: THREE.Line; label: CSS2DObject; props: SatProps };
-
+const BASE = import.meta.env.BASE_URL, DATA = `${BASE}data/science/`, N = 420, TALL = .16;
+type What = 'rov' | 'block' | 'file';
 interface Props { english?: boolean; onClose: () => void }
-
 export default function OleaVisor3D({ english = false, onClose }: Props) {
-  const hostRef = useRef<HTMLDivElement | null>(null);
-  const apiRef = useRef<{
-    loadFile: (file: File) => Promise<void>;
-    showAntarctica: () => void;
-    flip: () => void;
-    stopFollowing: () => void;
-  } | null>(null);
-  const [status, setStatus] = useState(english ? 'Loading IBCSO v2 relief…' : 'Cargando relieve IBCSO v2…');
-  const [satStatus, setSatStatus] = useState('');
-  const [following, setFollowing] = useState<string | null>(null);
-  const [mode, setMode] = useState<'antarctica' | 'rov'>('antarctica');
-  const [rovInfo, setRovInfo] = useState('');
-
+  const t = (es: string, en: string) => (english ? en : es), host = useRef<HTMLDivElement>(null), engine = useRef<{ show: (w: What) => void; open: (f: File) => Promise<void>; flip: () => void } | null>(null);
+  const [what, setWhat] = useState<What>('rov'), [inside, setInside] = useState(false), [bare, setBare] = useState(false), [name, setName] = useState(''), [state, setState] = useState(''), live = useRef({ inside, bare }); live.current = { inside, bare };
   useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    let disposed = false;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
-    renderer.setSize(host.clientWidth, host.clientHeight);
-    host.appendChild(renderer.domElement);
-    const labels = new CSS2DRenderer();
-    labels.setSize(host.clientWidth, host.clientHeight);
-    labels.domElement.style.position = 'absolute';
-    labels.domElement.style.inset = '0';
-    labels.domElement.style.pointerEvents = 'none';
-    host.appendChild(labels.domElement);
-
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#020525');
-    const camera = new THREE.PerspectiveCamera(50, host.clientWidth / host.clientHeight, 0.001, 2000);
-    camera.position.set(0, 70, 55);
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
-    controls.maxDistance = 400;
-    scene.add(new THREE.HemisphereLight('#e0e7f6', '#0e1b49', 1.1));
-    const sun = new THREE.DirectionalLight('#ffffff', 1.4);
-    sun.position.set(40, 60, 20);
-    scene.add(sun);
-
-    const antarctica = new THREE.Group();
-    const rov = new THREE.Group();
-    rov.visible = false;
-    scene.add(antarctica, rov);
-    let needsRender = true;
-    const invalidate = () => { needsRender = true; };
-    controls.addEventListener('change', invalidate);
-
-    // Relieve IBCSO
-    buildRelief().then(mesh => {
-      if (disposed) { mesh.geometry.dispose(); return; }
-      antarctica.add(mesh);
-      setStatus(english
-        ? `IBCSO v2 relief (DOI 10.1594/PANGAEA.937574) · vertical ×${RELIEF_EXAGGERATION} · satellites at true height`
-        : `Relieve IBCSO v2 (DOI 10.1594/PANGAEA.937574) · vertical ×${RELIEF_EXAGGERATION} · satélites a altura real`);
-      invalidate();
-    }).catch(error => setStatus((english ? 'IBCSO relief unavailable: ' : 'Relieve IBCSO no disponible: ') + String(error?.message ?? error)));
-
-    // Satélites con etiqueta, seguibles con clic
-    const satellites = new Map<number, SatView>();
-    const satGeometry = new THREE.OctahedronGeometry(0.45);
-    const satMaterial = new THREE.MeshBasicMaterial({ color: '#b2d9ff' });
-    const satFollowMaterial = new THREE.MeshBasicMaterial({ color: '#fed169' });
-    const tetherMaterial = new THREE.LineBasicMaterial({ color: '#b2d9ff', transparent: true, opacity: 0.35 });
-    let followId: number | null = null;
-    const lastFollowed = new THREE.Vector3();
-
-    function placeSatellites(points: FeatureCollection<Point>) {
-      const seen = new Set<number>();
-      for (const feature of points.features) {
-        const props = feature.properties as SatProps | null;
-        if (!props) continue;
-        const [lon, lat] = feature.geometry.coordinates;
-        if (lat > SAT_MAX_LAT) continue;
-        seen.add(props.norad_id);
-        let view = satellites.get(props.norad_id);
-        if (!view) {
-          const group = new THREE.Group();
-          const marker = new THREE.Mesh(satGeometry, satMaterial);
-          marker.userData.norad = props.norad_id;
-          const tether = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), tetherMaterial);
-          const tag = document.createElement('div');
-          tag.className = 'rounded bg-[#020525cc] px-1.5 py-0.5 font-mono text-[10px] text-[#d2e8fe] whitespace-nowrap';
-          const label = new CSS2DObject(tag);
-          label.position.set(0, 1.1, 0);
-          marker.add(label);
-          group.add(marker, tether);
-          antarctica.add(group);
-          view = { group, marker, tether, label, props };
-          satellites.set(props.norad_id, view);
-        }
-        view.props = props;
-        const { x, z } = project(lon, lat);
-        const y = props.altitude_km / KM_PER_UNIT;
-        view.marker.position.set(x, y, z);
-        const line = view.tether.geometry.getAttribute('position') as THREE.BufferAttribute;
-        line.setXYZ(0, x, 0, z);
-        line.setXYZ(1, x, y, z);
-        line.needsUpdate = true;
-        view.label.element.textContent = `${props.name} · ${props.altitude_km} km`;
-      }
-      for (const [id, view] of satellites) {
-        const visible = seen.has(id);
-        view.group.visible = visible;
-        if (!visible && id === followId) stopFollowing();
-      }
-      invalidate();
-    }
-
-    let satTimer = 0;
-    import('../lib/observatory-orbits').then(async orbits => {
-      const first = await orbits.getActiveSatellitePositions();
-      if (disposed) return;
-      setSatStatus(`${first.bundled ? (english ? 'Public snapshot' : 'Instantánea pública') : 'CelesTrak'} · TLE ${first.catalogDate ?? '—'} · SGP4 + ${english ? 'dead reckoning' : 'estima'}`);
-      placeSatellites(first.data);
-      satTimer = window.setInterval(() => {
-        if (document.hidden || !antarctica.visible) return;
-        const points = orbits.reckonedSatellitePositions();
-        if (points) placeSatellites(points);
-      }, 1000);
-    }).catch(error => setSatStatus((english ? 'Satellites unavailable: ' : 'Satélites no disponibles: ') + String(error?.message ?? error)));
-
-    function stopFollowing() {
-      const view = followId !== null ? satellites.get(followId) : undefined;
-      if (view) view.marker.material = satMaterial;
-      followId = null;
-      setFollowing(null);
-      invalidate();
-    }
-
-    const raycaster = new THREE.Raycaster();
-    const pointer = new THREE.Vector2();
-    let downAt: { x: number; y: number } | null = null;
-    const onDown = (event: PointerEvent) => { downAt = { x: event.clientX, y: event.clientY }; };
-    const onUp = (event: PointerEvent) => {
-      if (!downAt || Math.hypot(event.clientX - downAt.x, event.clientY - downAt.y) > 4 || !antarctica.visible) return;
-      const rect = renderer.domElement.getBoundingClientRect();
-      pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1);
-      raycaster.setFromCamera(pointer, camera);
-      raycaster.params.Line = { threshold: 0.3 };
-      const markers = [...satellites.values()].filter(view => view.group.visible).map(view => view.marker);
-      const hit = raycaster.intersectObjects(markers, false)[0];
-      if (!hit) return;
-      stopFollowing();
-      followId = hit.object.userData.norad as number;
-      const view = satellites.get(followId)!;
-      view.marker.material = satFollowMaterial;
-      lastFollowed.copy(view.marker.position);
-      setFollowing(view.props.name);
-      invalidate();
+    const el = host.current!; let gone = false, gl: THREE.WebGLRenderer; try { gl = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch { setState(t('Este equipo no puede mostrar gráficos 3D.', 'This device cannot show 3D graphics.')); return; }
+    gl.setPixelRatio(Math.min(2, devicePixelRatio)); gl.toneMapping = THREE.ACESFilmicToneMapping; el.appendChild(gl.domElement);
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, .005, 200), controls = new OrbitControls(camera, gl.domElement), pm = new THREE.PMREMGenerator(gl), env = pm.fromScene(new RoomEnvironment(), .04); scene.environment = env.texture; scene.environmentIntensity = .5; scene.background = new THREE.Color('#05063a');
+    controls.enableDamping = true; controls.autoRotate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches; controls.autoRotateSpeed = .7; controls.addEventListener('start', () => { controls.autoRotate = false; });
+    const sun = new THREE.DirectionalLight('#fff6e6', 2.4); sun.position.set(-3, 4, 2); const back = new THREE.DirectionalLight('#5fa8ff', 1.1); back.position.set(3, 1, -4); scene.add(sun, back);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'varying vec2 p;void main(){p=uv-.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 p;void main(){float d=length(p)*2.;gl_FragColor=vec4(.0,.0,.07,.62*pow(max(0.,1.-d),1.6));}' })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+    const groups: Record<What, THREE.Group> = { rov: new THREE.Group(), block: new THREE.Group(), file: new THREE.Group() }; for (const g of Object.values(groups)) { g.visible = false; scene.add(g); }
+    const shell: THREE.Material[] = [], blades: THREE.Object3D[] = [], loaded = new Set<What>(); let current: What = 'rov', block: { mesh: THREE.Mesh; heights: Float32Array[]; faces: (THREE.Texture | null)[]; mix: number; shape: () => void } | null = null, spark: THREE.Object3D | null = null, own: THREE.Object3D | null = null;
+    const frameIt = (g: THREE.Object3D, tilt = .42) => { const b = new THREE.Box3().setFromObject(g), s = b.getSize(new THREE.Vector3()), r = Math.max(s.x, s.y, s.z, .01), far = r * (camera.aspect < 1 ? 1.75 / camera.aspect : 1.95); controls.target.copy(b.getCenter(new THREE.Vector3())); camera.position.copy(controls.target).add(new THREE.Vector3(-.55, tilt, .8).normalize().multiplyScalar(far)); camera.near = r / 300; camera.far = r * 60; camera.updateProjectionMatrix(); controls.minDistance = r * .35; controls.maxDistance = r * 6; floor.position.set(controls.target.x, b.min.y - r * .05, controls.target.z); floor.scale.setScalar(r * 1.15); };
+    const makeRov = async () => {
+      const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import('three/examples/jsm/loaders/GLTFLoader.js'), import('three/examples/jsm/libs/meshopt_decoder.module.js')]), g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${BASE}models/core11.glb`); if (gone) return;
+      const parts: [THREE.Mesh, number][] = [], s = new THREE.Vector3(); g.scene.traverse(o => { if (o.name.startsWith('helice_')) blades.push(o); if (o instanceof THREE.Mesh) { new THREE.Box3().setFromObject(o).getSize(s); parts.push([o, s.x * s.y * s.z]); } });
+      for (const [m] of parts.sort((a, b) => b[1] - a[1]).slice(0, 2)) { const q = (m.material as THREE.Material).clone(); q.transparent = true; m.material = q; shell.push(q); } groups.rov.add(g.scene);
     };
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') stopFollowing(); };
-    renderer.domElement.addEventListener('pointerdown', onDown);
-    renderer.domElement.addEventListener('pointerup', onUp);
-    window.addEventListener('keydown', onKey);
-
-    // ROV: modelo (.glb/.gltf) o splat (.ply/.spz/.splat/.ksplat) desde un archivo local
-    let spark: THREE.Object3D | null = null;
-    let rovObject: THREE.Object3D | null = null;
-    const grid = new THREE.GridHelper(20, 20, '#42698c', '#18285f');
-    rov.add(grid);
-
-    function fit(object: THREE.Object3D, box: THREE.Box3) {
-      const size = box.getSize(new THREE.Vector3());
-      const center = box.getCenter(new THREE.Vector3());
-      const radius = Math.max(size.x, size.y, size.z, 0.5);
-      object.position.sub(center);
-      grid.position.y = -size.y / 2;
-      grid.scale.setScalar(Math.max(1, radius / 10));
-      controls.target.set(0, 0, 0);
-      camera.position.set(radius * 1.2, radius * 0.8, radius * 1.2);
-      camera.near = radius / 1000;
-      camera.updateProjectionMatrix();
-      return size;
-    }
-
-    async function loadFile(file: File) {
-      const name = file.name.toLowerCase();
-      const bytes = await file.arrayBuffer();
-      if (rovObject) { rov.remove(rovObject); (rovObject as { dispose?: () => void }).dispose?.(); rovObject = null; }
-      stopFollowing();
-      if (/\.(ply|spz|splat|ksplat|sog)$/.test(name)) {
-        const { SparkRenderer, SplatMesh } = await import('@sparkjsdev/spark');
-        if (!spark) { spark = new SparkRenderer({ renderer }); scene.add(spark); }
-        const splat = new SplatMesh({ fileBytes: new Uint8Array(bytes), fileName: file.name });
-        await splat.initialized;
-        if (disposed) return;
-        const holder = new THREE.Group();
-        holder.add(splat);
-        const size = fit(splat, splat.getBoundingBox());
-        rovObject = holder;
-        rov.add(holder);
-        setRovInfo(`${file.name} · splat · ${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)} ${english ? 'units' : 'unidades'}`);
-      } else if (/\.(glb|gltf)$/.test(name)) {
-        const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
-        const gltf = await new GLTFLoader().parseAsync(bytes, '');
-        if (disposed) return;
-        const holder = new THREE.Group();
-        holder.add(gltf.scene);
-        const size = fit(gltf.scene, new THREE.Box3().setFromObject(gltf.scene));
-        rovObject = holder;
-        rov.add(holder);
-        setRovInfo(`${file.name} · ${english ? 'model' : 'modelo'} · ${size.x.toFixed(2)} × ${size.y.toFixed(2)} × ${size.z.toFixed(2)} m`);
-      } else {
-        setRovInfo(english ? 'Unsupported file: use .glb, .gltf, .ply, .spz, .splat or .ksplat' : 'Archivo no admitido: usa .glb, .gltf, .ply, .spz, .splat o .ksplat');
-        return;
-      }
-      antarctica.visible = false;
-      rov.visible = true;
-      setMode('rov');
-      invalidate();
-    }
-
-    function showAntarctica() {
-      rov.visible = false;
-      antarctica.visible = true;
-      controls.target.set(0, 0, 0);
-      camera.position.set(0, 70, 55);
-      camera.near = 0.001;
-      camera.updateProjectionMatrix();
-      setMode('antarctica');
-      invalidate();
-    }
-
-    function flip() {
-      if (!rovObject) return;
-      rovObject.rotation.x += Math.PI;
-      invalidate();
-    }
-    apiRef.current = { loadFile, showAntarctica, flip, stopFollowing };
-
-    const resize = new ResizeObserver(() => {
-      const { clientWidth: w, clientHeight: h } = host;
-      if (!w || !h) return;
-      renderer.setSize(w, h);
-      labels.setSize(w, h);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      invalidate();
-    });
-    resize.observe(host);
-
-    // Dibujo a demanda: solo cuando algo cambia, y nada con la pestaña oculta.
-    let frame = 0;
-    const loop = () => {
-      frame = requestAnimationFrame(loop);
-      if (document.hidden) return;
-      if (followId !== null) {
-        const view = satellites.get(followId);
-        if (view) {
-          const delta = view.marker.position.clone().sub(lastFollowed);
-          if (delta.lengthSq() > 0) {
-            camera.position.add(delta);
-            controls.target.add(delta);
-            lastFollowed.copy(view.marker.position);
-            needsRender = true;
-          }
-          if (controls.target.distanceToSquared(view.marker.position) > 1e-4) {
-            controls.target.lerp(view.marker.position, 0.08);
-            needsRender = true;
-          }
-        }
-      }
-      const moved = controls.update();
-      if (moved || needsRender || rov.visible) {
-        needsRender = false;
-        renderer.render(scene, camera);
-        if (antarctica.visible) labels.render(scene, camera);
-      }
+    // La Antártida como pieza de museo: el relieve arriba y el corte a los lados.
+    const makeBlock = async () => {
+      const load = new THREE.TextureLoader(), pic = (f: string) => load.loadAsync(DATA + f).then(x => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return x; }), [bin, ice] = await Promise.all([fetch(DATA + 'antartida_alturas.bin').then(r => { if (!r.ok) throw new Error(); return r.arrayBuffer(); }), pic('antartida_hielo.webp')]); if (gone) return;
+      const raw = new Int16Array(bin), n = Math.sqrt(raw.length / 2), R = .66, heights = [0, 1].map(k => { const h = new Float32Array((N + 1) ** 2); for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) h[j * (N + 1) + i] = raw[k * n * n + Math.min(n - 1, Math.round((.5 + (j / N - .5) * R) * (n - 1))) * n + Math.min(n - 1, Math.round((.5 + (i / N - .5) * R) * (n - 1)))]; return h; });
+      const geo = new THREE.PlaneGeometry(2, 2, N, N); geo.rotateX(-Math.PI / 2); const uv = geo.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, .5 + (uv.getX(k) - .5) * R, .5 + (uv.getY(k) - .5) * R);
+      const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: ice, roughness: .82 })), side = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: '#0b2a6b', roughness: .6, side: THREE.DoubleSide })), rim: number[] = []; for (let i = 0; i < N; i++) rim.push(i); for (let j = 0; j < N; j++) rim.push(j * (N + 1) + N); for (let i = N; i > 0; i--) rim.push(N * (N + 1) + i); for (let j = N; j > 0; j--) rim.push(j * (N + 1));
+      const ix: number[] = []; rim.forEach((_, i) => { const a = i * 2, b = (i + 1) % rim.length * 2; ix.push(a, a + 1, b, b, a + 1, b + 1); }); side.geometry.setIndex(ix); side.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(rim.length * 6), 3)); groups.block.add(mesh, side);
+      block = { mesh, heights, faces: [ice, null], mix: 0, shape: () => { const p = geo.attributes.position, q = side.geometry.attributes.position; for (let k = 0; k < p.count; k++) p.setY(k, (heights[0][k] + (heights[1][k] - heights[0][k]) * block!.mix) / 4500 * TALL); p.needsUpdate = true; geo.computeVertexNormals(); rim.forEach((k, i) => { q.setXYZ(i * 2, p.getX(k), p.getY(k), p.getZ(k)); q.setXYZ(i * 2 + 1, p.getX(k), -.36, p.getZ(k)); }); q.needsUpdate = true; side.geometry.computeVertexNormals(); } }; block.shape();
+      void pic('antartida_sin_hielo.webp').then(x => { if (block) block.faces[1] = x; });
     };
-    loop();
-
-    return () => {
-      disposed = true;
-      apiRef.current = null;
-      cancelAnimationFrame(frame);
-      window.clearInterval(satTimer);
-      resize.disconnect();
-      window.removeEventListener('keydown', onKey);
-      renderer.domElement.removeEventListener('pointerdown', onDown);
-      renderer.domElement.removeEventListener('pointerup', onUp);
-      controls.dispose();
-      scene.traverse(object => {
-        const mesh = object as THREE.Mesh;
-        mesh.geometry?.dispose?.();
-        const material = mesh.material as THREE.Material | THREE.Material[] | undefined;
-        (Array.isArray(material) ? material : material ? [material] : []).forEach(m => m.dispose());
-        (object as { dispose?: () => void }).dispose?.();
-      });
-      renderer.dispose();
-      host.replaceChildren();
+    const show = async (w: What) => { current = w; setWhat(w); setState(w === 'file' && !own ? '' : t('Abriendo…', 'Opening…')); try { if (!loaded.has(w) && w !== 'file') { await (w === 'rov' ? makeRov() : makeBlock()); loaded.add(w); } if (gone || current !== w) return; for (const k of Object.keys(groups) as What[]) groups[k].visible = k === w; if (w !== 'file' || own) frameIt(groups[w], w === 'block' ? .75 : .42); setState(''); } catch { if (!gone) setState(t('No se pudo abrir.', 'Could not be opened.')); } };
+    const open = async (f: File) => {
+      setState(t('Abriendo…', 'Opening…')); const bytes = await f.arrayBuffer(), n = f.name.toLowerCase(); let next: THREE.Object3D;
+      if (/\.(ply|spz|splat|ksplat|sog)$/.test(n)) { const { SparkRenderer, SplatMesh } = await import('@sparkjsdev/spark'); if (!spark) { spark = new SparkRenderer({ renderer: gl }); scene.add(spark); } const s = new SplatMesh({ fileBytes: new Uint8Array(bytes), fileName: f.name }); await s.initialized; const b = s.getBoundingBox(), c = b.getCenter(new THREE.Vector3()), box = b.getSize(new THREE.Vector3()); s.position.sub(c); next = new THREE.Group(); next.add(s, new THREE.Mesh(new THREE.BoxGeometry(box.x, box.y, box.z), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, opacity: 0 }))); }
+      else if (/\.(glb|gltf)$/.test(n)) { const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import('three/examples/jsm/loaders/GLTFLoader.js'), import('three/examples/jsm/libs/meshopt_decoder.module.js')]); next = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes, '')).scene; }
+      else throw new Error('tipo'); if (gone) return; groups.file.clear(); own = next; groups.file.add(next); setName(f.name); await show('file');
     };
-  }, [english]);
-
-  const t = (es: string, en: string) => (english ? en : es);
-  return (
-    <div role="dialog" aria-modal="true" aria-label={t('Visor 3D de OLEA', 'OLEA 3D viewer')} className="fixed inset-0 z-[400] flex flex-col bg-[#020525] text-white">
-      <div className="flex flex-wrap items-center gap-2 border-b border-cyan-900 px-3 py-2 text-xs">
-        <strong className="mr-2 text-[#b2d9ff]">{t('Visor 3D de OLEA', 'OLEA 3D viewer')}</strong>
-        <button type="button" className={`rounded-full border px-3 py-1 ${mode === 'antarctica' ? 'border-cyan-400' : 'border-cyan-900'}`} onClick={() => apiRef.current?.showAntarctica()}>
-          {t('Antártida y satélites', 'Antarctica and satellites')}
-        </button>
-        <label className="cursor-pointer rounded-full border border-cyan-900 px-3 py-1">
-          {t('Abrir modelo o splat del ROV…', 'Open ROV model or splat…')}
-          <input type="file" accept=".glb,.gltf,.ply,.spz,.splat,.ksplat" className="sr-only" onChange={event => {
-            const file = event.target.files?.[0];
-            event.target.value = '';
-            if (file) void apiRef.current?.loadFile(file).catch(error => setRovInfo(String(error?.message ?? error)));
-          }} />
-        </label>
-        {mode === 'rov' && <button type="button" className="rounded-full border border-cyan-900 px-3 py-1" onClick={() => apiRef.current?.flip()}>{t('Voltear', 'Flip')}</button>}
-        {following && <button type="button" className="rounded-full border border-amber-400 px-3 py-1 text-amber-200" onClick={() => apiRef.current?.stopFollowing()}>{t(`Siguiendo ${following} · dejar de seguir`, `Following ${following} · stop`)}</button>}
-        <button type="button" className="ml-auto rounded-full border border-cyan-900 px-3 py-1" onClick={onClose}>{t('Cerrar', 'Close')}</button>
-      </div>
-      <div ref={hostRef} className="relative min-h-0 flex-1" />
-      <div className="flex flex-wrap gap-x-4 gap-y-1 border-t border-cyan-900 px-3 py-1.5 font-mono text-[10px] text-[#a9c4df]" role="status">
-        {mode === 'antarctica' ? <>
-          <span>{status}</span>
-          {satStatus && <span>{satStatus}</span>}
-          <span>{t('Clic en un satélite para seguirlo · Esc para soltar', 'Click a satellite to follow it · Esc to release')}</span>
-        </> : <span>{rovInfo || t('Sin archivo cargado', 'No file loaded')}</span>}
-      </div>
-    </div>
-  );
+    engine.current = { show: w => void show(w), open, flip: () => { if (own) { own.rotation.x += Math.PI; frameIt(groups.file); } } };
+    const watch = new ResizeObserver(() => { const { clientWidth: w, clientHeight: h } = el; if (!w || !h) return; gl.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }); watch.observe(el);
+    let frame = 0, last = performance.now(); const tick = (now: number) => {
+      frame = requestAnimationFrame(tick); if (document.hidden) return; const dt = Math.min(.05, Math.max(0, now - last) / 1000); last = now;
+      if (current === 'rov') { for (const b of blades) b.rotation.y += dt * 7; for (const m of shell) { m.opacity += ((live.current.inside ? .1 : 1) - m.opacity) * Math.min(1, dt * 6); m.depthWrite = m.opacity > .9; } }
+      if (current === 'block' && block) { const goal = live.current.bare ? 1 : 0, d = goal - block.mix; if (Math.abs(d) > .002) { block.mix += Math.sign(d) * Math.min(Math.abs(d), dt * .8); block.shape(); } const m = block.mesh.material as THREE.MeshStandardMaterial, face = block.faces[block.mix > .5 ? 1 : 0] ?? block.faces[0]; if (m.map !== face) { m.map = face; m.needsUpdate = true; } }
+      controls.update(); gl.render(scene, camera);
+    }; frame = requestAnimationFrame(tick); void show('rov');
+    return () => { gone = true; engine.current = null; cancelAnimationFrame(frame); watch.disconnect(); controls.dispose(); env.dispose(); pm.dispose(); scene.traverse(o => { const m = o as THREE.Mesh; m.geometry?.dispose?.(); const q = m.material as THREE.Material | THREE.Material[] | undefined; for (const x of Array.isArray(q) ? q : q ? [q] : []) { (x as THREE.MeshStandardMaterial).map?.dispose(); x.dispose(); } (o as { dispose?: () => void }).dispose?.(); }); gl.dispose(); gl.domElement.remove(); };
+  }, [english]); // eslint-disable-line react-hooks/exhaustive-deps
+  const text = what === 'rov' ? t('Core 11, el robot submarino de OLEA. Es un diseño: todavía no se ha construido.', 'Core 11, OLEA’s underwater robot. A design: not built yet.') : what === 'block' ? t('La Antártida como una pieza de museo. La altura está muy exagerada para que se note. Datos: IBCSO v2.', 'Antarctica as a museum piece. Height is strongly exaggerated. Data: IBCSO v2.') : name || t('Abre un modelo .glb o un splat .ply, .spz o .splat. Se queda en este equipo.', 'Open a .glb model or a .ply, .spz or .splat splat. It stays on this device.');
+  return <div className="living-data viewer" role="dialog" aria-modal="true" aria-label={t('Visor 3D', '3D viewer')} onKeyDown={e => { if (e.key === 'Escape') onClose(); }}>
+    <div ref={host} className="viewer-stage" />
+    <header><h2>{t('Visor 3D', '3D viewer')}</h2><button type="button" autoFocus onClick={onClose}>{t('Cerrar', 'Close')}</button></header>
+    {state && <p role="status" className="tv-wait">{state}</p>}
+    <div className="viewer-low"><p>{text}</p>
+      <div className="viewer-do">{what === 'rov' && <button type="button" aria-pressed={inside} onClick={() => setInside(!inside)}>{t('Ver por dentro', 'See inside')}</button>}{what === 'block' && <button type="button" aria-pressed={bare} onClick={() => setBare(!bare)}>{t('Quitar el hielo', 'Remove the ice')}</button>}{what === 'file' && name && <button type="button" onClick={() => engine.current?.flip()}>{t('Voltear', 'Flip')}</button>}</div>
+      <div className="viewer-pick" role="group" aria-label={t('Qué mirar', 'What to look at')}><button type="button" aria-pressed={what === 'rov'} onClick={() => engine.current?.show('rov')}>Core 11</button><button type="button" aria-pressed={what === 'block'} onClick={() => engine.current?.show('block')}>{t('Antártida', 'Antarctica')}</button>
+        <label data-on={what === 'file' || undefined}>{t('Mi archivo', 'My file')}<input type="file" accept=".glb,.gltf,.ply,.spz,.splat,.ksplat" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void engine.current?.open(f).catch(() => setState(t('Ese archivo no se puede abrir aquí.', 'That file cannot be opened here.'))); }} /></label></div></div>
+  </div>;
 }

@@ -1,0 +1,2728 @@
+{
+ "schema": 1,
+ "checked": "2026-12-28",
+ "sources": [
+  {
+   "name": "Wikipedia, List of Antarctic expeditions",
+   "url": "https://en.wikipedia.org/wiki/List_of_Antarctic_expeditions",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "name": "Wikidata",
+   "url": "https://www.wikidata.org",
+   "licence": "CC0"
+  },
+  {
+   "name": "COMNAP, miembros",
+   "url": "https://www.comnap.aq/our-members/",
+   "licence": ""
+  },
+  {
+   "name": "Comisión Colombiana del Océano y CIOH",
+   "url": "https://cco.gov.co/",
+   "licence": ""
+  }
+ ],
+ "programs": [
+  {
+   "country": "Argentina",
+   "name": "Dirección Nacional del Antártico",
+   "bases": 13,
+   "year_round": 7,
+   "expeditions": 2
+  },
+  {
+   "country": "Australia",
+   "name": "Australian Antarctic Division",
+   "bases": 7,
+   "year_round": 4,
+   "expeditions": 3
+  },
+  {
+   "country": "Bielorrusia",
+   "name": "Academia Nacional de Ciencias",
+   "bases": 1,
+   "year_round": 0,
+   "expeditions": 0
+  },
+  {
+   "country": "Bélgica",
+   "name": "Política Científica Federal y Secretaría Polar",
+   "bases": 1,
+   "year_round": 0,
+   "expeditions": 2
+  },
+  {
+   "country": "Brasil",
+   "name": "Programa Antártico Brasileiro (PROANTAR)",
+   "bases": 5,
+   "year_round": 1,
+   "expeditions": 1
+  },
+  {
+   "country": "Bulgaria",
+   "name": "Instituto Antártico Búlgaro",
+   "bases": 1,
+   "year_round": 0,
+   "expeditions": 1
+  },
+  {
+   "country": "Canadá",
+   "name": "Polar Knowledge Canada",
+   "bases": 0,
+   "year_round": 0,
+   "expeditions": 1
+  },
+  {
+   "country": "Chile",
+   "name": "Instituto Antártico Chileno (INACH)",
+   "bases": 14,
+   "year_round": 5,
+   "expeditions": 6
+  },
+  {
+   "country": "China",
+   "name": "Administración China del Ártico y la Antártida e Instituto de Investigación Polar",
+   "bases": 6,
+   "year_round": 3,
+   "expeditions": 0
+  },
+  {
+   "country": "Colombia",
+   "name": "Programa Antártico Colombiano, Comisión Colombiana del Océano",
+   "bases": 0,
+   "year_round": 0,
+   "expeditions": 12
+  },
+  {
+   "country": "Chequia",
+   "name": "Universidad Masaryk, Programa Checo de Investigación Antártica",
+   "bases": 1,
+   "year_round": 0,
+   "expeditions": 0
+  },
+  {
+   "country": "Ecuador",
+   "name": "Instituto Oceanográfico y Antártico de la Armada (INOCAR)",
+   "bases": 2,
+   "year_round": 0,
+   "expeditions": 0
+  },
+  {
+   "country": "Finlandia",
+   "name": "Programa Finlandés de Investigación Antártica (FINNARP)",
+   "bases": 1,
+   "year_round": 0,
+   "expeditions": 0
+  },
+  {
+   "country": "Francia",
+   "name": "Institut Polaire Français Paul-Émile Victor",
+   "bases": 4,
+   "year_round": 2,
+   "expeditions": 9
+  },
+  {
+   "country": "Alemania",
+   "name": "Instituto Alfred Wegener",
+   "bases": 5,
+   "year_round": 3,
+   "expeditions": 5
+  },
+  {
+   "country": "India",
+   "name": "National Centre for Polar and Ocean Research",
+   "bases": 2,
+   "year_round": 2,
+   "expeditions": 4
+  },
+  {
+   "country": "Italia",
+   "name": "Programma Nazionale di Ricerche in Antartide",
+   "bases": 7,
+   "year_round": 1,
+   "expeditions": 0
+  },
+  {
+   "country": "Japón",
+   "name": "National Institute of Polar Research",
+   "bases": 5,
+   "year_round": 1,
+   "expeditions": 1
+  },
+  {
+   "country": "Corea del Sur",
+   "name": "Korea Polar Research Institute",
+   "bases": 2,
+   "year_round": 2,
+   "expeditions": 0
+  },
+  {
+   "country": "Países Bajos",
+   "name": "Netherlands Organization for Scientific Research",
+   "bases": 1,
+   "year_round": 0,
+   "expeditions": 1
+  },
+  {
+   "country": "Nueva Zelanda",
+   "name": "Antarctica New Zealand",
+   "bases": 1,
+   "year_round": 1,
+   "expeditions": 10
+  },
+  {
+   "country": "Noruega",
+   "name": "Instituto Polar Noruego",
+   "bases": 2,
+   "year_round": 1,
+   "expeditions": 12
+  },
+  {
+   "country": "Perú",
+   "name": "Dirección de Asuntos Antárticos",
+   "bases": 1,
+   "year_round": 0,
+   "expeditions": 0
+  },
+  {
+   "country": "Polonia",
+   "name": "Instituto de Bioquímica y Biofísica, Academia Polaca de Ciencias",
+   "bases": 1,
+   "year_round": 1,
+   "expeditions": 3
+  },
+  {
+   "country": "Portugal",
+   "name": "Fundação para a Ciência e a Tecnologia, PROPOLAR",
+   "bases": 0,
+   "year_round": 0,
+   "expeditions": 0
+  },
+  {
+   "country": "Rusia",
+   "name": "Instituto de Investigación Ártica y Antártica, Expedición Antártica Rusa",
+   "bases": 12,
+   "year_round": 6,
+   "expeditions": 1
+  },
+  {
+   "country": "Sudáfrica",
+   "name": "South African National Antarctic Programme",
+   "bases": 2,
+   "year_round": 1,
+   "expeditions": 2
+  },
+  {
+   "country": "España",
+   "name": "Comité Polar Español",
+   "bases": 3,
+   "year_round": 0,
+   "expeditions": 1
+  },
+  {
+   "country": "Suecia",
+   "name": "Secretaría Sueca de Investigación Polar",
+   "bases": 2,
+   "year_round": 0,
+   "expeditions": 2
+  },
+  {
+   "country": "Turquía",
+   "name": "TÜBİTAK, Instituto de Investigación Polar",
+   "bases": 1,
+   "year_round": 0,
+   "expeditions": 1
+  },
+  {
+   "country": "Ucrania",
+   "name": "Centro Nacional Científico Antártico",
+   "bases": 1,
+   "year_round": 1,
+   "expeditions": 0
+  },
+  {
+   "country": "Reino Unido",
+   "name": "British Antarctic Survey",
+   "bases": 6,
+   "year_round": 1,
+   "expeditions": 32
+  },
+  {
+   "country": "Estados Unidos",
+   "name": "National Science Foundation, Oficina de Programas Polares",
+   "bases": 9,
+   "year_round": 3,
+   "expeditions": 21
+  },
+  {
+   "country": "Uruguay",
+   "name": "Instituto Antártico Uruguayo",
+   "bases": 2,
+   "year_round": 1,
+   "expeditions": 1
+  }
+ ],
+ "expeditions": [
+  {
+   "to": 1819,
+   "name": "South Shetland Islands discovery",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 1819,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1821,
+   "name": "Russian circumnavigation expedition",
+   "countries": [
+    "Rusia"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1819,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1820,
+   "name": "Bransfield expedition, sighting of Trinity Peninsula",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": "Edward Bransfield",
+   "ship": null,
+   "from": 1820,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1820,
+   "name": "Palmer sights Antarctica",
+   "countries": [
+    "Estados Unidos"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1820,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1821,
+   "name": "Seal hunting from brig Dragón de Valparaíso",
+   "countries": [
+    "Chile"
+   ],
+   "leader": "Andrew MacFarlane",
+   "ship": "Dragón de Valparaíso",
+   "from": 1820,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1821,
+   "name": "John Davis Hughes Bay landing claim",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 1821,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1821,
+   "name": "South Orkney Islands discovery",
+   "countries": [
+    "Reino Unido",
+    "Estados Unidos"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1821,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1824,
+   "name": "Weddell Sea discovery",
+   "countries": [],
+   "leader": null,
+   "ship": "Jane",
+   "from": 1823,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1831,
+   "name": "Palmer–Pendleton Expedition",
+   "countries": [
+    "Estados Unidos"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1829,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1833,
+   "name": "Southern Ocean Expedition",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": "John Biscoe",
+   "ship": null,
+   "from": 1830,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1840,
+   "name": "First French Antarctic Expedition",
+   "countries": [
+    "Francia"
+   ],
+   "leader": "Jules Dumont d'Urville",
+   "ship": null,
+   "from": 1837,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1839,
+   "name": "Balleny Islands discovery",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 1838,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1842,
+   "name": "United States Exploring Expedition",
+   "countries": [
+    "Estados Unidos"
+   ],
+   "leader": "Charles Wilkes",
+   "ship": null,
+   "from": 1838,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1843,
+   "name": "Ross expedition",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": "James Clark Ross",
+   "ship": null,
+   "from": 1839,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1853,
+   "name": "Mercator Cooper Oates Coast landing",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 1851,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1872,
+   "name": "German Antarctic Expedition",
+   "countries": [
+    "Alemania"
+   ],
+   "leader": "Eduard Dallmann",
+   "ship": "Grönland",
+   "from": 1872,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1876,
+   "name": "HMS Challenger expedition",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": "Capt. George S. Nares",
+   "ship": "HMS Challenger",
+   "from": 1872,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 1890,
+   "to": 1890,
+   "name": "Kirk and Chapman Sub-Antarctic Islands expedition 1890",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "source": "Wikidata",
+   "url": "http://www.wikidata.org/entity/Q125127420"
+  },
+  {
+   "to": 1893,
+   "name": "Dundee Whaling Expedition",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1892,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1893,
+   "name": "First Norwegian expedition",
+   "countries": [
+    "Noruega"
+   ],
+   "leader": "Carl Anton Larsen",
+   "ship": "Jason",
+   "from": 1892,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1894,
+   "name": "Second Norwegian expedition",
+   "countries": [
+    "Noruega"
+   ],
+   "leader": "Carl Anton Larsen",
+   "ship": null,
+   "from": 1893,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1895,
+   "name": "Cape Adare landing",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 1893,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1899,
+   "name": "Belgian Antarctic Expedition",
+   "countries": [
+    "Bélgica"
+   ],
+   "leader": "Adrien de Gerlache",
+   "ship": null,
+   "from": 1897,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1900,
+   "name": "Southern Cross Expedition",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1898,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1903,
+   "name": "Gauss expedition (First German Antarctic Expedition)",
+   "countries": [
+    "Alemania"
+   ],
+   "leader": "Erich von Drygalski",
+   "ship": null,
+   "from": 1901,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1903,
+   "name": "Swedish Antarctic Expedition",
+   "countries": [
+    "Suecia"
+   ],
+   "leader": "Otto Nordenskjöld",
+   "ship": null,
+   "from": 1901,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1904,
+   "name": "Discovery Expedition",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": "Robert Falcon Scott",
+   "ship": null,
+   "from": 1901,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1902,
+   "name": "First balloon flight over Antarctica",
+   "countries": [],
+   "leader": "Robert Falcon Scott",
+   "ship": null,
+   "from": 1902,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1904,
+   "name": "Scottish National Antarctic Expedition",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": "William Speirs Bruce",
+   "ship": null,
+   "from": 1902,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1905,
+   "name": "Second French Antarctic Expedition",
+   "countries": [
+    "Francia"
+   ],
+   "leader": "Jean-Baptiste Charcot",
+   "ship": null,
+   "from": 1903,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 1907,
+   "to": 1907,
+   "name": "Expedición científica de las islas subantárticas de 1907",
+   "countries": [
+    "Nueva Zelanda"
+   ],
+   "leader": null,
+   "ship": null,
+   "source": "Wikidata",
+   "url": "http://www.wikidata.org/entity/Q4558719"
+  },
+  {
+   "to": 1909,
+   "name": "Nimrod Expedition",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1907,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1910,
+   "name": "Third French Antarctic Expedition",
+   "countries": [
+    "Francia"
+   ],
+   "leader": "Jean-Baptiste Charcot",
+   "ship": null,
+   "from": 1908,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1912,
+   "name": "Japanese Antarctic Expedition",
+   "countries": [
+    "Japón"
+   ],
+   "leader": "Nobu Shirase",
+   "ship": null,
+   "from": 1910,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1912,
+   "name": "Roald Amundsen's South Pole expedition",
+   "countries": [
+    "Noruega"
+   ],
+   "leader": "Roald Amundsen",
+   "ship": null,
+   "from": 1910,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1913,
+   "name": "Terra Nova Expedition",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1910,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1913,
+   "name": "Second German Antarctic Expedition",
+   "countries": [
+    "Alemania"
+   ],
+   "leader": "Wilhelm Filchner",
+   "ship": null,
+   "from": 1911,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1914,
+   "name": "Australasian Antarctic Expedition",
+   "countries": [
+    "Australia"
+   ],
+   "leader": "Douglas Mawson",
+   "ship": null,
+   "from": 1911,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1916,
+   "name": "Imperial Trans-Antarctic Expedition",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": "Ernest Shackleton",
+   "ship": null,
+   "from": 1914,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1917,
+   "name": "Ross Sea party",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": "Aeneas Mackintosh",
+   "ship": null,
+   "from": 1914,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1922,
+   "name": "British Graham Land Expedition",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": "John Lachlan Cope",
+   "ship": null,
+   "from": 1920,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1922,
+   "name": "Shackleton–Rowett Expedition",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": "Ernest Shackleton",
+   "ship": null,
+   "from": 1921,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1951,
+   "name": "Discovery Investigations",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1924,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1928,
+   "name": "First aeroplane flight over Antarctica",
+   "countries": [],
+   "leader": "Hubert Wilkins and Carl Ben Eielson",
+   "ship": null,
+   "from": 1928,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1930,
+   "name": "Richard Evelyn Byrd First expedition",
+   "countries": [
+    "Estados Unidos"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1928,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1931,
+   "name": "British Australian and New Zealand Antarctic Research Expedition (BANZARE)",
+   "countries": [],
+   "leader": "Douglas Mawson",
+   "ship": null,
+   "from": 1929,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1931,
+   "name": "Flight over Antarctica; Kronprins Olav Kyst discovered",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 1931,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1931,
+   "name": "Princess Astrid Coast discovery",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 1931,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1935,
+   "name": "Richard Evelyn Byrd Second expedition",
+   "countries": [
+    "Estados Unidos"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1933,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1939,
+   "name": "Lincoln Ellsworth aircraft expedition",
+   "countries": [
+    "Estados Unidos"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1933,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1937,
+   "name": "British Graham Land Expedition",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": "John Riddoch Rymill",
+   "ship": null,
+   "from": 1934,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1936,
+   "name": "Flag drop over Prince Harald Coast",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 1936,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1939,
+   "name": "German Antarctic Expedition (1938–1939)",
+   "countries": [
+    "Alemania"
+   ],
+   "leader": "Capt. Alfred Ritscher",
+   "ship": null,
+   "from": 1938,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1941,
+   "name": "United States Antarctic Service Expedition",
+   "countries": [
+    "Estados Unidos"
+   ],
+   "leader": "Richard Evelyn Byrd",
+   "ship": null,
+   "from": 1939,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1945,
+   "name": "Operation Tabarin",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": "Lieutenant James Marr",
+   "ship": null,
+   "from": 1943,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1947,
+   "name": "Operation Highjump",
+   "countries": [
+    "Estados Unidos"
+   ],
+   "leader": "Richard Evelyn Byrd",
+   "ship": null,
+   "from": 1946,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 1947,
+   "to": 1947,
+   "name": "Campañas antárticas de la Argentina",
+   "countries": [
+    "Argentina"
+   ],
+   "leader": null,
+   "ship": null,
+   "source": "Wikidata",
+   "url": "http://www.wikidata.org/entity/Q5742720"
+  },
+  {
+   "to": 1947,
+   "name": "First Chilean Antarctic Expedition",
+   "countries": [
+    "Chile"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1947,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 1947,
+   "to": 1947,
+   "name": "Segunda Expedición Antártica Chilena",
+   "countries": [
+    "Chile"
+   ],
+   "leader": null,
+   "ship": null,
+   "source": "Wikidata",
+   "url": "http://www.wikidata.org/entity/Q2891215"
+  },
+  {
+   "to": 1948,
+   "name": "Operation Windmill",
+   "countries": [
+    "Estados Unidos"
+   ],
+   "leader": "Commander Gerald Ketchum",
+   "ship": null,
+   "from": 1947,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1948,
+   "name": "Ronne Antarctic Research Expedition",
+   "countries": [
+    "Estados Unidos"
+   ],
+   "leader": "Finn Ronne",
+   "ship": null,
+   "from": 1947,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1949,
+   "name": "Fourth French Antarctic Expedition",
+   "countries": [
+    "Francia"
+   ],
+   "leader": "André-Frank Liotard",
+   "ship": "Commandant Charcot",
+   "from": 1948,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1951,
+   "name": "Fifth French Antarctic Expedition",
+   "countries": [
+    "Francia"
+   ],
+   "leader": "André-Frank Liotard",
+   "ship": null,
+   "from": 1949,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1952,
+   "name": "Norwegian–British–Swedish Antarctic Expedition",
+   "countries": [
+    "Noruega",
+    "Reino Unido",
+    "Suecia"
+   ],
+   "leader": "John Giaever",
+   "ship": null,
+   "from": 1949,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1952,
+   "name": "Sixth French Antarctic Expedition",
+   "countries": [
+    "Francia"
+   ],
+   "leader": "Michel Barré",
+   "ship": null,
+   "from": 1950,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1953,
+   "name": "Seventh French Antarctic Expedition",
+   "countries": [
+    "Francia"
+   ],
+   "leader": "Mario Marret",
+   "ship": null,
+   "from": 1951,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 1951,
+   "to": 1957,
+   "name": "South Georgia Survey",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": null,
+   "ship": null,
+   "source": "Wikidata",
+   "url": "http://www.wikidata.org/entity/Q312834"
+  },
+  {
+   "to": 1956,
+   "name": "Operation Deep Freeze",
+   "countries": [
+    "Estados Unidos"
+   ],
+   "leader": "Richard Evelyn Byrd",
+   "ship": null,
+   "from": 1955,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1957,
+   "name": "1st Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "Mikhail Somov",
+   "ship": null,
+   "from": 1955,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1957,
+   "name": "Falkland Island Dependency Aerial Survey",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": "P G Mott",
+   "ship": null,
+   "from": 1955,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1958,
+   "name": "Commonwealth Trans-Antarctic Expedition",
+   "countries": [
+    "Reino Unido",
+    "Nueva Zelanda"
+   ],
+   "leader": "Vivian Fuchs; Edmund Hillary",
+   "ship": null,
+   "from": 1955,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1958,
+   "name": "2nd Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "Aleksei Treshnikov",
+   "ship": null,
+   "from": 1956,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 1956,
+   "to": 1960,
+   "name": "Sixth Norwegian Antarctic Expedition",
+   "countries": [
+    "Noruega"
+   ],
+   "leader": null,
+   "ship": null,
+   "source": "Wikidata",
+   "url": "http://www.wikidata.org/entity/Q3437700"
+  },
+  {
+   "to": 1958,
+   "name": "International Geophysical Year",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 1957,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1958,
+   "name": "Luncke Expedition",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 1957,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1958,
+   "name": "New Zealand Geological Survey Antarctic Expedition",
+   "countries": [
+    "Nueva Zelanda"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1957,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1959,
+   "name": "3rd Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "Yevgeny Tolstikov",
+   "ship": null,
+   "from": 1957,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1959,
+   "name": "New Zealand Geological Survey Antarctic Expedition",
+   "countries": [
+    "Nueva Zelanda"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1958,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1960,
+   "name": "4th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "Aleksandr Dralkin",
+   "ship": null,
+   "from": 1958,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1960,
+   "name": "New Zealand Alpine Club Antarctic Expedition",
+   "countries": [
+    "Nueva Zelanda"
+   ],
+   "leader": "Robert Cawley",
+   "ship": null,
+   "from": 1959,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1961,
+   "name": "5th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "Yevgeny Korotkevich",
+   "ship": null,
+   "from": 1959,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1960,
+   "name": "South African National Antarctic Expedition",
+   "countries": [
+    "Sudáfrica"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1960,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1962,
+   "name": "6th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "V. Driatsky",
+   "ship": null,
+   "from": 1960,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1963,
+   "name": "7th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "Aleksandr Dralkin",
+   "ship": null,
+   "from": 1961,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1962,
+   "name": "Vostok traverse",
+   "countries": [],
+   "leader": "Australian National Antarctic Research Expeditions (ANARE)",
+   "ship": null,
+   "from": 1962,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1963,
+   "name": "New Zealand Federated Mountain Clubs Antarctic Expedition",
+   "countries": [
+    "Nueva Zelanda"
+   ],
+   "leader": "John M. Millen",
+   "ship": null,
+   "from": 1962,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1964,
+   "name": "8th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "Mikhail Somov",
+   "ship": null,
+   "from": 1962,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1965,
+   "name": "9th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "Mikhail Somov; Pavel Senko",
+   "ship": null,
+   "from": 1963,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 1964,
+   "to": 1965,
+   "name": "Primera Expedición Científica Antártica (ECA) del INACH",
+   "countries": [
+    "Chile"
+   ],
+   "leader": null,
+   "ship": null,
+   "source": "Wikidata",
+   "url": "http://www.wikidata.org/entity/Q97369172"
+  },
+  {
+   "to": 1965,
+   "name": "South Pole—Queen Maud Land Traverse I",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 1964,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1966,
+   "name": "10th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "M. Ostrekin; I. Petrov",
+   "ship": null,
+   "from": 1964,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 1964,
+   "to": 1966,
+   "name": "Second Belgian-Dutch Antarctic Expedition",
+   "countries": [
+    "Bélgica",
+    "Países Bajos"
+   ],
+   "leader": null,
+   "ship": null,
+   "source": "Wikidata",
+   "url": "http://www.wikidata.org/entity/Q124562345"
+  },
+  {
+   "to": 1965,
+   "name": "Operación 90",
+   "countries": [
+    "Argentina"
+   ],
+   "leader": "Coronel D. Jorge Leal",
+   "ship": null,
+   "from": 1965,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1966,
+   "name": "South Pole—Queen Maud Land Traverse II",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 1965,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1967,
+   "name": "11th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "D. Maksutov; Leonid Dubrovin",
+   "ship": null,
+   "from": 1965,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1967,
+   "name": "New Zealand Antarctic Research Programme Mariner Glacier Northern Party Expedition",
+   "countries": [
+    "Nueva Zelanda"
+   ],
+   "leader": "John E S Lawrence",
+   "ship": null,
+   "from": 1966,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1968,
+   "name": "12th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "Pavel Senko; Vladislav Gerbovich",
+   "ship": null,
+   "from": 1966,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1968,
+   "name": "South Pole—Queen Maud Land Traverse III",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 1967,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1969,
+   "name": "13th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "Aleksei Treshnikov",
+   "ship": null,
+   "from": 1967,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1970,
+   "name": "14th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "D. Maksutov; Ernst Krenkel",
+   "ship": null,
+   "from": 1968,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1970,
+   "name": "New Zealand Geological Survey Antarctic Expedition",
+   "countries": [
+    "Nueva Zelanda"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1969,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1971,
+   "name": "15th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "Pavel Senko; Vladislav Gerbovich",
+   "ship": null,
+   "from": 1969,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1972,
+   "name": "16th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "I. Petrov; Yury Tarbeyev",
+   "ship": null,
+   "from": 1970,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1973,
+   "name": "17th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "Yevgeny Korotkevich; V. Averyanov",
+   "ship": null,
+   "from": 1971,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1974,
+   "name": "18th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "Pavel Senko",
+   "ship": null,
+   "from": 1972,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1975,
+   "name": "19th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "D. Maksutov; V. Ignatov",
+   "ship": null,
+   "from": 1973,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1976,
+   "name": "20th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "V. Serdyukov; N. Kornilov",
+   "ship": null,
+   "from": 1974,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1977,
+   "name": "21st Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "O. Sedov; G. Bardin",
+   "ship": null,
+   "from": 1975,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1978,
+   "name": "22nd Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "N. Tyabin; Leonid Dubrovin",
+   "ship": null,
+   "from": 1976,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1979,
+   "name": "23rd Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "V. Serdyukov; O. Sedov",
+   "ship": null,
+   "from": 1977,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 1978,
+   "to": 1979,
+   "name": "Polish Antarctic Expedition",
+   "countries": [
+    "Polonia"
+   ],
+   "leader": null,
+   "ship": null,
+   "source": "Wikidata",
+   "url": "http://www.wikidata.org/entity/Q23073303"
+  },
+  {
+   "to": 1980,
+   "name": "24th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "A. Artemyev; O. Sedov",
+   "ship": null,
+   "from": 1978,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 1979,
+   "to": 1979,
+   "name": "German Antarctic North Victoria Land Expeditions",
+   "countries": [
+    "Alemania"
+   ],
+   "leader": null,
+   "ship": null,
+   "source": "Wikidata",
+   "url": "http://www.wikidata.org/entity/Q1455730"
+  },
+  {
+   "to": 1980,
+   "name": "25th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "N. Kornilov; N. Tyabin",
+   "ship": null,
+   "from": 1979,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 1980,
+   "to": 1980,
+   "name": "Operation Shua Polar I",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "source": "Wikidata",
+   "url": "http://www.wikidata.org/entity/Q7097543"
+  },
+  {
+   "to": 1981,
+   "name": "Transglobe Expedition",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": "Ranulph Fiennes",
+   "ship": null,
+   "from": 1980,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1982,
+   "name": "26th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "V. Serdyukov; V. Shamontyev",
+   "ship": null,
+   "from": 1980,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1982,
+   "name": "First Indian Expedition to Antarctica",
+   "countries": [
+    "India"
+   ],
+   "leader": "Dr. Sayed Zahoor Qasim",
+   "ship": null,
+   "from": 1981,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1983,
+   "name": "27th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "D. Maksutov; R. Galkin",
+   "ship": null,
+   "from": 1981,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1983,
+   "name": "First Brazilian Expedition to Antarctica",
+   "countries": [
+    "Brasil"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1982,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1983,
+   "name": "Second Indian Expedition to Antarctica",
+   "countries": [
+    "India"
+   ],
+   "leader": "V. K. Raina",
+   "ship": null,
+   "from": 1982,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1984,
+   "name": "28th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "N. Kornilov; A. Artemyev",
+   "ship": null,
+   "from": 1982,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1985,
+   "name": "29th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "N. Tyabin; L. Bulatov",
+   "ship": null,
+   "from": 1983,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1985,
+   "name": "Third Indian Expedition to Antarctica",
+   "countries": [
+    "India"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1983,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 1983,
+   "to": 1986,
+   "name": "Totorore Expedition",
+   "countries": [
+    "Chile",
+    "Nueva Zelanda"
+   ],
+   "leader": null,
+   "ship": null,
+   "source": "Wikidata",
+   "url": "http://www.wikidata.org/entity/Q124817281"
+  },
+  {
+   "to": 1985,
+   "name": "1st Uruguayan Antarctic Expedition – Antarkos I",
+   "countries": [
+    "Uruguay"
+   ],
+   "leader": "Lt. Col. Omar Porciúncula",
+   "ship": null,
+   "from": 1984,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1986,
+   "name": "30th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "D. Maksutov; R. Galkin",
+   "ship": null,
+   "from": 1984,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1987,
+   "name": "In the Footsteps of Scott",
+   "countries": [],
+   "leader": "Robert Swan",
+   "ship": null,
+   "from": 1984,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1987,
+   "name": "31st Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "N. Tyabin; V. Dubovtsev",
+   "ship": null,
+   "from": 1985,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1988,
+   "name": "32nd Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "V. Klokov; V. Vovk",
+   "ship": null,
+   "from": 1986,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1988,
+   "name": "First Bulgarian Antarctic Expedition",
+   "countries": [
+    "Bulgaria"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1987,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1989,
+   "name": "33rd Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "N.A. Kornilov; Yu.A. Khabarov",
+   "ship": null,
+   "from": 1987,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1989,
+   "name": "South Pole Overland",
+   "countries": [],
+   "leader": "Martyn Williams",
+   "ship": null,
+   "from": 1988,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1990,
+   "name": "34th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "S.M. Pryamikov; L.V. Bulatov",
+   "ship": null,
+   "from": 1988,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1990,
+   "name": "1990 International Trans-Antarctica Expedition",
+   "countries": [
+    "Estados Unidos",
+    "Francia"
+   ],
+   "leader": "Will Steger; Jean-Louis Étienne",
+   "ship": null,
+   "from": 1989,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1990,
+   "name": "Antarctic crossing on foot",
+   "countries": [],
+   "leader": "Reinhold Messner; Arved Fuchs",
+   "ship": null,
+   "from": 1989,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1991,
+   "name": "35th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "V.M. Piguzov",
+   "ship": null,
+   "from": 1989,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1990,
+   "name": "1st North Korean Antarctic Expedition",
+   "countries": [
+    "Corea del Norte"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1990,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1990,
+   "name": "Snotsicle Traverse Ski expedition",
+   "countries": [],
+   "leader": "Martyn Williams",
+   "ship": null,
+   "from": 1990,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1991,
+   "name": "2nd North Korean Antarctic Expedition",
+   "countries": [
+    "Corea del Norte"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1990,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1992,
+   "name": "36th Soviet Antarctic Expedition",
+   "countries": [
+    "Unión Soviética"
+   ],
+   "leader": "Lev Savatyugin",
+   "ship": null,
+   "from": 1991,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1993,
+   "name": "American Women's Antarctic Expedition - AWE",
+   "countries": [
+    "Estados Unidos"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1992,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1993,
+   "name": "Antarctic Environmental Research Expedition",
+   "countries": [],
+   "leader": "Kenji Yoshikawa",
+   "ship": null,
+   "from": 1992,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1993,
+   "name": "British Polar Plod",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": "Ranulph Fiennes",
+   "ship": null,
+   "from": 1992,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1993,
+   "name": "Erling Kagge solo ski expedition to South Pole",
+   "countries": [
+    "Noruega"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1992,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1994,
+   "name": "Cato Zahl Pedersen armless ski to South Pole",
+   "countries": [
+    "Noruega"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1994,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1994,
+   "name": "Liv Arnesen unassisted ski to South Pole",
+   "countries": [
+    "Noruega"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1994,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1995,
+   "name": "\\\"A Pole at the Poles\\\" solo expedition",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 1995,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1996,
+   "name": "Bernard Voyer and Thierry Pétry unassisted ski expedition to South Pole",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 1995,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1997,
+   "name": "Børge Ousland first solo crossing of Antarctica",
+   "countries": [
+    "Noruega"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1996,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1997,
+   "name": "Solo TransAntarctica",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 1996,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1998,
+   "name": "Peter Treseder, Keith Williams & Ian Brown unsupported ski",
+   "countries": [
+    "Australia"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 1997,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 1999,
+   "name": "Eric Philips, Jon Muir and Peter Hillary Ross Island route",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 1998,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 2000,
+   "to": 2000,
+   "name": "Twentieth Indian Expedition to Antarctica",
+   "countries": [
+    "India"
+   ],
+   "leader": null,
+   "ship": null,
+   "source": "Wikidata",
+   "url": "http://www.wikidata.org/entity/Q16258469"
+  },
+  {
+   "to": 2001,
+   "name": "Liv Arnesen and Ann Bancroft ski-sail crossing",
+   "countries": [
+    "Noruega",
+    "Estados Unidos"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2000,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2002,
+   "name": "Graham Charles, Marcus Waters and Mark Jones sea kayak expedition",
+   "countries": [
+    "Nueva Zelanda"
+   ],
+   "leader": "Graham Charles; Marcus Waters; Mark Jones",
+   "ship": null,
+   "from": 2001,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2004,
+   "name": "Scot100 First ever Scottish Expedition to South Pole",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2004,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2004,
+   "name": "Together to the Pole",
+   "countries": [
+    "Polonia"
+   ],
+   "leader": "Marek Kamiński",
+   "ship": null,
+   "from": 2004,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2005,
+   "name": "Chilean South Pole Expedition",
+   "countries": [
+    "Chile"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2004,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2005,
+   "name": "Tangra 2004/05",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2004,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2005,
+   "name": "Ice Challenger Expedition",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2005,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2006,
+   "name": "Spanish Trans-Antarctic Expedition",
+   "countries": [
+    "España"
+   ],
+   "leader": "Ramon Larramendi",
+   "ship": null,
+   "from": 2005,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2006,
+   "name": "Hannah McKeand coast-to-pole solo record",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2006,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2007,
+   "name": "Jenny and Ray Jardine ski trek to South Pole",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2006,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2007,
+   "name": "Pat Falvey Irish team",
+   "countries": [
+    "Irlanda"
+   ],
+   "leader": "Pat Falvey",
+   "ship": null,
+   "from": 2007,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2008,
+   "name": "British Army Antarctic Expedition 2007–2008",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2007,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2008,
+   "name": "First African unsupported and unassisted walk to the South Pole",
+   "countries": [
+    "Sudáfrica"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2007,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2008,
+   "name": "Norwegian-U.S. Scientific Traverse of East Antarctica",
+   "countries": [
+    "Noruega",
+    "Estados Unidos"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2007,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2008,
+   "name": "Verden Vakreste Skitur",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2007,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2008,
+   "name": "First Venezuelan Scientific Expedition to Antarctica",
+   "countries": [
+    "Venezuela"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2008,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2008,
+   "name": "Todd Carmichael coast-to-pole solo record",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2008,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2009,
+   "name": "Impossible 2 Possible (i2P) unsupported South Pole quest",
+   "countries": [],
+   "leader": "Ray Zahab; Kevin Vallely; Richard Weber",
+   "ship": null,
+   "from": 2008,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2009,
+   "name": "The Antarctica Challenge",
+   "countries": [
+    "Canadá",
+    "Estados Unidos"
+   ],
+   "leader": "Mark Terry",
+   "ship": null,
+   "from": 2008,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 2009,
+   "to": 2009,
+   "name": "AMLR 2009 Antarctic Fish Cruise on RV Yuzhmorgeologiya",
+   "countries": [
+    "Estados Unidos"
+   ],
+   "leader": null,
+   "ship": null,
+   "source": "Wikidata",
+   "url": "http://www.wikidata.org/entity/Q112713847"
+  },
+  {
+   "to": 2009,
+   "name": "Azerbaijan Scientific Expedition",
+   "countries": [
+    "Azerbaiyán"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2009,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2009,
+   "name": "Kaspersky Commonwealth Antarctic Expedition",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2009,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2009,
+   "name": "Second Venezuelan Scientific Expedition to Antarctica",
+   "countries": [
+    "Venezuela"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2009,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2010,
+   "name": "Unsupported/Unassisted Antarctica Ski Traverse",
+   "countries": [],
+   "leader": "Cecilie Skog; Ryan Waters",
+   "ship": null,
+   "from": 2009,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2010,
+   "name": "Moon Regan Transantarctic Crossing",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2010,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2010,
+   "name": "Third Venezuelan Scientific Expedition to Antarctica",
+   "countries": [
+    "Venezuela"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2010,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2011,
+   "name": "Fourth Venezuelan Scientific Expedition to Antarctica",
+   "countries": [
+    "Venezuela"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2011,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2012,
+   "name": "British Services Antarctic Expedition 2012",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2011,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2012,
+   "name": "Expedition by Ramon Hernando de Larramendi, by Inuit WindSled",
+   "countries": [],
+   "leader": "Ramon Hernando de Larramendi",
+   "ship": null,
+   "from": 2011,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2012,
+   "name": "From Novolazarevskaya to Pole of Inaccessibility to South Pole to Hercules inlet",
+   "countries": [],
+   "leader": "Sebastian Copeland; Eric McNair Landry",
+   "ship": null,
+   "from": 2011,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2012,
+   "name": "Scott Amundsen Centenary Race",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2011,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2012,
+   "name": "Eric Larsen bicycle ride attempt",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2012,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2012,
+   "name": "Felicity Aston solo ski crossing",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2012,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2012,
+   "name": "Fifth Venezuelan Scientific Expedition to Antarctica",
+   "countries": [
+    "Venezuela"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2012,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2012,
+   "name": "Grant Korgan South Pole push",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2012,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2013,
+   "name": "Aaron Linsdau solo ski from Hercules Inlet",
+   "countries": [
+    "Estados Unidos"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2012,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2013,
+   "name": "Shackleton's centenary re-enactment expedition (James Caird journey)",
+   "countries": [
+    "Reino Unido",
+    "Australia"
+   ],
+   "leader": null,
+   "ship": "Alexandra Shackleton",
+   "from": 2012,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2013,
+   "name": "2013 ETE Teachers South Pole Mission (Antony Jinman)",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2013,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2013,
+   "name": "Expeditions 7 east-to-west crossing",
+   "countries": [],
+   "leader": "Scott Brady",
+   "ship": null,
+   "from": 2013,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2013,
+   "name": "Maria Leijerstam coast-to-Pole cycle",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2013,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2013,
+   "name": "Sixth Venezuelan Scientific Expedition to Antarctica",
+   "countries": [
+    "Venezuela"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2013,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2013,
+   "name": "Willis Resilience Expedition (Parker Liautaud and Douglas Stoup)",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2013,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2014,
+   "name": "Chris Fagan and Marty Fagan unguided ski",
+   "countries": [
+    "Estados Unidos"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2013,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2014,
+   "name": "Daniel P. Burton bicycle ride",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2013,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2014,
+   "name": "Geoff Wilson snow kite crossing",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2013,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2014,
+   "name": "Lewis Clarke trek from Hercules Inlet",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2013,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2014,
+   "name": "Spirit of Mawson",
+   "countries": [],
+   "leader": "Chris Turney",
+   "ship": null,
+   "from": 2013,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2014,
+   "name": "Terra Nova Expedition completion, Ben Saunders and Tarka L'Herpiniere",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2013,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2014,
+   "name": "Yakup Çelik South Pole visit",
+   "countries": [
+    "Turquía"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2014,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 2014,
+   "to": 2015,
+   "name": "I Expedición «Caldas» de Colombia",
+   "countries": [
+    "Colombia"
+   ],
+   "leader": null,
+   "ship": "ARC 20 de Julio",
+   "source": "CCO y CIOH"
+  },
+  {
+   "to": 2016,
+   "name": "Henry Worsley solo crossing attempt",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2015,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 2015,
+   "to": 2016,
+   "name": "II Expedición «Almirante Lemaitre» de Colombia",
+   "countries": [
+    "Colombia"
+   ],
+   "leader": null,
+   "ship": null,
+   "source": "CCO y CIOH"
+  },
+  {
+   "to": 2016,
+   "name": "Luke Robertson solo ski",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2015,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2016,
+   "name": "Homeward Bound expedition",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2016,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2017,
+   "name": "Eric Philips, Heath Jamieson, Jade Hameister, Paul Hameister, Ming D'Arcy",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2016,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2017,
+   "name": "Eric Philips, Keith Tuffley and Rob Smith Reedy Glacier route",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2016,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 2016,
+   "to": 2017,
+   "name": "III Expedición «Almirante Padilla» de Colombia",
+   "countries": [
+    "Colombia"
+   ],
+   "leader": null,
+   "ship": "ARC 20 de Julio",
+   "source": "CCO y CIOH"
+  },
+  {
+   "to": 2017,
+   "name": "Malgorzata Wojtaczka solo ski",
+   "countries": [
+    "Polonia"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2016,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2017,
+   "name": "Mike Horn north-to-south traverse",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2016,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2017,
+   "name": "Spear17",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": "Captain Louis Rudd",
+   "ship": null,
+   "from": 2016,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2018,
+   "name": "Astrid Forhold",
+   "countries": [
+    "Noruega"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2017,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 2017,
+   "to": 2018,
+   "name": "IV Expedición «Almirante Tono» de Colombia",
+   "countries": [
+    "Colombia"
+   ],
+   "leader": null,
+   "ship": "ARC 20 de Julio",
+   "source": "CCO y CIOH"
+  },
+  {
+   "to": 2018,
+   "name": "Colin O'Brady solo crossing",
+   "countries": [
+    "Estados Unidos"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2018,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2019,
+   "name": "Matthieu Tordeur solo ski",
+   "countries": [
+    "Francia"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2018,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 2018,
+   "to": 2019,
+   "name": "V Expedición «Almirante Campos» de Colombia",
+   "countries": [
+    "Colombia"
+   ],
+   "leader": null,
+   "ship": "ARC 20 de Julio",
+   "source": "CCO y CIOH"
+  },
+  {
+   "to": 2019,
+   "name": "First human-powered transit of the Drake Passage (rowing)",
+   "countries": [],
+   "leader": "captain Fiann Paul",
+   "ship": null,
+   "from": 2019,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2019,
+   "name": "SD 1020 autonomous circumnavigation of Antarctica",
+   "countries": [],
+   "leader": null,
+   "ship": "SD 1020",
+   "from": 2019,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2020,
+   "name": "Anja Blacha solo ski from Berkner Island",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2019,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2020,
+   "name": "Geoff Wilson ski and snowkite loop",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2019,
+   "source": "Wikipedia"
+  },
+  {
+   "to": 2020,
+   "name": "Mollie Hughes ski from Hercules Inlet",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2019,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 2019,
+   "to": 2020,
+   "name": "VI Expedición de Colombia",
+   "countries": [
+    "Colombia"
+   ],
+   "leader": null,
+   "ship": "Hespérides, Laura Bassi y BAP Carrasco",
+   "source": "CCO y CIOH"
+  },
+  {
+   "to": 2020,
+   "name": "Wendy Searle solo ski from Hercules Inlet",
+   "countries": [],
+   "leader": null,
+   "ship": null,
+   "from": 2019,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 2020,
+   "to": 2021,
+   "name": "VII Expedición de Colombia",
+   "countries": [
+    "Colombia"
+   ],
+   "leader": null,
+   "ship": null,
+   "source": "CCO y CIOH"
+  },
+  {
+   "to": 2022,
+   "name": "Preet Chandi solo ski",
+   "countries": [
+    "Reino Unido"
+   ],
+   "leader": null,
+   "ship": null,
+   "from": 2021,
+   "source": "Wikipedia"
+  },
+  {
+   "from": 2021,
+   "to": 2022,
+   "name": "VIII Expedición de Colombia",
+   "countries": [
+    "Colombia"
+   ],
+   "leader": null,
+   "ship": "Laura Bassi",
+   "source": "CCO y CIOH"
+  },
+  {
+   "from": 2022,
+   "to": 2023,
+   "name": "IX Expedición de Colombia",
+   "countries": [
+    "Colombia"
+   ],
+   "leader": null,
+   "ship": null,
+   "source": "CCO y CIOH"
+  },
+  {
+   "from": 2023,
+   "to": 2024,
+   "name": "X Expedición de Colombia",
+   "countries": [
+    "Colombia"
+   ],
+   "leader": null,
+   "ship": "ARC Simón Bolívar",
+   "source": "CCO y CIOH"
+  },
+  {
+   "from": 2024,
+   "to": 2025,
+   "name": "XI Expedición de Colombia",
+   "countries": [
+    "Colombia"
+   ],
+   "leader": null,
+   "ship": "Laura Bassi",
+   "source": "CCO y CIOH"
+  },
+  {
+   "from": 2025,
+   "to": 2026,
+   "name": "XII Expedición de Colombia",
+   "countries": [
+    "Colombia"
+   ],
+   "leader": null,
+   "ship": "ARC Simón Bolívar",
+   "source": "CCO y CIOH"
+  }
+ ]
+}

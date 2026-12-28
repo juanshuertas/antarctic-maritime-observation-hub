@@ -28,7 +28,7 @@ function glyph(kind: Kind) {
 
 export default function LivingGlobe({ english, onModels }: { english: boolean; onModels: () => void }) {
   const host = useRef<HTMLDivElement>(null), labels = useRef<HTMLDivElement>(null), t = (es: string, en: string) => (english ? en : es);
-  const [show, setShow] = useState<Record<Kind | 'orbita' | 'rutas', boolean>>({ satelite: true, avion: true, barco: true, base: true, orbita: true, rutas: true });
+  const [show, setShow] = useState<Record<Kind | 'orbita' | 'rutas', boolean>>({ satelite: true, avion: true, barco: true, base: true, orbita: true, rutas: false });
   const [bare, setBare] = useState(false), [relief, setRelief] = useState(12), [picked, setPicked] = useState<Thing | null>(null), [follow, setFollow] = useState(false), [note, setNote] = useState(''), [count, setCount] = useState<Partial<Record<Kind, number>>>({});
   const live = useRef({ show, bare, relief, picked, follow, english }); live.current = { show, bare, relief, picked, follow, english };
   const engine = useRef({ relief: () => {}, face: () => {}, home: () => {} });
@@ -41,7 +41,7 @@ export default function LivingGlobe({ english, onModels }: { english: boolean; o
     renderer.setPixelRatio(Math.min(2, devicePixelRatio)); box.appendChild(renderer.domElement);
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, .01, 60), controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true; controls.enablePan = false; controls.minDistance = 1.12; controls.maxDistance = 9; controls.rotateSpeed = .5;
-    const home = () => { camera.position.copy(place(-35, -58, R_KM * 2.05)); controls.target.set(0, 0, 0); }; home(); engine.current.home = home;
+    const home = () => { camera.position.copy(place(-40, -69, R_KM * (box.clientWidth < box.clientHeight ? 2.6 : 1.75))); controls.target.set(0, 0, 0); }; home(); engine.current.home = home;
     // Cielo sin adornos: el fondo es liso porque OLEA no tiene un catálogo de estrellas.
     scene.background = new THREE.Color('#02060d');
     const loader = new THREE.TextureLoader(), map = (name: string) => loader.loadAsync(DATA + 'science/' + name).then(x => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return x; });
@@ -128,7 +128,7 @@ export default function LivingGlobe({ english, onModels }: { english: boolean; o
       const w = box.clientWidth, h = box.clientHeight, taken: number[][] = [];
       for (const s of sprites.values()) {
         const on = o.show[s.thing.kind] && !hidden(s.sprite.position); s.sprite.visible = on; s.sprite.material.color.set(s.thing.id === o.picked?.id ? '#ff5d73' : '#fff');
-        if (!s.tag) continue; screen.copy(s.sprite.position).project(camera); const x = (screen.x + 1) / 2 * w, y = (1 - screen.y) / 2 * h, free = on && !taken.some(q => Math.abs(q[0] - x) < 96 && Math.abs(q[1] - y) < 15); s.tag.hidden = !free; if (free) { taken.push([x, y]); s.tag.style.transform = `translate(${x + 13}px,${y - 8}px)`; }
+        if (!s.tag) continue; screen.copy(s.sprite.position).project(camera); const x = (screen.x + 1) / 2 * w, y = (1 - screen.y) / 2 * h, free = on && !taken.some(q => Math.abs(q[0] - x) < 96 && Math.abs(q[1] - y) < 15); s.tag.hidden = !free; if (free) { taken.push([x, y]); s.tag.style.transform = `translate(${x + (w > 900 ? 30 : 21)}px,${y - 8}px)`; }
       }
       renderer.render(scene, camera);
     }; draw();
@@ -142,7 +142,7 @@ export default function LivingGlobe({ english, onModels }: { english: boolean; o
       {([...(Object.keys(STYLE) as Kind[]).map(k => [k, STYLE[k][english ? 2 : 1], count[k]] as const), ['orbita', t('Órbitas', 'Orbits'), undefined] as const, ['rutas', t('Rutas aéreas cercanas', 'Nearby air routes'), undefined] as const]).map(([k, name, n]) => <label key={k}><input type="checkbox" checked={show[k]} onChange={e => setShow({ ...show, [k]: e.target.checked })} />{k in STYLE && <i style={{ background: STYLE[k as Kind][0] }} />}{name}{n !== undefined && <span>{n}</span>}</label>)}
       <label><input type="checkbox" checked={bare} onChange={e => setBare(e.target.checked)} />{t('Quitar el hielo', 'Remove the ice')}</label>
       <label className="globe-range">{t(`Altura del relieve ×${relief}`, `Relief height ×${relief}`)}<input type="range" min="0" max="40" value={relief} onChange={e => setRelief(Number(e.target.value))} /></label>
-      <div className="living-buttons"><button type="button" onClick={() => { setFollow(false); engine.current.home(); }}>{t('Vista inicial', 'Reset view')}</button><button type="button" onClick={onModels}>{t('Abrir un modelo o splat', 'Open a model or splat')}</button></div>
+      <div className="living-buttons"><button type="button" onClick={() => { setFollow(false); engine.current.home(); }}>{t('Vista inicial', 'Reset view')}</button><button type="button" onClick={onModels}>{t('Ir al visor 3D', 'Go to the 3D viewer')}</button></div>
       <small>{t('Satélites a su altura real. Relieve: IBCSO v2 y ETOPO 2022.', 'Satellites at true height. Relief: IBCSO v2 and ETOPO 2022.')}</small></details>{note && <p role="alert">{note}</p>}</div>
     {picked && <aside className="living-card ocean-glass"><button type="button" className="living-close" onClick={() => { setPicked(null); setFollow(false); }} aria-label={t('Cerrar', 'Close')}>×</button><h2>{picked.name}</h2>
       <dl>{rows.map(([k, x]) => <div key={k}><dt>{showKey(k)}</dt><dd>{k === 'hora' ? `${String(x).slice(0, 16).replace('T', ' ')} UTC (${ago(x, english)})` : showValue(k, x)}</dd></div>)}<div><dt>WGS84</dt><dd>{picked.lat.toFixed(2)}, {picked.lon.toFixed(2)}</dd></div></dl>
