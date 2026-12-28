@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import QRCode from 'qrcode';
 import './passport.css';
 import './plain.css';
+import { earn } from '../lib/achievements';
 import Ultra from '../components/PassportUltra';
 import { Back, CardBack, CardFront, Cover, DataPage, Inside, Rules, StampPage, type Face } from '../components/PassportArt';
 import WorldProof from '../components/WorldProof';
@@ -45,7 +46,7 @@ export default function PassportPage() {
   const stamps = useMemo(() => stampsFrom(records, stations), [records, stations]);
   const orcid = holder.orcid.trim(), badOrcid = orcid !== '' && !validOrcid(orcid);
   const face: Face = { holder: { ...holder, orcid: badOrcid ? '' : orcid }, photo: card.photo, id: card.id || '·····-·····', date: card.date, mark, qr, stamps, records: records.length };
-  const put = (patch: Partial<Holder>) => { const next = { ...holder, ...patch }; setHolder(next); try { localStorage.setItem(HOLDER, JSON.stringify(next)); } catch { setMessage('Este navegador no deja guardar datos.'); } };
+  const put = (patch: Partial<Holder>) => { const next = { ...holder, ...patch }; if (next.name.trim().length > 2) earn('pasaporte'); setHolder(next); try { localStorage.setItem(HOLDER, JSON.stringify(next)); } catch { setMessage('Este navegador no deja guardar datos.'); } };
   const photo = async (file?: File) => {
     if (!file) return; try { const i = await createImageBitmap(file), c = document.createElement('canvas'); c.width = 450; c.height = 582; const k = Math.max(450 / i.width, 582 / i.height); c.getContext('2d')!.drawImage(i, (450 - i.width * k) / 2, (582 - i.height * k) / 2, i.width * k, i.height * k); const next = { ...card, photo: c.toDataURL('image/jpeg', .85) }; setCard(next); localStorage.setItem(CARD, JSON.stringify(next)); setPage(narrow ? 2 : 1); } catch { setMessage('No se pudo abrir esa foto.'); }
   };
@@ -64,13 +65,13 @@ export default function PassportPage() {
   const facts: [keyof Shown, string, string][] = [['nombre', 'Mi nombre', holder.name.trim()], ['orcid', 'Mi ORCID', badOrcid ? '' : orcid], ['viaje', 'Mi campaña', holder.campaign.trim()], ['registros', 'Cuántos registros hice', String(records.length)], ['sellos', 'Cuántos sellos tengo', String(stamps.length)], ['sur60', 'Si registré algo al sur de 60° S', records.some(r => r.location_source === 'browser' && r.latitude !== null && r.latitude < -60) ? 'Sí, con el GPS de este aparato' : 'No']];
   const present = async () => { try { const shown: Shown = {}; for (const [k, , v] of facts) if (show[k] && v) shown[k] = v; const until = Math.round(Date.now() / 1000) + 300, url = verifyUrl(await seal({ kind: 'muestra', id: card.id, date: today(), until, shown }, await deviceKey())); setPass({ until, qr: await QRCode.toDataURL(url, { errorCorrectionLevel: 'L', margin: 1, width: 900, color: { dark: '#000078', light: '#ffffff' } }) }); } catch { setMessage('Este navegador no permite firmar.'); } };
   const print = (what: string) => { document.body.dataset.print = what; window.print(); delete document.body.dataset.print; };
-  return <div className="pass" data-uv={uv || undefined}><nav><Link to="/observatory">Volver al mapa</Link><Link to="/verificar">Verificar una tarjeta</Link></nav>
+  return <div className="pass" data-uv={uv || undefined}><nav><Link to="/observatory">Volver al mapa</Link><Link to="/logros">Mis logros</Link><Link to="/verificar">Verificar</Link></nav>
     <header><h1>Tu pasaporte de campo</h1><p>Guarda lo que registras y dónde estabas. {NOTICE}</p></header>
     <section className="pass-hero" aria-label="Libreta">
       <div ref={book} className={`book ${narrow ? 'one' : ''}`} data-open={open === 0 ? 'no' : open === sides.length / 2 ? 'fin' : 'si'} data-side={narrow && page % 2 ? 'left' : 'right'} onPointerMove={tilt} onPointerLeave={flat} tabIndex={0} role="group" aria-roledescription="libreta" aria-label="Pasaporte. Usa las flechas para pasar las hojas."
         onKeyDown={e => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); }} onClick={e => { const r = e.currentTarget.getBoundingClientRect(); go(e.clientX - r.left > r.width / 2 || page === 0 ? 1 : -1); }}>
         {Array.from({ length: sides.length / 2 }, (_, i) => <div key={i} className="leaf" data-turned={i < open || undefined} style={{ zIndex: i < open ? i + 1 : 20 - i }} aria-hidden={i !== open && i !== open - 1}><div className="face front">{sides[i * 2]}{uv && <Ultra page={i * 2} f={face} />}</div><div className="face back">{sides[i * 2 + 1]}{uv && <Ultra page={i * 2 + 1} f={face} />}</div></div>)}</div>
-      <div className="book-nav"><button type="button" onClick={() => go(-1)} disabled={page === 0}>Página anterior</button><button type="button" onClick={() => go(1)} disabled={page === last}>{page === 0 ? 'Abrir' : 'Página siguiente'}</button><button type="button" role="switch" aria-checked={uv} className="lamp" onClick={() => setUv(!uv)}>Luz ultravioleta</button></div></section>
+      <div className="book-nav"><button type="button" onClick={() => go(-1)} disabled={page === 0}>Página anterior</button><button type="button" onClick={() => go(1)} disabled={page === last}>{page === 0 ? 'Abrir' : 'Página siguiente'}</button><button type="button" role="switch" aria-checked={uv} className="lamp" onClick={() => { setUv(!uv); if (!uv) earn('uv'); }}>Luz ultravioleta</button></div></section>
     <section className="present"><div><h2>Muestra solo lo que quieras</h2><p>Elige los datos y enséñale el código a quien te los pida. Dura cinco minutos. Lo demás no sale de aquí.</p>
       <ul>{facts.map(([k, label, v]) => <li key={k}><label><input type="checkbox" role="switch" checked={!!show[k] && !!v} disabled={!v} onChange={e => { setShow({ ...show, [k]: e.target.checked }); setPass(null); }} /><span>{label}<small>{v || 'Sin llenar'}</small></span></label></li>)}</ul>
       <button type="button" className="pass-main" onClick={() => void present()}>Mostrar</button></div>

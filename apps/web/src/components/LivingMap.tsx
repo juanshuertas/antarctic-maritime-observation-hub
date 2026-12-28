@@ -4,6 +4,7 @@
 // existe. El movimiento de los animales es el de mapped.earth reimplementado en fluid-migration-engine.ts.
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 import './one-ocean.css';
+import { earn } from '../lib/achievements';
 import { loadPolarSmoc, samplePolarSmoc, toPolar, type PolarSmoc } from '../lib/polar-smoc-field';
 import { loadCurrentField, sampleReal, type CurrentField } from '../lib/ocean-current-field';
 import { loadEtopo, type Frame } from '../lib/living/frame';
@@ -869,7 +870,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     };
   }, [english, catalog, frame]);
 
-  const toggle = useCallback((ids: string[], value: boolean) => setOn(s => value ? [...s.filter(id => !ids.includes(id)), ...ids] : s.filter(id => !ids.includes(id))), []);
+  const toggle = useCallback((ids: string[], value: boolean) => { if (value) for (const id of ids.slice(0, 3)) earn('capas', id); setOn(s => value ? [...s.filter(id => !ids.includes(id)), ...ids] : s.filter(id => !ids.includes(id))); }, []);
   // El hielo medido queda arriba: es el campo que más ayuda a leer el resto.
   // Se congela lo que había al abrir: el reporte describe un instante, no un mapa que sigue moviéndose.
   const openReports = async () => { await engine.current.prepare(); if (catalog) setReports({ view: engine.current.view(), base: { crs: frame.crs, catalog, on, loaded: loaded.current, times, status, tracks: engine.current.tracks(), feeds: externalFeeds(catalog, tracks) } }); };

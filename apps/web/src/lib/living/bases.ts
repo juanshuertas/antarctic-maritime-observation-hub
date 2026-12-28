@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Bases (COMNAP 2017), tráfico observado y filtros del centro de control.
+// Bases (COMNAP 2024), tráfico observado y filtros del centro de control.
 import type { GlyphName } from './catalog';
 import type { Props } from './store';
 

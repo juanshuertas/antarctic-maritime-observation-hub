@@ -44,7 +44,7 @@ export default function LivingFeed({ items, bases, base, traffic, status, englis
       <p>{t('Solo 15 bases tienen cámara, y dependen de la luz, el clima y el satélite.', 'Only 15 stations have a camera, and they depend on light, weather and satellite.')}</p>
       <p>{status?.coverage_note ?? t('Hay muy pocos receptores de aviones y barcos al sur de 60° S.', 'There are very few aircraft and vessel receivers south of 60° S.')}</p>
       <p>{t('Instagram y Snapchat no ofrecen búsqueda pública por ubicación.', 'Instagram and Snapchat offer no public location search.')}</p>
-      <p>{t('Las bases salen del catálogo COMNAP de 2017.', 'Stations come from the 2017 COMNAP catalogue.')}</p>
+      <p>{t('Las bases salen del catálogo COMNAP de 2024, comparado con Wikidata.', 'Stations come from the 2024 COMNAP catalogue, checked against Wikidata.')}</p>
       {(connectors ?? [{ name: 'Windy Webcams', status: 'sin_clave' }, { name: 'YouTube', status: 'sin_clave' }, { name: 'Mapillary', status: 'sin_clave' }]).map(c => <p key={c.name}>{c.name}: {(STATUS[c.status] ?? [c.status, c.status])[english ? 1 : 0]}</p>)}</details>
   </aside>;
 }

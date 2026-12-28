@@ -858,14 +858,14 @@ export const LAYER_SEMANTICS: Record<string, LayerSemanticMetadata> = {
     sdgIconUrl: '/sdg-icons/9.png',
     agency: AGENCIES.COMNAP,
     whatIsIt:
-      'Censo georreferenciado oficial de las 108 bases polares permanentes y de verano operadas por los 32 países miembros del Consejo de Administradores de Programas Antárticos Nacionales.',
+      'Censo georreferenciado oficial de las 118 instalaciones polares permanentes y de verano operadas por los 32 países miembros del Consejo de Administradores de Programas Antárticos Nacionales.',
     purpose:
       'Permite la coordinación de socorro y búsqueda de emergencias, inspecciones mutuas de desmilitarización según el Art. VII del Tratado Antártico y logística interinstitucional.',
     visualLogic:
       'Puntos naranja brillante (#FD6925, ODS 9) de 6.5px con borde blanco nítido y metadatos de país operador, capacidad invernal/veraniega y estatus.',
     techSpecs: {
       sensorOrMethod: 'Directorio oficial geodésico COMNAP',
-      temporalResolution: 'Actualización estacional anual (108 bases)',
+      temporalResolution: 'Actualización estacional anual (118 instalaciones)',
       spatialCoverage: 'Distribución circumpolar continental e insular',
       format: 'GeoJSON Point FeatureCollection (72 KB)',
       originalCrs: 'EPSG:3031',

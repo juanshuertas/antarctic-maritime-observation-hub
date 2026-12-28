@@ -5,11 +5,12 @@ import { Link } from 'react-router-dom';
 import './passport.css';
 import './plain.css';
 import { nfcRead, nfcWay, sha256, unseal } from '../lib/credential';
+import { earn } from '../lib/achievements';
 import { verify } from '../lib/passport';
 
 export default function VerifyPage() {
   const [found, setFound] = useState<Awaited<ReturnType<typeof unseal>> | 'mal' | null>(null), [file, setFile] = useState(''), [wait, setWait] = useState(false), stop = useRef<AbortController | null>(null);
-  const read = useCallback((url: string) => { const code = url.split('#')[1] ?? ''; setFile(''); if (code) void unseal(code).then(r => setFound(r ?? 'mal')); }, []);
+  const read = useCallback((url: string) => { const code = url.split('#')[1] ?? ''; setFile(''); if (code) void unseal(code).then(r => { setFound(r ?? 'mal'); if (r) earn('verifica'); }); }, []);
   useEffect(() => { document.title = 'OLEA · Verificar'; read(location.href); const change = () => read(location.href); addEventListener('hashchange', change); return () => { removeEventListener('hashchange', change); stop.current?.abort(); }; }, [read]);
   const check = async (f?: File) => {
     if (!f) return; const bytes = await f.arrayBuffer(), hash = await sha256(bytes);

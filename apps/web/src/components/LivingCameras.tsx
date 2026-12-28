@@ -2,6 +2,7 @@
 // Cámaras de la Antártida dentro del mapa: las que admiten reproducción se abren en 4D; las demás,
 // con su enlace. Se ve como un canal de televisión: cada cámara es un canal. También abre una escena descargada del cuaderno de Colab, sin subirla a ningún lado.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { earn } from '../lib/achievements';
 import { DATA } from '../lib/living/store';
 import { formatTime } from '../lib/living/catalog';
 import { countLabels } from '../lib/detect';
@@ -84,6 +85,7 @@ export default function LivingCameras({ first, english, close, show }: { first?:
   // El recorrido solo pasa por los canales que se ven aquí mismo.
   useEffect(() => { if (!tour || !rows) return; const id = setTimeout(() => { const list = channels.filter(c => c.scene); if (list.length) setAt(list[(list.findIndex(c => c.id === on?.id) + 1) % list.length].id); }, TOUR * 1000); return () => clearTimeout(id); }, [tour, rows, channels, on?.id]);
   useEffect(() => { const list = guide.current, el = list?.querySelector<HTMLElement>('[aria-current]'); if (list && el) list.scrollTo({ left: el.offsetLeft - list.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' }); }, [on?.id, rows]);
+  useEffect(() => { if (!on?.id) return; const id = setTimeout(() => earn('canales', on.id), 4000); return () => clearTimeout(id); }, [on?.id]);
   const local = async (file?: File) => { if (!file) return; try { if (file.size > 300e6) throw new Error(); setOwn(readScene(JSON.parse(await file.text()), null)); tune('mia'); setProblem(''); } catch { setProblem(t('Ese archivo no es una escena .olea4d.json del cuaderno.', 'That file is not an .olea4d.json scene from the notebook.')); } };
   const near = on?.at && air.map(a => ({ a, d: Math.hypot(...toPolar(a.longitude, a.latitude).map((v, i) => v - toPolar(on.at![0], on.at![1])[i]) as [number, number]) / 1000 })).sort((p, q) => p.d - q.d)[0], sun = on?.at && on.at[1] > -89 ? new Date(now.getTime() + on.at[0] * 240_000) : undefined;
   return <div className="living-data tv" role="dialog" aria-modal="true" aria-label={t('OLEA TV, cámaras de la Antártida', 'OLEA TV, Antarctic cameras')} onKeyDown={e => { if (e.key === 'Escape') close(); if (e.key === 'PageDown') step(1); if (e.key === 'PageUp') step(-1); }}>

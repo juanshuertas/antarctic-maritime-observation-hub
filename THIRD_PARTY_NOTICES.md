@@ -56,3 +56,8 @@ licencias, listadas en `pnpm-lock.yaml`.
 - **OWLv2** (google/owlv2-base-patch16-ensemble, Apache-2.0): reconoce fauna, témpanos y barcos en las cámaras de usap.gov.
 - **D-FINE nano** (onnx-community/dfine_n_coco-ONNX, Apache-2.0) con **Transformers.js** (Apache-2.0): etiquetas en el propio teléfono.
 - **iNaturalist**, **Mastodon** y **Bluesky**: solo conteos por zona, con 24 horas de retraso. Las fotos conservan su licencia y crédito.
+- **Fotos del fondo del mar de Weddell**: Purser et al. (2021), PANGAEA 936140, 936204 y 936167, CC BY 4.0. Se redujeron, se emparejó la luz y se estimó el relieve con Depth Anything V2.
+- **COMNAP Antarctic Facilities** (lista maestra, 2024) y **Wikidata** (CC0): posiciones y estado de las bases.
+- **Cifras de sectores** (`sector_trends.json`): IAATO, CCRVMA, UICN, NASA y Ministerio de Relaciones Exteriores de Japón. Cada una lleva su enlace.
+- **Letra**: Jost (OFL). Futura no se distribuye con OLEA.
+- La paleta parte del manual de Marca País Colombia. No se usan su logotipo ni sus ilustraciones.

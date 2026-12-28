@@ -107,7 +107,7 @@ export default function LivingGlobe({ english, onModels }: { english: boolean; o
       for (const m of [planes, ships]) for (const x of m.values()) put(x); drop('avion', new Set(planes.keys())); drop('barco', new Set(ships.keys())); tally('avion', planes.size); tally('barco', ships.size);
     };
     void traffic(); const slow = window.setInterval(() => void traffic(), 120_000);
-    void read(DATA + 'bases_antarticas_olea.geojson').then(d => { if (gone || !d) return; for (const [i, f] of d.features.entries()) put({ kind: 'base', id: 'e' + i, name: f.properties.base, lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1], alt: 0, props: { pais: f.properties.pais, temporada: f.properties.temporada, estado: f.properties.estado, fuente: 'COMNAP 2017' } }); tally('base', d.features.length); });
+    void read(DATA + 'bases_antarticas_olea.geojson').then(d => { if (gone || !d) return; for (const [i, f] of d.features.entries()) put({ kind: 'base', id: 'e' + i, name: f.properties.base, lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1], alt: 0, props: { pais: f.properties.pais, temporada: f.properties.temporada, estado: f.properties.estado, fuente: 'COMNAP 2024' } }); tally('base', d.features.length); });
     void read(DATA + 'verified_layers/air_routes.geojson').then(d => { if (gone || !d) return; for (const f of d.features) for (const part of f.geometry.coordinates) routes.add(line(part.map((p: number[]) => place(p[0], p[1], 14)), '#a5f3fc', .6, true)); });
 
     // --- Tocar y seguir
