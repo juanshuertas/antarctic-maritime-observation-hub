@@ -1,0 +1,57 @@
+{
+ "run_utc": "2026-12-28T00:29:51Z",
+ "north_limit": -50.0,
+ "providers": [
+  {
+   "provider": "adsb.lol",
+   "kind": "aircraft",
+   "status": "sin_detecciones",
+   "count": 0,
+   "detail": "11 zonas respondieron"
+  },
+  {
+   "provider": "open-waters",
+   "kind": "vessel",
+   "status": "ok",
+   "count": 9,
+   "detail": "8 de 8 teselas respondieron; 14 posiciones descartadas por imposibles"
+  },
+  {
+   "provider": "global-fishing-watch",
+   "kind": "vessel",
+   "status": "sin_clave",
+   "count": 0,
+   "detail": "Falta TOKEN_GFW en el entorno"
+  }
+ ],
+ "coverage_note": "Hay muy pocos receptores ADS-B y AIS terrestres al sur de 60° S. Que no aparezca un avión o un barco no significa que no esté.",
+ "attribution": [
+  "Data delivered by BarentsWatch (https://www.barentswatch.no)",
+  "Contains data under the Norwegian Licence for Open Government Data (NLOD) 2.0 distributed by the Norwegian Coastal Administration",
+  "Open Waters AIS (https://openwaters.io) · receptores voluntarios ODbL 1.0",
+  "adsb.lol · ODbL 1.0"
+ ],
+ "terms_note": "Open Waters es gratuito para uso no comercial. Un cliente público o privado debe pedirle permiso o contratar su plan.",
+ "not_included": [
+  {
+   "provider": "aishub",
+   "why": "Sus términos no permiten redistribuir posiciones."
+  },
+  {
+   "provider": "aisstream",
+   "why": "El servicio cierra el 31 de diciembre de 2026 y ya no entrega claves."
+  }
+ ],
+ "data_status": "fresh",
+ "data_generated_utc": "2026-12-28T00:29:51Z",
+ "counts": {
+  "aircraft_gateway_50_60S": 0,
+  "aircraft_antarctic_lt_60S": 0,
+  "vessel_gateway_50_60S": 1,
+  "vessel_antarctic_lt_60S": 8
+ },
+ "sha256": {
+  "tracks.geojson": "aa454b984f3b78b26613ed19bf342fd189463123985fc391d72071127744550e",
+  "history.json": "c91cbdd75de94602001041caa568aa7ae85e93f199ad1fed910a767042bdecc0"
+ }
+}
