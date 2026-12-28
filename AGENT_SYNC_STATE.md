@@ -285,6 +285,7 @@ El ORCID fijo `0009-0004-8842-1820` (dígito de control inválido, 404 en pub.or
 
 Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PASO EXACTO]`
 
+- [GitHub Copilot | 2026-12-28 00:59 | claude/project-thread-dsag5n | .github/workflows/telemanom-ablation.yml, .github/workflows/telemanom-benchmark.yml | esperar otra ejecución de PR #80 con PyTorch 2.5.1+cpu fijado y caché pip; revisar la tabla de ablación y decidir los defaults]
 - [Claude Code | 2026-12-13 18:40 | claude/project-thread-dsag5n | AGENT_SYNC_STATE.md | ablación MSL lista: falta correr variante reference en SMAP antes de cambiar defaults (esperando decisión de Sebastian)]
 - [Claude Code | 2026-12-13 18:10 | claude/project-thread-dsag5n | services/backend/app/ocean/anomaly.py, services/backend/tests/test_anomaly.py, scripts/benchmark_telemanom.py, .github/workflows/telemanom-ablation.yml, AGENT_SYNC_STATE.md | leer la tabla de la ablación MSL (artefacto telemanom-ablation) y fijar como default la combinación entrenamiento/umbral que mejore recall sin perder precisión; luego correr telemanom-benchmark completo]
 
