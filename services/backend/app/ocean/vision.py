@@ -6,12 +6,13 @@ Two layers, both reported separately so nobody mistakes one for the other:
    Laplacian), share of near-white pixels and a haze index from the dark-channel prior
    (He, Sun & Tang 2011). They describe the picture, not the scene: "white" can be snow, ice,
    cloud or fog, and the index says only that.
-2. Object detection with a COCO-pretrained detector (torchvision Faster R-CNN MobileNetV3,
-   BSD-3-Clause) restricted to the ``boat`` class. Output is CANDIDATES, never vessels: on the
-   first OLEA sample (9 Dec 2026) all four detections were false positives (three icebergs at
-   Palmer, a fuel tank at McMurdo). Until a polar fine-tune exists (labels from human review),
-   candidates need a person to confirm them. People are never counted, stored or reported.
-   If torch/torchvision are not installed the detection block says so.
+2. Open-vocabulary object detection with OWLv2 (google/owlv2-base-patch16-ensemble, Apache-2.0):
+   penguins, seals, whales, birds, icebergs, ships, boats, aircraft and vehicles. On the USAP
+   frames of 27 Dec 2026 it boxed the penguins of Torgersen Island and the icebergs of Palmer and
+   gave no boxes at Hut Point; it is still NOT validated against human labels, so counts are
+   candidates. People are never counted, stored or reported. If transformers or its weights are
+   missing, the older COCO detector (torchvision Faster R-CNN, ``boat`` only) answers, and says so:
+   on 9 Dec 2026 its four detections were all false positives.
 """
 from __future__ import annotations
 
@@ -91,10 +92,77 @@ def detect_vessels(image) -> dict[str, Any]:
             "candidate_count": len(candidates), "vessel_candidates": candidates}
 
 
+OBJECTS = {  # what the model is asked -> (published label, minimum score)
+    "a photo of a penguin": ("pingüino", 0.30), "a photo of a seal": ("foca", 0.35), "a photo of a whale": ("ballena", 0.40),
+    "a photo of a flying seabird": ("ave marina", 0.35), "a photo of an iceberg": ("témpano", 0.28), "a photo of a ship": ("barco", 0.35),
+    "a photo of a small boat": ("bote", 0.35), "a photo of an airplane": ("avión", 0.40), "a photo of a helicopter": ("helicóptero", 0.40),
+    "a photo of a truck": ("vehículo", 0.35), "a photo of a building": (None, 0.20), "a photo of a person": (None, 0.20),
+}
+OWL = "google/owlv2-base-patch16-ensemble"
+_OWL: Any = None
+_OWL_ERROR: str | None = None
+
+
+def _owl():
+    global _OWL, _OWL_ERROR
+    if _OWL is None and _OWL_ERROR is None:
+        try:
+            from transformers import AutoModelForZeroShotObjectDetection, AutoProcessor
+
+            _OWL = (AutoProcessor.from_pretrained(OWL), AutoModelForZeroShotObjectDetection.from_pretrained(OWL).eval())
+        except Exception as exc:
+            _OWL_ERROR = f"{type(exc).__name__}: {str(exc)[:200]}"
+    return _OWL
+
+
+def _overlap(a: list[float], b: list[float]) -> tuple[float, float]:
+    """Intersection over union, and share of ``b`` that lies inside ``a``."""
+    inter = max(0.0, min(a[2], b[2]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    area = lambda q: max(1e-9, (q[2] - q[0]) * (q[3] - q[1]))
+    return inter / (area(a) + area(b) - inter), inter / area(b)
+
+
+def tidy(found: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One box per object: best score first, no repeats, and no box drawn around a whole group."""
+    kept: list[dict[str, Any]] = []
+    for item in sorted(found, key=lambda q: -q["score"]):
+        if all(_overlap(k["box_rel"], item["box_rel"])[0] < 0.5 for k in kept):
+            kept.append(item)
+    return [k for k in kept if sum(q is not k and q["label"] == k["label"] and _overlap(k["box_rel"], q["box_rel"])[1] > 0.8 for q in kept) < 2]
+
+
+def detect_objects(image) -> dict[str, Any]:
+    owl = _owl()
+    if owl is None:
+        return {**detect_vessels(image), "fallback_reason": _OWL_ERROR}
+    import torch
+
+    processor, model = owl
+    prompts, side, (w, h) = list(OBJECTS), max(image.size), image.size
+    inputs = processor(images=image, text=[prompts], return_tensors="pt")
+    with torch.no_grad():
+        out = model(**inputs)
+    r = processor.post_process_grounded_object_detection(out, threshold=0.2, target_sizes=torch.tensor([[side, side]]))[0]
+    found = []
+    for box, label, score in zip(r["boxes"].tolist(), r["labels"].tolist(), r["scores"].tolist()):
+        name, minimum = OBJECTS[prompts[int(label)]]
+        x0, y0, x1, y1 = (min(1.0, max(0.0, v / d)) for v, d in zip(box, (w, h, w, h)))
+        if score >= minimum and x1 - x0 > 0.004 and y1 - y0 > 0.004:
+            found.append({"label": name, "score": round(score, 3), "box_rel": [round(v, 4) for v in (x0, y0, x1, y1)]})
+    # Buildings and people compete for boxes so that they are not called something else; neither is published.
+    objects = [q for q in tidy(found) if q["label"]]
+    counts: dict[str, int] = {}
+    for q in objects:
+        counts[q["label"]] = counts.get(q["label"], 0) + 1
+    vessels = [{"score": q["score"], "box_rel": q["box_rel"]} for q in objects if q["label"] in ("barco", "bote")]
+    return {"status": "ok", "model": f"{OWL} (Apache-2.0), vocabulario abierto, sin validar con etiquetas humanas", "validated": False,
+            "objects": objects, "counts": counts, "candidate_count": len(vessels), "vessel_candidates": vessels}
+
+
 def analyse(data: bytes, detect: bool = True) -> dict[str, Any]:
     image = load_image(data)
     result: dict[str, Any] = {"width": image.size[0], "height": image.size[1], "descriptors": descriptors(image)}
-    result["detection"] = detect_vessels(image) if detect else {"status": "skipped"}
+    result["detection"] = detect_objects(image) if detect else {"status": "skipped"}
     return result
 
 

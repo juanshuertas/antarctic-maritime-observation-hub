@@ -52,3 +52,7 @@ licencias, listadas en `pnpm-lock.yaml`.
 - **Core 11** (`apps/web/public/models/core11.glb`): modelo propio de Juan Sebastian Huertas Olea.
 - **Íconos de los ODS**: Naciones Unidas, sin modificar. La ONU no ha aprobado este contenido.
 - **DJs For Climate Action**, **Mapped Earth**, **The Canvas 3.0** y **World ID**: solo referencia. No se copió diseño, marca ni contenido; no son socios de OLEA.
+
+- **OWLv2** (google/owlv2-base-patch16-ensemble, Apache-2.0): reconoce fauna, témpanos y barcos en las cámaras de usap.gov.
+- **D-FINE nano** (onnx-community/dfine_n_coco-ONNX, Apache-2.0) con **Transformers.js** (Apache-2.0): etiquetas en el propio teléfono.
+- **iNaturalist**, **Mastodon** y **Bluesky**: solo conteos por zona, con 24 horas de retraso. Las fotos conservan su licencia y crédito.

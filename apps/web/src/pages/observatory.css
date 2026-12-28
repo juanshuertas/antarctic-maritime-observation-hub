@@ -1,7 +1,7 @@
 .obs {position:fixed;inset:0;display:flex;flex-direction:column;background:#02070f;color:#e8f3fa;font:14px/1.45 system-ui,sans-serif}
 .obs>header {display:flex;align-items:center;justify-content:space-between;gap:12px;height:54px;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));background:#081422;border-bottom:1px solid #1d3a4c;z-index:6}
 .obs>main {position:relative;flex:1;min-height:0}
-.obs-name {display:flex;align-items:center;gap:9px;color:#fff;font-size:17px}.obs-name img {width:26px;height:26px}.obs-name span {color:#a9c6d4;font-size:14px}
+.obs-name {display:flex;align-items:center;gap:9px;color:#fff;font-size:17px}.obs-name svg {width:26px;height:26px}.obs-name span {color:#a9c6d4;font-size:14px}
 .obs-views {display:flex;background:#0e2131;border-radius:10px;padding:3px}
 .obs-views button {white-space:nowrap;padding:0 16px;min-height:34px;border-radius:8px;color:#c4dae5}
 .obs-views button[aria-pressed=true] {background:#d9f2fb;color:#06202e;font-weight:600}

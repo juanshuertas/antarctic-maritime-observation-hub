@@ -13,7 +13,6 @@ import {
   ChevronRight,
   MapPin,
   CheckCircle2,
-  Eye,
   Download,
   Layers,
   RefreshCw,
@@ -26,8 +25,6 @@ import { QUANTARCTICA_SCIENTIFIC_LAYERS } from '../lib/quantarctica-layers';
 import { WorkspaceStore } from '../lib/workspace-store';
 import { CURRENT_GRANTS_RADAR } from '../lib/passport-data-economy';
 import { ARGO_WATER_COLUMN_SPEC } from '../lib/metrics-registry';
-import { POLAR_VESSELS_FLEET, POLAR_SATELLITES_CONSTELLATION } from '../lib/osiris-live-feeds';
-import { getAntarcticWebcams } from '../lib/amoh-vision';
 
 export type RightDrawerId =
   | 'PYTHIA'
@@ -151,15 +148,15 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
           <span className="text-xs font-mono font-bold uppercase tracking-wider text-white">
             {activeDrawer === 'PYTHIA' && 'PYTHIA LIVE ANALYST (4 AGENTES)'}
             {activeDrawer === 'PASSPORT' && 'PASAPORTE CIENTÍFICO (WORLD ID)'}
-            {activeDrawer === 'VESSELS' && 'FLOTA AIS POLAR EN VIVO (14)'}
+            {activeDrawer === 'VESSELS' && 'BARCOS'}
             {activeDrawer === 'FISHERIES' && 'PESQUERÍAS GFW & CCAMLR'}
-            {activeDrawer === 'SATELLITES' && 'SATÉLITES POLARES EN ÓRBITA (23)'}
+            {activeDrawer === 'SATELLITES' && 'SATÉLITES'}
             {activeDrawer === 'ICE' && 'CRIOSFERA & BANQUISA POLAR'}
             {activeDrawer === 'CHARTS' && 'PERFIL COLUMNA DE AGUA (ARGO)'}
             {activeDrawer === 'TOURISM' && 'IAATO RUTAS 2026–2030'}
             {activeDrawer === 'SCIENCE' && 'CATÁLOGO QUANTARCTICA 3'}
             {activeDrawer === 'NUCLEAR' && 'RADIOACTIVIDAD MARINA (MARIS)'}
-            {activeDrawer === 'CAMERAS' && 'CÁMARAS DE EXPEDICIÓN POLAR'}
+            {activeDrawer === 'CAMERAS' && 'CÁMARAS'}
             {activeDrawer === 'GRANTS' && 'RADAR DE BECAS & GRANTS'}
             {activeDrawer === 'SETTINGS' && 'CONFIGURACIÓN & PROYECCIÓN'}
           </span>
@@ -724,100 +721,17 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
 
         {/* 9. POLAR AIS VESSELS FLEET */}
         {activeDrawer === 'VESSELS' && (
-          <div className="space-y-3">
-            <div className="text-[11px] text-[#8aa5af]">
-              14 Buques polares (oceanográficos, rompehielos, patrullas y expediciones IAATO) con posición AIS en tiempo real.
-            </div>
-            <div className="space-y-2">
-              {POLAR_VESSELS_FLEET.map((v) => (
-                <div key={v.mmsi} className="p-3 rounded-lg bg-[#091b24] border border-[#213f4f] space-y-1.5 text-xs">
-                  <div className="flex justify-between items-center">
-                    <div className="font-bold text-white flex items-center gap-1.5">
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#102633] text-[#38bdf8] font-mono font-bold">
-                        {v.flag}
-                      </span>
-                      <span>{v.name}</span>
-                    </div>
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#00e5ff]/20 text-[#00e5ff]">
-                      {v.speed_kts} kts
-                    </span>
-                  </div>
-                  <div className="text-[10px] text-[#8aa5af]">
-                    {v.operator} · <span className="text-[#8de8cd]">{v.vesselType}</span>
-                  </div>
-                  <div className="text-[11px] text-[#edf5f5]">
-                    <span className="text-[#8aa5af]">Destino:</span> {v.destination}
-                  </div>
-                  <div className="text-[10px] text-[#94a3b8] italic">
-                    {v.status}
-                  </div>
-                  <div className="pt-1 flex justify-between items-center border-t border-[#1a3848]">
-                    <span className="text-[9px] font-mono text-[#8aa5af]">
-                      {v.lat.toFixed(2)}° S, {Math.abs(v.lng).toFixed(2)}° W
-                    </span>
-                    <button
-                      onClick={() => onFlyToCoordinates?.([v.lng, v.lat], 6)}
-                      className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#00e5ff]/20 text-[#00e5ff] hover:bg-[#00e5ff]/30 flex items-center gap-1 transition-all"
-                    >
-                      <MapPin className="w-3 h-3" /> Centrar en mapa
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
+          <div className="space-y-3 text-sm text-[#d7e6ee]">
+            <p>Los barcos con posición recibida, su hora y su fuente están en el Ojo Polar.</p>
+            <a className="inline-block px-3 py-2 rounded-lg bg-[#0f766e] text-white font-semibold" href={`${import.meta.env.BASE_URL}observatory?ver=satelites`}>Ver barcos y aviones</a>
           </div>
         )}
 
         {/* 10. POLAR SATELLITES */}
         {activeDrawer === 'SATELLITES' && (
-          <div className="space-y-3">
-            <div className="text-[11px] text-[#8aa5af]">
-              23 Satélites en órbita polar sincrónica al sol y constelación láser Starlink Polar Shell monitoreando la Antártica.
-            </div>
-            <div className="space-y-2">
-              {POLAR_SATELLITES_CONSTELLATION.map((sat) => {
-                const isStarlink = sat.category === 'starlink';
-                return (
-                  <div key={sat.id} className="p-3 rounded-lg bg-[#091b24] border border-[#213f4f] space-y-1.5 text-xs">
-                    <div className="flex justify-between items-center">
-                      <span className="font-bold text-white flex items-center gap-1.5">
-                        <Satellite className="w-3.5 h-3.5" style={{ color: sat.color || '#00e5ff' }} />
-                        {sat.name}
-                      </span>
-                      <span
-                        className="text-[9px] font-mono px-1.5 py-0.5 rounded font-bold"
-                        style={{
-                          backgroundColor: `${sat.color || '#00e5ff'}22`,
-                          color: sat.color || '#00e5ff',
-                        }}
-                      >
-                        {isStarlink ? 'STARLINK' : sat.category.toUpperCase()}
-                      </span>
-                    </div>
-                    <div className="text-[10px] text-[#8de8cd] font-mono">
-                      {sat.agency} · Alt: {sat.altitude_km} km · Swath: {sat.swath_km} km
-                    </div>
-                    <div className="text-[10px] text-[#8aa5af]">
-                      <span className="text-white font-semibold">Sensor:</span> {sat.sensor}
-                    </div>
-                    <div className="text-[10px] text-[#94a3b8] italic">
-                      {sat.status}
-                    </div>
-                    <div className="pt-1 flex justify-between items-center border-t border-[#1a3848]">
-                      <span className="text-[9px] font-mono text-[#8aa5af]">
-                        {sat.lat.toFixed(1)}°, {sat.lng.toFixed(1)}°
-                      </span>
-                      <button
-                        onClick={() => onFlyToCoordinates?.([sat.lng, sat.lat], 5)}
-                        className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#00e5ff]/20 text-[#00e5ff] hover:bg-[#00e5ff]/30 flex items-center gap-1 transition-all"
-                      >
-                        <MapPin className="w-3 h-3" /> Centrar en mapa
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+          <div className="space-y-3 text-sm text-[#d7e6ee]">
+            <p>Los satélites se calculan con sus elementos orbitales del día y se ven en órbita en la Tierra 3D.</p>
+            <a className="inline-block px-3 py-2 rounded-lg bg-[#0f766e] text-white font-semibold" href={`${import.meta.env.BASE_URL}observatory?ver=3d`}>Ver satélites en órbita</a>
           </div>
         )}
 
@@ -901,87 +815,9 @@ export default function RightToolRail({ activeDrawer, onClose, onFlyToCoordinate
 
         {/* 12. AMOH VISION & PUBLIC ANTARCTIC WEBCAMS */}
         {activeDrawer === 'CAMERAS' && (
-          <div className="space-y-3">
-            <div className="text-[11px] text-[#8aa5af] leading-relaxed">
-              Cámaras públicas autorizadas de investigación científica antártica con detección computacional de eventos visuales (hielo, fauna, buques, visibilidad).
-            </div>
-
-            {/* Ethical Notice */}
-            <div className="p-2.5 rounded-lg bg-[#0c202c] border border-[#213f4f] text-[10px] text-[#8de8cd] flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#35c3c8] shrink-0" />
-              <span>Transmisiones públicas de observatorios y bases del Tratado Antártico. Prohibida toda vigilancia no autorizada.</span>
-            </div>
-
-            <div className="space-y-3">
-              {getAntarcticWebcams().map((cam) => (
-                <div key={cam.id} className="p-3 rounded-xl bg-[#091b24] border border-[#213f4f] space-y-2.5 text-xs">
-                  <div className="flex justify-between items-start gap-2">
-                    <div>
-                      <div className="font-bold text-white flex items-center gap-1.5">
-                        <span>{cam.flag}</span>
-                        <span>{cam.name}</span>
-                      </div>
-                      <div className="text-[10px] text-[#8aa5af] mt-0.5">
-                        {cam.operator} · {cam.station}
-                      </div>
-                    </div>
-                    <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-[#35c3c8]/20 text-[#35c3c8] font-bold shrink-0">
-                      {cam.status}
-                    </span>
-                  </div>
-
-                  {/* Weather snapshot */}
-                  <div className="flex items-center gap-3 text-[10px] font-mono text-[#b7c5d8] bg-[#050e14] px-2.5 py-1.5 rounded-lg border border-[#1b3543]">
-                    <span>🌡️ {cam.temperatureC} °C</span>
-                    <span>💨 {cam.windSpeedKts} kts</span>
-                    <span>🕒 {cam.lastUpdatedUtc}</span>
-                  </div>
-
-                  {/* Computer Vision Detections */}
-                  <div className="space-y-1.5 pt-1">
-                    <div className="text-[9px] font-mono uppercase text-[#35c3c8] font-bold flex items-center gap-1">
-                      <Eye className="w-3 h-3" />
-                      <span>Eventos Visuales Detectados por Visión AMOH</span>
-                    </div>
-                    <div className="space-y-1">
-                      {cam.detections.map((det, dIdx) => (
-                        <div
-                          key={dIdx}
-                          className="p-1.5 rounded bg-[#07131d] border border-[#1b3543] text-[10px] space-y-0.5"
-                        >
-                          <div className="flex justify-between items-center">
-                            <span className="font-mono font-bold text-white text-[9px]">{det.label}</span>
-                            <span className="text-[8px] font-mono px-1 rounded bg-[#72e0b5]/20 text-[#72e0b5]">
-                              {det.confidence}% conf.
-                            </span>
-                          </div>
-                          <p className="text-[9px] text-[#8faab5] leading-tight">{det.description}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Actions */}
-                  <div className="pt-2 flex gap-2 border-t border-[#1a3848]">
-                    <button
-                      onClick={() => onFlyToCoordinates?.(cam.coordinates, 8)}
-                      className="flex-1 text-[10px] font-mono py-1.5 rounded bg-[#35c3c8]/20 text-[#35c3c8] hover:bg-[#35c3c8]/30 flex items-center justify-center gap-1 transition-all"
-                    >
-                      <MapPin className="w-3 h-3" /> Centrar Estación
-                    </button>
-                    <a
-                      href={cam.publicUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-3 text-[10px] font-mono py-1.5 rounded bg-[#102430] hover:bg-[#153040] text-[#8faab5] hover:text-white flex items-center justify-center gap-1 transition-all border border-[#1f3947]"
-                    >
-                      <span>Transmisión</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  </div>
-                </div>
-              ))}
-            </div>
+          <div className="space-y-3 text-sm text-[#d7e6ee]">
+            <p>Las cámaras públicas de las bases, con su hora real y lo que reconoce el modelo.</p>
+            <a className="inline-block px-3 py-2 rounded-lg bg-[#0f766e] text-white font-semibold" href={`${import.meta.env.BASE_URL}observatory?ver=camaras`}>Abrir las cámaras</a>
           </div>
         )}
 

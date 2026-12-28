@@ -167,7 +167,8 @@ def hours_between(a: str, b: str) -> float:
     return abs((p[1] - p[0]).total_seconds()) / 3600
 
 
-def publish_frame(out: Path, meta: dict[str, Any], data: bytes, sha256: str, t: str, depth: Depth) -> bool:
+def publish_frame(out: Path, meta: dict[str, Any], data: bytes, sha256: str, t: str, depth: Depth,
+                  objects: list[dict[str, Any]] | None = None) -> bool:
     """Add one keyframe to ``out/4d/<key>/scene.json`` and drop those older than a week."""
     folder = out / "4d" / meta["key"]
     index = folder / "scene.json"
@@ -180,7 +181,8 @@ def publish_frame(out: Path, meta: dict[str, Any], data: bytes, sha256: str, t: 
     stem = t.replace("-", "").replace(":", "")
     (folder / f"{stem}.webp").write_bytes(webp(image, FRAME_WIDTH, 70))
     (folder / f"{stem}_d.webp").write_bytes(webp(depth_image(disparity), DEPTH_WIDTH, 90))
-    frames.append({"t": t, "sha256": sha256, "image": f"{stem}.webp", "depth": f"{stem}_d.webp"})
+    frames.append({"t": t, "sha256": sha256, "image": f"{stem}.webp", "depth": f"{stem}_d.webp",
+                   **({} if objects is None else {"objects": objects})})
     cutoff = datetime.fromisoformat(t.replace("Z", "+00:00")) - timedelta(days=KEEP_DAYS)
     kept = [f for f in frames if datetime.fromisoformat(f["t"].replace("Z", "+00:00")) >= cutoff]
     names = {n for f in kept for n in (f["image"], f["depth"])}
@@ -189,6 +191,23 @@ def publish_frame(out: Path, meta: dict[str, Any], data: bytes, sha256: str, t: 
             old.unlink()
     index.write_text(json.dumps(scene(meta, kept), ensure_ascii=False, indent=1))
     return True
+
+
+def label_frames(out: Path, detect: Callable[[Image.Image], dict[str, Any]]) -> int:
+    """Recognise the published keyframes that have no boxes yet (made before the detector existed)."""
+    done = 0
+    for index in sorted((out / "4d").glob("*/scene.json")):
+        doc = json.loads(index.read_text())
+        for f in doc["frames"]:
+            if "objects" in f:
+                continue
+            found = detect(Image.open(index.parent / f["image"]).convert("RGB")).get("objects")
+            if found is None:  # only the older detector is available: leave the frame for the next run
+                return done
+            f["objects"] = found
+            done += 1
+        index.write_text(json.dumps(doc, ensure_ascii=False, indent=1))
+    return done
 
 
 def read_ply_count(data: bytes) -> int:

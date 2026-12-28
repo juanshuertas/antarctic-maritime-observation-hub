@@ -23,4 +23,9 @@ assert.equal(cleanRecord({ id: '<x>', recorded_at: 'no' }), null); assert.equal(
 const { VISIONS } = await import('../src/lib/reports/magazine.ts'); const fs = await import('node:fs');
 const known = new Set(JSON.parse(fs.readFileSync(new URL('../public/data/science/living_catalog.json', import.meta.url))).layers.map(l => l.id));
 for (const v of VISIONS) for (const l of v.layers) assert.ok(known.has(l), `la capa ${l} de ${v.id} no existe`);
+const { Memory, countLabels } = await import('../src/lib/detect.ts'), memory = new Memory(), box = (x, label = 'barco', score = .8) => ({ label, score, x, y: .4, w: .2, h: .2 });
+memory.update([box(.1)]); assert.equal(memory.firm.length, 0, 'un solo cuadro no basta'); memory.update([box(.12)]); memory.update([box(.14, 'avión', .5)]); assert.equal(memory.firm.length, 1); assert.equal(memory.firm[0].label, 'barco', 'manda el voto acumulado');
+assert.deepEqual(countLabels([{ label: 'barco' }, { label: 'barco' }, { label: 'avión' }, { label: 'ave' }]), ['2 barcos', '1 avión', '1 ave']); assert.deepEqual(countLabels([{ label: 'avión' }, { label: 'avión' }]), ['2 aviones']);
+const { advise, measure } = await import('../src/lib/photo-check.ts'), flat = new Uint8ClampedArray(64 * 64 * 4).fill(120), stripes = flat.map((_, i) => (Math.floor(i / 4) % 2) * 255);
+assert.match(advise(measure(flat, 64, 64)), /movida/); assert.equal(advise(measure(stripes, 64, 64)), ''); assert.match(advise({ light: .02, sharp: 9 }), /oscura/);
 console.log('credential: ok');

@@ -638,6 +638,27 @@
    "feed": "en vivo"
   },
   {
+   "id": "social",
+   "group": "life",
+   "es": "Actividad reciente en redes",
+   "en": "Recent social activity",
+   "file": "live/social_pulse.geojson",
+   "kind": "observación",
+   "how": "heat",
+   "value": "publicaciones",
+   "log": true,
+   "lo": 1,
+   "hi": 300,
+   "color": "#ff5a1f",
+   "live": true,
+   "source": "iNaturalist, Mastodon y Bluesky, solo conteos",
+   "name": "lugar",
+   "note": "Últimos 30 días, con 24 horas de retraso. No muestra personas ni perfiles. En Mastodon y Bluesky el lugar es el que nombra el texto, no la posición de quien escribe.",
+   "status": "disponible",
+   "scale": "posiciones individuales",
+   "feed": "en vivo"
+  },
+  {
    "id": "weather",
    "group": "air",
    "es": "Tiempo en bases, modelo",

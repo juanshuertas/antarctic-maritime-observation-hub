@@ -4,3 +4,6 @@ bundleID: io.github.juanshuertas.olea
 product: OLEA
 infoPath: Info.plist
 iconPath: AppIcon.png
+# NFC: Apple solo da este permiso a cuentas de desarrollador de pago. Con una cuenta gratis la firma
+# falla si está activo, por eso viene apagado. Quita el # cuando tengas la cuenta:
+# entitlementsPath: OLEA-NFC.entitlements

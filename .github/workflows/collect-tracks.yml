@@ -36,6 +36,9 @@ jobs:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           MAPILLARY_TOKEN: ${{ secrets.MAPILLARY_TOKEN }}
         run: python scripts/collect_optional_media.py --bases pages/olea/data/bases_antarticas_olea.geojson --out pages/olea/data/live
+      - name: Count recent public posts by area
+        continue-on-error: true
+        run: python scripts/collect_social_pulse.py --bases pages/olea/data/bases_antarticas_olea.geojson --out pages/olea/data/live
       - name: Publish
         working-directory: pages
         run: |
