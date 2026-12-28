@@ -46,6 +46,8 @@ Se quedan como están:
    (SHA-256 y manifiesto `scientific_products.json`) a un binario de Rust que
    CI y los agentes corren igual. El script de Python queda hasta que ambos
    den el mismo resultado sobre `main`.
+   Hecho en `crates/olea-datos` (binario `olea-validar`): misma salida y mismo
+   registro byte a byte, ≈2,4× más rápido; CI compara los dos en cada PR.
 3. **Geodesia y cuadrículas compartidas**. Funciones de `services/backend/app/geodesy`
    y de `apps/web/src/lib` que calculan celdas, distancias y proyecciones polares,
    en un crate `olea-geo` usado por la web (wasm) y por los scripts.

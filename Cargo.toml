@@ -13,3 +13,12 @@ rust-version = "1.85"
 opt-level = "s"
 lto = true
 codegen-units = 1
+
+# El validador de datos corre en CI y en la máquina de quien publica: se
+# compila para velocidad (el resto, como el wasm de cobertura, sigue en "s").
+[profile.release.package.olea-datos]
+opt-level = 3
+[profile.release.package.ring]
+opt-level = 3
+[profile.release.package.serde_json]
+opt-level = 3

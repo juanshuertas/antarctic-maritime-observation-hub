@@ -88,6 +88,14 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Tests (parity with the OLEA Colab notebook)
         run: cargo test --workspace
+      - name: Public data validator in Rust matches scripts/validate_public_data.py
+        run: |
+          cargo build --release -p olea-datos --bin olea-validar
+          target/release/olea-validar > "$RUNNER_TEMP/rust.txt"
+          python3 scripts/validate_public_data.py > "$RUNNER_TEMP/python.txt"
+          diff "$RUNNER_TEMP/python.txt" "$RUNNER_TEMP/rust.txt"
+          target/release/olea-validar --register > /dev/null
+          git diff --exit-code -- apps/web/public/data/science/scientific_products.json
       - name: Rebuild WebAssembly and check the committed bindings are current
         run: |
           bash scripts/build_olea_cobertura_wasm.sh
