@@ -19,7 +19,7 @@ export const GROUPS: [string, string, string][] = [
   ['live', 'En movimiento', 'Moving'], ['heat', 'Mapas de calor', 'Heat maps'], ['ice', 'Hielo', 'Ice'], ['ocean', 'Océano', 'Ocean'],
   ['air', 'Atmósfera', 'Atmosphere'], ['life', 'Vida', 'Life'], ['geology', 'Minerales y geología', 'Minerals and geology'],
   ['human', 'Cables, bases y presencia', 'Cables, stations, presence'], ['earth', 'Relieve y geofísica', 'Relief and geophysics'],
-  ['law', 'Tratado y protección', 'Treaty and protection'], ['science', 'Ciencia publicada', 'Published science'],
+  ['geo', 'Geopolítica y zonas grises', 'Geopolitics and grey zones'], ['law', 'Tratado y protección', 'Treaty and protection'], ['science', 'Ciencia publicada', 'Published science'],
 ];
 export const KIND_EN: Record<Kind, string> = {
   'observación': 'observation', 'análisis fijo': 'fixed analysis', modelo: 'model', censo: 'census', referencia: 'reference',

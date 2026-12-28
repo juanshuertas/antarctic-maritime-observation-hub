@@ -4,6 +4,7 @@ import { KIND_EN, formatTime, type CatalogLayer } from '../lib/living/catalog';
 import { showKey, showValue, type Props } from '../lib/living/store';
 import { ago } from '../lib/living/bases';
 import LivingNearby from './LivingNearby';
+import LivingLaw from './LivingLaw';
 
 export interface Photo { img: string; by: string; lic: string; url: string }
 export interface Hit { layer: CatalogLayer; title: string; props: Props; photo?: Photo; follow?: string; at?: [number, number] }
@@ -30,8 +31,8 @@ function Body({ hit, english, times, following, follow }: { hit: Hit; english: b
   </>;
 }
 
-export default function LivingCard({ picked, english, times, following, follow, close, openSea }: {
-  picked: Picked; openSea?: () => void; english: boolean; times: Record<string, string>; following: string | null; follow: (id: string | null) => void; close: () => void;
+export default function LivingCard({ picked, english, times, following, follow, close, openSea, openStudio }: {
+  picked: Picked; openSea?: () => void; openStudio: (id: string) => void; english: boolean; times: Record<string, string>; following: string | null; follow: (id: string | null) => void; close: () => void;
 }) {
   const [first, ...rest] = picked.hits, [limit, setLimit] = useState(12);
   const place = `${Math.abs(picked.lat).toFixed(3)}° S, ${Math.abs(picked.lon).toFixed(3)}° ${picked.lon < 0 ? (english ? 'W' : 'O') : 'E'}`;
@@ -43,6 +44,8 @@ export default function LivingCard({ picked, english, times, following, follow, 
     {first && <p className="living-layer">{english ? first.layer.en : first.layer.es}</p>}
     {station && nearby}
     {first && <Body key={first.title + JSON.stringify(first.props).length} hit={first} english={english} times={times} following={following} follow={follow} />}
+    {first?.layer.id === 'colombia' && <button type="button" className="living-follow" onClick={() => openStudio(String(first.props.obra))}>{english ? 'See its 4D artwork' : 'Ver su obra 4D'}</button>}
+    <LivingLaw lon={first?.at?.[0] ?? picked.lon} lat={first?.at?.[1] ?? picked.lat} english={english} />
     {!station && nearby}
     <h3>{english ? 'At this point' : 'En este punto'}</h3>
     <dl><div><dt>WGS84</dt><dd>{place}</dd></div>{picked.lines.map(([k, v, s]) => <div key={k}><dt>{k}</dt><dd>{v}<small>{s}</small></dd></div>)}</dl>
