@@ -21,6 +21,9 @@ export const GOALS: Goal[] = [
   { id: 'cerca', name: 'Buen ojo', how: 'Acierta una pregunta con menos de 20 % de error', points: 25, group: 'Contar' },
   { id: 'siete', name: 'Siete días de curiosidad', how: 'Responde en siete días distintos, seguidos o no', points: 40, group: 'Contar', need: 7 },
   { id: 'revista', name: 'Extra, extra', how: 'Arma tu primera revista', points: 25, group: 'Contar' },
+  { id: 'lamina', name: 'Cuélgalo', how: 'Descarga una lámina hecha con datos', points: 15, group: 'Contar' },
+  { id: 'despierta', name: 'Está vivo', how: 'Despierta una lámina con la cámara', points: 20, group: 'Mirar' },
+  { id: 'viva', name: 'Una base en el bolsillo', how: 'Adopta una base con tu tarjeta', points: 20, group: 'Comprobar' },
   { id: 'postal', name: 'Desde el sur, con cariño', how: 'Comparte una postal', points: 10, group: 'Contar' },
   { id: 'fiesta', name: 'Pista de hielo', how: 'Se escucha música cerca del hielo', points: 15, group: 'Contar', secret: true },
 ];

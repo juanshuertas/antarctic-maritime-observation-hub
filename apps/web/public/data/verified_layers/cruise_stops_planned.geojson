@@ -1,0 +1,711 @@
+{
+"type": "FeatureCollection",
+"title": "Escalas anunciadas de cruceros al sur de 50° S",
+"source": "Páginas públicas de Peace Boat y National Geographic-Lindblad, consultadas el 16 sep 2026",
+"date": "2026-09-16",
+"note": "Itinerarios publicados, no posiciones de barcos. El punto es una referencia del itinerario, no el sitio exacto de fondeo. No incluye a todos los operadores.",
+"features": [
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-68.3,
+-54.8
+]
+},
+"properties": {
+"nombre": "Ushuaia, Argentina",
+"viajes": 6,
+"operador": "National Geographic–Lindblad Expeditions, Peace Boat / Japan Grace",
+"itinerarios": "Antarctica Direct: Sail and Fly the Drake Passage; Antarctica, South Georgia, and the Falklands; Southern Patagonia: Glaciers, Fjords and Wildlife; The 125th Global Voyage; The 128th Global Voyage; The 131st Global Voyage",
+"fechas": "2027-02-06, 2028-01-27, 2029-01-29",
+"url": "https://pbcruise.com/cruise/125"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-70.93,
+-53.13
+]
+},
+"properties": {
+"nombre": "Punta Arenas, Chile",
+"viajes": 3,
+"operador": "Peace Boat / Japan Grace",
+"itinerarios": "The 125th Global Voyage; The 128th Global Voyage; The 131st Global Voyage",
+"fechas": "2027-02-14, 2028-02-04, 2029-01-21",
+"url": "https://pbcruise.com/cruise/125"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-62.79,
+-64.21
+]
+},
+"properties": {
+"nombre": "Exploring Antarctica",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Antarctica Direct: Sail and Fly the Drake Passage",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/crzf-antarctica-direct-sail-and-fly-the-drake-passage-11-day"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-72.51,
+-51.73
+]
+},
+"properties": {
+"nombre": "Puerto Natales, Chile",
+"viajes": 5,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Antarctica Direct: Fly the Drake Passage; Antarctica Direct: Sail and Fly the Drake Passage; Antarctica and Patagonia: Legendary Ice and Epic Fjords; Chilean Patagonia: Fjords, Glaciers and Torres del Paine; Classic Patagonia: Glaciers and Peaks",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/antarctica-direct-fly-the-drake-passage"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-58.02,
+-61.99
+]
+},
+"properties": {
+"nombre": "Puerto Natales / King George Island, Antarctica / Embark Ship",
+"viajes": 2,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Antarctica Direct: Fly the Drake Passage; Antarctica Direct: Sail and Fly the Drake Passage",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/antarctica-direct-fly-the-drake-passage"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-62.24,
+-65.35
+]
+},
+"properties": {
+"nombre": "Exploring Antarctica",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Antarctica Direct: Sail and Fly the Drake Passage",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/crzf-antarctica-direct-sail-and-fly-the-drake-passage-11-day"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-68.31,
+-54.81
+]
+},
+"properties": {
+"nombre": "Ushuaia, Argentina / Disembark Ship",
+"viajes": 3,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Antarctica Direct: Sail and Fly the Drake Passage; Antarctica, South Georgia, and the Falklands; Exploring Patagonia’s National Parks",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/antarctica-south-georgia-and-the-falklands"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-59.52,
+-51.8
+]
+},
+"properties": {
+"nombre": "Falkland Islands",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Antarctica, South Georgia, and the Falklands",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/antarctica-south-georgia-and-the-falklands"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-36.58,
+-54.41
+]
+},
+"properties": {
+"nombre": "South Georgia Island",
+"viajes": 2,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Antarctica, South Georgia, and the Falklands; Patagonia, Falklands, South Georgia and Antarctica Odyssey",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/antarctica-south-georgia-and-the-falklands"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-60.64,
+-64.03
+]
+},
+"properties": {
+"nombre": "Antarctica ",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Antarctica, South Georgia, and the Falklands",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/antarctica-south-georgia-and-the-falklands"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-58.02,
+-62.97
+]
+},
+"properties": {
+"nombre": "Antarctica",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Antarctica, South Georgia, and the Falklands",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/antarctica-south-georgia-and-the-falklands"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-57.85,
+-51.7
+]
+},
+"properties": {
+"nombre": "Falkland Islands",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Antarctica, South Georgia, and the Falklands",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/antarctica-south-georgia-and-the-falklands"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-60.69,
+-63.37
+]
+},
+"properties": {
+"nombre": "Antarctica ",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Antarctica, South Georgia, and the Falklands",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/antarctica-south-georgia-and-the-falklands"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-72.35,
+-51.25
+]
+},
+"properties": {
+"nombre": "Puerto Natales / Torres del Paine National Park",
+"viajes": 2,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Exploring Patagonia’s National Parks; Southern Patagonia: Glaciers, Fjords and Wildlife",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/exploring-patagonias-national-parks-from-punta-arenas-to-puerto-montt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-69.36,
+-54.1
+]
+},
+"properties": {
+"nombre": "Tierra del Fuego / Karukinka Natural Park",
+"viajes": 6,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Antarctica and Patagonia: Legendary Ice and Epic Fjords; Chilean Patagonia: Fjords, Glaciers and Torres del Paine; Classic Patagonia: Glaciers and Peaks; Exploring Patagonia’s National Parks; Patagonia: Chilean Fjords and Argentina's Staten Island; Southern Patagonia: Glaciers, Fjords and Wildlife",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/antarctica-patagonia-legendary-ice-epic-fjords"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-67.83,
+-54.89
+]
+},
+"properties": {
+"nombre": "Chilean Fjords / Beagle Channel ",
+"viajes": 4,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Chilean Patagonia: Fjords, Glaciers and Torres del Paine; Classic Patagonia: Glaciers and Peaks; Exploring Patagonia’s National Parks; Patagonia: Chilean Fjords and Argentina's Staten Island",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/best-of-chilean-patagonia-from-torres-del-paine-to-cape-horn"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-68.33,
+-54.81
+]
+},
+"properties": {
+"nombre": "Tierra del Fuego / Karukinka Natural Park",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Exploring Patagonia’s National Parks",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/exploring-patagonias-national-parks-from-punta-arenas-to-puerto-montt"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-65.39,
+-65.19
+]
+},
+"properties": {
+"nombre": "Exploring Antarctica",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Antarctica Direct: Fly the Drake Passage",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/antarctica-direct-fly-the-drake-passage"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-61.96,
+-64.16
+]
+},
+"properties": {
+"nombre": "Exploring Antarctica",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Antarctica Direct: Fly the Drake Passage",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/antarctica-direct-fly-the-drake-passage"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.16,
+-52.09
+]
+},
+"properties": {
+"nombre": "Embark Ship / Kirke or White Narrows / Montañas Fjord / Bernal Glacier",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Classic Patagonia: Glaciers and Peaks",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/classic-patagonia-glaciers-peaks"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.91,
+-52.85
+]
+},
+"properties": {
+"nombre": "Exploring the Chilean Fjords",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Classic Patagonia: Glaciers and Peaks",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/classic-patagonia-glaciers-peaks"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-64.07,
+-64.0
+]
+},
+"properties": {
+"nombre": "Exploring Antarctica",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Antarctica and Patagonia: Legendary Ice and Epic Fjords",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/antarctica-patagonia-legendary-ice-epic-fjords"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-70.12,
+-54.76
+]
+},
+"properties": {
+"nombre": "Exploring the Chilean Fjords",
+"viajes": 2,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Antarctica and Patagonia: Legendary Ice and Epic Fjords; Southern Patagonia: Glaciers, Fjords and Wildlife",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/antarctica-patagonia-legendary-ice-epic-fjords"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-71.95,
+-53.77
+]
+},
+"properties": {
+"nombre": "Francisco Coloane Marine Park",
+"viajes": 2,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Antarctica and Patagonia: Legendary Ice and Epic Fjords; Southern Patagonia: Glaciers, Fjords and Wildlife",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/antarctica-patagonia-legendary-ice-epic-fjords"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.04,
+-52.06
+]
+},
+"properties": {
+"nombre": "Kirke Narrows / Puerto Natales",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Antarctica and Patagonia: Legendary Ice and Epic Fjords",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/antarctica-patagonia-legendary-ice-epic-fjords"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.41,
+-50.94
+]
+},
+"properties": {
+"nombre": "Puerto Natales and Torres del Paine National Park",
+"viajes": 2,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Antarctica and Patagonia: Legendary Ice and Epic Fjords; Chilean Patagonia: Fjords, Glaciers and Torres del Paine",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/antarctica-patagonia-legendary-ice-epic-fjords"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-59.77,
+-64.34
+]
+},
+"properties": {
+"nombre": "Exploring Antarctica",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Antarctica and Patagonia: Legendary Ice and Epic Fjords",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/antarctica-patagonia-legendary-ice-epic-fjords"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-70.43,
+-54.43
+]
+},
+"properties": {
+"nombre": "Exploring the Chilean Fjords",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Patagonia, Falklands, South Georgia and Antarctica Odyssey",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/patagonia-falklands-south-georgia-and-antarctica-odyssey"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-57.86,
+-51.69
+]
+},
+"properties": {
+"nombre": "Falkland Islands",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Patagonia, Falklands, South Georgia and Antarctica Odyssey",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/patagonia-falklands-south-georgia-and-antarctica-odyssey"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-61.42,
+-63.88
+]
+},
+"properties": {
+"nombre": "Exploring Antarctica",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Patagonia, Falklands, South Georgia and Antarctica Odyssey",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/patagonia-falklands-south-georgia-and-antarctica-odyssey"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-66.65,
+-66.11
+]
+},
+"properties": {
+"nombre": "Deep Exploration Towards the Antarctica Circle  ",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Quest for the Antarctic Circle",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/journey-to-antarctic-circle"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.04,
+-52.08
+]
+},
+"properties": {
+"nombre": "Kirke Narrows ",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Southern Patagonia: Glaciers, Fjords and Wildlife",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/southern-patagonia-glaciers-fjords-wildlife"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-70.91,
+-53.16
+]
+},
+"properties": {
+"nombre": "Punta Arenas / Isla Magdalena ",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Southern Patagonia: Glaciers, Fjords and Wildlife",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/southern-patagonia-glaciers-fjords-wildlife"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-67.27,
+-55.98
+]
+},
+"properties": {
+"nombre": " Cape Horn / Isla de los Estados (Staten Island), Argentina  ",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Southern Patagonia: Glaciers, Fjords and Wildlife",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/southern-patagonia-glaciers-fjords-wildlife"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-74.16,
+-52.48
+]
+},
+"properties": {
+"nombre": "Chilean Fjords",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Patagonia: Chilean Fjords and Argentina's Staten Island",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/patagonia-chilean-fjords-and-argentinas-staten-island"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-64.43,
+-54.8
+]
+},
+"properties": {
+"nombre": "Isla de Los Estados (Staten Island), Argentina",
+"viajes": 2,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Chilean Patagonia: Fjords, Glaciers and Torres del Paine; Patagonia: Chilean Fjords and Argentina's Staten Island",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/best-of-chilean-patagonia-from-torres-del-paine-to-cape-horn"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-70.98,
+-53.96
+]
+},
+"properties": {
+"nombre": "Exploring the Chilean Fjords / Kirke or White Narrows / Puerto Natales, Chile",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Patagonia: Chilean Fjords and Argentina's Staten Island",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/patagonia-chilean-fjords-and-argentinas-staten-island"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-59.71,
+-63.84
+]
+},
+"properties": {
+"nombre": "Exploring Antarctica",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Voyage to Antarctica",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/journey-to-antarctica-the-white-continent"
+}
+},
+{
+"type": "Feature",
+"geometry": {
+"type": "Point",
+"coordinates": [
+-72.08,
+-53.73
+]
+},
+"properties": {
+"nombre": "Chilean Fjords",
+"viajes": 1,
+"operador": "National Geographic–Lindblad Expeditions",
+"itinerarios": "Chilean Patagonia: Fjords, Glaciers and Torres del Paine",
+"fechas": null,
+"url": "https://www.expeditions.com/expeditions/best-of-chilean-patagonia-from-torres-del-paine-to-cape-horn"
+}
+}
+]
+}

@@ -32,6 +32,7 @@
     "framer-motion": "^13.4.0",
     "h3-js": "^4.5.0",
     "idb": "^8.0.4",
+    "jsqr": "^1.4.0",
     "lerc": "^2.0.0",
     "lightweight-charts": "^5.2.1",
     "lucide-react": "^1.46.0",

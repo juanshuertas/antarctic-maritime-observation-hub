@@ -10,6 +10,7 @@
 :root{
   --letra:'Futura Std','Futura PT',Jost,'Century Gothic',sans-serif;
   --navy:#000078;--noche:#10083a;--azul:#0071bb;--rojo:#e4154c;--amarillo:#ffc30c;--verde:#71b03c;--violeta:#9a166f;--claro:#edf2fb;
+  --naranja:#f26a1b;--rosa:#ef7fae;--esmeralda:#00845c;--cafe:#6b3a21;--turquesa:#12a7a7;--hielo:#cfe8f5;--kril:#ff8a73;--aurora:#b9a5ee;
   --franja:linear-gradient(90deg,var(--amarillo),var(--rojo) 30%,var(--violeta) 52%,var(--azul) 76%,var(--verde));
   --vidrio:linear-gradient(135deg,#1e236f8c,#0a0c448c);--vidrio-denso:linear-gradient(160deg,#1a1f6bd1,#080a3dd9);--desenfoque:blur(26px) saturate(1.7);
   --brillo:inset 0 0 0 .5px #ffffff3d,inset 0 1px 0 #ffffff42,0 12px 36px #00001f73;

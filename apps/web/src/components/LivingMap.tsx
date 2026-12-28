@@ -17,6 +17,7 @@ import LivingPanel from './LivingPanel';
 import LivingCard, { type Hit, type Photo, type Picked } from './LivingCard';
 import type { Area, Condition, Track } from '../lib/reports/build';
 import LivingFeed, { type FeedItem, type TrackStatus } from './LivingFeed';
+import { LOCAL, openFile } from '../lib/living/local';
 import { ANY_BASE, baseGlyph, keepsBase, keepsTrack, type BaseFilter, type TrafficFilter } from '../lib/living/bases';
 
 const BridgeView = lazy(() => import('./BridgeView'));
@@ -34,7 +35,8 @@ interface Placed { x: number; y: number; layer: CatalogLayer; rows: number[]; ph
 interface Mover { at: XY; title: string; layer: CatalogLayer; props: Props; follow: string; photo?: Photo; heading?: number; horizonKm?: number; color?: string }
 
 const GEOPOLITICS = ['grey_zones', 'ccamlr_areas', 'mpa', 'claims', 'treaty_presence', 'treaty_inspections', 'colombia'];
-const BALANCED = ['currents', 'migrations', 'satellites', 'vessels', 'aircraft', 'photos', 'heat_all_antarctic_species', 'bases', 'cables', 'minerals', 'colombia'];
+const LIVE = ['currents', 'satellites', 'vessels', 'aircraft', 'bases', 'cameras', 'recent_media', 'social', 'weather', 'sealevel', 'cruises', 'mine', 'file_points', 'file_lines'];
+const BALANCED = ['mine', 'cameras', 'social', 'currents', 'migrations', 'satellites', 'vessels', 'aircraft', 'photos', 'bases', 'cables', 'colombia'];
 const PRESETS: Record<string, string[]> = {
   sky: ['bases', 'orbits', 'vessels', 'aircraft', 'satellites'], seabed: ['isobaths', 'name_lines', 'coast', 'names'],
   social: ['social', 'recent_media', 'cameras', 'bases'],
@@ -110,17 +112,17 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
   const [failed, setFailed] = useState(false);
   const [drawer, setDrawer] = useState(false), [cams, setCams] = useState<string | null>(null), [goals, setGoals] = useState(false), [gallery, setGallery] = useState(false), [hall, setHall] = useState(false), [bridge, setBridge] = useState<string | null>(null), [painting, setPainting] = useState(''), [studio, setStudio] = useState(''), [reports, setReports] = useState<Omit<ComponentProps<typeof ReportCenter>, 'drawn' | 'english' | 'conditionsAt' | 'capture' | 'close' | 'draw' | 'activate'> | null>(null), [drawing, setDrawing] = useState(false), [drawn, setDrawn] = useState<Area | null>(null), [corners, setCorners] = useState(0);
   const [following, setFollowing] = useState<string | null>(null);
-  const [feed, setFeed] = useState(false), [items, setItems] = useState<FeedItem[]>([]), [tracks, setTracks] = useState<TrackStatus | null>(null);
+  const [feed, setFeed] = useState(false), [items, setItems] = useState<FeedItem[]>([]), [tracks, setTracks] = useState<TrackStatus | null>(null), [beat, setBeat] = useState(0), [crowd, setCrowd] = useState({ ships: 0, planes: 0, sats: 0 }), [mineNote, setMineNote] = useState(''), [, second] = useState(0);
   const [baseFilter, setBaseFilter] = useState<BaseFilter>(ANY_BASE), [trafficFilter, setTrafficFilter] = useState<TrafficFilter>('all');
   const live = useRef({ on, playing, english, labels, photos, measuring, following, feed, baseFilter, trafficFilter, drawing });
   live.current = { on, playing, english, labels, photos, measuring, following, feed, baseFilter, trafficFilter, drawing };
   const clock = useRef(day), loaded = useRef(new Map<string, Loaded>());
-  const engine = useRef({ sync: () => {}, zoom: (_f: number) => {}, go: (_x: number, _y: number, _z?: number) => {}, clearMeasure: () => {}, photo: (_l: CatalogLayer, _p: Props): Photo | undefined => undefined,
+  const engine = useRef({ sync: () => {}, again: (_ids: string[]) => {}, zoom: (_f: number) => {}, go: (_x: number, _y: number, _z?: number) => {}, clearMeasure: () => {}, photo: (_l: CatalogLayer, _p: Props): Photo | undefined => undefined,
     view: (): Area => ({ id: 'vista', name: 'Vista actual', ring: [] }), tracks: (): Track[] => [], conditions: (_a: Area): Condition[] => [], prepare: () => Promise.resolve(), capture: (_a: Area): string => '', corners: (): XY[] => [] });
 
   useEffect(() => {
     let gone = false;
-    fetch(DATA + 'science/living_catalog.json').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(c => { if (!gone) setCatalog(c); }).catch(() => { if (!gone) setFailed(true); });
+    fetch(DATA + 'science/living_catalog.json').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(c => { if (!gone) setCatalog({ ...c, layers: [...c.layers, ...LOCAL] }); }).catch(() => { if (!gone) setFailed(true); });
     return () => { gone = true; };
   }, []);
   useEffect(() => { engine.current.sync(); }, [on, labels, photos, feed, baseFilter, trafficFilter]);
@@ -131,6 +133,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     const byId = new Map(catalog.layers.map(l => [l.id, l]));
     const t = (es: string, en: string) => (live.current.english ? en : es);
     const abort = new AbortController();
+    const pulse = () => { if (!abort.signal.aborted) { setBeat(Date.now()); setCrowd({ ships: new Set([...ships, ...reported].map(s => String(s.props.id ?? s.props.mmsi))).size, planes: planes.length, sats: orbits?.reckonedSatellitePositions()?.features.length ?? 0 }); } };
     const say = (id: string, text: string) => { if (!abort.signal.aborted) setStatus(s => ({ ...s, [id]: text })); };
     const shown = (id: string) => live.current.on.includes(id);
     const count = (n: number) => n.toLocaleString(live.current.english ? 'en' : 'es-CO');
@@ -582,6 +585,8 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
         tc.beginPath(); line.forEach(([, lon, lat], i) => { const [a, b] = frame.forward(lon, lat); if (i) tc.lineTo(sx(a), sy(b)); else tc.moveTo(sx(a), sy(b)); }); tc.strokeStyle = s.layer.color!; tc.globalAlpha = .6; tc.stroke(); tc.globalAlpha = 1;
       }
       for (const s of near) {
+        // Un anillo que late: esa posición llegó de una antena.
+        if (live.current.playing) { const k = (performance.now() / 2600 + Number(String(s.props.mmsi ?? s.props.id ?? 0).replace(/\D/g, '').slice(-3)) / 1000) % 1; tc.beginPath(); tc.arc(sx(s.at[0]), sy(s.at[1]), 6 + 20 * k, 0, 6.283); tc.lineWidth = 2 * (1 - k); tc.strokeStyle = s.layer.color!; tc.globalAlpha = .75 * (1 - k); tc.stroke(); tc.globalAlpha = 1; }
         const x = sx(s.at[0]), y = sy(s.at[1]), g = glyphSprite(s.layer.glyph!, s.props.data_freshness === 'stale' ? '#94a3b8' : s.layer.color!, s.layer.id === 'aircraft' ? 8 : 7, dpr), size = g.width / dpr;
         tc.save(); tc.translate(x, y); tc.rotate(s.heading ?? 0); tc.drawImage(g, -size / 2, -size / 2, size, size); tc.restore();
         const image = live.current.photos && s.photo && badge(s.photo, '#ffffff'); if (image) tc.drawImage(image, x + 8, y - 24, 32, 32);
@@ -795,10 +800,10 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
         queue = queue.then(async () => {
           if (abort.signal.aborted || !shown(id)) { started.delete(id); say(id, ''); return; }
           try {
-            if (special[id]) say(id, await special[id]());
+            if (special[id]) { say(id, await special[id]()); if (layer.live) pulse(); }
             else {
               const data = await loadLayer(layer, abort.signal, frame); loaded.current.set(id, data);
-              if (data.time) setTimes(s => ({ ...s, [id]: data.time! }));
+              if (layer.live) pulse(); if (data.time) setTimes(s => ({ ...s, [id]: data.time! }));
               say(id, `${count(data.rows.length)} ${t(data.rows.length === 1 ? 'registro' : 'registros', data.rows.length === 1 ? 'record' : 'records')}`);
             }
           } catch { started.delete(id); say(id, t('no disponible ahora', 'unavailable now')); }
@@ -845,7 +850,8 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       let out = ''; try { out = c.toDataURL('image/jpeg', .88); } catch { /* sin imagen: el reporte sale con sus tablas */ }
       ({ cx, cy, scale, sharp } = was); live.current.photos = photosOn; repaint(); return out;
     };
-    engine.current = { sync, photo: photoOf, view, conditions, capture, prepare: () => special.wind().then(() => {}).catch(() => {}), corners: () => measure,
+    const again = (ids: string[]) => { for (const id of ids) started.delete(id); sync(); };
+    engine.current = { sync, again, photo: photoOf, view, conditions, capture, prepare: () => special.wind().then(() => {}).catch(() => {}), corners: () => measure,
       tracks: () => traffic().map(s => { const [lon, lat] = frame.inverse(...s.at); return { layer: s.layer, title: s.title, props: s.props, lon, lat }; }), zoom: f => zoomAt(f, [w / 2, h / 2]), clearMeasure: () => { measure = []; },
       go: (x, y, z) => { cx = x; cy = y; if (z) scale = Math.max(scale, fit * z); moved(); } };
     const observer = new ResizeObserver(resize); observer.observe(top); resize(); sync();
@@ -861,16 +867,20 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       const size = frame.id === 'polar' ? 900 : 1500;
       elevation = sample; world = paintRelief(frame, sample, size, size, -frame.half, frame.half, 2 * frame.half / size); moved();
     }).catch(() => { if (!abort.signal.aborted) setFailed(true); });
-    const vesselTimer = setInterval(() => { for (const id of ['vessels', 'aircraft']) if (shown(id)) special[id]().then(s => { say(id, s); tell(); }).catch(() => {}); }, 60_000);
+    const vesselTimer = setInterval(() => { for (const id of ['vessels', 'aircraft']) if (shown(id)) special[id]().then(s => { say(id, s); pulse(); tell(); }).catch(() => {}); }, 60_000);
+    // Lo demás que se publica en vivo se vuelve a pedir cada cinco minutos, sin recargar la página.
+    const freshTimer = setInterval(() => { if (!document.hidden) again([...byId.values()].filter(l => l.live && !special[l.id] && shown(l.id)).map(l => l.id)); }, 5 * 60_000);
     const orbitTimer = setInterval(() => { orbits?.getActiveSatellitePositions().catch(() => {}); }, 25 * 60_000);
     return () => {
-      abort.abort(); cancelAnimationFrame(tick); clearTimeout(settle); clearTimeout(refresh); clearTimeout(telling); clearInterval(vesselTimer); clearInterval(orbitTimer); observer.disconnect();
+      abort.abort(); cancelAnimationFrame(tick); clearTimeout(settle); clearTimeout(refresh); clearTimeout(telling); clearInterval(vesselTimer); clearInterval(freshTimer); clearInterval(orbitTimer); observer.disconnect();
       top.removeEventListener('pointerdown', down); top.removeEventListener('pointermove', move); top.removeEventListener('pointerleave', hide);
       top.removeEventListener('pointerup', up); top.removeEventListener('pointercancel', up);
       top.removeEventListener('wheel', wheel); top.removeEventListener('keydown', key);
     };
   }, [english, catalog, frame]);
 
+  useEffect(() => { const id = setInterval(() => second(v => v + 1), 20_000); return () => clearInterval(id); }, []);
+  const bring = async (f?: File) => { if (!f) return; try { const n = await openFile(f); setOn(s => [...s.filter(q => !q.startsWith('file_')), ...(n.points ? ['file_points'] : []), ...(n.lines ? ['file_lines'] : [])]); engine.current.again(['file_points', 'file_lines']); setMineNote(`${f.name}: ${n.points + n.lines} ${english ? 'items. It stays on this device.' : 'elementos. Se queda en este equipo.'}`); } catch (e) { setMineNote(e instanceof Error ? e.message : ''); } };
   const toggle = useCallback((ids: string[], value: boolean) => { if (value) for (const id of ids.slice(0, 3)) earn('capas', id); setOn(s => value ? [...s.filter(id => !ids.includes(id)), ...ids] : s.filter(id => !ids.includes(id))); }, []);
   // El hielo medido queda arriba: es el campo que más ayuda a leer el resto.
   // Se congela lo que había al abrir: el reporte describe un instante, no un mapa que sigue moviéndose.
@@ -895,7 +905,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     <div className="one-ocean-hud living-hud">
       {catalog && <LivingPanel catalog={catalog} on={on} status={status} times={times} english={english} toggle={toggle}
         options={{ labels, photos, measuring, distance }} setLabels={setLabels} setPhotos={setPhotos} setMeasuring={setMeasuring}
-        preset={kind => setOn(kind === 'balanced' ? BALANCED : kind === 'all' ? everything : kind === 'geo' ? GEOPOLITICS : PRESETS[kind] ? PRESETS[kind] : kind === 'heat' ? ['currents', ...catalog.layers.filter(l => l.group === 'heat').map(l => l.id)] : [])}
+        bring={f => void bring(f)} note={mineNote} preset={kind => setOn(kind === 'live' ? LIVE : kind === 'balanced' ? BALANCED : kind === 'all' ? everything : kind === 'geo' ? GEOPOLITICS : PRESETS[kind] ? PRESETS[kind] : kind === 'heat' ? ['currents', ...catalog.layers.filter(l => l.group === 'heat').map(l => l.id)] : [])}
         feed={feed} setFeed={setFeed} openReports={() => void openReports()} openData={() => setDrawer(true)} openStudio={() => setGallery(true)} openCameras={() => setCams('')} openGoals={() => setGoals(true)} heavy={HEAVY} />}
       <div className="ocean-glass ocean-clock">
         <div className="ocean-row">
@@ -906,6 +916,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
           onChange={e => { clock.current = Number(e.target.value); setDay(clock.current); }} />
       </div>
     </div>
+    {beat > 0 && <button type="button" className="living-now" aria-pressed={LIVE.slice(0, 8).every(id => on.includes(id))} onClick={() => setOn(LIVE)} title={english ? 'Show everything live' : 'Ver todo lo que llega en vivo'}><i aria-hidden="true" /><b>{english ? 'Live' : 'En vivo'}</b><span>{[[crowd.ships, english ? 'ships' : 'barcos'], [crowd.planes, english ? 'aircraft' : 'aviones'], [crowd.sats, english ? 'satellites' : 'satélites']].filter(([n]) => n).map(([n, w]) => `${n} ${w}`).join(', ')}</span><small>{(() => { const m = Math.floor((Date.now() - beat) / 60_000); return m < 1 ? (english ? 'just now' : 'ahora mismo') : `${english ? '' : 'hace '}${m} min${english ? ' ago' : ''}`; })()}</small></button>}
     <div className="living-zoom ocean-glass">
       <button type="button" onClick={() => engine.current.zoom(1.6)} aria-label={english ? 'Zoom in' : 'Acercar'}>+</button>
       <button type="button" onClick={() => engine.current.zoom(1 / 1.6)} aria-label={english ? 'Zoom out' : 'Alejar'}>−</button>
