@@ -2,6 +2,7 @@
 import { useMemo, useState } from 'react';
 import { LawFacts } from './LivingLaw';
 import { SEA, FluidView } from '../lib/living/fluid';
+import { WHY_UNSEEN } from '../lib/living/airfields';
 import { FLOW, GLYPHS, GROUPS, GUST, KIND_EN, formatNumber, formatTime, rampCss, type Catalog, type CatalogLayer } from '../lib/living/catalog';
 
 export type Preset = 'live' | 'balanced' | 'all' | 'heat' | 'geo' | 'sky' | 'seabed' | 'geophysics' | 'social' | 'none';
@@ -36,6 +37,7 @@ function Scale({ layer, english }: { layer: CatalogLayer; english: boolean }) {
     return <><span className="living-ramp" style={{ background: rampCss(layer.ramp) }} /><small className="living-ends"><span>{(layer.min ?? 0) < (layer.lo ?? 0) ? '≤ ' : ''}{n(layer.lo)}</span><span>{layer.unit}{layer.log ? ' · log' : ''}</span><span>{(layer.max ?? 0) > (layer.hi ?? 0) ? '≥ ' : ''}{n(layer.hi)}</span></small>
       <small>{english ? 'Real range' : 'Rango real'}: {n(layer.min)} {english ? 'to' : 'a'} {n(layer.max)} {layer.unit}</small></>;
   }
+  if (layer.id === 'aircraft') return <small className="block">{WHY_UNSEEN[english ? 1 : 0]}</small>;
   if (layer.id === 'bases') return <span className="living-keys">{([['square', '#f89533', 'todo el año', 'year-round'], ['summer', '#ffb87e', 'verano', 'summer'], ['closed', '#98a1b8', 'cerrada', 'closed']] as const).map(([g, c, es, en]) => <span key={g}><svg viewBox="-1.5 -1.5 3 3" aria-hidden="true"><path d={GLYPHS[g]} fill={c} fillRule="evenodd" /></svg>{english ? en : es}</span>)}<span><svg viewBox="-1.5 -1.5 3 3" aria-hidden="true"><circle r="1.1" fill="none" stroke="#84c3fe" strokeWidth=".4" /></svg>{english ? 'camera' : 'con cámara'}</span></span>;
   return null;
 }

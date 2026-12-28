@@ -192,6 +192,7 @@
 .goals-grid button {border-radius:4px;padding:0;opacity:.72;aspect-ratio:1}.goals-grid img {width:100%;height:100%;display:block}
 .goals-grid button:hover,.goals-grid button[aria-pressed=true] {opacity:1}.goals-grid button[aria-pressed=true] {outline:3px solid #fff;outline-offset:2px}
 .goals section {border-top:6px solid;padding-top:14px;font-size:15px}.goals h3 {font-size:22px;margin:0 0 8px}.goals h4 {font-weight:600;margin:16px 0 4px;color:#fff}
+.living-data .goals-do.goals-do {display:inline-flex;align-items:center;min-height:44px;padding:0 20px;margin:10px 0 4px;border-radius:22px;background:#ffc30c;color:#000078;font-weight:650;font-size:16px;text-decoration:none}.living-data .goals-do.goals-do:focus-visible {outline:3px solid #fff;outline-offset:2px}
 .goals li {border-top:1px solid #2a3d79;padding:7px 0}.goals li b {display:block;font-weight:600}.goals li small {color:#b7bdcb;font-size:12.5px}
 @media (max-width:767px) {.goals-body {grid-template-columns:1fr}.goals-grid {grid-template-columns:repeat(6,1fr);gap:5px}}
 .globe,.globe-stage,.globe-labels {position:absolute;inset:0;overflow:hidden}.globe {background:#01031d}.globe-stage canvas {display:block;touch-action:none;cursor:grab}

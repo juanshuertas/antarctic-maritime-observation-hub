@@ -4,6 +4,7 @@ import { StrictMode, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { startShine } from './lib/shine'
 import { getLocale, initI18n, subscribeLocale } from './i18n/olea-i18n'
 
 function LocalizedApp() {
@@ -11,6 +12,8 @@ function LocalizedApp() {
   const locale = useSyncExternalStore(subscribeLocale, getLocale, getLocale)
   return <App key={locale} />
 }
+
+startShine()
 
 const root = createRoot(document.getElementById('root')!)
 

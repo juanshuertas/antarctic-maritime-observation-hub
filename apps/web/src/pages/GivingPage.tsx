@@ -3,6 +3,9 @@
 // entender y decidir: no hay cuentas, billeteras, llaves ni dinero en esta página.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { MARK } from '../lib/brand';
+import TokenLab from '../components/TokenLab';
+import Nacar from '../components/Nacar';
 import './plain.css';
 import './giving.css';
 
@@ -20,11 +23,13 @@ export default function GivingPage() {
   useEffect(() => { document.title = 'OLEA · Aportes'; }, []);
   const year = spend * 12 * RATES[rate][1], total = year * people, sum = share.reduce((a, b) => a + b, 0) || 1, pot = 20_000_000;
   return <div className="plain giving"><nav><Link to="/observatory">Volver al mapa</Link><Link to="/tienda">Tienda</Link><Link to="/passport">Pasaporte</Link></nav>
-    <header><div><h1>Pagas el tinto. Crece un coral.</h1><p>Así podría funcionar. Es una maqueta: todavía no hay banco, cuenta ni moneda detrás.</p></div><img src={`${B}marca/merch/tarjetas_dos.webp`} alt="Dos tarjetas de muestra: débito y crédito" width="1200" height="1200" /></header>
-    <Account />
+    <header className="bank"><Nacar kind="marea" size={1400} /><div><h1>Pagas el tinto. Crece un coral.</h1><p>Tres tarjetas, sin filas y sin letra pequeña. Es una maqueta: todavía no hay banco, cuenta ni moneda detrás.</p><nav aria-label="En esta página">{[['#tarjetas', 'Las tarjetas'], ['#cuenta', 'Cómo se abre'], ['#kril', 'La ficha Kril'], ['#calcula', 'Haz la cuenta']].map(([to, name]) => <a key={to} href={to} onClick={e => { e.preventDefault(); document.querySelector(to)?.scrollIntoView({ behavior: 'smooth' }); }}>{name}</a>)}</nav></div></header>
+    <section className="trio" id="tarjetas" aria-label="Las tres tarjetas">{TRIO.map(c => <article key={c.name}><BankCard {...c} /><h2>{c.name}</h2><p>{c.say}</p></article>)}</section>
+    <div id="cuenta" /><Account />
     <TwoCards />
-    <Token />
-    <h2>Haz la cuenta</h2><div className="sum"><div className="sum-in">
+    <div id="kril" /><Token />
+    <TokenLab />
+    <h2 id="calcula">Haz la cuenta</h2><div className="sum"><div className="sum-in">
       <label>Gasto al mes con la tarjeta<b>{cop(spend)}</b><input type="range" min="100000" max="6000000" step="100000" value={spend} onChange={e => setSpend(+e.target.value)} /></label>
       <label>Personas con tarjeta<b>{people.toLocaleString('es-CO')}</b><input type="range" min="100" max="40000" step="100" value={people} onChange={e => setPeople(+e.target.value)} /></label>
       <div role="radiogroup" aria-label="Modelo">{RATES.map(([n, , how], i) => <button key={n} type="button" role="radio" aria-checked={rate === i} onClick={() => setRate(i)}><b>{n}</b><span>{how}</span></button>)}</div></div>
@@ -49,6 +54,13 @@ function Quadratic({ many, setMany, big, setBig, pot }: { many: number; setMany:
     <div style={{ background: 'var(--aurora)' }}><b>Proyecto con tres padrinos</b><span>3 personas, {cop(big)} entre todas</span><strong>{cop(C + big)}</strong><input type="range" min="100000" max="30000000" step="100000" value={big} aria-label="Dinero de los tres padrinos" onChange={e => setBig(+e.target.value)} /></div><p>Ejemplo inventado para mostrar la fórmula, con una bolsa de {cop(pot)}. Mueve las barras.</p></div>;
 }
 
+type Plastic = { name: string; say: string; kind: 'marea' | 'escama' | 'trenza'; base: string; tag: string };
+const TRIO: Plastic[] = [{ name: 'Débito', say: 'Tu plata. Lo que hay, es lo que hay.', kind: 'marea', base: '#f26a1b', tag: 'Débito' }, { name: 'Crédito', say: 'Plata prestada. A una cuota duele menos.', kind: 'escama', base: '#0a1a9c', tag: 'Crédito' }, { name: 'Black', say: 'Acero y nácar. No se pide: se gana cuidando.', kind: 'trenza', base: '#0b0b10', tag: 'Custodio' }];
+/** Tarjeta de muestra dibujada en la página: el nácar cambia con la inclinación del teléfono. */
+const HOLE = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100"><path fill-rule="evenodd" d="${MARK}"/></svg>`)}")`;
+function BankCard({ kind, base, tag }: Plastic) {
+  return <div className="plastic" style={{ background: base }} role="img" aria-label={`Tarjeta de muestra ${tag}, con la Antártida recortada en nácar`}><div className="plastic-o" style={{ maskImage: HOLE, WebkitMaskImage: HOLE }}><Nacar kind={kind} size={300} /></div><b>OLEA</b><span>{tag}</span><i /><small>TU NOMBRE<em>MUESTRA</em></small></div>;
+}
 const STEPS = ['Elige qué cuidas', 'Elige tu tarjeta', 'Llega la caja', 'Paga y mira el recibo'], CARDS: [string, string, string][] = [['Débito y crédito', 'tarjetas_dos', 'Naranja, tu plata. Azul, plata prestada. Las dos sin números al frente.'], ['De acero', 'acero', 'Negra, con nácar incrustado. Se gana cuidando.']], BUY: [string, number][] = [['Un tinto', 5_000], ['Mercado', 180_000], ['Un vuelo', 640_000]];
 /** Recorrido de muestra: enseña los pasos, no pide datos ni abre nada. */
 function Account() {
