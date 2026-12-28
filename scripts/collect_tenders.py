@@ -51,7 +51,9 @@ def main():
             continue
         answered += 1
         for r in found:
-            what = re.sub(r"\s+", " ", r.get("descripci_n_del_procedimiento", "")).strip()
+            # SECOP mezcla comillas de Windows-1252: aquí pasan a comillas normales y se quitan los demás controles.
+            what = re.sub(r"[\x00-\x1f\x7f-\x9f]", " ", r.get("descripci_n_del_procedimiento", "").replace("\x93", "«").replace("\x94", "»"))
+            what = re.sub(r"\s+", " ", what).strip()
             text = r.get("nombre_del_procedimiento", "") + ". " + what
             if NEVER.search(text) or STAFF.search(text) or not re.search(rule, text, re.I) or r["id_del_proceso"] in rows:
                 continue
