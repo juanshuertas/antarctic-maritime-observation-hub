@@ -2586,12 +2586,12 @@
    "glyph": "square",
    "color": "#fdba74",
    "photo": "@stations",
-   "source": "COMNAP Antarctic Facilities (2017); cámaras verificadas el 27 dic 2026",
-   "time": "2017",
+   "source": "COMNAP, lista maestra (2024), comparada con Wikidata; cámaras verificadas el 28 dic 2026",
+   "time": "2024",
    "name": "base",
-   "note": "Catálogo COMNAP de 2017: una base puede haber cambiado desde entonces.",
-   "records": 108,
-   "south": 108,
+   "note": "Posiciones calibradas el 28 dic 2026: 5 corregidas y 10 bases agregadas. Una base puede haber cambiado desde entonces.",
+   "records": 118,
+   "south": 118,
    "fields": [
     "base",
     "nombre_oficial",
@@ -2609,10 +2609,12 @@
     "webcam_provider",
     "webcam_type",
     "webcam_note",
-    "source_catalogue"
+    "source_catalogue",
+    "calibracion",
+    "posicion_fuente"
    ],
-   "bytes": 97478,
-   "sha256": "b3c718147e3fd1a7c1544d074ddf447caafec0b70bea9f8cd6e1d76ce9b8be25",
+   "bytes": 105821,
+   "sha256": "78660253c754ab9abced92f873c5b8982880b8b78ad3ae459253cd73a5045880",
    "status": "disponible",
    "scale": "posiciones individuales",
    "feed": "copia con fecha"

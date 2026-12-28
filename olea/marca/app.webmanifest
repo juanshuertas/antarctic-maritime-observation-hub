@@ -6,8 +6,8 @@
  "start_url": "../observatory",
  "scope": "../",
  "display": "standalone",
- "background_color": "#02070f",
- "theme_color": "#081422",
+ "background_color": "#000078",
+ "theme_color": "#000078",
  "icons": [
   {
    "src": "icono-app-192.png",

@@ -1,0 +1,286 @@
+{
+ "schema": 1,
+ "checked": "2026-12-28",
+ "note": "Cifras copiadas de las fuentes citadas. Donde la fuente no da el dato, no hay punto.",
+ "series": [
+  {
+   "id": "turismo_desembarco",
+   "title": "Personas que desembarcaron en la Antártida",
+   "unit": "personas por temporada",
+   "as_of": "2026-04-10",
+   "source": "IAATO, IP 200 rev. 1, tabla 3, ATCM 48",
+   "url": "https://iaato.org/system/files?file=2026-05/ATCM48_ip200_rev1_e.pdf",
+   "caveat": "Cuenta a los visitantes de operadores que reportan a IAATO. La temporada 2020-21 no está en la tabla. Las cifras de 2025-26 aún pueden cambiar.",
+   "points": [
+    [
+     "2015-16",
+     30369
+    ],
+    [
+     "2016-17",
+     36938
+    ],
+    [
+     "2017-18",
+     42711
+    ],
+    [
+     "2018-19",
+     44619
+    ],
+    [
+     "2019-20",
+     55875
+    ],
+    [
+     "2020-21",
+     null
+    ],
+    [
+     "2021-22",
+     23508
+    ],
+    [
+     "2022-23",
+     71362
+    ],
+    [
+     "2023-24",
+     80407
+    ],
+    [
+     "2024-25",
+     80455
+    ],
+    [
+     "2025-26",
+     85195
+    ]
+   ]
+  },
+  {
+   "id": "turismo_crucero",
+   "title": "Personas que solo la vieron desde el barco",
+   "unit": "personas por temporada",
+   "as_of": "2026-04-10",
+   "source": "IAATO, IP 200 rev. 1, tabla 3, ATCM 48",
+   "url": "https://iaato.org/system/files?file=2026-05/ATCM48_ip200_rev1_e.pdf",
+   "caveat": "La temporada 2020-21 no está en la tabla.",
+   "points": [
+    [
+     "2015-16",
+     8109
+    ],
+    [
+     "2016-17",
+     7475
+    ],
+    [
+     "2017-18",
+     9131
+    ],
+    [
+     "2018-19",
+     10889
+    ],
+    [
+     "2019-20",
+     18506
+    ],
+    [
+     "2020-21",
+     null
+    ],
+    [
+     "2021-22",
+     0
+    ],
+    [
+     "2022-23",
+     32730
+    ],
+    [
+     "2023-24",
+     43224
+    ],
+    [
+     "2024-25",
+     36769
+    ],
+    [
+     "2025-26",
+     27217
+    ]
+   ]
+  },
+  {
+   "id": "turismo_total",
+   "title": "Visitantes en total",
+   "unit": "personas por temporada",
+   "as_of": "2026-04-10",
+   "source": "IAATO, documentos WW 18 (ATCM 46), WW 12 (ATCM 47) y WW 13 (ATCM 48)",
+   "url": "https://documents.ats.aq/ATCM48/WW/ATCM48_WW013_e.pdf",
+   "caveat": "La cifra de 2025-26 aún puede cambiar.",
+   "points": [
+    [
+     "2023-24",
+     122072
+    ],
+    [
+     "2024-25",
+     118491
+    ],
+    [
+     "2025-26",
+     113518
+    ]
+   ]
+  },
+  {
+   "id": "kril",
+   "title": "Kril pescado alrededor de la Península",
+   "unit": "toneladas por temporada",
+   "as_of": "2026-03-02",
+   "source": "CCRVMA, informe de pesquería 2025, Área 48",
+   "url": "https://fishdocs.ccamlr.org/FishRep_48_KRI_2025.pdf",
+   "caveat": "Suma de las subáreas 48.1, 48.2 y 48.3. El año es aquel en que termina la temporada. Aún no hay una cifra final publicada para 2026.",
+   "limit": 620000,
+   "points": [
+    [
+     "2000",
+     113262
+    ],
+    [
+     "2001",
+     93050
+    ],
+    [
+     "2002",
+     105585
+    ],
+    [
+     "2003",
+     115793
+    ],
+    [
+     "2004",
+     119979
+    ],
+    [
+     "2005",
+     127818
+    ],
+    [
+     "2006",
+     108583
+    ],
+    [
+     "2007",
+     104728
+    ],
+    [
+     "2008",
+     149016
+    ],
+    [
+     "2009",
+     125706
+    ],
+    [
+     "2010",
+     213656
+    ],
+    [
+     "2011",
+     181011
+    ],
+    [
+     "2012",
+     161244
+    ],
+    [
+     "2013",
+     216050
+    ],
+    [
+     "2014",
+     294145
+    ],
+    [
+     "2015",
+     225632
+    ],
+    [
+     "2016",
+     260149
+    ],
+    [
+     "2017",
+     236938
+    ],
+    [
+     "2018",
+     312745
+    ],
+    [
+     "2019",
+     390168
+    ],
+    [
+     "2020",
+     450781
+    ],
+    [
+     "2021",
+     371526
+    ],
+    [
+     "2022",
+     415508
+    ],
+    [
+     "2023",
+     424203
+    ],
+    [
+     "2024",
+     498350
+    ],
+    [
+     "2025",
+     624918
+    ]
+   ]
+  }
+ ],
+ "facts": {
+  "cierre_kril": {
+   "text": "La pesca cerró el 1 de agosto de 2025 y el 12 de agosto de 2026, al llegar al límite de 620.000 toneladas.",
+   "source": "The Fish Site",
+   "url": "https://thefishsite.com/articles/antarctic-krill-fishery-closes-for-2026"
+  },
+  "hielo": {
+   "value": 135,
+   "unit": "gigatoneladas por año, 2002 a 2025",
+   "source": "NASA, GRACE y GRACE-FO",
+   "url": "https://science.nasa.gov/svs/antarctic-ice-mass-loss-2002-2025/"
+  },
+  "lobo": {
+   "y1999": 2187000,
+   "y2025": 944000,
+   "source": "UICN, 9 de abril de 2026",
+   "url": "https://iucn.org/press-release/202604/emperor-penguin-and-antarctic-fur-seal-now-endangered-due-climate-change-iucn"
+  },
+  "emperador": {
+   "value": 20000,
+   "source": "UICN, 9 de abril de 2026",
+   "url": "https://iucn.org/press-release/202604/emperor-penguin-and-antarctic-fur-seal-now-endangered-due-climate-change-iucn"
+  },
+  "tratado": {
+   "parties": 58,
+   "consultative": 29,
+   "source": "Ministerio de Relaciones Exteriores de Japón, ATCM 48, mayo de 2026",
+   "url": "https://www.mofa.go.jp/press/release/pressite_000001_02360.html"
+  }
+ }
+}
