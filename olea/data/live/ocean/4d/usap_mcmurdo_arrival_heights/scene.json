@@ -1,0 +1,25 @@
+{
+ "format": "olea4d/1",
+ "key": "usap_mcmurdo_arrival_heights",
+ "name": "McMurdo · Arrival Heights",
+ "operator": "USAP / NSF",
+ "lat": -77.8463,
+ "lon": 166.6682,
+ "page": "https://www.usap.gov/videoclipsandmaps/mcmwebcam.cfm",
+ "credit": "U.S. National Science Foundation / U.S. Antarctic Program",
+ "licence": "Dominio público según los metadatos de la página de cámaras de usap.gov.",
+ "fov_deg": 40.0,
+ "far": 12.0,
+ "depth_model": "depth-anything/Depth-Anything-V2-Small-hf (Apache-2.0)",
+ "relief": "estimado",
+ "note": "Relieve estimado por un modelo a partir de una sola imagen: sin escala métrica ni parte de atrás. El tiempo y los colores son los de las fotos.",
+ "frames": [
+  {
+   "t": "2026-12-28T05:58:57Z",
+   "sha256": "5b12603d35db7aa52db04dfa08b3c282f95b37df7f95a6696a2f35d47d4078e5",
+   "image": "20261228T055857Z.webp",
+   "depth": "20261228T055857Z_d.webp",
+   "objects": []
+  }
+ ]
+}
