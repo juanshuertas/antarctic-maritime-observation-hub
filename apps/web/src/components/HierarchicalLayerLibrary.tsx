@@ -3301,7 +3301,7 @@ export default function HierarchicalLayerLibrary({
 
 
 
-                                              src={`/sdg-icons/${sdg.number}.png`}
+                                              src={`${import.meta.env.BASE_URL}sdg-icons/${sdg.number}.png`}
 
 
 

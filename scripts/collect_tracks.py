@@ -1,4 +1,7 @@
-"""Aviones (ADS-B) y barcos (AIS) al sur de 50° S en un solo formato, sin servidor propio.
+"""Barcos (AIS) al sur de 50° S y aviones (ADS-B) al sur de 25° S en un solo formato, sin servidor propio.
+
+Los aviones se buscan más al norte porque casi no hay antenas al sur de 50° S: las rutas que cruzan el
+océano Austral y las que van a la Antártida solo se ven cerca de sus ciudades de salida.
 
 Solo publica posiciones que un proveedor observó. Si un proveedor falla, no tiene clave o no ve nada,
 lo escribe en status.json y sigue con los demás. Con 0 detecciones conserva el tracks.geojson anterior y
@@ -22,8 +25,10 @@ from pathlib import Path
 
 UA = "OLEA-observatory/1.0 (+https://github.com/juanshuertas/antarctic-maritime-observation-hub)"
 NORTH = -50.0
-# Hobart y Christchurch quedan a más de 250 millas de 50° S: se cubre el mar y las islas al sur de ellas.
+AIR_NORTH = -25.0
 POINTS = "-53,-71,250;-56,-67,250;-58,-60,250;-63,-60,250;-67.6,-68,250;-54,-37,250;-54,159,250;-52.5,169,250;-66.3,110.5,250;-70.8,11.8,250;-77.8,167,250;-90,0,250"
+# Puertas de entrada y cabeceras de las rutas que cruzan el océano Austral.
+GATES = "-43.5,172.5,250;-42.8,147.5,250;-37,174.8,250;-34,151.2,250;-37.7,144.8,250;-32,116,250;-34.9,138.5,250;-34,18.6,250;-26.1,28.2,250;-33.4,-70.8,250;-41.4,-73.1,250;-34.8,-58.5,250;-46.5,-67.5,250;-46.4,168.3,250"
 FEEDS = {
     "adsb.lol": ("ADSB_LOL_URL", "https://api.adsb.lol/v2/lat/{lat}/lon/{lon}/dist/{nm}", "ODbL 1.0"),
     "adsb.fi": ("ADSB_FI_URL", "https://opendata.adsb.fi/api/v3/lat/{lat}/lon/{lon}/dist/{nm}", "uso no comercial, citar adsb.fi"),
@@ -64,13 +69,13 @@ def reason(error):
 
 def record(kind, id_, name, lat, lon, when, source, license_, alt_m=None, speed_kt=None, heading=None, delayed=False, **extra):
     lat, lon = number(lat), number(lon)
-    if lat is None or lon is None or not (-90 <= lat <= NORTH and -180 <= lon <= 180) or not id_ or when > NOW + timedelta(minutes=5):
+    if lat is None or lon is None or not (-90 <= lat <= (AIR_NORTH if kind == "aircraft" else NORTH) and -180 <= lon <= 180) or not id_ or when > NOW + timedelta(minutes=5):
         return None
     age = (NOW - when).total_seconds()
     p = {"kind": kind, "id": str(id_), "callsign" if kind == "aircraft" else "name": (name or "").strip() or None, "lat": round(lat, 5), "lon": round(lon, 5),
          "alt_m": None if number(alt_m) is None else round(alt_m), "speed_kt": None if number(speed_kt) is None else round(speed_kt, 1),
          "heading_deg": None if number(heading) is None or not 0 <= heading <= 360 else round(heading, 1), "timestamp_utc": iso(when),
-         "source": source, "license": license_, "zone": "antarctic_lt_60S" if lat < -60 else "gateway_50_60S",
+         "source": source, "license": license_, "zone": "antarctic_lt_60S" if lat < -60 else "gateway_50_60S" if lat <= NORTH else "approach_25_50S",
          "data_freshness": "delayed" if delayed else "live" if age <= 900 else "delayed" if age <= 86400 else "stale", **extra}
     return {"type": "Feature", "geometry": {"type": "Point", "coordinates": [p["lon"], p["lat"]]}, "properties": {k: v for k, v in p.items() if v is not None}}
 
@@ -78,7 +83,7 @@ def record(kind, id_, name, lat, lon, when, source, license_, alt_m=None, speed_
 def aircraft_feed(name):
     env, default, license_ = FEEDS[name]
     template, found, answered, last = os.environ.get(env) or default, [], 0, None
-    for k, point in enumerate((os.environ.get("OLEA_ADSB_POINTS") or POINTS).split(";")):
+    for k, point in enumerate((os.environ.get("OLEA_ADSB_POINTS") or f"{POINTS};{GATES}").split(";")):
         lat, lon, nm = (float(v) for v in point.split(","))
         if k:
             time.sleep(4)  # adsb.lol corta las ráfagas; los demás piden 1 consulta por segundo
@@ -238,7 +243,7 @@ def main():
             except Exception as error:
                 entry["detail"] = reason(error)
         providers.append(entry); print(f"{name}: {entry['status']} · {entry['count']} · {entry.get('detail', '')}")
-    doc = {"run_utc": iso(NOW), "north_limit": NORTH, "providers": providers,
+    doc = {"run_utc": iso(NOW), "north_limit": NORTH, "north_limit_aircraft": AIR_NORTH, "providers": providers,
            "coverage_note": "Hay muy pocos receptores ADS-B y AIS terrestres al sur de 60° S. Que no aparezca un avión o un barco no significa que no esté.",
            "attribution": ["Data delivered by BarentsWatch (https://www.barentswatch.no)",
                            "Contains data under the Norwegian Licence for Open Government Data (NLOD) 2.0 distributed by the Norwegian Coastal Administration",
@@ -265,7 +270,7 @@ def main():
         if old is None:
             tracks.write_text(json.dumps({"type": "FeatureCollection", "metadata": {"generated_utc": None, "north_limit": NORTH}, "features": []}), encoding="utf8")
     current = json.loads(tracks.read_text(encoding="utf8"))["features"]
-    doc["counts"] = {f"{k}_{z}": sum(r["properties"]["kind"] == k and r["properties"]["zone"] == z for r in current) for k in ("aircraft", "vessel") for z in ("gateway_50_60S", "antarctic_lt_60S")}
+    doc["counts"] = {f"{k}_{z}": sum(r["properties"]["kind"] == k and r["properties"]["zone"] == z for r in current) for k in ("aircraft", "vessel") for z in ("approach_25_50S", "gateway_50_60S", "antarctic_lt_60S")}
     doc["sha256"] = {n.name: hashlib.sha256(n.read_bytes()).hexdigest() for n in (tracks, history) if n.exists()}
     status.write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf8"); print("estado:", doc["data_status"], doc["counts"])
 

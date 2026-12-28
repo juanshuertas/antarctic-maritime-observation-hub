@@ -1,5 +1,5 @@
 name: OLEA aircraft and vessels
-# Cada 3 horas: 12 consultas a adsb.lol por corrida (96 al día; el cupo sin clave es de 500).
+# Cada 3 horas: 26 consultas a adsb.lol por corrida (208 al día; el cupo sin clave es de 500 por dirección).
 on:
   schedule:
     - cron: '19 */3 * * *'
@@ -12,7 +12,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:

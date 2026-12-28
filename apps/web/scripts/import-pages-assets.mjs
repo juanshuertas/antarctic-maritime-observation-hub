@@ -52,6 +52,12 @@ function replaceWithVerified() {
   console.log(`Reemplazadas ${copies} capas por datos verificados (${Object.keys(list.files).length} archivos)`)
 }
 
+// En el commit fijado los 17 íconos de los ODS están numerados al revés: 1.png es el objetivo 17.
+function reorderGoals() {
+  const file = (n) => join(publicDir, 'sdg-icons', `${n}.png`), icons = Array.from({ length: 17 }, (_, i) => readFileSync(file(i + 1)))
+  icons.forEach((data, i) => writeFileSync(file(17 - i), data))
+}
+
 const temp = mkdtempSync(join(tmpdir(), 'olea-public-assets-'))
 try {
   const archive = join(temp, 'assets.tar')
@@ -61,6 +67,7 @@ try {
   ], { cwd: repoDir, stdio: 'inherit' })
   mkdirSync(publicDir, { recursive: true })
   execFileSync('tar', ['-xf', archive, '-C', publicDir, '--strip-components', '1'], { stdio: 'inherit' })
+  reorderGoals()
   quarantine()
   replaceWithVerified()
 } catch (error) {

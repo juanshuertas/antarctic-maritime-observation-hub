@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { LawFacts } from './LivingLaw';
 import { FLOW, GLYPHS, GROUPS, GUST, KIND_EN, formatNumber, formatTime, rampCss, type Catalog, type CatalogLayer } from '../lib/living/catalog';
 
-export type Preset = 'balanced' | 'all' | 'heat' | 'geo' | 'none';
+export type Preset = 'balanced' | 'all' | 'heat' | 'geo' | 'sky' | 'seabed' | 'geophysics' | 'none';
 
 /** El mismo dibujo que usa el mapa: glifo, línea, área, flecha o escala. */
 function Mark({ layer }: { layer: CatalogLayer }) {
@@ -36,9 +36,9 @@ function Scale({ layer, english }: { layer: CatalogLayer; english: boolean }) {
   return null;
 }
 
-export default function LivingPanel({ catalog, on, status, times, english, toggle, options, setLabels, setPhotos, setMeasuring, feed, setFeed, preset, openData, openReports, openStudio, openCameras, heavy }: {
+export default function LivingPanel({ catalog, on, status, times, english, toggle, options, setLabels, setPhotos, setMeasuring, feed, setFeed, preset, openData, openReports, openStudio, openCameras, openGoals, heavy }: {
   catalog: Catalog; on: string[]; status: Record<string, string>; times: Record<string, string>; english: boolean; heavy: number;
-  toggle: (ids: string[], value: boolean) => void; preset: (kind: Preset) => void; openData: () => void; openReports: () => void; openStudio: () => void; openCameras: () => void;
+  toggle: (ids: string[], value: boolean) => void; preset: (kind: Preset) => void; openData: () => void; openReports: () => void; openStudio: () => void; openCameras: () => void; openGoals: () => void;
   options: { labels: boolean; photos: boolean; measuring: boolean; distance: string };
   setLabels: (v: boolean) => void; setPhotos: (v: boolean) => void; setMeasuring: (v: boolean) => void; feed: boolean; setFeed: (v: boolean) => void;
 }) {
@@ -57,6 +57,9 @@ export default function LivingPanel({ catalog, on, status, times, english, toggl
     <div className="living-buttons">
       <button type="button" onClick={() => preset('balanced')}>{t('Equilibrado', 'Balanced')}</button>
       <button type="button" onClick={() => preset('heat')}>{t('Mapas de calor', 'Heat maps')}</button>
+      <button type="button" onClick={() => preset('sky')}>{t('Satélites y tráfico', 'Satellites and traffic')}</button>
+      <button type="button" onClick={() => preset('seabed')}>{t('Batimetría', 'Bathymetry')}</button>
+      <button type="button" onClick={() => preset('geophysics')}>{t('Geofísica', 'Geophysics')}</button>
       <button type="button" onClick={() => preset('geo')}>{t('Geopolítica', 'Geopolitics')}</button>
       <button type="button" onClick={() => preset('all')}>{t('Ver todo', 'Show all')}</button>
       <button type="button" onClick={() => preset('none')}>{t('Limpiar', 'Clear')}</button>
@@ -66,6 +69,7 @@ export default function LivingPanel({ catalog, on, status, times, english, toggl
       <button type="button" className="living-main" onClick={openReports}>{t('Reportes', 'Reports')}</button>
       <button type="button" className="living-main" onClick={openCameras}>{t('Cámaras 4D', '4D cameras')}</button>
       <button type="button" className="living-main" onClick={openStudio}>{t('Obras 4D', '4D art')}</button>
+      <button type="button" className="living-main" onClick={openGoals}>{t('ODS', 'SDGs')}</button>
       <button type="button" aria-pressed={feed} onClick={() => setFeed(!feed)}>{t('A la vista', 'In view')}</button>
       <button type="button" aria-pressed={options.labels} onClick={() => setLabels(!options.labels)}>{t('Etiquetas', 'Labels')}</button>
       <button type="button" aria-pressed={options.photos} onClick={() => setPhotos(!options.photos)}>{t('Fotos', 'Photos')}</button>

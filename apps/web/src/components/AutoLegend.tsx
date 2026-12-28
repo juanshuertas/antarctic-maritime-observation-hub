@@ -233,7 +233,7 @@ export default function AutoLegend({ activeLayers, className = '', onClose }: Au
               />
             ) : item.sdg ? (
               <img
-                src={`/sdg-icons/${item.sdg}.png`}
+                src={`${import.meta.env.BASE_URL}sdg-icons/${item.sdg}.png`}
                 alt={`ODS ${item.sdg}`}
                 className="w-5 h-5 rounded object-cover shrink-0 border border-white/20 shadow-sm"
                 onError={(e) => {

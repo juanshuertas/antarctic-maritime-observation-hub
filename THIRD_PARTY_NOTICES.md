@@ -44,3 +44,11 @@ licencias, listadas en `pnpm-lock.yaml`.
 - **InterRidge Vents Database v3.4**: CC BY-NC-SA 4.0 (uso no comercial).
 - **PetroChron Antarctica**, **Polar Rock Repository**, **SCAR GeoMAP**, **IODP** y **PB2002**, vía Quantarctica 4: ver la cita dentro de cada archivo de `data/verified_layers/`.
 - **Fotos por objeto** (`object_photos.json`): solo enlaces; autor y licencia en cada entrada.
+
+## Entrega del 28 dic 2026
+
+- **Jost** (OFL 1.1, Owen Earl / indestructible type*): letra de los reportes en `apps/web/public/fonts/Jost-Variable.woff2`.
+- **IBCSO v2** (Dorschel et al. 2022, doi 10.1594/PANGAEA.937574, CC BY 4.0): base de los relieves trazados y de la malla del release `datos-relieve-1`.
+- **Core 11** (`apps/web/public/models/core11.glb`): modelo propio de Juan Sebastian Huertas Olea.
+- **Íconos de los ODS**: Naciones Unidas, sin modificar. La ONU no ha aprobado este contenido.
+- **DJs For Climate Action**, **Mapped Earth**, **The Canvas 3.0** y **World ID**: solo referencia. No se copió diseño, marca ni contenido; no son socios de OLEA.

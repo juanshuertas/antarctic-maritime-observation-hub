@@ -9,10 +9,14 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 // ROUTE LAZY LOADING: MINIMAL INITIAL CHUNK, INSTANT LOAD (APPLE STANDARD)
 // =========================================================================
 const Observatory = lazy(() => import('./pages/Observatory'));
+const VerifyPage = lazy(() => import('./pages/VerifyPage'));
 const PassportPage = lazy(() => import('./pages/PassportPage'));
 const MapPage = lazy(() => import('./pages/MapPage'));
 const FieldFly = lazy(() => import('./pages/FieldFly'));
 const MobileContribute = lazy(() => import('./pages/MobileContribute'));
+const ExpeditionsPage = lazy(() => import('./pages/ExpeditionsPage'));
+const PhonePage = lazy(() => import('./pages/PhonePage'));
+const Core11Page = lazy(() => import('./pages/Core11Page'));
 const Credits = lazy(() => import('./pages/Credits'));
 const OpportunitiesPage = lazy(() => import('./pages/OpportunitiesPage'));
 const DeviceTestPage = lazy(() => import('./pages/DeviceTestPage'));
@@ -135,11 +139,17 @@ export default function App() {
 
           {/* Pasaporte científico de campo: una sola página. */}
           <Route path="/passport" element={<PassportPage />} />
+          <Route path="/telefono" element={<PhonePage />} />
+          <Route path="/core11" element={<Core11Page />} />
+          <Route path="/rov" element={<Navigate to="/core11" replace />} />
+          <Route path="/sala" element={<Navigate to="/observatory?ver=sala" replace />} />
+          <Route path="/verificar" element={<VerifyPage />} />
           <Route path="/passport/*" element={<Navigate to="/passport" replace />} />
 
           {/* AMOH Expeditions — Master Engine (Lazy Loaded) */}
+          <Route path="/expeditions" element={<ExpeditionsPage />} />
           <Route
-            path="/expeditions"
+            path="/expeditions/prototipo"
             element={
               <Suspense fallback={<PageLoader label="Cargando Expediciones AMOH..." />}>
                 <ExpeditionsIndex />
