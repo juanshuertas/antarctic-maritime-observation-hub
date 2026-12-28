@@ -1,5 +1,5 @@
 {
- "run_utc": "2026-12-28T06:49:42Z",
+ "run_utc": "2026-12-28T20:00:28Z",
  "north_limit": -50.0,
  "north_limit_aircraft": -25.0,
  "providers": [
@@ -7,15 +7,15 @@
    "provider": "adsb.lol",
    "kind": "aircraft",
    "status": "ok",
-   "count": 128,
-   "detail": "16 zonas respondieron"
+   "count": 176,
+   "detail": "20 zonas respondieron"
   },
   {
    "provider": "open-waters",
    "kind": "vessel",
    "status": "ok",
-   "count": 2,
-   "detail": "8 de 8 teselas respondieron; 15 posiciones descartadas por imposibles"
+   "count": 4,
+   "detail": "8 de 8 teselas respondieron; 23 posiciones descartadas por imposibles"
   },
   {
    "provider": "global-fishing-watch",
@@ -44,17 +44,17 @@
   }
  ],
  "data_status": "fresh",
- "data_generated_utc": "2026-12-28T06:49:42Z",
+ "data_generated_utc": "2026-12-28T20:00:28Z",
  "counts": {
-  "aircraft_approach_25_50S": 128,
+  "aircraft_approach_25_50S": 176,
   "aircraft_gateway_50_60S": 0,
   "aircraft_antarctic_lt_60S": 0,
   "vessel_approach_25_50S": 0,
-  "vessel_gateway_50_60S": 1,
+  "vessel_gateway_50_60S": 3,
   "vessel_antarctic_lt_60S": 1
  },
  "sha256": {
-  "tracks.geojson": "ac417e9d4427346aa89dc0074aa3c6581c55bb76aeb28390a11433ed1e807b26",
-  "history.json": "fb5bdd4a7beac82a2eaaea6e8468580379186db0500a34d15e3cdbd2ee8ac7d8"
+  "tracks.geojson": "8d5b0a96aa053d60d42ae4d2b629989419c63206b403956d2f8cfd28a53ea661",
+  "history.json": "efe2802d7867af3fa5146da2586115c1dd483c100b9261c44da021f95c898454"
  }
 }
