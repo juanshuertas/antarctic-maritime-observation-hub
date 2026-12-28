@@ -43,15 +43,25 @@ void main(){
   float gain=mix(2.2,4.6,fast)/sqrt(m*m+(1.-m)*(1.-m)),line=clamp(.5+(t-.5)*gain,0.,1.);
   vec3 c=texture(ramp,vec2(clamp(f.b,0.,1.),.5)).rgb;
   float light=mix(.3,1.2,line)*mix(.8,1.18,fast);c=c*light+pow(line,7.)*fast*.38;
-  float edge=smoothstep(.35,.85,f.a);color=vec4(min(c,1.),1.)*edge*mix(.72,.94,fast);
+  float edge=smoothstep(.35,.85,f.a);color=vec4(min(c,1.),1.)*edge*mix(.46,.82,fast);
 }`;
 
 export class FluidView {
+  /** Sin tarjeta gráfica el lienzo se pone blanco y tapa el mapa: se esconde y el agua vuelve a dibujarse con hilos. */
+  lost = false; private losses = 0; private fluid: Fluid;
   private gl: WebGL2RenderingContext; private at: Record<string, WebGLUniformLocation | null> = {}; private meta: FluidMeta; private clock = 0;
-  static supported = () => { try { return !!document.createElement('canvas').getContext('webgl2') && 'DecompressionStream' in window; } catch { return false; } };
+  private static can: boolean | undefined;
+  /** Se pregunta una sola vez: cada prueba gasta un contexto y el navegador apaga los más viejos al pasar de 16. */
+  static supported = () => FluidView.can ??= (() => { try { const g = document.createElement('canvas').getContext('webgl2'); g?.getExtension('WEBGL_lose_context')?.loseContext(); return !!g && 'DecompressionStream' in window; } catch { return false; } })();
   private canvas: HTMLCanvasElement;
   constructor(canvas: HTMLCanvasElement, fluid: Fluid, keep = false) {
-    this.canvas = canvas; const gl = this.gl = canvas.getContext('webgl2', { premultipliedAlpha: true, antialias: false, alpha: true, preserveDrawingBuffer: keep })!; if (!gl) throw new Error('webgl2'); this.meta = fluid.meta;
+    this.canvas = canvas; this.fluid = fluid; const gl = canvas.getContext('webgl2', { premultipliedAlpha: true, antialias: false, alpha: true, preserveDrawingBuffer: keep })!; if (!gl) throw new Error('webgl2'); this.gl = gl; this.meta = fluid.meta; this.setup();
+    canvas.style.visibility = ''; canvas.addEventListener('webglcontextlost', this.onLost); canvas.addEventListener('webglcontextrestored', this.onBack);
+  }
+  private onLost = (e: Event) => { this.lost = true; this.canvas.style.visibility = 'hidden'; if (++this.losses < 3) e.preventDefault(); };
+  private onBack = () => { try { this.setup(); this.lost = false; this.canvas.style.visibility = ''; } catch { this.lost = true; } };
+  private setup() {
+    const gl = this.gl, fluid = this.fluid;
     const make = (type: number, text: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, text); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? 'shader'); return s; };
     const p = gl.createProgram()!; gl.attachShader(p, make(gl.VERTEX_SHADER, VERT)); gl.attachShader(p, make(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('program'); gl.useProgram(p); gl.bindVertexArray(gl.createVertexArray());
     for (const q of ['field', 'grain', 'ramp', 'size', 'center', 'scale', 'half_', 'span', 'time', 'dpr', 'push']) this.at[q] = gl.getUniformLocation(p, q);
@@ -64,9 +74,11 @@ export class FluidView {
   }
   /** `scale` en píxeles de pantalla por metro. El tiempo va acelerado: es para ver el dibujo del agua, no su reloj. */
   draw(w: number, h: number, scale: number, cx: number, cy: number, ms: number, sharp: number) {
-    const gl = this.gl, d = Math.min(1.5, window.devicePixelRatio || 1) * sharp, W = Math.round(w * d), H = Math.round(h * d); if (this.canvas.width !== W || this.canvas.height !== H) { this.canvas.width = W; this.canvas.height = H; } this.clock = (this.clock + ms / 2600) % 1;
+    if (this.lost) return; if (this.gl.isContextLost()) { this.lost = true; this.canvas.style.visibility = 'hidden'; return; }
+    // Tope de píxeles: en pantallas grandes baja la nitidez antes que ahogar la tarjeta gráfica.
+    const gl = this.gl, d = Math.min(1.5, window.devicePixelRatio || 1, Math.sqrt(1_300_000 / (w * h))) * sharp, W = Math.round(w * d), H = Math.round(h * d); if (this.canvas.width !== W || this.canvas.height !== H) { this.canvas.width = W; this.canvas.height = H; } this.clock = (this.clock + ms / 2600) % 1;
     gl.viewport(0, 0, W, H); gl.uniform2f(this.at.size, W, H); gl.uniform2f(this.at.center, cx, cy); gl.uniform1f(this.at.scale, scale * d); gl.uniform1f(this.at.time, this.clock); gl.uniform1f(this.at.dpr, d); gl.uniform1f(this.at.push, 5.5 * d); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   hide() { this.gl.clearColor(0, 0, 0, 0); this.gl.clear(this.gl.COLOR_BUFFER_BIT); }
-  dispose() { this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
+  dispose() { this.canvas.removeEventListener('webglcontextlost', this.onLost); this.canvas.removeEventListener('webglcontextrestored', this.onBack); this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
 }
