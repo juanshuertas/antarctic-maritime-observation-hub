@@ -20,8 +20,10 @@ export default function GivingPage() {
   useEffect(() => { document.title = 'OLEA · Aportes'; }, []);
   const year = spend * 12 * RATES[rate][1], total = year * people, sum = share.reduce((a, b) => a + b, 0) || 1, pot = 20_000_000;
   return <div className="plain giving"><nav><Link to="/observatory">Volver al mapa</Link><Link to="/tienda">Tienda</Link><Link to="/passport">Pasaporte</Link></nav>
-    <header><div><h1>Pagas el tinto. Crece un coral.</h1><p>Así podría funcionar. Es una maqueta: todavía no hay banco, cuenta ni moneda detrás.</p></div><img src={`${B}marca/merch/tarjetas.webp`} alt="Tres tarjetas de muestra: coral, manglar y Antártida" width="1200" height="1200" /></header>
+    <header><div><h1>Pagas el tinto. Crece un coral.</h1><p>Así podría funcionar. Es una maqueta: todavía no hay banco, cuenta ni moneda detrás.</p></div><img src={`${B}marca/merch/tarjetas_dos.webp`} alt="Dos tarjetas de muestra: débito y crédito" width="1200" height="1200" /></header>
     <Account />
+    <TwoCards />
+    <Token />
     <h2>Haz la cuenta</h2><div className="sum"><div className="sum-in">
       <label>Gasto al mes con la tarjeta<b>{cop(spend)}</b><input type="range" min="100000" max="6000000" step="100000" value={spend} onChange={e => setSpend(+e.target.value)} /></label>
       <label>Personas con tarjeta<b>{people.toLocaleString('es-CO')}</b><input type="range" min="100" max="40000" step="100" value={people} onChange={e => setPeople(+e.target.value)} /></label>
@@ -60,4 +62,17 @@ function Account() {
       <button type="button" className="handset-go" onClick={() => setStep((step + 1) % 4)}>{step === 3 ? 'Empezar otra vez' : 'Seguir'}</button></div></div>
     <aside><h3>Hoy, de verdad</h3><p>En Colombia ya existe la tarjeta de Binance. Se pide desde tu cuenta de Binance, en su página oficial.</p><dl><div><dt>Red</dt><dd>Mastercard</dd></div><div><dt>Virtual</dt><dd>0 USD</dd></div><div><dt>Física</dt><dd>10 USD</dd></div><div><dt>Devolución</dt><dd>hasta 2 %, tope 20 USD al mes</dd></div><div><dt>Cambio de cripto</dt><dd>0,9 %, salvo USDC</dd></div></dl>
       <p>OLEA no tiene relación con Binance. El precio de las criptomonedas sube y baja, y esto no es asesoría. Las tarifas pueden haber cambiado. Fuentes: <a href="https://www.diariobitcoin.com/colombia/binance-anuncia-regreso-de-binance-card-a-colombia/" target="_blank" rel="noreferrer">DiarioBitcoin, 2025</a> y <a href="https://criptoinforme.com/tarjetas-cripto-por-pais/colombia/" target="_blank" rel="noreferrer">Criptoinforme, 2026</a>.</p></aside></section>;
+}
+
+/** Débito y crédito, sin letra pequeña: la diferencia es de quién es la plata. */
+function TwoCards() {
+  const [price, setPrice] = useState(600_000), [months, setMonths] = useState(6), [rate, setRate] = useState(1.9), i = rate / 100, fee = months < 2 ? price : i ? price * i / (1 - (1 + i) ** -months) : price / months, total = fee * months;
+  return <section className="two-cards"><h2>Débito o crédito</h2><div><article><h3>Débito</h3><p className="big">Pagas con tu plata.</p><p>Sale de tu cuenta en el momento. Si no hay, no pasa. No genera intereses.</p></article><article><h3>Crédito</h3><p className="big">Pagas con plata prestada.</p><p>El banco paga hoy y tú le devuelves. A una cuota casi nunca cobra intereses. A más cuotas, sí.</p></article><img src={`${B}marca/merch/pago.webp`} alt="Una tarjeta de muestra acercándose a un datáfono" loading="lazy" width="1080" height="1080" /></div>
+    <div className="two-sum"><label>Compra<b>{cop(price)}</b><input type="range" min="50000" max="5000000" step="50000" value={price} onChange={e => setPrice(+e.target.value)} /></label><label>Cuotas<b>{months}</b><input type="range" min="1" max="36" value={months} onChange={e => setMonths(+e.target.value)} /></label><label>Interés al mes<b>{rate.toLocaleString('es-CO')} %</b><input type="range" min="0" max="3" step=".1" value={rate} onChange={e => setRate(+e.target.value)} /></label>
+      <p><span>Con débito<strong>{cop(price)}</strong></span><span>Con crédito<strong>{cop(total)}</strong></span><span>De más<strong>{cop(total - price)}</strong></span></p></div>
+    <p className="giving-src">El interés lo pones tú: mira el de tu banco. No incluye cuota de manejo ni seguros. Las tarjetas son de muestra.</p></section>;
+}
+/** El Kril: constancia de un aporte, no moneda. */
+function Token() {
+  return <section className="token"><img src={`${B}marca/merch/moneda.webp`} alt="Fichas doradas con un arrecife en relieve y la frase «No es dinero, es un recibo»" loading="lazy" width="1080" height="1080" /><div><h2>El Kril no es dinero. Es un recibo.</h2><p>Cada aporte dejaría una ficha digital con cuatro datos: cuánto, para qué, quién lo recibió y la factura.</p><ul><li><b>No se vende</b>Queda atada a quien aportó.</li><li><b>No tiene precio</b>Nadie gana ni pierde con ella.</li><li><b>Se puede revisar</b>Cualquiera abre el recibo y lo compara con la factura.</li></ul><p className="giving-src">Todavía no existe: no hay contrato publicado, billetera ni venta. Si alguien te vende «Kril de OLEA», es una estafa.</p></div></section>;
 }

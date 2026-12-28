@@ -1,14 +1,15 @@
 """Publish observed ADS-B positions, never extrapolated tracks. ODbL 1.0.
 
-Every run asks four of the sixteen sectors, in turn, and keeps what earlier runs saw in the last
-hour. That covers the Antarctic gateways and the Southern Ocean routes with 24 requests per hour.
+Every run asks eight of the sixteen sectors, in turn, and keeps what earlier runs saw in the last
+hour. At one run every five minutes, each sector is seen every ten minutes (96 requests per hour).
+The map moves each aircraft along its reported heading between reports, and says so.
 """
 import json, math, sys, time, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 SECTORS = ((-53, -71), (-43.5, 172.5), (-42.8, 147.5), (-34, 18.6), (-63, -60), (-37, 174.8), (-34, 151.2), (-26.1, 28.2),
            (-77, 167), (-46.4, 168.3), (-37.7, 144.8), (-32, 116), (-58, -67), (-33.4, -70.8), (-34.8, -58.5), (-41.4, -73.1))
-PER_RUN, KEEP_MINUTES, NORTH = 4, 60, -25
+PER_RUN, KEEP_MINUTES, NORTH = 8, 60, -25
 
 
 def features(payload):
@@ -30,11 +31,11 @@ def features(payload):
 
 
 def sectors_at(now):
-    turn = int(now.timestamp() // 600) % (len(SECTORS) // PER_RUN)
+    turn = int(now.timestamp() // 300) % (len(SECTORS) // PER_RUN)
     return SECTORS[turn * PER_RUN:(turn + 1) * PER_RUN]
 
 
-def collect(previous=None, now=None, pause=2):
+def collect(previous=None, now=None, pause=4):
     now = now or datetime.now(timezone.utc)
     unique, available = {}, 0
     for feature in (previous or {}).get("features", []):
@@ -62,7 +63,7 @@ def collect(previous=None, now=None, pause=2):
         raise RuntimeError("No sectors available; preserve last snapshot and let the viewer expire it")
     return {"type": "FeatureCollection", "features": list(unique.values()), "metadata": {
         "generated_at": now.isoformat(), "sectors_available": available, "sectors_asked": asked, "sectors": SECTORS, "keep_minutes": KEEP_MINUTES,
-        "license": "ODbL-1.0", "provider": "adsb.lol", "mode": "scheduled_snapshot", "interval_minutes": 10}}
+        "license": "ODbL-1.0", "provider": "adsb.lol", "mode": "scheduled_snapshot", "interval_minutes": 5}}
 
 
 if __name__ == "__main__":

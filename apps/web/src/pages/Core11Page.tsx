@@ -34,7 +34,7 @@ export default function Core11Page() {
     frame = requestAnimationFrame(tick);
     return () => { gone = true; cancelAnimationFrame(frame); watch.disconnect(); env.dispose(); pm.dispose(); scene.traverse(o => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); (o.material as THREE.Material).dispose(); } }); gl.dispose(); gl.domElement.remove(); };
   }, []);
-  return <div className="plain"><nav><Link to="/observatory">Volver al mapa</Link><Link to="/observatory?ver=batimetria">Fondo marino</Link><Link to="/observatory?ver=reportes">Reportes</Link></nav>
+  return <div className="plain"><nav><Link to="/observatory">Volver al mapa</Link><Link to="/licitaciones">Licitaciones</Link><Link to="/observatory?ver=batimetria">Fondo marino</Link><Link to="/observatory?ver=reportes">Reportes</Link></nav>
     <h1>Core 11, el ROV de OLEA</h1><p>El mapa muestra el océano desde arriba. Core 11 es el diseño de OLEA para bajar a mirarlo: un robot submarino pequeño, para observar, medir y recoger muestras.</p>
     <div className="rov-stage" ref={host} role="img" aria-label="Modelo 3D del ROV Core 11"><div>{state ? <span role="status">{state}</span> : <button type="button" className="plain-main plain-more" aria-pressed={open} onClick={() => setOpen(o => !o)}>{open ? 'Cerrar el casco' : 'Ver por dentro'}</button>}</div></div>
     <div className="rov-facts"><div><b>12,4 kg</b><span>con aceite, en la mano</span></div><div><b>+0,01 kg</b><span>en el mar: casi no pesa</span></div><div><b>5.000 m</b><span>profundidad para la que se calcula</span></div><div><b>195</b><span>piezas en el modelo actual</span></div></div>

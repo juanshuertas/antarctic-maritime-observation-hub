@@ -28,6 +28,7 @@ function Body({ hit, english, times, following, follow }: { hit: Hit; english: b
     {layer.note && <p className="living-source">{layer.note}</p>}
     {hit.follow && <button type="button" className="living-follow" aria-pressed={following === hit.follow} onClick={() => follow(following === hit.follow ? null : hit.follow!)}>
       {following === hit.follow ? (english ? 'Stop following' : 'Dejar de seguir') : (english ? 'Follow' : 'Seguir')}</button>}
+    {layer.id === 'aircraft' && <><p className="living-source">{english ? 'Between reports the aircraft moves along its last heading and speed, up to 20 minutes. That stretch is estimated.' : 'Entre un reporte y otro, el avión avanza con su último rumbo y velocidad, hasta 20 minutos. Ese tramo es estimado.'}</p>{/^[0-9a-f]{6}$/i.test(String(props.id)) && <a href={`https://adsb.lol/?icao=${props.id}`} target="_blank" rel="noreferrer">{english ? 'Track it live' : 'Seguirlo en vivo'}</a>}</>}
     {url && <a href={url} target="_blank" rel="noreferrer">{english ? 'See source' : 'Ver fuente'}</a>}
   </>;
 }

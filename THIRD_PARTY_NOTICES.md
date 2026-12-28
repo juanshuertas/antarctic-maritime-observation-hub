@@ -65,3 +65,15 @@ licencias, listadas en `pnpm-lock.yaml`.
 - **jsQR** (Apache-2.0): lectura del código de las láminas vivas.
 - **Sitios visitados por turistas**: IAATO, vía Quantarctica 4 (NPI/SCAR). **Escalas anunciadas de cruceros**: hechos tomados de páginas públicas de Peace Boat y National Geographic-Lindblad, 16 de septiembre de 2026.
 - **Tienda y mockups**: diseños propios trazados con Blender (brand/merch.py). El nácar sobre laca es una técnica tradicional japonesa; no se copia la obra de ningún artista. Apple Watch es marca de Apple Inc.; OLEA no tiene relación con ella.
+
+## Añadidos el 28 de diciembre de 2026
+
+- **Poly Haven** (CC0): luces y superficies escaneadas de las fotos de producto (`brand/assets.py`). https://polyhaven.com
+- **NASA GIBS / VIIRS NOAA-20** (dominio público): fotos de satélite de las revistas.
+- **NOAA CoastWatch**, altimetría combinada, y **NOAA OISST v2.1** (uso libre): el océano como fluido (`scripts/build_polar_fluid.py`).
+- **Argo**, doi 10.17882/42182 (CC BY 4.0): obra «Columna de agua» (`scripts/build_argo_columns.py`).
+- **NSIDC Sea Ice Index v4**, doi 10.7265/a98x-0f50: obra «Cada día de hielo» (`scripts/build_sea_ice_daily.py`).
+- **SECOP II**, Colombia Compra Eficiente (CC BY-SA 4.0): licitaciones (`scripts/collect_tenders.py`).
+- **OWLv2** (Google, Apache-2.0), versión ONNX de Xenova: «Reconocer lo que veo» en OLEA TV.
+- **opus-mt** (Universidad de Helsinki, CC BY 4.0), versión ONNX de Xenova: traducción de reportes cuando el navegador no trae traductor.
+

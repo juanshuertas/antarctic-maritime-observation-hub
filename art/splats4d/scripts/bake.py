@@ -21,6 +21,7 @@ REGIONS = {"cap": ("Casquete al sur de 60° S", 0, -90, 3330, 62), "peninsula": 
            "gerlache": ("Estrecho de Gerlache", -62.1, -64.57, 120, 15), "shetland": ("Shetland del Sur y Bransfield", -59.6, -62.6, 130, 13), "norte": ("Norte de la Península", -59.5, -63.6, 285, 22)}
 FINE = {"gerlache", "shetland", "norte"}  # relieve IBCSO nativo de 500 m
 to_ll = Transformer.from_crs(3031, 4326, always_xy=True); to_xy = Transformer.from_crs(4326, 3031, always_xy=True)
+to_ibcso = Transformer.from_crs(4326, 9354, always_xy=True)  # IBCSO v2 es polar estereográfica con escala verdadera a 65° S, no a 71° S
 raw = lambda p: (DATA / p).read_bytes()
 FILES = {"relief": "science/polar_twin_ibcso_surface.bin", "current": "science/polar_smoc_currents.json", "wind": "science/olea_gfs_20261218T1200Z.json", "gravity": "web/geojson/antgg_gravity_anomaly.geojson"}
 
@@ -44,7 +45,9 @@ for key, (name, lon, lat, km, exaggeration) in REGIONS.items():
     r = np.round((LA - meta["origin_lat"]) / meta["step_lat"] - .5).astype(int); c = np.round((LO - meta["origin_lon"]) / meta["step_lon"] - .5).astype(int) % meta["cols"]
     ok = (r >= 0) & (r < meta["rows"]); relief = np.where(ok, z[np.clip(r, 0, meta["rows"] - 1), c], np.nan)
     if key in FINE:
-        fi, fj = np.floor((X - fine["x0"]) / fine["dx"]).astype(int), np.floor((Y - fine["y0"]) / fine["dy"]).astype(int); assert fi.min() >= 0 and fj.min() >= 0 and fi.max() < fine["cols"] and fj.max() < fine["rows"]; relief = fz[fj, fi]
+        XI, YI = to_ibcso.transform(LO, LA); fi, fj = np.floor((XI - fine["x0"]) / fine["dx"]).astype(int), np.floor((YI - fine["y0"]) / fine["dy"]).astype(int); has = (fi >= 0) & (fj >= 0) & (fi < fine["cols"]) & (fj < fine["rows"]); native = np.where(has, fz[np.clip(fj, 0, fine["rows"] - 1), np.clip(fi, 0, fine["cols"] - 1)], np.nan)
+        good_ = np.isfinite(relief) & np.isfinite(native); assert np.corrcoef(relief[good_], native[good_])[0, 1] > .95, "el relieve fino no coincide con el de referencia"
+        print(key, "relieve de 500 m en", round(float(np.isfinite(native).mean()) * 100, 1), "%; el resto, IBCSO reducido"); relief = np.where(np.isfinite(native), native, relief)
     i, j = np.round((X + smoc["half"]) / smoc["step"]).astype(int), np.round((Y + smoc["half"]) / smoc["step"]).astype(int); inside = (i >= 0) & (j >= 0) & (i < smoc["n"]) & (j < smoc["n"])
     a, ca, sa = np.radians(LO), np.cos(np.radians(LO)), np.sin(np.radians(LO))
     plane = lambda u, v: (u * ca + v * sa, -u * sa + v * ca)

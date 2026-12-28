@@ -15,6 +15,8 @@ from fontTools.varLib.instancer import instantiateVariableFont
 from mathutils import Vector, noise
 from mathutils.geometry import delaunay_2d_cdt
 
+sys.path.insert(0, str(Path(__file__).resolve().parent)); import assets
+
 ROOT = Path(__file__).resolve().parents[1] / "apps/web"; OUT = ROOT / "public/marca/merch"; OUT.mkdir(parents=True, exist_ok=True)
 DRAFT = "--borrador" in sys.argv; T = Path(tempfile.mkdtemp()); src = (ROOT / "src/lib/brand.ts").read_text("utf-8")
 MARK, WORD = (re.search(rf"export const {k} = '([^']+)'", src)[1] for k in ("MARK", "WORD"))
@@ -122,8 +124,41 @@ def box(name, w, d, h, mat, at=(0, 0, 0), turn=0., bevel=.02, face=None, seg=5):
     return o
 
 
+def drape(name, outline, holes, mat, art_box, seed=3, step=.024, lift=.03):
+    """Prenda extendida y peinada a mano: volumen bajo la tela, pliegues desde las axilas y la cintura, y costuras."""
+    import numpy as np; from shapely.geometry import Polygon, Point; from shapely import contains_xy, distance, points, prepare
+    g = np.random.default_rng(seed); whole = Polygon(outline); x0, y0, x1, y1 = whole.bounds; bw = max(x1 - x0, y1 - y0); ax, ay, aw, ah = art_box
+    # Contorno suave: ninguna tela tiene esquinas vivas.
+    soft = lambda q, k=.035: q.buffer(-k, join_style=1).buffer(2 * k, join_style=1).buffer(-k, join_style=1); front = soft(whole).difference(holes[0]) if holes else soft(whole); front = max(front.geoms, key=lambda q: q.area) if hasattr(front, "geoms") else front
+    pit = min((q for q in outline if q[0] > .5 and -.6 < q[1] < .8), key=lambda q: abs(q[0] - 1) + abs(q[1] - .4), default=(1, .3)); folds = []
+    for sx in (-1, 1):
+        for k in range(5): folds.append((sx * (pit[0] - .04), pit[1] - .04 - .07 * k, math.pi / 2 + sx * (math.pi / 2 + (-.62 + .3 * k) + g.normal(0, .09)), g.uniform(.55, 1.05), g.uniform(.028, .05), g.uniform(.022, .042), sx * g.uniform(-.22, .22)))
+        sleeve = [q for q in outline if q[0] * sx > 1.05]; cx, cy = np.mean(sleeve, axis=0) if sleeve else (sx * 1.3, .5)
+        for k in range(4): a = math.atan2(cy - pit[1] - .5, cx - sx * .9) + math.pi / 2; folds.append((cx + g.normal(0, .16) - .22 * math.cos(a), cy + g.normal(0, .2) - .22 * math.sin(a), a + g.normal(0, .35), g.uniform(.3, .55), g.uniform(.025, .045), g.uniform(.014, .03), g.uniform(-.3, .3)))
+    for k in range(9): folds.append((g.uniform(-.8, .5), g.uniform(y0 + .15, y0 + 1.15), g.normal(.15, .42), g.uniform(.45, .95), g.uniform(.03, .06), g.uniform(.012, .03), g.uniform(-.25, .25)))
+    for k in range(5): folds.append((g.uniform(-.85, .85), y0 + .02, math.pi / 2 + g.normal(0, .25), g.uniform(.35, .8), g.uniform(.04, .07), g.uniform(.014, .03), g.uniform(-.2, .2)))
+    def height(P, poly, tall):
+        d = distance(poly.boundary, points(P)); z = tall * (1 - np.exp(-d / .16)) + .02 * np.sin(P[:, 0] * 2.1 + seed) * np.sin(P[:, 1] * 1.7 + 1) * np.minimum(1, d / .3)
+        for x, y, a, L, w, h, bend in folds:
+            u = (P[:, 0] - x) * math.cos(a) + (P[:, 1] - y) * math.sin(a); v = -(P[:, 0] - x) * math.sin(a) + (P[:, 1] - y) * math.cos(a) - bend * u * u; t = np.clip(u / L, 0, 1); env = np.where((u > 0) & (u < L), np.sin(np.pi * t ** .75) ** .8, 0); side = np.where(v > 0, v / w, v / (w * 2.1)); z = z + 1.75 * h * env * (np.exp(-side ** 2) - .38 * np.exp(-((v / w - 1.7) / 1.1) ** 2)) * np.minimum(1, d / .05 + .25)
+        return z + .0022 * np.array([noise.noise(Vector((q[0] * 13, q[1] * 13, seed))) for q in P])
+    def sheet(poly, tall, z0, arts):
+        prepare(poly); rings, links, pts = [poly.exterior, *poly.interiors], [], []
+        for q in rings:
+            n, k0 = max(12, round(q.length / step)), len(pts); pts += [(w.x, w.y) for w in (q.interpolate(i * q.length / n) for i in range(n))]; links += [(k0 + i, k0 + (i + 1) % n) for i in range(n)]
+        X, Y = np.meshgrid(np.arange(x0, x1, step), np.arange(y0, y1, step * .866)); X[1::2] += step / 2; Q = np.c_[X.ravel(), Y.ravel()] + g.uniform(-.1, .1, (X.size, 2)) * step; Q = Q[contains_xy(poly.buffer(-step * .6), Q)]; allp = [Vector(q) for q in pts] + [Vector(q) for q in Q]
+        v, _, f, *_ = delaunay_2d_cdt(allp, links, [], 1, 1e-5); P = np.array([[q.x, q.y] for q in v]); f = [q for q in f if contains_xy(poly, *P[list(q)].mean(axis=0))]; P = P + .011 * np.array([[noise.noise(Vector((q[0] * 1.9, q[1] * 1.9, seed + 4))), noise.noise(Vector((q[0] * 1.9, q[1] * 1.9, seed + 9)))] for q in P]); Z = height(P, poly, tall) + z0; me = bpy.data.meshes.new(name); me.from_pydata([(a, b, c) for (a, b), c in zip(P, Z)], [], f); u1 = me.uv_layers.new(name="UVMap"); u2 = me.uv_layers.new(name="Todo")
+        for q in me.polygons:
+            q.use_smooth = True
+            for li in q.loop_indices: a, b = P[me.loops[li].vertex_index]; u1.data[li].uv = ((a - ax) / aw, (b - ay) / ah) if arts else (-9, -9); u2.data[li].uv = ((a - x0) / bw, (b - y0) / bw)
+        o = link(me, name, mat); m = o.modifiers.new("s", "SOLIDIFY"); m.thickness = .016; m.offset = -1; return o
+    if holes: back = soft(whole.buffer(-.012)).difference(holes[1]); sheet(max(back.geoms, key=lambda q: q.area) if hasattr(back, "geoms") else back, .012, .004, False)
+    o = sheet(front, .072, lift, True); img, _ = stitches(o, outline, holes, mat); n, l = mat.node_tree.nodes, mat.node_tree.links; b = n["Principled BSDF"]; q = n.new("ShaderNodeUVMap"); q.uv_map = "Todo"; t = n.new("ShaderNodeTexImage"); t.image = img; l.new(q.outputs[0], t.inputs[0]); u = n.new("ShaderNodeBump"); u.name = "Costura"; u.inputs["Strength"].default_value = .7; u.inputs["Distance"].default_value = .014; l.new(t.outputs[0], u.inputs["Height"]); l.new(u.outputs[0], b.inputs["Normal"]); return o
+
+
 def cloth(name, outline, holes, step, mat, art_box, frames=(16, 70), puff=2.2, seed=3, stiff=8, lift=.05, folds=.0, open_edges=()):
     """Dos telas unidas por el borde que se inflan un poco y caen: las arrugas salen de la física."""
+    if name != "bolsa": return drape(name, outline, holes, mat, art_box, seed)
     import random; from shapely.geometry import Polygon, Point
     rnd = random.Random(seed); front, back = Polygon(outline).difference(holes[0]) if holes else Polygon(outline), Polygon(outline).difference(holes[1]) if holes else Polygon(outline)
     def sheet(poly):
@@ -137,31 +172,104 @@ def cloth(name, outline, holes, step, mat, art_box, frames=(16, 70), puff=2.2, s
                 x += step
             y += step * .866; row += 1
         out = delaunay_2d_cdt(pts, [(i, (i + 1) % k) for i in range(k)], [], 1, 1e-5); return out[0], out[2]
-    bm = bmesh.new(); lay = bm.loops.layers.uv.new("UVMap"); ax, ay, aw, ah = art_box
+    bm = bmesh.new(); lay = bm.loops.layers.uv.new("UVMap"); seam = bm.loops.layers.uv.new("Todo"); ax, ay, aw, ah = art_box; bx0, by0, bx1, by1 = Polygon(outline).bounds; bw = max(bx1 - bx0, by1 - by0)
     for poly, z, flip in ((front, lift + .05, False), (back, lift, True)):
         v, f = sheet(poly); vs = [bm.verts.new((*p, z + folds * noise.noise(Vector((p.x * 2.4, p.y * 2.4, seed))))) for p in v]
         for t in f:
             try: q = bm.faces.new([vs[i] for i in (reversed(t) if flip else t)])
             except ValueError: continue
             q.smooth = True
-            for lp in q.loops: lp[lay].uv = ((lp.vert.co.x - ax) / aw, (lp.vert.co.y - ay) / ah)
+            for lp in q.loops: lp[lay].uv = ((lp.vert.co.x - ax) / aw, (lp.vert.co.y - ay) / ah); lp[seam].uv = ((lp.vert.co.x - bx0) / bw, (lp.vert.co.y - by0) / bw)
     # Se cosen los bordes que comparten las dos piezas.
     edge = [v for v in bm.verts if v.is_boundary and not any(a <= v.co.x <= c and b <= v.co.y <= d for a, b, c, d in open_edges)]; bmesh.ops.remove_doubles(bm, verts=edge, dist=step * .55)
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); o = link(me, name, mat)
-    bpy.context.view_layer.objects.active = o; o.select_set(True); m = o.modifiers.new("tela", "CLOTH"); c = m.settings; c.quality = 8; c.mass = .25; c.tension_stiffness = c.compression_stiffness = 18; c.shear_stiffness = 8; c.bending_stiffness = stiff / 100; c.air_damping = 2; c.use_pressure = True
+    bpy.context.view_layer.objects.active = o; o.select_set(True); m = o.modifiers.new("tela", "CLOTH"); c = m.settings; c.quality = 8; c.mass = .25; c.tension_stiffness = c.compression_stiffness = 18; c.shear_stiffness = 8; c.bending_stiffness = stiff / 160; c.air_damping = 2; c.use_pressure = True
     col = m.collision_settings; col.distance_min = .006; col.use_self_collision = True; col.self_distance_min = .004; col.collision_quality = 4
     s = bpy.context.scene; c.uniform_pressure_force = puff; c.keyframe_insert("uniform_pressure_force", frame=1); c.uniform_pressure_force = puff; c.keyframe_insert("uniform_pressure_force", frame=frames[0]); c.uniform_pressure_force = -.12; c.keyframe_insert("uniform_pressure_force", frame=frames[0] + 8)
     fl = bpy.data.objects["fondo"]; bpy.context.view_layer.objects.active = fl; fl.modifiers.new("choque", "COLLISION"); fl.collision.cloth_friction = 12; fl.collision.thickness_outer = .008
     m.point_cache.frame_end = frames[1]; s.frame_end = frames[1]
     for i in range(1, frames[1] + 1): s.frame_set(i)
     ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); done = bpy.data.meshes.new_from_object(ev); o.modifiers.clear(); o.data = done
-    sd = o.modifiers.new("s", "SOLIDIFY"); sd.thickness = .008; ss = o.modifiers.new("ss", "SUBSURF"); ss.levels = ss.render_levels = 1
+    sd = o.modifiers.new("s", "SOLIDIFY"); sd.thickness = .011
+    img, _ = stitches(o, outline, holes, mat); n, l = mat.node_tree.nodes, mat.node_tree.links; b = n["Principled BSDF"]; q = n.new("ShaderNodeUVMap"); q.uv_map = "Todo"; t = n.new("ShaderNodeTexImage"); t.image = img; l.new(q.outputs[0], t.inputs[0]); u = n.new("ShaderNodeBump"); u.name = "Costura"; u.inputs["Strength"].default_value = .5; u.inputs["Distance"].default_value = .012; l.new(t.outputs[0], u.inputs["Height"]); l.new(u.outputs[0], b.inputs["Normal"])
     return o
 
 
+def scan(m, name, scale=1., space="Object", normal=1., tint=None, colour=0., rough=None, disp=0.):
+    """Pone sobre un material el relieve y la rugosidad de una superficie escaneada (Poly Haven, CC0)."""
+    f = assets.surface(name); nt = m.node_tree; n, l = nt.nodes, nt.links; b = n["Principled BSDF"]; co = n.new("ShaderNodeTexCoord"); mp = n.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (scale,) * 3; l.new(co.outputs[space], mp.inputs[0])
+    def tex(key, data=True):
+        t = n.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(f[key], check_existing=True); t.projection = "BOX"; t.projection_blend = .25; l.new(mp.outputs[0], t.inputs[0])
+        if data: t.image.colorspace_settings.name = "Non-Color"
+        return t
+    if normal and "height" in f:
+        # El relieve entra como altura: sirve en cualquier cara sin depender de las coordenadas de la malla.
+        u = n.new("ShaderNodeBump"); u.inputs["Strength"].default_value = min(1, .55 * normal); u.inputs["Distance"].default_value = .012 / scale; l.new(tex("height").outputs[0], u.inputs["Height"])
+        old = b.inputs["Normal"].links; keep = old[0].from_socket if old and old[0].from_node.name.startswith("Costura") else None
+        if keep: l.new(keep, u.inputs["Normal"])
+        l.new(u.outputs[0], b.inputs["Normal"])
+    if rough is not None:
+        k = n.new("ShaderNodeMapRange"); k.inputs[1].default_value = 0; k.inputs[2].default_value = 1; k.inputs[3].default_value = rough[0]; k.inputs[4].default_value = rough[1]; l.new(tex("rough").outputs[0], k.inputs[0]); l.new(k.outputs[0], b.inputs["Roughness"])
+    if colour:
+        t = tex("color", False); g = n.new("ShaderNodeRGBToBW"); l.new(t.outputs[0], g.inputs[0]); from PIL import Image; import numpy as np
+        v = np.asarray(Image.open(f["color"]).convert("RGB").resize((64, 64))) / 255.; mean = float((((v + .055) / 1.055) ** 2.4 @ [.2126, .7152, .0722]).mean()); d = n.new("ShaderNodeMath"); d.operation = "DIVIDE"; d.inputs[1].default_value = mean; l.new(g.outputs[0], d.inputs[0]); x = n.new("ShaderNodeMix"); x.data_type = "RGBA"; x.blend_type = "MULTIPLY"; x.inputs[0].default_value = colour
+        prev = b.inputs["Base Color"].links; l.new(prev[0].from_socket, x.inputs[6]) if prev else setattr(x.inputs[6], "default_value", b.inputs["Base Color"].default_value)
+        if tint == "propio": l.new(t.outputs[0], b.inputs["Base Color"])
+        else: c = n.new("ShaderNodeCombineColor"); [l.new(d.outputs[0], c.inputs[i]) for i in range(3)]; l.new(c.outputs[0], x.inputs[7]); l.new(x.outputs[2], b.inputs["Base Color"])
+    return m
+
+
+# Escenario de cada foto: superficie, tamaño de la textura, si conserva el color de la marca, luz y foco.
+WOOD, CONCRETE, PLASTER, OAK, DARK = "wood_table_001", "concrete_floor_worn_001", "white_plaster_02", "oak_veneer_01", "black_oak_veneer"
+SET = {k: (CONCRETE, .22, True) for k in ("camiseta", "frase", "noche", "manga", "sudadera", "bolsa", "tenis", "tablas", "pines", "correa", "reloj90", "gorro", "botella", "paraguas", "tope", "pinguinos", "rov")}
+SET.update({k: (CONCRETE, .22, True) for k in ("anillo", "collar", "buzo")})
+SET.update({k: (OAK, .3, False) for k in ("libretas", "taza", "bandeja")}, kril=(PLASTER, .2, True), radio=(PLASTER, .2, True), reloj=(PLASTER, .2, True), afiches=(PLASTER, .16, True))
+FABRIC = (("algodon", "cotton_jersey", 1.5), ("felpa", "jogging_melange", 1.2), ("lona", "hessian_380", 1.1), ("asa", "hessian_380", 1.1), ("tapa", "hessian_380", 1.6), ("cara", "hessian_380", 1.6), ("funda", "hessian_380", 1.8))
+
+
 def shoot(name):
-    from PIL import Image
-    s = bpy.context.scene; s.render.filepath = str(T / f"{name}.png"); bpy.ops.render.render(write_still=True); Image.open(T / f"{name}.png").convert("RGB").save(OUT / f"{name}.webp", quality=88, method=6); print("listo", name, flush=True)
+    """La toma: luz de estudio medida, superficies escaneadas, foco con profundidad y revelado de cámara."""
+    from PIL import Image; import numpy as np
+    s = bpy.context.scene; cam = s.camera; dark = s.world.node_tree.nodes["Background"].inputs[1].default_value < .31; look = cam.matrix_world.to_quaternion() @ Vector((0, 0, -1)); floor = bpy.data.objects.get("fondo")
+    w = s.world.node_tree; bg = w.nodes["Background"]; env = w.nodes.new("ShaderNodeTexEnvironment"); env.image = bpy.data.images.load(assets.light("studio_small_09" if not dark else "studio_small_03")); co = w.nodes.new("ShaderNodeTexCoord"); mp = w.nodes.new("ShaderNodeMapping"); mp.inputs["Rotation"].default_value = (0, 0, math.radians(150)); w.links.new(co.outputs["Generated"], mp.inputs[0]); w.links.new(mp.outputs[0], env.inputs[0]); w.links.new(env.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = .16 if dark else .26 if "Costura" in str([n.name for m in bpy.data.materials if m.use_nodes for n in m.node_tree.nodes]) else .5
+    for o in s.objects:
+        if o.type == "LIGHT": o.data.energy *= .95 if dark else .72
+    if floor and not floor.hide_render:
+        if name in SET: surf, k, own = SET[name]; scan(bpy.data.materials["fondo"], surf, k, normal=.9, tint=None if own else "propio", colour=.75 if own else 1, rough=(.42, .8))
+        elif dark: scan(bpy.data.materials["fondo"], DARK, .3, normal=.6, colour=.6, rough=(.16, .5))
+    if "pared" in bpy.data.materials or "cal" in bpy.data.materials: scan(bpy.data.materials.get("cal") or bpy.data.materials["pared"], PLASTER, .2, normal=1, colour=.6, rough=(.6, .95))
+    for m in bpy.data.materials:
+        if not m.use_nodes or m.name == "fondo" or "Principled BSDF" not in m.node_tree.nodes: continue
+        b = m.node_tree.nodes["Principled BSDF"]; f = next((q for q in FABRIC if m.name.startswith(q[0])), None)
+        if f and not (m.name.startswith("tapa") and b.inputs["Coat Weight"].default_value > .1): scan(m, f[1], f[2], normal=1.5, colour=.55); b.inputs["Roughness"].default_value = .92; b.inputs["Sheen Weight"].default_value = .05
+        elif not b.inputs["Roughness"].links and b.inputs["Roughness"].default_value < .6:
+            # Nada está impecable: huellas y roces cambian un poco el brillo.
+            n, l = m.node_tree.nodes, m.node_tree.links; r0 = b.inputs["Roughness"].default_value; c = n.new("ShaderNodeTexCoord"); z = n.new("ShaderNodeTexNoise"); z.inputs["Scale"].default_value = 3.2; z.inputs["Detail"].default_value = 9; z.inputs["Roughness"].default_value = .72; l.new(c.outputs["Object"], z.inputs["Vector"]); k = n.new("ShaderNodeMapRange"); k.inputs[1].default_value = .3; k.inputs[2].default_value = .75; k.inputs[3].default_value = max(.03, r0 * .78); k.inputs[4].default_value = r0 * 1.35 + .03; l.new(z.outputs[0], k.inputs[0]); l.new(k.outputs[0], b.inputs["Roughness"])
+    if cam.data.type == "PERSP":
+        # El foco va a la primera pieza que mira la cámara, no al fondo.
+        bpy.context.view_layer.update(); look = cam.matrix_world.to_quaternion() @ Vector((0, 0, -1)); hide = floor and floor.hide_viewport; near = []
+        if floor: floor.hide_viewport = True
+        dg = bpy.context.evaluated_depsgraph_get(); up, side = cam.matrix_world.to_quaternion() @ Vector((0, 1, 0)), cam.matrix_world.to_quaternion() @ Vector((1, 0, 0))
+        for i in range(-3, 4):
+            for j in range(-3, 4):
+                hit, at, *_ = s.ray_cast(dg, cam.location, (look + side * i * .05 + up * j * .05).normalized())
+                if hit: near.append((at - cam.location).dot(look))
+        if floor: floor.hide_viewport = hide
+        near.sort(); cam.data.dof.use_dof = True; cam.data.dof.focus_distance = near[len(near) // 3] if near else (Vector((0, 0, .6)) - cam.location).length; cam.data.dof.aperture_fstop = 1.6 if name in SET or not dark else 1.2; cam.data.dof.aperture_blades = 9
+    s.view_settings.view_transform = "AgX"; s.view_settings.look = "AgX - Medium High Contrast"; s.view_settings.exposure = .45 if not dark else .3
+    if not DRAFT: s.render.resolution_x = s.render.resolution_x * 9 // 10; s.render.resolution_y = s.render.resolution_y * 9 // 10; s.cycles.samples = 36; s.cycles.adaptive_threshold = .05; s.cycles.max_bounces = 5
+    s.render.filepath = str(T / f"{name}.png"); bpy.ops.render.render(write_still=True); a = np.asarray(Image.open(T / f"{name}.png").convert("RGB")).astype("float32"); g = np.random.default_rng(7).normal(0, 1.7, a.shape[:2])[..., None]; Image.fromarray(np.clip(a + g * (1.15 - a / 255 * .8), 0, 255).astype("uint8")).save(OUT / f"{name}.webp", quality=88, method=6); print("listo", name, flush=True)
+
+
+def stitches(o, outline, holes, mat):
+    """Costuras: cuello acanalado, dobladillos y puntadas, como relieve y sombra sobre toda la prenda."""
+    from shapely.geometry import Polygon
+    p = Polygon(outline); x0, y0, x1, y1 = p.bounds; W = max(x1 - x0, y1 - y0); k = 1000 / W; me = o.data; u = me.uv_layers.get("Todo") or me.uv_layers.new(name="Todo"); path = lambda g: "".join("M" + "L".join(f"{(x - x0) * k:.1f} {1000 - (y - y0) * k:.1f}" for x, y in q.exterior.coords) + "Z" for q in (g.geoms if hasattr(g, "geoms") else [g]) if len(q.exterior.coords) > 3)
+    line = lambda d, w=2.4, dash="7 4", c="#fff": f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-dasharray="{dash}" stroke-linecap="round"/>'
+    body = "".join(line(path(p.buffer(-q))) for q in (.075, .1)); front = p.difference(holes[0]) if holes else p; neck = ""
+    if holes: h = holes[0]; ring = h.buffer(.13); neck = f'<path d="{path(ring)}" fill="#808080"/>' + "".join(f'<path d="M{(h.centroid.x - x0) * k:.1f} {1000 - (h.centroid.y - y0) * k:.1f}l{math.cos(a) * 400:.1f} {math.sin(a) * 400:.1f}" stroke="#fff" stroke-width="1.6"/>' for a in (i / 260 * 2 * math.pi for i in range(260))); neck = f'<clipPath id="c"><path d="{path(ring)}"/></clipPath><g clip-path="url(#c)">{neck}</g>' + line(path(h.buffer(.155)))
+    img = art("costuras" + o.name, 1000, 1000, f'<rect width="1000" height="1000" fill="#808080"/>' + body + neck, px=4000); img.colorspace_settings.name = "Non-Color"
+    return img, (x0, y0, W)
 
 
 def camiseta():
@@ -716,6 +824,147 @@ def caja():
     e = art("lema", 394, 274, logo(56, 54, 20, "#f4f1e8") + words("Pesa. Como la responsabilidad.", 36, 98, 13.5, "#f4f1e8", 500)); mm = material("lema", "#f4f1e8", .5); nt = mm.node_tree; ti = nt.nodes.new("ShaderNodeTexImage"); ti.image = e; nt.links.new(ti.outputs[1], nt.nodes["Principled BSDF"].inputs["Alpha"]); sheet(mm, -.216); shoot("caja")
 
 
+def plastico(name, mask, base, front, back, raised=""):
+    """Tarjeta de banco de tamaño real (85,6 × 54 mm): frente con nácar y texto metalizado, canto claro y reverso con banda."""
+    m, b, t = lacquer(name, mask, base=base); b.inputs["Roughness"].default_value = .34; b.inputs["Coat Weight"].default_value = .55; b.inputs["Coat Roughness"].default_value = .12; n, l = m.node_tree.nodes, m.node_tree.links; u = n.new("ShaderNodeUVMap"); u.uv_map = "UVMap"; e = n.new("ShaderNodeTexImage"); e.image = art(name + "f", 856, 540, front + raised, px=2568); l.new(u.outputs[0], e.inputs[0]); foil = n.new("ShaderNodeBsdfPrincipled"); foil.inputs["Base Color"].default_value = (.93, .93, .95, 1); foil.inputs["Metallic"].default_value = .15; foil.inputs["Roughness"].default_value = .42; mx = n.new("ShaderNodeMixShader"); l.new(e.outputs[1], mx.inputs[0]); l.new(b.outputs[0], mx.inputs[1]); l.new(foil.outputs[0], mx.inputs[2]); l.new(mx.outputs[0], n["Material Output"].inputs[0])
+    if raised: r_ = n.new("ShaderNodeTexImage"); r_.image = art(name + "r", 856, 540, raised, px=1712); r_.image.colorspace_settings.name = "Non-Color"; l.new(u.outputs[0], r_.inputs[0]); bu = n.new("ShaderNodeBump"); bu.inputs["Strength"].default_value = 1; bu.inputs["Distance"].default_value = .007; l.new(r_.outputs[1], bu.inputs["Height"]); l.new(bu.outputs[0], b.inputs["Normal"]); l.new(bu.outputs[0], foil.inputs["Normal"])
+    rear = material(name + "_reverso", "#14141a", .3, coat=.5, image=art(name + "b", 856, 540, back, px=2568)); edge = material(name + "_canto", "#e9e6df", .4)
+    hx, hy, q_ = 1.284, .81, .095; pts = [(sx * (hx - q_) + q_ * math.cos(a + o), sy * (hy - q_) + q_ * math.sin(a + o)) for sx, sy, o in ((1, 1, 0), (-1, 1, math.pi / 2), (-1, -1, math.pi), (1, -1, 1.5 * math.pi)) for a in (k / 16 * math.pi / 2 for k in range(17))]; bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap"); top = [bm.verts.new((x, y, .0115)) for x, y in pts]; low = [bm.verts.new((x, y, -.0115)) for x, y in pts]; N = len(pts); fs = [bm.faces.new(top), bm.faces.new(low[::-1])] + [bm.faces.new((low[k], low[(k + 1) % N], top[(k + 1) % N], top[k])) for k in range(N)]
+    for i, f_ in enumerate(fs):
+        f_.material_index = min(i, 2)
+        for lp in f_.loops: x, y = lp.vert.co.x / 2 / hx + .5, lp.vert.co.y / 2 / hy + .5; lp[uv].uv = (1 - x if i == 1 else x, y)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); o = link(me, name, m, rear, edge); v = o.modifiers.new("b", "BEVEL"); v.width = .004; v.segments = 2; chip(o, x=-.86, y=.09, z=.0125); return o
+
+
+def banco():
+    """Las dos tarjetas de muestra. Sin banco ni red de pago: los números son ceros."""
+    import numpy as np; from PIL import Image
+    nums = words("0000  0000  0000  0000", 74, 338, 46, "#fff", 600); small = lambda k: words("TU NOMBRE", 74, 470, 27, "#fff", 500) + words("VENCE 00/00", 400, 470, 21, "#fff", 500) + words("MUESTRA", 690, 470, 21, "#fff", 700) + logo(104, 92, 34, "#fff") + words(k, 790 - len(k) * 23, 104, 34, "#fff", 700)
+    back = lambda k, c, how: f'<rect width="856" height="540" fill="{c}"/><rect y="52" width="856" height="104" fill="#0b0a0a"/><rect x="60" y="206" width="500" height="74" fill="#f3efe4"/>' + "".join(f'<path d="M60 {212 + i * 9}H560" stroke="#d9d2bf" stroke-width="2"/>' for i in range(8)) + words("FIRMA AUTORIZADA", 60, 196, 15, "#fff", 500) + '<rect x="574" y="206" width="104" height="74" rx="6" fill="#fff"/>' + words("000", 596, 256, 38, "#111", 600) + words(how[0], 60, 352, 24, "#fff", 700) + words(how[1], 60, 384, 21, "#fff", 500) + words("Tarjeta de muestra. No sirve para pagar.", 60, 470, 19, "#fff", 500) + mark(772, 430, 42, "#fff")
+    rgbmask = arrecife(1712, 1080, 8, 1.42); ice = art("hielo_c", 856, 540, f'<g fill="none">{shards(flow(5200, seed=2, steps=30), lambda q: 700 + q[0] * 400, lambda q: 330 - q[1] * 400, 1.1, 4)}</g>', px=2568)
+    d = plastico("debito", rgbmask, (.36, .018, .014, 1), small("DÉBITO"), back("DÉBITO", "#7c1f16", ("Débito", "Gastas la plata que ya tienes.")), nums); c = plastico("credito", ice, (.004, .005, .034, 1), small("CRÉDITO"), back("CRÉDITO", "#0b0c34", ("Crédito", "Gastas hoy y pagas después.")), nums); return d, c
+
+
+WARM = (((-4.4, 1.2, 3.4), .8, 3.0, 300, (1, .9, .76)), ((3.8, -2.6, 3), 1.2, 3.0, 95, (.8, .88, 1)), ((-1.6, 4.4, 2.4), 3, .4, 90, (1, .93, .84)))
+
+
+def tarjetas_dos():
+    """Débito y crédito, de frente."""
+    night((-.35, -5.6, 5.2), (.02, .06, .14), 80, WARM); d, c = banco(); c.location = (.42, .72, .1); c.rotation_euler = (.055, .02, -.17); d.location = (-.36, -.62, .2); d.rotation_euler = (.03, -.05, .13); box("apoyo", 1.2, .5, .05, material("apoyo", "#1a1712", .7), (.2, .5, 0)); shoot("tarjetas_dos")
+
+
+def reverso():
+    """El respaldo de las dos tarjetas."""
+    night((-.35, -5.6, 5.2), (.0, .06, .14), 80, WARM); d, c = banco(); d.location = (-.42, .74, .03); d.rotation_euler = (0, math.pi, .15); c.location = (.34, -.66, .11); c.rotation_euler = (.03, math.pi - .02, -.12); shoot("reverso")
+
+
+def pago():
+    """Pagar un tinto: datáfono, pocillo y tarjeta. El datáfono es un diseño propio."""
+    night((-.6, -6.2, 3.5), (.02, .1, .56), 58, WARM); SET["pago"] = (OAK, .3, False); d, c = banco(); body = material("datafono", "#1d1e24", .42, coat=.15); key = material("tecla", "#34363f", .5)
+    root = bpy.data.objects.new("datafono", None); bpy.context.scene.collection.objects.link(root)
+    def on(o): o.parent = root; return o
+    on(box("cuerpo", 1.32, 2.5, .34, body, bevel=.12, seg=8)); scr = f'<rect width="120" height="84" fill="#eef4ff"/>' + mark(18, 17, 8, C["noche"]) + words("$ 3.500", 14, 50, 21, C["noche"], 700) + words("Acerca tu tarjeta", 14, 66, 9.6, C["noche"], 500) + line(14, 73, 92, 2); g = material("vidrio", "#05060a", .06, coat=1); on(box("marco", 1.12, .96, .03, g, (0, .62, .325), bevel=.03)); m = material("pantalla", "#eef4ff", .14, coat=1, image=art("cobro", 120, 84, scr)); b = m.node_tree.nodes["Principled BSDF"]; m.node_tree.links.new(b.inputs["Base Color"].links[0].from_socket, b.inputs["Emission Color"]); b.inputs["Emission Strength"].default_value = .75; q = on(box("imagen", .98, .686, .006, g, (0, .66, .353), bevel=.002, face=m))
+    for i in range(12): on(box("tecla", .29, .2, .05, key if i not in (9, 11) else material(f"tecla{i}", {9: "#c23b2c", 11: "#2f9d62"}[i], .45), ((i % 3 - 1) * .37, -.1 - (i // 3) * .275, .325), bevel=.035)); lab = "123456789×0✓"[i]
+    root.location = (.88, .62, .02); root.rotation_euler = (.1, 0, -.26); c.hide_render = True; [setattr(k, "hide_render", True) for k in c.children]; d.location = (-.62, -.78, .03); d.rotation_euler = (0, 0, .2); china = material("loza", "#f7f3ea", .16, coat=1)
+    at = (-1.18, .92, 0); lathe("plato", [(0, .03), (.4, .03), (.46, .05), (.78, .13), (.8, .145), (.78, .16), (.46, .085), (0, .07)], china, at=at); lathe("pocillo", [(0, .08), (.26, .08), (.29, .12), (.36, .3), (.43, .56), (.445, .7), (.435, .712), (.42, .7), (.405, .56), (.34, .3), (.27, .16), (0, .15)], china, at=at); tube("oreja", [(at[0] - .4, at[1], .62), (at[0] - .62, at[1], .64), (at[0] - .7, at[1], .45), (at[0] - .58, at[1], .3), (at[0] - .35, at[1], .3)], .042, china, flat=1.3)
+    lathe("tinto", [(.418, .632), (.3, .63), (0, .63)], material("tinto", "#1d0b04", .05, coat=1), at=at); shoot("pago")
+
+
+def moneda():
+    """El Kril: ficha de metal con arrecife en relieve. No es dinero y lo dice en el borde."""
+    import numpy as np; from PIL import Image, ImageFilter
+    night((-.5, -6.4, 3.3), (0, .1, .62), 64, (((-4, -1.2, 4.4), .8, 4, 420, (1, .93, .84)), ((4, -2, 2.6), .5, 4, 330, (.76, .86, 1)), ((0, 3.4, 3.6), 6, .6, 280, (1, .82, .68))))
+    def arc(t, r, size, a0, w=600, flip=False):
+        words("A", 0, 0, 10, "#fff", w); f = FONT[w]; m_, em = f.getBestCmap(), f["head"].unitsPerEm; adv = [f["hmtx"][m_[ord(ch)]][0] / em * size * 1.06 for ch in t]; o, x = "", -sum(adv) / 2; R = r - size * .7 if not flip else r
+        for ch, q in zip(t, adv): a = (x + q / 2) / R * (-1 if flip else 1) + a0; o += f'<g transform="rotate({math.degrees(a):.2f} 500 500) translate(500 {500 - R if not flip else 500 + R})">{words(ch, -q / 2, 0, size, "#fff", w)}</g>' if not flip else f'<g transform="rotate({math.degrees(a):.2f} 500 500) translate(500 {500 + R})">{words(ch, -q / 2, 0, size, "#fff", w)}</g>'; x += q
+        return o
+    ring = arc("NO ES DINERO", 448, 58, 0, 700) + arc("ES UN RECIBO", 446, 58, 0, 700, True); Image.fromarray((laberinto(560, 5200, 11) * 255).astype("uint8")).resize((1400, 885), Image.LANCZOS).save(T / "laberinto.png"); maze = np.asarray(Image.open(T / "laberinto.png").resize((1400, 1400))) / 255.
+    art("cara_m", 1000, 1000, ring + mark(500, 500, 188, "#fff"), px=1400); top = np.asarray(Image.open(T / "cara_m.png"))[..., 3] / 255.; yy, xx = np.mgrid[-1:1:1400j, -1:1:1400j]; rr = np.hypot(xx, yy); reef = maze * np.clip((rr - .42) * 30, 0, 1) * np.clip((.73 - rr) * 30, 0, 1); H = np.maximum(top, reef * .8); H = np.asarray(Image.fromarray((H * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(2.2))) / 255.; Image.fromarray((H * 255).astype("uint8")).save(T / "relieve.png"); inlay = np.asarray(Image.fromarray((reef * 255).astype("uint8")).filter(ImageFilter.GaussianBlur(1))) / 255.; g = np.random.default_rng(3).uniform(0, 1, (88, 88)); g = np.asarray(Image.fromarray((g * 255).astype("uint8")).resize((1400, 1400), Image.NEAREST)) / 255.; Image.fromarray((np.dstack([g, g, .25 + .3 * g, inlay]) * 255).astype("uint8")).save(T / "nacar_m.png")
+    m, b, t = lacquer("kril", bpy.data.images.load(str(T / "nacar_m.png")), base=(.62, .43, .19, 1)); n, l = m.node_tree.nodes, m.node_tree.links; [l.remove(k) for k in list(b.inputs["Metallic"].links)]; b.inputs["Metallic"].default_value = 1; b.inputs["Roughness"].default_value = .27; b.inputs["Coat Weight"].default_value = 0; h = n.new("ShaderNodeTexImage"); h.image = bpy.data.images.load(str(T / "relieve.png")); h.image.colorspace_settings.name = "Non-Color"; u = n.new("ShaderNodeUVMap"); u.uv_map = "UVMap"; l.new(u.outputs[0], h.inputs[0]); bu = n.new("ShaderNodeBump"); bu.inputs["Strength"].default_value = 1; bu.inputs["Distance"].default_value = .045; l.new(h.outputs[0], bu.inputs["Height"]); l.new(bu.outputs[0], b.inputs["Normal"])
+    dark = n.new("ShaderNodeMix"); dark.data_type = "RGBA"; dark.blend_type = "MULTIPLY"; src = b.inputs["Base Color"].links[0].from_socket; l.new(src, dark.inputs[6]); inv = n.new("ShaderNodeMapRange"); inv.inputs[3].default_value = .55; inv.inputs[4].default_value = 0; l.new(h.outputs[0], inv.inputs[0]); l.new(inv.outputs[0], dark.inputs[0]); dark.inputs[7].default_value = (.2, .13, .07, 1); l.new(dark.outputs[2], b.inputs["Base Color"]); rim = material("borde", "#cfa25c", .24, metal=1)
+    def coin(at, rot):
+        o = lathe("kril", [(0, .0), (.95, .0), (.99, .02), (1, .04), (1, .13), (.99, .15), (.955, .165), (.93, .15), (.915, .13), (0, .13)], rim, n=720, wobble=lambda a, z, r_, j: r_ + (.007 * math.cos(a * 150) if r_ > .985 and .03 < z < .14 else 0)); bpy.ops.mesh.primitive_circle_add(vertices=160, radius=.918, fill_type="NGON"); f = bpy.context.object; f.location[2] = .1312; me = f.data; uv = me.uv_layers.get("UVMap") or me.uv_layers.new(name="UVMap")
+        for p in me.polygons:
+            for li in p.loop_indices: q = me.vertices[me.loops[li].vertex_index].co; uv.data[li].uv = (q.x / 1.836 + .5, q.y / 1.836 + .5)
+        me.materials.append(m); f.parent = o; o.location = at; o.rotation_euler = rot
+    coin((-.98, .5, .0), (0, 0, .5)); coin((-.9, .55, .168), (0, 0, -.7)); coin((-1.0, .47, .336), (0, 0, .2)); coin((.74, .16, .985), (math.pi / 2 - .2, 0, .24)); shoot("moneda")
+
+
+def gema(color=(.0, .30, .12), rough=.0):
+    """Esmeralda: vidrio verde con jardín, esas nubes pequeñas que tienen las piedras de verdad."""
+    m = bpy.data.materials.new("gema"); m.use_nodes = True; n, l = m.node_tree.nodes, m.node_tree.links; b = n["Principled BSDF"]; b.inputs["Base Color"].default_value = (.02, .62, .30, 1); b.inputs["Roughness"].default_value = rough; b.inputs["IOR"].default_value = 1.577; b.inputs["Transmission Weight"].default_value = 1
+    v = n.new("ShaderNodeVolumeAbsorption"); v.inputs["Color"].default_value = (.03, .70, .34, 1); v.inputs["Density"].default_value = 1.5; l.new(v.outputs[0], n["Material Output"].inputs["Volume"]); return m
+
+
+def talla(L, W, H, mat, at=(0, 0, 0), rot=(0, 0, 0)):
+    """Corte esmeralda: ocho lados y escalones, trazado desde cero."""
+    c = .22; o8 = lambda k, x=0: [((L - x) * k * a, (W - x) * k * b) for a, b in ((1, -(1 - c * L / W * .5)), (1, 1 - c * L / W * .5), (1 - c, 1), (-(1 - c), 1), (-1, 1 - c * L / W * .5), (-1, -(1 - c * L / W * .5)), (-(1 - c), -1), (1 - c, -1))]
+    rings = [(.52, .30), (.60, .295), (.80, .24), (.95, .13), (1, .05), (1, 0), (.9, -.16), (.66, -.40), (.36, -.62), (.10, -.76)]; v, f = [], []
+    for k, z in rings: v += [(x, y, z * H) for x, y in o8(k)]
+    f.append(tuple(range(8))); [f.append((r * 8 + i, (r + 1) * 8 + i, (r + 1) * 8 + (i + 1) % 8, r * 8 + (i + 1) % 8)) for r in range(len(rings) - 1) for i in range(8)]; f.append(tuple(reversed(range((len(rings) - 1) * 8, len(rings) * 8))))
+    me = bpy.data.meshes.new("gema"); me.from_pydata(v, [], f); me.validate(); o = link(me, "gema", mat); bpy.context.view_layer.objects.active = o; o.location = at; o.rotation_euler = rot; return o
+
+
+def vitrina(eye, look, lens=90):
+    """Toma de producto: bloque de piedra porosa, fondo neutro, una luz grande y suave, y una bandera negra que da la sombra."""
+    stage("#8d8880", eye, look, lens, sweep=True, key=(-3.0, -2.2, 4.4), size=3.4, power=.9)
+    f = bpy.data.objects["fondo"]; f.location[2] -= .95; st = material("coral", "#d8cfbf", .9); b = box("bloque", 3.5, 2.7, .95, st, bevel=.035); b.location = (0, .1, -.475 - .0015); scan(st, "concrete_wall_008", .34, normal=1.1, colour=.85, rough=(.7, .98))
+    bpy.ops.mesh.primitive_plane_add(size=5, location=(3.6, -1, 1.6), rotation=(0, math.pi / 2, .2)); n = bpy.context.object; n.data.materials.append(material("negro", "#030303", 1)); n.visible_camera = False
+
+
+def oro(): return material("oro", "#e2ab4a", .16, metal=1.)
+
+
+LUCES = (((-4, -1.4, 4.6), .9, 4, 460, (1, .95, .88)), ((4, -2, 2.8), .6, 4, 330, (.78, .87, 1)), ((0, 3.2, 3.8), 6, .7, 320, (1, .86, .72)), ((.2, -3.6, 5.2), 1.2, 1.2, 200, (1, 1, 1)))
+
+
+def anillo():
+    """Anillo Borde: el aro tiene la silueta del borde del continente y sostiene una esmeralda."""
+    vitrina((-1.3, -6.6, 2.6), (0, 0, .95)); g, e = oro(), gema(); P = hole(4); r = [math.hypot(x, y) for x, y in P]; mean = sum(r) / len(r); n = 360; wave = [r[int(i / n * len(r)) % len(r)] / mean for i in range(n)]; wave = [sum(wave[(i + j) % n] for j in range(-5, 6)) / 11 for i in range(n)]
+    v, f, k = [], [], 28
+    for i in range(n):
+        a = i / n * math.tau; out = .80 + .075 * (wave[i] - 1) / .25; top = max(0, math.sin(a)) ** 5; w = .15 + .10 * top
+        for j in range(k): t = j / k * math.tau; R = (.80 + (out - .80) * max(0, math.cos(t))) + .072 * math.cos(t) * (1 + .4 * top); v.append((R * math.cos(a), w * math.sin(t), .86 + R * math.sin(a)))
+    f = [(i * k + j, ((i + 1) % n) * k + j, ((i + 1) % n) * k + (j + 1) % k, i * k + (j + 1) % k) for i in range(n) for j in range(k)]; me = bpy.data.meshes.new("aro"); me.from_pydata(v, [], f); [setattr(p, "use_smooth", True) for p in me.polygons]; link(me, "aro", g)
+    talla(.40, .30, .42, e, (0, 0, 1.98)); tube("bisel", [(.395, -.21, 1.975), (.395, .21, 1.975), (.31, .295, 1.975), (-.31, .295, 1.975), (-.395, .21, 1.975), (-.395, -.21, 1.975), (-.31, -.295, 1.975), (.31, -.295, 1.975)], .022, g, cyclic=True)
+    for x, y in ((.35, .25), (-.35, .25), (.35, -.25), (-.35, -.25)): tube("garra", [(x * .55, y * .5, 1.66), (x * 1.02, y * 1.02, 1.9), (x * 1.0, y * 1.0, 2.06), (x * .86, y * .86, 2.09)], .026, g)
+    shoot("anillo")
+
+
+def collar():
+    """Dije La O: el círculo de OLEA en oro, con el vacío del continente y una esmeralda que cuelga."""
+    from shapely.geometry import Polygon
+    vitrina((-.6, -5.6, 5.4), (0, .12, .05)); g, e = oro(), gema(); land = [(x * .0148, y * .0148) for x, y in hole(5)]; o = slab("dije", circle(.78), [land], .05, .10, g, .03); o.location[1] = .34; o.rotation_euler[2] = .1
+    talla(.20, .27, .30, e, (.04, -.78, .22), (.12, 0, .06)); tube("engaste", [(.04 + .205 * math.cos(a) * (1 if abs(math.cos(a)) < .8 else .97), -.78 + .275 * math.sin(a), .21) for a in [i / 40 * math.tau for i in range(40)]], .02, g, cyclic=True); tube("argolla", [(.04 + .05 * math.cos(a), -.475 + .06 * math.sin(a), .12 + .03 * math.sin(a * 2)) for a in [i / 24 * math.tau for i in range(24)]], .014, g, cyclic=True)
+    path = [(math.sin(t * 2.2) * (1.0 + t * 1.6) * sg, 1.16 + t * 1.5 - .5 * t * t, .04 + .012 * math.sin(t * 60)) for sg in (1, -1) for t in ([i / 150 for i in range(151)] if sg == 1 else [])]; both = [[(x * sg, y, z) for x, y, z in path] for sg in (1, -1)]
+    for line in both:
+        for i in range(0, len(line) - 1, 2):
+            a, b = Vector(line[i]), Vector(line[min(len(line) - 1, i + 2)]); c = (a + b) / 2; d = (b - a).normalized(); s_ = Vector((-d.y, d.x, 0)); up = Vector((0, 0, 1)); q = s_ if (i // 2) % 2 else up; tube("eslabon", [tuple(c + d * .034 * math.cos(t) + q * .02 * math.sin(t) + Vector((0, 0, .02))) for t in [k / 14 * math.tau for k in range(14)]], .0065, g, cyclic=True)
+    shoot("collar")
+
+
+def buzo():
+    """Reloj de buceo Nácar: caja de acero, carátula con las corrientes en nácar y bisel verde. Diseño propio."""
+    vitrina((-1.2, -5.4, 4.7), (0, .02, .25)); steel = material("acero", "#c9ced6", .24, metal=1.); green = material("bisel", "#00543c", .18, coat=1.); lume = material("luz", "#e8ffe9", .5); g = oro()
+    lathe("caja", [(0, .02), (.80, .02), (.90, .06), (.94, .14), (.94, .27), (.90, .335), (.80, .35), (.74, .35)], steel, n=256); lathe("bisel", [(.66, .39), (.70, .43), (.86, .415), (.905, .39), (.915, .35), (.80, .335)], green, n=480, wobble=lambda a, z, r_, j: r_ + (.010 * math.cos(a * 60) if r_ > .9 else 0)); lathe("aro", [(.655, .37), (.665, .435), (.69, .438), (.70, .425)], g, n=256)
+    sx, sy = (lambda q: 1000 + q[0] * 980), (lambda q: 1000 - q[1] * 980); m, b, t = lacquer("caratula", art("buzo", 2000, 2000, f'<g fill="none">{shards(flow(5200, steps=30), sx, sy, 3.6)}</g>', px=3000)); d = lathe("caratula", [(0, .36), (.665, .36)], m, n=128); u = d.data.uv_layers.get("UVMap") or d.data.uv_layers.new(name="UVMap")
+    for p in d.data.polygons:
+        for li in p.loop_indices: q = d.data.vertices[d.data.loops[li].vertex_index].co; u.data[li].uv = (q.x / 1.33 + .5, q.y / 1.33 + .5)
+    for h in range(12):
+        a = h / 12 * math.tau; r = .55; long = .15 if h % 3 == 0 else .09; o = box("hora", .05 if h % 3 == 0 else .036, long, .02, g, bevel=.006); o.rotation_euler[2] = -a; o.location = (r * math.sin(a), r * math.cos(a), .368); o = box("lumen", .028 if h % 3 == 0 else .018, long * .78, .006, lume, bevel=.002); o.rotation_euler[2] = -a; o.location = (r * math.sin(a), r * math.cos(a), .388)
+        c = lathe("punto", [(0, .004), (.016 if h else .034, .004), (.018 if h else .036, 0)], lume if h else g, n=24); c.location = (.785 * math.sin(a), .785 * math.cos(a), .424)
+    for L, w, a, z, mt in ((.33, .06, -1.02, .398, g), (.50, .044, .92, .41, g), (.56, .010, 2.7, .422, lume)):
+        o = box("aguja", w, L, .012, mt, bevel=.004); o.rotation_euler[2] = -a; o.location = (L * .42 * math.sin(a), L * .42 * math.cos(a), z)
+        if w > .02: o = box("lum", w * .5, L * .66, .004, lume, bevel=.001); o.rotation_euler[2] = -a; o.location = (L * .48 * math.sin(a), L * .48 * math.cos(a), z + .008)
+    lathe("eje", [(0, .434), (.03, .434), (.036, .425), (.036, .39)], g, n=48); c = lathe("corona", [(0, .17), (.085, .17), (.10, .15), (.10, .02), (.06, 0)], steel, n=240, wobble=lambda a, z, r_, j: r_ + (.006 * math.cos(a * 40) if r_ > .09 else 0)); c.rotation_euler = (0, math.pi / 2, 0); c.location = (.93, 0, .2)
+    for sg in (1, -1):
+        for i in range(9):
+            y = sg * (.98 + i * .235); z = .20 - .010 * i * i * .55; wide = .56 - .012 * i
+            for x, w in ((-wide * .36, wide * .27), (0, wide * .42), (wide * .36, wide * .27)): o = box("eslabon", w, .215, .12, steel, bevel=.03); o.location = (x * 1.0, y + (.0 if x else .0), z - .08); o.rotation_euler[0] = -sg * (.02 + i * .02)
+        for x in (.36, -.36): o = box("asa", .17, .34, .20, steel, bevel=.06); o.location = (x * 1.12, sg * .86, .10); o.rotation_euler = (-sg * .22, 0, -sg * x * .3)
+    shoot("buzo")
+
+
 def tenis():
     """Tenis de patinar: lona, puntera cosida y suela de hojuelas. El costado lleva una corriente, no una marca."""
     import random
@@ -847,4 +1096,4 @@ def tope():
 
 
 if __name__ == "__main__":
-    for k in [a for a in sys.argv[1:] if a[0] != "-" and not a.endswith(".glb")] or ["camiseta", "taza", "botella", "gorro", "bolsa", "libretas", "pines", "afiches", "frase", "nacar", "carro", "bandeja", "reloj", "tempano", "pinguinos", "rov", "tablas", "snowboard", "manga", "correa", "radio", "paraguas", "vela", "tarjeta", "tarjetas", "acero", "caja", "tenis", "sudadera", "noche", "kril", "tope"]: globals()[k]()
+    for k in [a for a in sys.argv[1:] if a[0] != "-" and not a.endswith(".glb")] or ["camiseta", "taza", "botella", "gorro", "bolsa", "libretas", "pines", "afiches", "frase", "nacar", "carro", "bandeja", "reloj", "tempano", "pinguinos", "rov", "tablas", "snowboard", "manga", "correa", "radio", "paraguas", "vela", "tarjeta", "tarjetas", "acero", "caja", "tenis", "sudadera", "noche", "kril", "tope", "anillo", "collar", "buzo"]: globals()[k]()

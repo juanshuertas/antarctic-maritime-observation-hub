@@ -6,18 +6,16 @@ import { earn } from '../lib/achievements';
 import * as THREE from 'three';
 import QRCode from 'qrcode';
 import { VIEWS, WORKS, loadMedium, random } from '../lib/living/painting';
+import { WORKS4D } from '../lib/living/works4d';
 import { samplePlane } from '../lib/living/flow';
 import { toPolar } from '../lib/polar-smoc-field';
 import { EMPTY, FRIENDLY, decode, encode, ics, longDate, poster, type Show } from '../lib/living/events';
 
 const BASE = import.meta.env.BASE_URL, HALF = 4_524_000, FLOOR = 9, WALL = 12.5, SAVED = 'olea:show:v1';
 interface Piece { image: string; title: string; note: string; at: [number, number]; act: string }
-const SEA_AT: [string, string, string, number, number][] = [['peninsula', 'charcoal', 'Península y Livingston', -61, -63], ['gerlache', 'slate', 'Estrecho de Gerlache', -62.5, -64.5], ['shetland', 'umber', 'Shetland del Sur', -59, -62], ['ross', 'slate', 'Mar de Ross', -175, -75], ['weddell', 'alabaster', 'Mar de Weddell', -45, -72], ['cap', 'umber', 'Todo el casquete', 0, -90]];
-const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const PIECES: Piece[] = [
   ...WORKS.map(w => ({ image: `fluido-${w.id}`, title: w.title, note: w.medium === 'corriente' ? 'Corriente del mar' : 'Viento', at: [VIEWS[w.view].lon, VIEWS[w.view].lat] as [number, number], act: `cuadro:${w.id}` })),
-  ...SEA_AT.map(([id, palette, title, lon, lat]) => ({ image: `mar-${id}`, title, note: 'Obra 4D', at: [lon, lat] as [number, number], act: `region=${id}&palette=${palette}&t=0.55` })),
-  ...ROMAN.map((r, i) => ({ image: `exp-${i + 1}`, title: `${r} Expedición de Colombia`, note: 'Obra 4D', at: [-61, -63] as [number, number], act: `expedition=${i + 1}&t=0.7` })),
+  ...WORKS4D.map(w => ({ image: w.image, title: w.title, note: 'Obra 4D', at: w.at, act: w.query })),
 ];
 const file = (text: string, name: string, type: string) => { const u = URL.createObjectURL(new Blob([text], { type })), a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
 const asData = async (path: string) => { const b = await fetch(BASE + path).then(r => r.blob()); return new Promise<string>(ok => { const f = new FileReader(); f.onload = () => ok(String(f.result)); f.readAsDataURL(b); }); };

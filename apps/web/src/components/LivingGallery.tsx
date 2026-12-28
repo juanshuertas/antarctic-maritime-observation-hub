@@ -1,14 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Galería: cuadros de fluidos, expediciones, mares y relieves en un solo lugar.
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { INKS, VIEWS, WORKS, plate, prepare, type Medium, type Work } from '../lib/living/painting';
+import { WORKS4D } from '../lib/living/works4d';
 import { formatTime } from '../lib/living/catalog';
 import { code, codeBox, liveUrl } from '../lib/art';
 import { download, pdf, sheet } from '../lib/pdf';
+import '../pages/art.css';
+import './gallery.css';
 
-const BASE = import.meta.env.BASE_URL, ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const BASE = import.meta.env.BASE_URL, OilPainting = lazy(() => import('./OilPainting')), DigitBlock = lazy(() => import('./DigitBlock'));
 export const COLAB_ART = 'https://colab.research.google.com/github/juanshuertas/antarctic-maritime-observation-hub/blob/main/notebooks/OLEA_obras_y_renders.ipynb';
-const SEAS: [string, string, string][] = [['peninsula', 'noche', 'Península y Livingston'], ['gerlache', 'noche', 'Estrecho de Gerlache'], ['shetland', 'noche', 'Shetland del Sur'], ['ross', 'noche', 'Mar de Ross'], ['weddell', 'noche', 'Mar de Weddell'], ['cap', 'noche', 'Todo el casquete']];
 const save = (c: HTMLCanvasElement, name: string) => c.toBlob(b => { if (!b) return; const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 9000); }, 'image/png');
 
 function Painter({ work, english, back }: { work: Work; english: boolean; back: () => void }) {
@@ -32,15 +34,31 @@ function Painter({ work, english, back }: { work: Work; english: boolean; back: 
     <p role="status" className="living-source">{busy || `${info.source}. ${formatTime(info.time)}`}</p></section></div>;
 }
 
+type Kind = 'viva' | 'fluido' | 'oleo' | 'video' | 'materia';
+interface Show { id: string; kind: Kind; room: string; title: string; note: string; say: string; image: string; query?: string; work?: Work }
+const ROOMS: [string, string, string][] = [['expediciones', 'Expediciones', 'Expeditions'], ['mares', 'Mares', 'Seas'], ['materia', 'Materia', 'Matter'], ['pinturas', 'Pinturas', 'Paintings'], ['cine', 'Video', 'Film']];
+
+/** La galería: una obra a la vez, viva y a pantalla completa. Abajo, el riel con las demás. */
 export default function LivingGallery({ english, first, open, hall, close }: { english: boolean; first?: string; open: (query: string) => void; hall: () => void; close: () => void }) {
-  const t = (es: string, en: string) => (english ? en : es), [work, setWork] = useState<Work | null>(WORKS.find(w => w.id === first) ?? null), [making, setMaking] = useState('');
+  const t = (es: string, en: string) => (english ? en : es), rail = useRef<HTMLUListElement>(null), [making, setMaking] = useState(false), [live, setLive] = useState(false);
+  const shows = useMemo<Show[]>(() => [
+    ...WORKS4D.map((w): Show => ({ id: w.id, kind: 'viva', room: w.group, title: w.title, note: w.note, say: w.say, image: w.image, query: w.query })),
+    { id: 'columna', kind: 'materia', room: 'materia', title: 'Columna de agua', note: 'Boyas Argo, esta semana', say: 'Sesenta y cuatro boyas alrededor de la Antártida. Cada renglón es una profundidad: arriba el calor, debajo la sal.', image: 'columna' },
+    { id: 'obsidiana', kind: 'materia', room: 'materia', title: 'Cada día de hielo', note: '1978 a hoy', say: 'Cada número que cae es el hielo marino de un día. Resbala, golpea y se rompe.', image: 'obsidiana' },
+    { id: 'oleo', kind: 'oleo', room: 'pinturas', title: 'Gerlache, desde el agua', note: 'Óleo digital', say: 'Miles de pinceladas sobre el relieve medido. Arrástralo y mira alrededor.', image: 'oleo' },
+    ...WORKS.map((w): Show => ({ id: w.id, kind: 'fluido', room: 'pinturas', title: w.title, note: w.medium === 'corriente' ? 'Corriente del mar' : 'Viento', say: 'Se pinta delante de ti: cada trazo sigue hacia dónde va el agua o el aire.', image: `fluido-${w.id}`, work: w })),
+    { id: 'rust', kind: 'video', room: 'cine', title: 'Noche en Gerlache', note: '24 segundos', say: 'Dos millones de puntos con gravedad, viento y agua. Debajo, el programa en Rust que los mueve.', image: '' }], []);
+  const [id, setId] = useState(shows.some(w => w.id === first) ? first! : 'todas'), at = Math.max(0, shows.findIndex(w => w.id === id)), on = shows[at], pick = useCallback((n: string) => { setLive(false); setId(n); }, []), step = useCallback((d: number) => pick(shows[(at + d + shows.length) % shows.length].id), [at, shows, pick]);
+  useEffect(() => { const key = (e: KeyboardEvent) => { if (/INPUT|SELECT|TEXTAREA/.test((e.target as HTMLElement).tagName)) return; if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); }; addEventListener('keydown', key); return () => removeEventListener('keydown', key); }, [close, step]);
+  useEffect(() => { const list = rail.current, el = list?.querySelector<HTMLElement>('[aria-current]'); if (list && el) list.scrollTo({ left: el.offsetLeft - list.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' }); }, [id]);
+  const img = (s: Show) => s.kind === 'video' ? `${BASE}studio/video/noche-rust.webp` : `${BASE}studio/galeria/${s.image}.webp`;
   // Afiche con código: al apuntarle con la cámara, la obra 4D corre encima del papel (página /viva).
-  const take = async (image: string, name: string, live: string) => { setMaking(image); const b = codeBox('afiche'); try { download(pdf([await sheet(`<svg viewBox="0 0 1000 1400"><rect width="1000" height="1400" fill="#05050f"/><image href="${BASE}studio/galeria/${image}.webp" width="1000" height="1130" preserveAspectRatio="xMidYMid slice"/><text x="56" y="1250" font-size="${Math.min(84, 1500 / Math.max(12, name.length))}" font-weight="800" fill="#fff">${name}</text><text x="56" y="1306" font-size="26" fill="#dfe3ff">Apunta con la cámara: la obra se mueve</text>${code(liveUrl({ e: live }), b.x, b.y, b.s)}</svg>`, [500, 700], 150)], `${name} · OLEA`), `OLEA_viva_${image}.pdf`); } catch { /* el botón vuelve a su texto */ } setMaking(''); };
-  const card = (key: string, image: string, name: string, note: string, act: () => void, live?: string) => <li key={key}><button type="button" onClick={act}><img src={`${BASE}studio/galeria/${image}.webp`} alt="" loading="lazy" /><b>{name}</b><small>{note}</small></button>{live && <button type="button" className="art-print" onClick={() => void take(image, name, live)}>{making === image ? t('Preparando…', 'Preparing…') : t('Lámina que se mueve', 'Print that moves')}</button>}</li>;
-  return <div className="living-data art" role="dialog" aria-modal="true" aria-label={t('Galería', 'Gallery')} onKeyDown={e => { if (e.key === 'Escape') close(); }}>
-    <header><h2>{t('Obras de OLEA', 'OLEA artworks')}</h2><button type="button" onClick={hall}>{t('Entrar a la sala', 'Enter the hall')}</button><a href={COLAB_ART} target="_blank" rel="noreferrer">{t('Renderizar en Colab', 'Render in Colab')}</a><button type="button" autoFocus onClick={close}>{t('Volver al mapa', 'Back to the map')}</button></header>
-    <div className="art-body">{work ? <Painter key={work.id} work={work} english={english} back={() => setWork(null)} /> : <>
-      <section><h3>{t('Cuadros de fluidos', 'Fluid paintings')}</h3><p>{t('Se pintan delante de ti con el viento y las corrientes medidos o modelados del océano Austral.', 'Painted before you with Southern Ocean wind and currents.')}</p><ul>{WORKS.map(w => card(w.id, `fluido-${w.id}`, w.title, `${w.medium === 'corriente' ? t('Corriente', 'Current') : t('Viento', 'Wind')} · ${INKS[w.ink].name}`, () => setWork(w)))}</ul></section>
-      <section><h3>{t('Expediciones de Colombia', 'Colombian expeditions')}</h3><p>{t('Una obra 4D por campaña, con sus estaciones publicadas.', 'One 4D piece per campaign, with its published stations.')}</p><ul>{card('todas', 'exp-todas', t('Las doce juntas', 'All twelve'), '2014–2026', () => open('expedition=todas&palette=noche&t=0.7'), 'expedition=todas&palette=noche&t=0.7')}{ROMAN.map((r, i) => card(r, `exp-${i + 1}`, `${r} ${t('Expedición', 'Expedition')}`, '4D', () => open(`expedition=${i + 1}&t=0.7`), `expedition=${i + 1}&t=0.7`))}</ul></section>
-      <section><h3>{t('Mares antárticos', 'Antarctic seas')}</h3><p>{t('Hielo, corrientes, animales y fondo marino en el tiempo.', 'Ice, currents, animals and seabed over time.')}</p><ul>{SEAS.map(([id, palette, name]) => card(id, `mar-${id}`, name, '4D', () => open(`region=${id}&palette=${palette}&t=0.55`), `region=${id}&palette=${palette}&t=0.55`))}</ul></section></>}</div></div>;
+  const take = async () => { setMaking(true); const b = codeBox('afiche'); try { download(pdf([await sheet(`<svg viewBox="0 0 1000 1400"><rect width="1000" height="1400" fill="#05050f"/><image href="${img(on)}" width="1000" height="1130" preserveAspectRatio="xMidYMid slice"/><text x="56" y="1250" font-size="${Math.min(84, 1500 / Math.max(12, on.title.length))}" font-weight="800" fill="#fff">${on.title}</text><text x="56" y="1306" font-size="26" fill="#dfe3ff">Apunta con la cámara: la obra se mueve</text>${code(liveUrl({ e: on.query! }), b.x, b.y, b.s)}</svg>`, [500, 700], 150)], `${on.title} · OLEA`), `OLEA_viva_${on.image}.pdf`); } catch { /* el botón vuelve a su texto */ } setMaking(false); };
+  return <div className="gal" role="dialog" aria-modal="true" aria-label={t('Galería', 'Gallery')} data-kind={on.kind}>
+    <div className="gal-stage" key={on.id}>{on.kind === 'viva' && <><img src={img(on)} alt="" data-gone={live || undefined} /><iframe title={on.title} src={`${BASE}studio/index.html?${on.query}&ui=0`} onLoad={() => setTimeout(() => setLive(true), 1600)} data-on={live || undefined} /></>}
+      {on.kind === 'fluido' && <div className="gal-paint art"><Painter work={on.work!} english={english} back={() => {}} /></div>}{on.kind === 'materia' && <Suspense fallback={null}><DigitBlock kind={on.id as 'columna' | 'obsidiana'} /></Suspense>}{on.kind === 'oleo' && <div className="gal-paint"><Suspense fallback={null}><OilPainting /></Suspense></div>}
+      {on.kind === 'video' && <video src={`${BASE}studio/video/noche-rust.mp4`} poster={img(on)} autoPlay muted loop playsInline controls />}</div>
+    <header><h2>{t('Obras de OLEA', 'OLEA artworks')}</h2><div role="group" aria-label={t('Salas', 'Rooms')}>{ROOMS.map(([k, es, en]) => <button key={k} type="button" aria-pressed={on.room === k} onClick={() => pick(shows.find(s => s.room === k)!.id)}>{t(es, en)}</button>)}</div><span><button type="button" onClick={hall}>{t('Entrar a la sala 3D', 'Enter the 3D hall')}</button><button type="button" autoFocus onClick={close}>{t('Cerrar', 'Close')}</button></span></header>
+    {(on.kind === 'viva' || on.kind === 'video' || on.kind === 'materia') && <div className="gal-label"><h3>{on.title}</h3><p>{on.say}</p><small>{on.note}</small>{on.query && <div><button type="button" onClick={() => open(on.query!)}>{t('Tocarla y cambiarla', 'Touch and change it')}</button><button type="button" disabled={making} onClick={() => void take()}>{making ? t('Preparando…', 'Preparing…') : t('Lámina que se mueve', 'Print that moves')}</button></div>}</div>}
+    <nav aria-label={t('Todas las obras', 'All works')}><button type="button" onClick={() => step(-1)} aria-label={t('Obra anterior', 'Previous work')}>‹</button><ul ref={rail}>{shows.map((s, i) => <li key={s.id} data-first={!i || shows[i - 1].room !== s.room || undefined}><button type="button" aria-current={s.id === on.id || undefined} onClick={() => pick(s.id)}><img src={img(s)} alt="" loading="lazy" /><span>{s.title}</span></button></li>)}</ul><button type="button" onClick={() => step(1)} aria-label={t('Obra siguiente', 'Next work')}>›</button></nav></div>;
 }

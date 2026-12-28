@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Catálogo de la tienda. Son diseños de OLEA trazados en 3D. Una pieza se puede comprar solo cuando tiene
 // fabricante, precio y enlace de pago reales: mientras `buy` esté vacío, la página dice que es un diseño.
-export type Group = 'Ropa y calle' | 'Tablas' | 'Coleccionables' | 'Casa' | 'Piezas únicas';
+export type Group = 'Ropa y calle' | 'Tablas' | 'Coleccionables' | 'Casa' | 'Joyas y relojes' | 'Piezas únicas';
 export interface Product { id: string; name: string; group: Group; line: string; made: string; plan: string; floor: string; ocean?: boolean; buy?: { price: string; url: string; maker: string } }
 export const PRODUCTS: Product[] = [
   { id: 'sudadera', name: 'Capucha Muerto de frío', group: 'Ropa y calle', line: 'Gracias por preguntar.', made: 'Un pingüino fantasma con alas, impreso como en 2006: con ganas y un poco corrido.', plan: 'Algodón orgánico y poliéster reciclado, serigrafía', floor: '#ef7fae' },
@@ -31,9 +31,13 @@ export const PRODUCTS: Product[] = [
   { id: 'botella', name: 'Botella Guacamaya', group: 'Casa', line: 'Llénala. Vacíala. No compres otra.', made: 'Naranja, para verla desde lejos.', plan: 'Acero reciclado con pintura en polvo', floor: '#12a7a7' },
   { id: 'libretas', name: 'Libretas de campo', group: 'Casa', line: 'Nunca se quedan sin batería.', made: 'Tres colores, hojas de puntos.', plan: 'Papel reciclado', floor: '#ffc30c' },
   { id: 'afiches', name: 'Afiches', group: 'Casa', line: 'Este sí te lo puedes llevar hoy.', made: 'Hechos con datos, en el color que quieras.', plan: 'Archivo para imprimir', floor: '#eef1f6' },
+  { id: 'buzo', name: 'Reloj Nácar', group: 'Joyas y relojes', line: 'Baja contigo. Sube puntual.', made: 'La carátula lleva las corrientes del océano Austral, incrustadas en nácar. Bisel verde esmeralda.', plan: 'Acero reciclado, cristal de zafiro y movimiento automático de un proveedor. Falta prototipo y prueba de presión', floor: '#0a0a1c' },
+  { id: 'anillo', name: 'Anillo Borde', group: 'Joyas y relojes', line: 'Un continente que cabe en el dedo.', made: 'El aro sube y baja con el borde de la Antártida. Arriba, una esmeralda en corte esmeralda.', plan: 'Oro reciclado o de minería certificada y esmeralda colombiana con certificado de origen. Pieza por encargo', floor: '#0a0a1c' },
+  { id: 'collar', name: 'Dije La O', group: 'Joyas y relojes', line: 'Lo que falta en el centro es lo que cuidamos.', made: 'El símbolo de OLEA en oro. Cuelga una esmeralda, como una gota.', plan: 'Oro reciclado o de minería certificada y esmeralda colombiana con certificado de origen. Pieza por encargo', floor: '#0a0a1c' },
   { id: 'nacar', name: 'Océano de nácar', group: 'Piezas únicas', line: 'Las corrientes de hoy, incrustadas astilla por astilla.', made: 'Las líneas salen del modelo SMOC. El hueco es la Antártida, en piedra.', plan: 'Laca, concha y piedra. Pieza de autor', floor: '#07070f' },
   { id: 'acero', name: 'Tarjeta de acero', group: 'Piezas únicas', line: 'Pesa. Como la responsabilidad.', made: 'Un arrecife de nácar crece sobre acero negro.', plan: 'Diseño de muestra: no hay banco, cuenta ni tarjeta detrás', floor: '#0b0b10' },
   { id: 'caja', name: 'La caja del custodio', group: 'Piezas únicas', line: 'Se abre despacio. A propósito.', made: 'Trae la tarjeta de acero, el pasaporte, una ficha de nácar y una carta.', plan: 'Diseño de muestra: no hay banco, cuenta ni tarjeta detrás', floor: '#07071a' },
   { id: 'tarjetas', name: 'Tarjetas Coral, Manglar y Antártida', group: 'Piezas únicas', line: 'Pagas el tinto. Crece un coral.', made: 'Una causa por tarjeta. Mira cómo funcionaría en «Aportes».', plan: 'Diseño de muestra: no hay banco, cuenta ni tarjeta detrás', floor: '#0a0a1c' },
+  { id: 'moneda', name: 'Ficha Kril', group: 'Piezas únicas', line: 'No es dinero. Es un recibo muy bonito.', made: 'Metal dorado con un arrecife en relieve. Lo dice en el borde.', plan: 'Diseño de muestra. No se vende ni se cambia', floor: '#07071a' },
   { id: 'carro', name: 'Forro para carro', group: 'Piezas únicas', line: 'El trancón, pero con corrientes.', made: 'Un carro inventado, forrado con el océano del sur.', plan: 'Vinilo impreso', floor: '#0a0a1c' },
 ];

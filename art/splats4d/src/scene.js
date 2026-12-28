@@ -3,6 +3,10 @@
 // la misma receta da exactamente los mismos búferes, byte a byte.
 export const PALETTES = {
   noche: { name: 'Noche polar', night: true, bg: '#030308', dark: '#b99bff', mid: '#5a45c8', light: '#6f9cff', flow: '#3f9fb4', current: '#3dffd0', wind: '#c06bff', third: '#ffcf8a' },
+  aurora: { name: 'Aurora', night: true, bg: '#020807', dark: '#7dffc4', mid: '#138a6a', light: '#66e0ff', flow: '#2fae9a', current: '#b6ff6a', wind: '#59b8ff', third: '#fff0a8' },
+  brasa: { name: 'Brasa', night: true, bg: '#0a0403', dark: '#ffb36b', mid: '#a8381d', light: '#ffd9a0', flow: '#b8643a', current: '#ff5a36', wind: '#ffc23d', third: '#fff1c9' },
+  coral: { name: 'Coral', night: true, bg: '#090309', dark: '#ff9fc2', mid: '#a82a6e', light: '#ffc6b0', flow: '#a8558f', current: '#ff5f7e', wind: '#ff9f6b', third: '#ffe3a3' },
+  abismo: { name: 'Abismo', night: true, bg: '#01040c', dark: '#79b8ff', mid: '#1f4fd0', light: '#c4e4ff', flow: '#2f6fb8', current: '#35e0ff', wind: '#8f7bff', third: '#ffd38a' },
   charcoal: { name: 'Charcoal Drift', bg: '#f7f6f2', dark: '#26282a', mid: '#8a8781', light: '#d8d1c4', flow: '#5b6368', current: '#1fb5cf', wind: '#e0452b' },
   umber: { name: 'Sonder Umber', bg: '#f7f2e8', dark: '#3a2a20', mid: '#94765c', light: '#e6d6bd', flow: '#75604d', current: '#c9892b', wind: '#e8a23a' },
   slate: { name: 'Crosswalk Slate', bg: '#ffffff', dark: '#2b323a', mid: '#87919b', light: '#d5dbe0', flow: '#5d6872', current: '#1546c8', wind: '#c3172e', third: '#f2c014' },
@@ -13,7 +17,7 @@ export const DEFAULTS = { edition_id: 'olea-0001', seed: 60, week_iso: '2026-W52
 export const LOOP_SECONDS = 24;
 
 export function recipe(input = {}) {
-  const r = { ...DEFAULTS }; if (!input.palette || input.palette === 'noche') r.splat_count = 190000; // de noche cada punto es más fino: caben más
+  const r = { ...DEFAULTS }; if (!input.palette || PALETTES[input.palette]?.night) r.splat_count = 190000; // de noche cada punto es más fino: caben más
   for (const k of Object.keys(r)) if (input[k] !== undefined && input[k] !== null && input[k] !== '') r[k] = typeof r[k] === 'number' ? Number(input[k]) : String(input[k]);
   r.splat_count = Math.round(Math.max(25000, Math.min(250000, r.splat_count || 0))); r.anisotropy = Math.max(1, Math.min(28, r.anisotropy || 1)); r.dissolve_amount = Math.max(0, Math.min(1, r.dissolve_amount || 0));
   r.seed = Math.trunc(r.seed) || 0; if (!PALETTES[r.palette]) r.palette = 'noche'; if (!/^#[0-9a-f]{6}$/i.test(r.bg_tone)) r.bg_tone = PALETTES[r.palette].bg; r.edition_id = r.edition_id.replace(/[^\w-]/g, '').slice(0, 40) || 'olea';

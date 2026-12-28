@@ -67,8 +67,9 @@ def stations(table):
 
 fine = json.loads((HERE / "raw/ibcso_norte.json").read_text()); import gzip
 fz = np.frombuffer(gzip.decompress((HERE / "raw/ibcso_norte.i16.gz").read_bytes()), "<i2").reshape(fine["rows"], fine["cols"]); to_xy = Transformer.from_crs(4326, 3031, always_xy=True); to_ll = Transformer.from_crs(3031, 4326, always_xy=True)
+to_ibcso = Transformer.from_crs(4326, 9354, always_xy=True)
 def depth(la, lo):
-    x, y = to_xy.transform(lo, la); i, j = int((x - fine["x0"]) / 500), int((fine["y0"] - y) / 500); return int(fz[max(0, j - 1):j + 2, max(0, i - 1):i + 2].min()) if 0 <= i < fine["cols"] and 0 <= j < fine["rows"] else 9999
+    x, y = to_ibcso.transform(lo, la); i, j = int((x - fine["x0"]) / 500), int((fine["y0"] - y) / 500); return int(fz[max(0, j - 1):j + 2, max(0, i - 1):i + 2].min()) if 0 <= i < fine["cols"] and 0 <= j < fine["rows"] else 9999
 for e in E: e["stations"] = []
 for eid, table in (("1", T1), ("1", T2), ("1", T3), ("5", T5)):
     e = next(x for x in E if x["id"] == eid)

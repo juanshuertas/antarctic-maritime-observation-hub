@@ -9,7 +9,7 @@ import { download, paint, pdf, sheet, standalone } from '../lib/pdf';
 import { earn } from '../lib/achievements';
 
 
-const NacreSphere = lazy(() => import('../components/NacreSphere')), SplatPainting = lazy(() => import('../components/SplatPainting')), NightWalk = lazy(() => import('../components/NightWalk'));
+const NacreSphere = lazy(() => import('../components/NacreSphere')), OilPainting = lazy(() => import('../components/OilPainting')), NightWalk = lazy(() => import('../components/NightWalk'));
 /** Espera a que la obra esté cerca de la pantalla: dos escenas 3D a la vez pesan mucho. */
 function Later({ children }: { children: ReactNode }) { const box = useRef<HTMLDivElement>(null), [near, setNear] = useState(false); useEffect(() => { const w = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); w.disconnect(); } }, { rootMargin: '200px' }); w.observe(box.current!); return () => w.disconnect(); }, []); return <div ref={box} style={{ minHeight: near ? undefined : '60vh' }}>{near && children}</div>; }
 export default function ArtPage() {
@@ -34,8 +34,8 @@ export default function ArtPage() {
     <Suspense fallback={<div className="nacre" />}><NacreSphere /></Suspense>
     <p className="nacre-say">Gírala. Cada cifra es la velocidad del agua en ese punto, en centímetros por segundo, y cambia de color según desde dónde la mires. El nácar sobre laca es un oficio japonés de siglos; aquí lo hace el código.</p>
     <h2>Un cuadro que se puede rodear</h2>
-    <Later><Suspense fallback={<div className="nacre" />}><SplatPainting /></Suspense></Later>
-    <p className="nacre-say">La Península Antártica en pinceladas. El relieve y el rumbo del agua son datos; la luz y el barquito, no.</p>
+    <Later><Suspense fallback={<div className="nacre" />}><OilPainting /></Suspense></Later>
+    <p className="nacre-say">Estás de pie en un barco, en medio del estrecho. Las montañas salen del relieve medido; la luz, los témpanos y el barquito los puso la obra.</p>
     <h2>La noche polar</h2>
     <Later><Suspense fallback={<div className="nacre" />}><NightWalk /></Suspense></Later>
     <p className="nacre-say">Un viaje de las Shetland del Sur al mar de Ross. Cada farol es una base y cada esfera, un sitio que la gente visita. El relieve y las corrientes también son datos; la aurora y la nieve, no.</p>
