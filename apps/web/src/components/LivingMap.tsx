@@ -9,7 +9,7 @@ import { earn } from '../lib/achievements';
 import { loadPolarSmoc, samplePolarSmoc, toPolar, type PolarSmoc } from '../lib/polar-smoc-field';
 import { loadCurrentField, sampleReal, type CurrentField } from '../lib/ocean-current-field';
 import { loadEtopo, type Frame } from '../lib/living/frame';
-import { flocks, type Flock } from '../lib/living/planes';
+import { flocks, rimMarks, type Flock, type RimMark } from '../lib/living/planes';
 import { loadFrozenWind, sampleFrozenWind } from '../lib/olea-frozen-gfs-preview';
 import { advanceAnnualClock, buildFluidCorridor, streakAlpha, streakAt, streakTailDays, MAPPED_EARTH_STREAK, type FluidCorridor, type MultispeciesDoc } from '../lib/fluid-migration-engine';
 import { FluidView, loadFluid, type Fluid } from '../lib/living/fluid';
@@ -164,7 +164,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     let movers: Mover[] = [], ships: Mover[] = [], planes: Mover[] = [], reported: Mover[] = [], trails: Record<string, [string, number, number][]> = {}, heads: { at: XY; corridor: FluidCorridor }[] = [];
     let placed: Placed[] = [], book: PhotoBook | null = null, iceCells: Map<number, number> | null = null;
     let measure: XY[] = [];
-    let packs: Flock<Mover>[] = [], packed = { scale: 0, until: 0 };
+    let packs: Flock<Mover>[] = [], rims: RimMark<Mover>[] = [], packed = { scale: 0, until: 0 };
     let space: SatSpec | null = null, shots: (Shot | null)[] = [null, null], asked = '', spaceAbort: AbortController | null = null;
 
     const dense = frame.stretch(0, -75), ICE_KEY = frame.id === 'polar' ? 25_000 : 40_000, iceKey = (x: number, y: number) => Math.round(x / ICE_KEY) * 1000 + Math.round(y / ICE_KEY);
@@ -630,9 +630,13 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       packed = { scale, until: now + 2000 };
       const list = traffic().filter(s => s.layer.id === 'aircraft').map(s => ({ s, old: quiet(s) ? 1 : 0, id: String(s.props.id) }));
       packs = flocks(list.sort((a, b) => a.old - b.old || (a.id < b.id ? -1 : 1)).map(q => q.s), 40 / scale, 24 / scale);
+      // En el disco polar, los que están al norte de 50° S no se dibujan: una marca en el borde dice hacia dónde están.
+      const f = live.current.trafficFilter, antarctic = (s: Mover) => s.props.operador_con_vuelos_antarticos || s.props.programa ? 0 : 1;
+      rims = frame.id === 'polar' ? rimMarks(planes.filter(s => !frame.has(...s.at) && keepsTrack({ kind: 'aircraft', zone: s.props.zone }, f))
+        .sort((a, b) => antarctic(a) - antarctic(b) || (quiet(a) ? 1 : 0) - (quiet(b) ? 1 : 0)), frame.half, 36) : [];
     };
     const drawPlanes = () => {
-      if (!shown('aircraft')) { packs = []; packed.until = 0; return; }
+      if (!shown('aircraft')) { packs = []; rims = []; packed.until = 0; return; }
       pack(); const zoom = scale / fit, r = Math.max(6.5, Math.min(12, 6.5 + 1.8 * Math.log2(zoom)));
       tc.font = '600 11px system-ui'; tc.textAlign = 'left'; tc.lineJoin = 'round'; tc.lineWidth = 3;
       for (const { lead: s, all } of packs) {
@@ -642,7 +646,18 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
         const text = n > 1 ? count(n) : zoom > 3 && live.current.labels ? s.title : ''; if (!text) continue;
         tc.strokeStyle = 'rgba(2,10,20,.9)'; tc.fillStyle = n > 1 ? '#fff' : '#bff3f8'; tc.strokeText(text, x + r * 1.3 + 2, y + 4); tc.fillText(text, x + r * 1.3 + 2, y + 4);
       }
+      for (const m of rims) { // borde del disco: hacia dónde están los aviones del norte y cuántos son
+        const [x, y] = rimPoint(m), key = !!(m.lead.props.operador_con_vuelos_antarticos || m.lead.props.programa); if (!seen(x, y)) continue;
+        tc.save(); tc.translate(x, y); tc.rotate(-m.angle); tc.beginPath(); tc.moveTo(7, 0); tc.lineTo(-4, -5.5); tc.lineTo(-4, 5.5); tc.closePath();
+        tc.fillStyle = key ? m.lead.layer.color! : '#8b9bb0'; tc.strokeStyle = 'rgba(2,10,20,.9)'; tc.lineWidth = 2; tc.stroke(); tc.fill(); tc.restore();
+        const text = key ? `${m.lead.title}${m.all.length > 1 ? ` +${count(m.all.length - 1)}` : ''}` : count(m.all.length), ux = Math.cos(m.angle), uy = -Math.sin(m.angle);
+        tc.textAlign = ux < -.3 ? 'left' : ux > .3 ? 'right' : 'center'; tc.lineWidth = 3;
+        tc.strokeStyle = 'rgba(2,10,20,.9)'; tc.fillStyle = key ? '#bff3f8' : '#d5dde8'; tc.strokeText(text, x - ux * 14, y - uy * 14 + 4); tc.fillText(text, x - ux * 14, y - uy * 14 + 4);
+      }
+      tc.textAlign = 'left';
     };
+    /** Punto de pantalla en el borde del disco polar, un poco hacia dentro, en la dirección de la marca. */
+    const rimPoint = (m: RimMark<Mover>): XY => [sx(Math.cos(m.angle) * frame.half) - Math.cos(m.angle) * 10, sy(Math.sin(m.angle) * frame.half) + Math.sin(m.angle) * 10];
     const drawVessels = () => {
       glide(); const near = traffic();
       tc.lineWidth = 1.4; tc.lineCap = 'round';
@@ -714,6 +729,9 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       }
       if (shown('aircraft')) for (const { lead, all } of packs) { // tocar un grupo muestra todos sus aviones
         const d = Math.hypot(sx(lead.at[0]) - px, sy(lead.at[1]) - py); if (d < REACH + 4) all.forEach((s, k) => add(d - 6 + k * .001, { layer: s.layer, title: s.title, props: s.props }));
+      }
+      if (shown('aircraft')) for (const m of rims) { // tocar una marca del borde muestra los aviones de esa dirección
+        const [x, y] = rimPoint(m), d = Math.hypot(x - px, y - py); if (d < REACH + 8) m.all.forEach((s, k) => add(d - 6 + k * .001, { layer: s.layer, title: s.title, props: s.props }));
       }
       for (const { at: p, corridor } of heads) {
         const d = Math.hypot(sx(p[0]) - px, sy(p[1]) - py); if (d >= REACH) continue;
@@ -854,7 +872,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     };
     special.aircraft = async () => {
       await readTracks(); const here = planes.filter(p => p.props.zone !== 'approach_25_50S').length, away = planes.length - here;
-      if (frame.id === 'polar' && away) return `${here ? count(here) : t('ninguno', 'none')} ${t('al sur de 50° S', 'south of 50° S')} · ${count(away)} ${t('más al norte, en «Un océano»', 'further north, in “One ocean”')}`; // el disco termina en 50° S: fuera de él no se dibuja nada
+      if (frame.id === 'polar' && away) return `${here ? count(here) : t('ninguno', 'none')} ${t('al sur de 50° S', 'south of 50° S')} · ${count(away)} ${t('más al norte, marcados en el borde del disco', 'further north, marked on the disc edge')}`; // el disco termina en 50° S: fuera de él solo hay marcas en el borde
       return !planes.length ? t('ninguno recibido ahora', 'none received now') : away ? `${count(here)} ${t('al sur de 50° S', 'south of 50° S')} · ${count(away)} ${t('en las rutas que rodean el océano Austral', 'on routes around the Southern Ocean')}` : count(here);
     };
     /** Lo que publica scripts/collect_tracks.py. Si aún no existe o no hay red, el mapa sigue sin él. */
