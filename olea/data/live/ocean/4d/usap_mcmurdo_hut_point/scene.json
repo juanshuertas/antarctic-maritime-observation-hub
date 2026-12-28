@@ -1,0 +1,24 @@
+{
+ "format": "olea4d/1",
+ "key": "usap_mcmurdo_hut_point",
+ "name": "McMurdo · Hut Point y Royal Society Range",
+ "operator": "USAP / NSF",
+ "lat": -77.8463,
+ "lon": 166.6682,
+ "page": "https://www.usap.gov/videoclipsandmaps/mcmwebcam.cfm",
+ "credit": "U.S. National Science Foundation / U.S. Antarctic Program",
+ "licence": "Dominio público según los metadatos de la página de cámaras de usap.gov.",
+ "fov_deg": 40.0,
+ "far": 12.0,
+ "depth_model": "depth-anything/Depth-Anything-V2-Small-hf (Apache-2.0)",
+ "relief": "estimado",
+ "note": "Relieve estimado por un modelo a partir de una sola imagen: sin escala métrica ni parte de atrás. El tiempo y los colores son los de las fotos.",
+ "frames": [
+  {
+   "t": "2026-12-28T02:44:14Z",
+   "sha256": "e093fc3d01bf58ff6750a919da5984f4085a757d72d186b0af4dc7d15ae61e6f",
+   "image": "20261228T024414Z.webp",
+   "depth": "20261228T024414Z_d.webp"
+  }
+ ]
+}

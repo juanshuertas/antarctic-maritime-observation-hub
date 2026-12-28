@@ -1,0 +1,24 @@
+{
+ "format": "olea4d/1",
+ "key": "usap_palmer_penguin",
+ "name": "Estación Palmer · pingüinera",
+ "operator": "USAP / NSF",
+ "lat": -64.7743,
+ "lon": -64.0538,
+ "page": "https://www.usap.gov/videoclipsandmaps/palwebcam.cfm",
+ "credit": "U.S. National Science Foundation / U.S. Antarctic Program",
+ "licence": "Dominio público según los metadatos de la página de cámaras de usap.gov.",
+ "fov_deg": 40.0,
+ "far": 12.0,
+ "depth_model": "depth-anything/Depth-Anything-V2-Small-hf (Apache-2.0)",
+ "relief": "estimado",
+ "note": "Relieve estimado por un modelo a partir de una sola imagen: sin escala métrica ni parte de atrás. El tiempo y los colores son los de las fotos.",
+ "frames": [
+  {
+   "t": "2026-12-28T02:44:14Z",
+   "sha256": "8c4d743ed5bd85d588ca8fae6f4bd98cde1ac13fab1b8817d7217a20320646c9",
+   "image": "20261228T024414Z.webp",
+   "depth": "20261228T024414Z_d.webp"
+  }
+ ]
+}

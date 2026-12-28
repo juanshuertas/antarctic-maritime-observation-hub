@@ -1,0 +1,24 @@
+{
+ "format": "olea4d/1",
+ "key": "usap_mcmurdo_boresite",
+ "name": "McMurdo · Observation Hill",
+ "operator": "USAP / NSF",
+ "lat": -77.8463,
+ "lon": 166.6682,
+ "page": "https://www.usap.gov/videoclipsandmaps/mcmwebcam.cfm",
+ "credit": "U.S. National Science Foundation / U.S. Antarctic Program",
+ "licence": "Dominio público según los metadatos de la página de cámaras de usap.gov.",
+ "fov_deg": 40.0,
+ "far": 12.0,
+ "depth_model": "depth-anything/Depth-Anything-V2-Small-hf (Apache-2.0)",
+ "relief": "estimado",
+ "note": "Relieve estimado por un modelo a partir de una sola imagen: sin escala métrica ni parte de atrás. El tiempo y los colores son los de las fotos.",
+ "frames": [
+  {
+   "t": "2026-12-28T02:44:14Z",
+   "sha256": "eff5e798687c7834c65c58983c4a0f2210376414cafbd1cc013c4719c5026cb5",
+   "image": "20261228T024414Z.webp",
+   "depth": "20261228T024414Z_d.webp"
+  }
+ ]
+}
