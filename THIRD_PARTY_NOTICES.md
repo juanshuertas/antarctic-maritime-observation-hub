@@ -84,3 +84,10 @@ licencias, listadas en `pnpm-lock.yaml`.
 - **mp4-muxer 5.2.2** (MIT, Copyright (c) 2023 Vanilagy): copiado en `apps/web/src/vendor/mp4-muxer/` con su licencia. Arma el MP4. https://github.com/Vanilagy/mp4-muxer
 - **Whisper tiny** (OpenAI, MIT), versión ONNX de onnx-community: subtítulos desde la voz, en el navegador y solo si se piden. https://github.com/openai/whisper
 - **HyperFrames** (HeyGen, Apache-2.0): referencia para dibujar cuadro a cuadro. No se copió código. https://github.com/heygen-com/hyperframes
+
+## Video de la tienda
+
+- `apps/web/public/marca/tienda.mp4` lo arma `brand/video_tienda.py --voz`. La voz de esta versión es sintética: piper v0.0.2
+  (MIT, Rhasspy) con `es-carlfm-x-low`, entrenada con datos de dominio público (https://github.com/carlfm01/my-speech-datasets).
+  Se cambia por la narración final cuando esté. El acorde de fondo se genera en el mismo script. Letra Jost (SIL OFL 1.1).
+  Las fotos son las de `apps/web/public/marca/merch/`.
