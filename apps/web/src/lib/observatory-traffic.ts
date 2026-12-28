@@ -12,6 +12,9 @@ type FeedState = { count: number | null; updated: string | null; detail?: string
 
 const MINUTE = 60_000;
 const AIRCRAFT_POSITION_MAX_AGE = 5 * MINUTE;
+// La copia programada mira cada zona cada 15 minutos: con 5 minutos casi todo se perdía.
+const AIRCRAFT_SCHEDULED_MAX_AGE = 30 * MINUTE;
+const AIRCRAFT_NORTH = -25;
 // Allow one missed 10-minute publication before expiring the capture status.
 const AIRCRAFT_SNAPSHOT_MAX_AGE = 20 * MINUTE;
 
@@ -53,11 +56,11 @@ async function readAircraft(url: URL | string, scheduledSnapshot: boolean) {
   if (!response.ok) throw new ApiError('Telemetría ADS-B no disponible', response.status);
 
   const collection: FeatureCollection & {
-    metadata?: { sectors_available?: number; sectors_total?: number; generated_at?: string };
+    metadata?: { sectors_available?: number; sectors_total?: number; sectors_asked?: unknown[]; generated_at?: string };
   } = await response.json();
   const { metadata } = collection ?? {};
   const available = metadata?.sectors_available ?? 0;
-  const total = metadata?.sectors_total ?? 3;
+  const total = metadata?.sectors_total ?? metadata?.sectors_asked?.length ?? 3;
   const generatedAt = Date.parse(metadata?.generated_at ?? '');
   const now = Date.now();
   const snapshotAge = now - generatedAt;
@@ -78,8 +81,8 @@ async function readAircraft(url: URL | string, scheduledSnapshot: boolean) {
     const observed = Date.parse(properties?.observed_at ?? properties?.timestamp ?? '');
     const age = now - observed;
     if (!Number.isFinite(lon) || lon < -180 || lon > 180 ||
-        !Number.isFinite(lat) || lat < -90 || lat > -50 ||
-        !Number.isFinite(age) || age < -MINUTE || age > AIRCRAFT_POSITION_MAX_AGE ||
+        !Number.isFinite(lat) || lat < -90 || lat > AIRCRAFT_NORTH ||
+        !Number.isFinite(age) || age < -MINUTE || age > (scheduledSnapshot ? AIRCRAFT_SCHEDULED_MAX_AGE : AIRCRAFT_POSITION_MAX_AGE) ||
         ['DEMO', 'SIMULATED', 'ESTIMATED'].includes(properties?.freshness)) return [];
     return [{ feature, observed }];
   });
