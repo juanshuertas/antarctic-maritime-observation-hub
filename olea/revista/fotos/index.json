@@ -1,0 +1,267 @@
+{
+ "fuente": "Unsplash",
+ "licencia": "Licencia de Unsplash",
+ "licencia_url": "https://unsplash.com/license",
+ "descargadas": "2026-12-28",
+ "fotos": [
+  {
+   "archivo": "hielo-1.webp",
+   "tema": "hielo",
+   "autor": "Derek Oyen",
+   "enlace": "https://unsplash.com/photos/iceberg-with-natural-arch-4ReskwNsh68",
+   "leyenda": "Un témpano con ventana"
+  },
+  {
+   "archivo": "hielo-2.webp",
+   "tema": "hielo",
+   "autor": "Kristaps Ungurs",
+   "enlace": "https://unsplash.com/photos/abstract-pattern-of-ice-with-dark-water-pockets-f0BKOe5J_Cg",
+   "leyenda": "Hielo nuevo sobre agua oscura. El autor no dice dónde"
+  },
+  {
+   "archivo": "hielo-3.webp",
+   "tema": "hielo",
+   "autor": "Conservation Commons",
+   "enlace": "https://unsplash.com/photos/top-view-of-ice-land-M7EnqaUt6Yg",
+   "leyenda": "La orilla blanca, vista desde arriba"
+  },
+  {
+   "archivo": "corrientes-1.webp",
+   "tema": "corrientes",
+   "autor": "Ivan Bandura",
+   "enlace": "https://unsplash.com/photos/blue-sea-water-2FEE6BR343k",
+   "leyenda": "Espuma vista desde arriba. El mar no está identificado"
+  },
+  {
+   "archivo": "corrientes-2.webp",
+   "tema": "corrientes",
+   "autor": "Jakob Owens",
+   "enlace": "https://unsplash.com/photos/turbulent-blue-ocean-wave-with-foam-8tyCOqTqdqg",
+   "leyenda": "Agua revuelta, de lugar no indicado"
+  },
+  {
+   "archivo": "corrientes-3.webp",
+   "tema": "corrientes",
+   "autor": "Ivana Cajina",
+   "enlace": "https://unsplash.com/photos/aerial-view-photography-of-sea-LlDQPnErFxo",
+   "leyenda": "Mar abierto desde el aire, sin coordenadas"
+  },
+  {
+   "archivo": "ballenas-1.webp",
+   "tema": "ballenas",
+   "autor": "Gerald Schömbs",
+   "enlace": "https://unsplash.com/photos/a-humpback-whale-swims-in-the-deep-blue-ocean-mM_e5LFdTp0",
+   "leyenda": "Una jorobada bajo la superficie. Foto sin lugar declarado"
+  },
+  {
+   "archivo": "ballenas-2.webp",
+   "tema": "ballenas",
+   "autor": "Derek Oyen",
+   "enlace": "https://unsplash.com/photos/view-of-whales-tail-at-the-body-of-water-Pp-zoKs3pXQ",
+   "leyenda": "Una cola que se despide"
+  },
+  {
+   "archivo": "ballenas-3.webp",
+   "tema": "ballenas",
+   "autor": "Bryan Goff",
+   "enlace": "https://unsplash.com/photos/closeup-photo-of-killer-whale-on-body-of-water-wT-dwxXCsE8",
+   "leyenda": "Una orca se asoma entre el hielo"
+  },
+  {
+   "archivo": "pinguinos-1.webp",
+   "tema": "pinguinos",
+   "autor": "Derek Oyen",
+   "enlace": "https://unsplash.com/photos/penguins-on-snow-covered-fields-during-daytime-3Xd5j9-drDA",
+   "leyenda": "Pingüinos barbijo, con la correa puesta"
+  },
+  {
+   "archivo": "pinguinos-2.webp",
+   "tema": "pinguinos",
+   "autor": "Tam Minton",
+   "enlace": "https://unsplash.com/photos/adelie-penguins-on-snowy-antarctic-beach-0eYHcCrcFNM",
+   "leyenda": "Una colonia de Adelia en una playa antártica"
+  },
+  {
+   "archivo": "pinguinos-3.webp",
+   "tema": "pinguinos",
+   "autor": "Dawid Tkocz",
+   "enlace": "https://unsplash.com/photos/a-penguin-preening-on-an-ice-floe-u6vD26lMvSk",
+   "leyenda": "Un papúa en plena limpieza"
+  },
+  {
+   "archivo": "kril-1.webp",
+   "tema": "kril",
+   "autor": "Gabriel Dizzi",
+   "enlace": "https://unsplash.com/photos/humpback-whale-in-deep-blue-water-WPXxp36tkHQ",
+   "leyenda": "Una jorobada en agua oscura. El kril no sale: nadie lo retrató en Unsplash"
+  },
+  {
+   "archivo": "kril-2.webp",
+   "tema": "kril",
+   "autor": "Jiayin Liu",
+   "enlace": "https://unsplash.com/photos/a-leopard-seal-rests-on-an-iceberg-in-cold-water-K8g38rXar4M",
+   "leyenda": "Una foca leopardo en su sobremesa"
+  },
+  {
+   "archivo": "kril-3.webp",
+   "tema": "kril",
+   "autor": "Dylan Shaw",
+   "enlace": "https://unsplash.com/photos/group-of-penguins-standing-on-white-snow-covered-ground-near-body-of-water-during-daytime-12R_znWtJHQ",
+   "leyenda": "Comensales en fila, listos para bajar al agua"
+  },
+  {
+   "archivo": "barcos-1.webp",
+   "tema": "barcos",
+   "autor": "Bob Brewer",
+   "enlace": "https://unsplash.com/photos/a-group-of-penguins-and-a-boat-in-a-body-of-water-qVwJjZwMo2I",
+   "leyenda": "El público mira llegar a los turistas"
+  },
+  {
+   "archivo": "barcos-2.webp",
+   "tema": "barcos",
+   "autor": "Tetiana GRY",
+   "enlace": "https://unsplash.com/photos/a-boat-in-the-water-by-an-iceberg-PdFEi2-RQqk",
+   "leyenda": "Un velero rojo cede el paso"
+  },
+  {
+   "archivo": "barcos-3.webp",
+   "tema": "barcos",
+   "autor": "Rod Long",
+   "enlace": "https://unsplash.com/photos/white-and-black-ship-on-sea-under-blue-sky-during-daytime-lh3OwVU5AuM",
+   "leyenda": "Un barco de pasajeros. La foto no dice en qué mar"
+  },
+  {
+   "archivo": "bases-1.webp",
+   "tema": "bases",
+   "autor": "Torsten Dederichs",
+   "enlace": "https://unsplash.com/photos/a-red-house-sitting-on-top-of-a-rock-next-to-a-body-of-water-9ON2oVIXDb0",
+   "leyenda": "Casa roja, patio de hielo"
+  },
+  {
+   "archivo": "bases-2.webp",
+   "tema": "bases",
+   "autor": "NOAA",
+   "enlace": "https://unsplash.com/photos/atmospheric-research-observatory-NdIbTqTz3Dw",
+   "leyenda": "Observatorio de investigación atmosférica de la NOAA"
+  },
+  {
+   "archivo": "bases-3.webp",
+   "tema": "bases",
+   "autor": "NOAA",
+   "enlace": "https://unsplash.com/photos/white-airplane-on-runway-during-daytime-w__WXyjFzMs",
+   "leyenda": "El bus llegó. Pista de nieve, foto de la NOAA"
+  },
+  {
+   "archivo": "noche-1.webp",
+   "tema": "noche",
+   "autor": "NOAA",
+   "enlace": "https://unsplash.com/photos/white-multi-storey-building-under-starry-night-and-northern-lights-WWVD4wXRX38",
+   "leyenda": "Vía Láctea y aurora sobre un edificio, en el archivo de la NOAA"
+  },
+  {
+   "archivo": "noche-2.webp",
+   "tema": "noche",
+   "autor": "Jerome Maas",
+   "enlace": "https://unsplash.com/photos/starry-night-with-aurora-australis-over-the-geographic-south-pole-QKfeWS2Q27w",
+   "leyenda": "Aurora austral sobre el Polo Sur geográfico"
+  },
+  {
+   "archivo": "noche-3.webp",
+   "tema": "noche",
+   "autor": "NOAA",
+   "enlace": "https://unsplash.com/photos/aerial-photo-of-building-on-snow-field-3REXd_cRwns",
+   "leyenda": "El Sol, rasante, sobre un campo de nieve"
+  },
+  {
+   "archivo": "fondo-1.webp",
+   "tema": "fondo",
+   "autor": "Sachin Amjhad",
+   "enlace": "https://unsplash.com/photos/underwater-view-of-a-rocky-seabed-with-sunlight-filtering-through-NKqzAVKphP4",
+   "leyenda": "Un fondo poco profundo, con sol. El antártico hondo no recibe ninguno"
+  },
+  {
+   "archivo": "fondo-2.webp",
+   "tema": "fondo",
+   "autor": "henrique setim",
+   "enlace": "https://unsplash.com/photos/mountain-with-snow-near-body-of-water-XuD9vHw6yeY",
+   "leyenda": "Lo que sobresale. Lo demás sigue hacia abajo"
+  },
+  {
+   "archivo": "colombia-1.webp",
+   "tema": "colombia",
+   "autor": "Flavia Carpio",
+   "enlace": "https://unsplash.com/photos/yellow-blue-and-red-flag-P3PFi8THbUs",
+   "leyenda": "Amarillo, azul y rojo al viento"
+  },
+  {
+   "archivo": "colombia-2.webp",
+   "tema": "colombia",
+   "autor": "Ricardo Gomez Angel",
+   "enlace": "https://unsplash.com/photos/colonial-street-and-church-in-cartagena-GcHar4P8V_Q",
+   "leyenda": "Una calle de Cartagena, lejos de cualquier témpano"
+  },
+  {
+   "archivo": "colombia-3.webp",
+   "tema": "colombia",
+   "autor": "DD Wido",
+   "enlace": "https://unsplash.com/photos/snow-covered-mountains-rise-above-icy-waters-8Llgp2Vni1o",
+   "leyenda": "Montañas blancas, el otro paisaje de la historia"
+  },
+  {
+   "archivo": "tratado-1.webp",
+   "tema": "tratado",
+   "autor": "rishi",
+   "enlace": "https://unsplash.com/photos/many-international-flags-flying-on-poles-M-6OUXyiBNo",
+   "leyenda": "Banderas de muchos países, en un lugar cualquiera"
+  },
+  {
+   "archivo": "tratado-2.webp",
+   "tema": "tratado",
+   "autor": "Torsten Dederichs",
+   "enlace": "https://unsplash.com/photos/the-sun-shines-brightly-over-a-snowy-landscape-MKM3wc3Efeo",
+   "leyenda": "Un campo de nieve sin cercas"
+  },
+  {
+   "archivo": "tratado-3.webp",
+   "tema": "tratado",
+   "autor": "Hal Cooks",
+   "enlace": "https://unsplash.com/photos/a-snowy-mountain-with-a-body-of-water-below-at_77QJ91Is",
+   "leyenda": "La montaña no ha firmado nada"
+  },
+  {
+   "archivo": "clima-1.webp",
+   "tema": "clima",
+   "autor": "Dominik Van Opdenbosch",
+   "enlace": "https://unsplash.com/photos/snow-blocks-breaks-during-daytime-PtthxYbhYao",
+   "leyenda": "Un glaciar suelta un pedazo. El autor no da el lugar"
+  },
+  {
+   "archivo": "clima-2.webp",
+   "tema": "clima",
+   "autor": "Patrick Adlam",
+   "enlace": "https://unsplash.com/photos/an-iceberg-floating-in-the-ocean-with-a-bird-perched-on-top-of-it-VsAoybV4bJg",
+   "leyenda": "Un témpano carcomido, con pasajero"
+  },
+  {
+   "archivo": "clima-3.webp",
+   "tema": "clima",
+   "autor": "James Eades",
+   "enlace": "https://unsplash.com/photos/snow-covered-mountain-near-body-of-water-OaE3fEUzGIc",
+   "leyenda": "Un frente de hielo contra el mar"
+  },
+  {
+   "archivo": "semana-1.webp",
+   "tema": "semanal",
+   "autor": "Torsten Dederichs",
+   "enlace": "https://unsplash.com/photos/a-large-body-of-water-surrounded-by-snow-covered-mountains-MC4vKEsIKVY",
+   "leyenda": "Agua quieta entre montañas nevadas"
+  },
+  {
+   "archivo": "semana-2.webp",
+   "tema": "semanal",
+   "autor": "Jay Ruzesky",
+   "enlace": "https://unsplash.com/photos/white-iceberg-near-white-mountains-nvBfwtaUBnI",
+   "leyenda": "Un témpano blanco frente a montañas blancas"
+  }
+ ]
+}
