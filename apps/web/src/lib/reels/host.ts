@@ -3,8 +3,8 @@
 // No imitan a nadie ni parecen una persona: quien mira sabe que es un dibujo.
 import { spring } from './physics';
 type G = CanvasRenderingContext2D;
-export type Host = 'nadie' | 'pola' | 'tempano';
-export const HOSTS: [Host, string, string][] = [['nadie', 'Sin presentador', 'No host'], ['pola', 'Pola', 'Pola'], ['tempano', 'Don Témpano', 'Mr. Berg']];
+export type Host = 'nadie' | 'pola' | 'tempano' | 'camara';
+export const HOSTS: [Host, string, string][] = [['nadie', 'Sin presentador', 'No host'], ['pola', 'Pola', 'Pola'], ['tempano', 'Don Témpano', 'Mr. Berg'], ['camara', 'Mi rostro', 'My face']];
 /** Volumen de la voz, 60 veces por segundo, de 0 a 1. */
 export function loudness(b: AudioBuffer): Float32Array {
   const d = b.getChannelData(0), n = Math.floor(b.sampleRate / 60), out = new Float32Array(Math.ceil(d.length / n)); let top = 1e-4;
@@ -40,6 +40,6 @@ function tempano(g: G, p: Pose, tex: CanvasImageSource | null, ink: string) {
   g.fillStyle = ink; g.save(); g.translate(0, -58); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, 0); g.lineTo(s * 34, -17); g.lineTo(s * 34, 17); g.closePath(); g.fill(); } oval(g, 0, 0, 10, 10); g.fill(); g.restore(); g.restore();
 }
 export function drawHost(g: G, who: Host, p: Pose, x: number, y: number, size: number, tex: CanvasImageSource | null, ink: string) {
-  if (who === 'nadie' || p.enter <= 0) return; const k = size / 300; g.save(); g.translate(x, y + (1 - p.enter) * size * 1.15); g.scale(k, k * (1 + (1 - Math.min(1, p.enter)) * .1)); g.shadowColor = '#00001f88'; g.shadowBlur = 26 * k; g.shadowOffsetY = 8 * k; if (who === 'pola') { g.shadowColor = 'transparent'; pola(g, p, tex, ink); } else { g.shadowColor = 'transparent'; tempano(g, p, tex, ink); } g.restore();
+  if (who === 'nadie' || who === 'camara' || p.enter <= 0) return; const k = size / 300; g.save(); g.translate(x, y + (1 - p.enter) * size * 1.15); g.scale(k, k * (1 + (1 - Math.min(1, p.enter)) * .1)); g.shadowColor = '#00001f88'; g.shadowBlur = 26 * k; g.shadowOffsetY = 8 * k; if (who === 'pola') { g.shadowColor = 'transparent'; pola(g, p, tex, ink); } else { g.shadowColor = 'transparent'; tempano(g, p, tex, ink); } g.restore();
 }
 export const enterAt = (t: number, from: number, to: number) => t < from ? 0 : t > to ? Math.max(0, 1 - (t - to) * 4) : Math.min(1.08, spring(t - from, 1.9, .5));
