@@ -1,0 +1,205 @@
+{
+ "voice": "Sebastian Huertas",
+ "made": "Voz sintética hecha con Chatterbox (MIT) a partir de su voz y con su permiso. Lleva marca de agua Perth.",
+ "closing": "cierre_1.m4a",
+ "topics": {
+  "hielo": [
+   {
+    "text": "Mira este hielo un momento.",
+    "file": "hielo_1.m4a"
+   },
+   {
+    "text": "Eso perdió la Antártida desde que empezaste a mirar.",
+    "file": "hielo_2.m4a"
+   },
+   {
+    "text": "Son 135.000 millones de toneladas al año.",
+    "file": "hielo_3.m4a"
+   },
+   {
+    "text": "Y casi todo el hielo que flota va por debajo.",
+    "file": "hielo_4.m4a"
+   },
+   {
+    "text": "El hielo no lleva bandera. El mar que sube, tampoco.",
+    "file": "hielo_5.m4a"
+   }
+  ],
+  "corrientes": [
+   {
+    "text": "Este mar no se queda quieto ni para la foto.",
+    "file": "corrientes_1.m4a"
+   },
+   {
+    "text": "La corriente más rápida de esa hora iba al paso de alguien que llega tarde.",
+    "file": "corrientes_2.m4a"
+   },
+   {
+    "text": "La corriente circumpolar le da la vuelta entera a la Antártida.",
+    "file": "corrientes_3.m4a"
+   },
+   {
+    "text": "Lleva témpanos, calor y kril de un océano a otro.",
+    "file": "corrientes_4.m4a"
+   },
+   {
+    "text": "El agua no pide visa.",
+    "file": "corrientes_5.m4a"
+   }
+  ],
+  "kril": [
+   {
+    "text": "Este bicho cabe en tu mano y alimenta ballenas.",
+    "file": "kril_1.m4a"
+   },
+   {
+    "text": "Eso se pescó cerca de la Península en la temporada 2025.",
+    "file": "kril_2.m4a"
+   },
+   {
+    "text": "El límite son 620.000. La pesca cerró el 1 de agosto de 2025.",
+    "file": "kril_3.m4a"
+   },
+   {
+    "text": "En 2026 volvió a llegar al límite: cerró el 12 de agosto.",
+    "file": "kril_4.m4a"
+   },
+   {
+    "text": "Una mesa, muchos invitados. Toca ponerse de acuerdo.",
+    "file": "kril_5.m4a"
+   }
+  ],
+  "fauna": [
+   {
+    "text": "Eran cien. Quedan 43.",
+    "file": "fauna_1.m4a"
+   },
+   {
+    "text": "Lobos finos antárticos adultos en 2025. En 1999 eran 2.187.000.",
+    "file": "fauna_2.m4a"
+   },
+   {
+    "text": "El agua se calienta y su comida, el kril, baja a lo hondo.",
+    "file": "fauna_3.m4a"
+   },
+   {
+    "text": "Las crías son las primeras en notarlo.",
+    "file": "fauna_4.m4a"
+   },
+   {
+    "text": "No son de ningún país. Por eso nos tocan a todos.",
+    "file": "fauna_5.m4a"
+   }
+  ],
+  "visitas": [
+   {
+    "text": "El lugar más solo del mundo tiene fila.",
+    "file": "visitas_1.m4a"
+   },
+   {
+    "text": "Personas que pisaron la Antártida en 2025-26.",
+    "file": "visitas_2.m4a"
+   },
+   {
+    "text": "Son 2,8 veces las de 2015-16.",
+    "file": "visitas_3.m4a"
+   },
+   {
+    "text": "De 481 sitios, diez se llevan 4 de cada 10 visitas.",
+    "file": "visitas_4.m4a"
+   },
+   {
+    "text": "Si vas, deja solo huellas. Y pocas.",
+    "file": "visitas_5.m4a"
+   }
+  ],
+  "bases": [
+   {
+    "text": "¿Quién vive en la Antártida?",
+    "file": "bases_1.m4a"
+   },
+   {
+    "text": "Bases, refugios y campamentos de 31 países.",
+    "file": "bases_2.m4a"
+   },
+   {
+    "text": "Solo 46 abren todo el año. El resto cierra en invierno.",
+    "file": "bases_3.m4a"
+   },
+   {
+    "text": "Lo que miden se comparte. Lo dice el Tratado, artículo tercero.",
+    "file": "bases_4.m4a"
+   },
+   {
+    "text": "Vecinos sin cerca. Funciona desde 1961.",
+    "file": "bases_5.m4a"
+   }
+  ],
+  "noche": [
+   {
+    "text": "Buenas noches. Nos vemos en septiembre.",
+    "file": "noche_1.m4a"
+   },
+   {
+    "text": "Eso pasa el Polo Sur sin ver salir el sol.",
+    "file": "noche_2.m4a"
+   },
+   {
+    "text": "22 de las 46 bases de invierno tienen al menos un día sin sol.",
+    "file": "noche_3.m4a"
+   },
+   {
+    "text": "Adentro alguien mide el cielo, con café y mucha paciencia.",
+    "file": "noche_4.m4a"
+   },
+   {
+    "text": "La ciencia también trabaja de noche. De una muy larga.",
+    "file": "noche_5.m4a"
+   }
+  ],
+  "tratado": [
+   {
+    "text": "Un continente solo para la paz.",
+    "file": "tratado_1.m4a"
+   },
+   {
+    "text": "Son parte del Tratado Antártico. Empezaron doce, en 1959.",
+    "file": "tratado_2.m4a"
+   },
+   {
+    "text": "29 deciden por consenso. Los otros 29 acompañan.",
+    "file": "tratado_3.m4a"
+   },
+   {
+    "text": "Lo que se mide allí se comparte. Artículo tercero.",
+    "file": "tratado_4.m4a"
+   },
+   {
+    "text": "La ciencia también da la mano.",
+    "file": "tratado_5.m4a"
+   }
+  ],
+  "colombia": [
+   {
+    "text": "Colombia tiene Caribe, Pacífico y hielo.",
+    "file": "colombia_1.m4a"
+   },
+   {
+    "text": "De Colombia a la Antártida, desde el verano de 2014.",
+    "file": "colombia_2.m4a"
+   },
+   {
+    "text": "En diciembre de 2025 el país pidió tener voto en el Tratado.",
+    "file": "colombia_3.m4a"
+   },
+   {
+    "text": "La solicitud sigue en estudio. Las ballenas ya hicieron el viaje.",
+    "file": "colombia_4.m4a"
+   },
+   {
+    "text": "Del trópico al hielo hay un solo océano.",
+    "file": "colombia_5.m4a"
+   }
+  ]
+ }
+}
