@@ -70,6 +70,8 @@ jobs:
           VITE_PUBLIC_BASE: /antarctic-maritime-observation-hub/olea/
       - name: Verify Pages bundle and MapLibre workers
         run: |
+          grep -oP '<Route path="/\K[A-Za-z0-9/_-]+(?=" element=\{<(?!Navigate))' apps/web/src/App.tsx | sort -u > apps/web/dist-pages-olea/rutas.txt
+          test "$(wc -l < apps/web/dist-pages-olea/rutas.txt)" -gt 15
           test -s apps/web/dist-pages-olea/index.html
           test -s apps/web/dist-pages-olea/assets/maplibre-gl-worker.mjs
           test -f apps/web/dist-pages-olea/assets/maplibre-gl-shared.mjs
@@ -126,7 +128,8 @@ jobs:
             cp dist-pages-olea/index.html "pages/olea/$route"
           done < "$RUNNER_TEMP/olea-routes.txt"
           # Páginas que se abren desde un enlace o un código QR: responden 200 y no dependen del 404.
-          for route in fieldfly marca tienda laminas viva aportes revistas logros telefono verificar core11 pronostico mapas-clasicos cobertura-ais-radar passport opportunities expeditions credits field/device-test; do
+          # Salen solas de App.tsx: una página nueva no se queda en blanco por olvidarla aquí.
+          for route in $(cat dist-pages-olea/rutas.txt) fieldfly marca tienda laminas viva aportes revistas logros telefono verificar core11 pronostico mapas-clasicos cobertura-ais-radar passport opportunities expeditions credits field/device-test; do
             mkdir -p "pages/olea/$route"
             cp dist-pages-olea/index.html "pages/olea/$route/index.html"
           done
