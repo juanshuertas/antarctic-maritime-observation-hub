@@ -170,6 +170,45 @@
     }
    ],
    "vocabulary": 3
+  },
+  {
+   "t": "2026-12-29T07:27:28Z",
+   "sha256": "ad14dc7854edc6d66bf20b265a7aee10d96e7f7eccfa0e46dafad74224499292",
+   "image": "20261229T072728Z.webp",
+   "depth": "20261229T072728Z_d.webp",
+   "objects": [
+    {
+     "label": "contenedor",
+     "score": 0.35,
+     "box_rel": [
+      0.4866,
+      0.6736,
+      0.9904,
+      0.9567
+     ]
+    },
+    {
+     "label": "contenedor",
+     "score": 0.324,
+     "box_rel": [
+      0.0006,
+      0.7066,
+      0.1646,
+      0.8612
+     ]
+    },
+    {
+     "label": "montaña nevada",
+     "score": 0.312,
+     "box_rel": [
+      0.3968,
+      0.2421,
+      0.6588,
+      0.3022
+     ]
+    }
+   ],
+   "vocabulary": 3
   }
  ]
 }
