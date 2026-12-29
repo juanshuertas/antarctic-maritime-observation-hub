@@ -216,6 +216,20 @@ def fishing_watch():
     return out, f"Presencia del {start}; retraso real de unos 4 días"
 
 
+def count_days(past, daily, keep=60, south=-50):
+    """Barcos y aviones distintos por día al sur de 50° S. El historial dura 48 h; esta cuenta, 60 días. Un día sin corrida no aparece: no es un cero."""
+    seen = {}
+    for key, line in past.items():
+        for t, _, lat in line:
+            if lat <= south:
+                seen.setdefault(t[:10], {}).setdefault(key.split(":")[0], set()).add(key)
+    out = {d: dict(v) for d, v in daily.items()}
+    for day, kinds in seen.items():
+        for kind, ids in kinds.items():
+            row = out.setdefault(day, {}); row[kind] = max(row.get(kind, 0), len(ids))
+    return dict(sorted(out.items())[-keep:])
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=Path("data/live")); ap.add_argument("--history-hours", type=int, default=48); ap.add_argument("--offline", action="store_true")
@@ -255,15 +269,15 @@ def main():
         tracks.write_text(json.dumps({"type": "FeatureCollection", "metadata": {"generated_utc": iso(NOW), "north_limit": NORTH}, "features": rows}, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf8")
         doc.update(data_status="fresh", data_generated_utc=iso(NOW))
         try:
-            past = json.loads(history.read_text(encoding="utf8"))["tracks"]
+            kept = json.loads(history.read_text(encoding="utf8")); past, daily = kept["tracks"], kept.get("daily", {})
         except (OSError, ValueError, KeyError):
-            past = {}
+            past, daily = {}, {}
         for r in rows:
             p = r["properties"]; line = past.setdefault(f"{p['kind']}:{p['id']}", [])
             if not line or line[-1][0] < p["timestamp_utc"]:
                 line.append([p["timestamp_utc"], p["lon"], p["lat"]])
         limit = iso(NOW - timedelta(hours=a.history_hours)); past = {k: v for k, v in ((k, [q for q in v if q[0] >= limit][-200:]) for k, v in past.items()) if v}
-        history.write_text(json.dumps({"hours": a.history_hours, "generated_utc": iso(NOW), "tracks": past}, separators=(",", ":")), encoding="utf8")
+        history.write_text(json.dumps({"hours": a.history_hours, "generated_utc": iso(NOW), "tracks": past, "daily": count_days(past, daily)}, separators=(",", ":")), encoding="utf8")
     else:
         old = json.loads(tracks.read_text(encoding="utf8")) if tracks.exists() else None
         doc.update(data_status="stale" if old and old["features"] else "empty", data_generated_utc=(old or {}).get("metadata", {}).get("generated_utc"))
