@@ -32,7 +32,7 @@ export async function score(stage: Stage, mood: Mood, seed: number, voice: Audio
   for (const s of sides) for (let i = 0; i < s.length; i++) s[i] = Math.tanh(s[i] * gain) * .92; return done;
 }
 /** Pone cada toma de voz donde empieza su plano; una toma de más va sobre el logo. */
-export function join(takes: AudioBuffer[], stage: Stage): AudioBuffer {
+export function join(takes: (AudioBuffer | null | undefined)[], stage: Stage): AudioBuffer {
   const out = new AudioBuffer({ length: Math.ceil(stage.length * RATE), sampleRate: RATE, numberOfChannels: 1 }), d = out.getChannelData(0);
-  takes.forEach((b, i) => { const at = Math.round((i < stage.shots.length ? stage.shots[i].t0 + .1 : stage.body + .35) * RATE), s = b.getChannelData(0), k = b.sampleRate / RATE; for (let j = 0; at + j < d.length && j * k < s.length - 1; j++) { const p = j * k, q = Math.floor(p); d[at + j] += s[q] + (s[q + 1] - s[q]) * (p - q); } }); return out;
+  takes.forEach((b, i) => { if (!b) return; const at = Math.round((i < stage.shots.length ? stage.shots[i].t0 + .1 : stage.body + .35) * RATE), s = b.getChannelData(0), k = b.sampleRate / RATE; for (let j = 0; at + j < d.length && j * k < s.length - 1; j++) { const p = j * k, q = Math.floor(p); d[at + j] += s[q] + (s[q + 1] - s[q]) * (p - q); } }); return out;
 }
