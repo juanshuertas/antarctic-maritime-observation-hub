@@ -10,4 +10,6 @@ p = u('Datos de sismos cerca de la base Palmer'); assert.equal(p.format, 'datos'
 p = u('ahora en Weddell'); assert.deepEqual(p.changed, ['zona']); assert.equal(u('La semana en el hielo').format, 'semanal'); assert.equal(u('ponle título «Frío en serio»').title, 'Frío en serio'); assert.deepEqual(u('hola qué tal').changed, []);
 assert.equal(headline('Quiero un reporte de pingüinos y turismo'), 'Pingüinos y turismo'); console.log('idea: ok');
 // Va encadenada aquí para no tocar package.json: pnpm reinstalaría todo.
-await import('./test-editions.mjs');
+// Las capas de data/web se bajan al publicar; sin ellas (por ejemplo en CI) esta prueba no tiene con qué comparar.
+const { existsSync } = await import('node:fs');
+if (existsSync(new URL('../public/data/web/geojson/median_sea_ice_extents.geojson', import.meta.url))) await import('./test-editions.mjs'); else console.log('Revistas: OMITIDA, faltan las capas de data/web');
