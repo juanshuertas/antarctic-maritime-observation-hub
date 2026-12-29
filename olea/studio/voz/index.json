@@ -3,6 +3,40 @@
  "made": "Voz sintética hecha con Chatterbox (MIT) a partir de su voz y con su permiso. Lleva marca de agua Perth.",
  "closing": "cierre_1.m4a",
  "topics": {
+  "mar": [
+   {
+    "text": "A la Antártida se le perdió un pedazo de mar.",
+    "file": "mar_1.m4a"
+   },
+   {
+    "text": "Falta hielo como para cubrir a Colombia, y todavía sobra.",
+    "file": "mar_2.m4a"
+   },
+   {
+    "text": "Se compara con lo normal para este mismo día del año.",
+    "file": "mar_3.m4a"
+   },
+   {
+    "text": "Los satélites lo miden desde 1978. Nunca piden vacaciones.",
+    "file": "mar_4.m4a"
+   },
+   {
+    "text": "Y medir juntos es la forma más tranquila de discutir.",
+    "file": "mar_5.m4a"
+   },
+   {
+    "text": "Falta hielo como para cubrir un buen pedazo de Colombia.",
+    "file": "mar_6.m4a"
+   },
+   {
+    "text": "A la Antártida le sobra mar congelado.",
+    "file": "mar_7.m4a"
+   },
+   {
+    "text": "Es hielo de más, medido en Colombias.",
+    "file": "mar_8.m4a"
+   }
+  ],
   "hielo": [
    {
     "text": "Mira este hielo un momento.",
