@@ -24,7 +24,14 @@ export async function score(stage: Stage, mood: Mood, seed: number, voice: Audio
   }
   stage.shots.forEach((s, i) => { if (i) { hiss(s.t0 - .22, .34, 500, .8, .5, 5200, .2); tone(fx, 'sine', 74, s.t0, .5, .7, .004, 36); } for (const q of s.cuts.slice(1)) hiss(q - .06, .16, 2600, .8, .2, 700, .05); });
   let last = -1; for (const h of stage.sounds()) { if (h.t - last < .035) continue; last = h.t; const v = Math.min(1, h.v / 12); if (h.kind === 'agua') { hiss(h.t, .9, 900, .5, .8, 260, .02); tone(fx, 'sine', 80, h.t, .5, .5, .01, 44); } else if (h.kind === 'pin') tone(fx, 'triangle', hz([74, 77, 81, 86][Math.floor(f() * 4)]), h.t, .16, .16); else { hiss(h.t, .05 + v * .07, 2300 + f() * 1800, 5, .35 + v * .6); tone(fx, 'triangle', 420 + f() * 380, h.t, .06, .25 * v + .05, .001, 190); tone(fx, 'sine', 105 - v * 30, h.t, .14, .45 * v, .002, 48); } }
+  // Firma sonora: cuatro notas que suben con el logo.
+  if (mood !== 'nada') { [62, 69, 74, 81].forEach((n, i) => { tone(fx, 'triangle', hz(n), stage.body + .05 + i * .11, 1.6, .3, .004); tone(fx, 'sine', hz(n + 12), stage.body + .05 + i * .11, 1.1, .12, .004); }); hiss(stage.body - .3, .6, 400, .7, .4, 6000, .25); }
   if (voice) { const s = c.createBufferSource(), hp = c.createBiquadFilter(), g = c.createGain(); s.buffer = voice; hp.type = 'highpass'; hp.frequency.value = 85; g.gain.value = 1.15; s.connect(hp).connect(g).connect(out); s.start(0); }
   // Volumen parejo entre reels: sube hasta el nivel de las redes y redondea los picos en vez de cortarlos.
   const done = await c.startRendering(), sides = [0, 1].map(i => done.getChannelData(i)); let sum = 0; for (const s of sides) for (const v of s) sum += v * v; const rms = Math.sqrt(sum / (2 * done.length)), gain = rms > 1e-5 ? Math.min(6, .135 / rms) : 1; for (const s of sides) for (let i = 0; i < s.length; i++) s[i] = Math.tanh(s[i] * gain) * .92; return done;
+}
+/** Pone cada toma de voz donde empieza su plano; una toma de más va sobre el logo. */
+export function join(takes: AudioBuffer[], stage: Stage): AudioBuffer {
+  const out = new AudioBuffer({ length: Math.ceil(stage.length * RATE), sampleRate: RATE, numberOfChannels: 1 }), d = out.getChannelData(0);
+  takes.forEach((b, i) => { const at = Math.round((i < stage.shots.length ? stage.shots[i].t0 + .1 : stage.body + .35) * RATE), s = b.getChannelData(0), k = b.sampleRate / RATE; for (let j = 0; at + j < d.length && j * k < s.length - 1; j++) { const p = j * k, q = Math.floor(p); d[at + j] += s[q] + (s[q + 1] - s[q]) * (p - q); } }); return out;
 }

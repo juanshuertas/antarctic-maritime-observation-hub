@@ -2,21 +2,32 @@
 // El director: reparte el tiempo, corta al ritmo de la música, pone las palabras y dibuja cualquier cuadro del reel.
 import { LOGO_BOX, MARK, WORD } from '../brand';
 import { inkOn } from '../palette';
+import { texture } from '../art';
 import { DT, ease, spring } from './physics';
 import { PALETTES, buildScene, fade, picturesFor, type Env, type Palette, type Scene } from './scenes';
 import { fmt, longDate, type Beat, type Fact, type Facts, type Lang, type Pile } from './stories';
 
 export const BPM = 104, PULSE = 60 / BPM, FPS = 30;
+/** Cierre con el logo: cinco pulsos después del último texto. */
+export const END = PULSE * 5;
 export const FORMATS = { '9:16': [1080, 1920], '1:1': [1080, 1080], '16:9': [1920, 1080] } as const;
 export type Format = keyof typeof FORMATS;
 export interface Word { text: string; t0: number; t1: number }
-export interface Reel { topic: string; lang: Lang; seconds: number; format: Format; palette: string; beats: Beat[]; fact: Fact; pile?: Pile; seed: number; voice?: Word[] }
+export interface Reel { topic: string; lang: Lang; seconds: number; format: Format; palette: string; beats: Beat[]; fact: Fact; pile?: Pile; seed: number; voice?: Word[]; /** segundos de cada toma de voz, una por plano */ takes?: number[] }
 export interface Shot { beat: Beat; t0: number; t1: number; cuts: number[]; words: Word[] }
 
 const plain = (s: string) => s.split(/\s+/).filter(Boolean);
 /** Lo que pesa un texto en pantalla: una palabra larga pide más tiempo que una corta. */
 const load = (b: Beat) => (b.kind === 'gancho' ? .7 : b.kind === 'remate' ? 1.9 : .75) + plain(b.text).reduce((s, w) => s + .2 + w.length * .026, 0) + (b.figure ? .7 : 0);
+/** Con una toma por plano, la voz manda: cada plano dura lo que dura su frase. */
+function planTakes(reel: Reel, takes: number[]): Shot[] {
+  let at = 0; return reel.beats.map((beat, i) => {
+    const t0 = at * PULSE, need = takes[i] + .12 + (beat.kind === 'remate' ? 1.5 : beat.kind === 'gancho' ? .2 : .32); at += Math.max(3, Math.ceil(need / PULSE)); const t1 = at * PULSE, cuts = [t0]; for (let c = t0 + PULSE * 3; c < t1 - PULSE * 1.4; c += PULSE * 3) cuts.push(c);
+    const w = plain(beat.text), size = w.map(q => .5 + q.length * .09 + (/[.,;:?!]$/.test(q) ? .5 : 0)), all = size.reduce((a, b) => a + b, 0) || 1; let k = t0 + .12; return { beat, t0, t1, cuts, words: w.map((text, j) => { const a = k; k += size[j] / all * takes[i]; return { text, t0: a, t1: k }; }) };
+  });
+}
 export function plan(reel: Reel): Shot[] {
+  if (reel.takes && reel.takes.length >= reel.beats.length) return planTakes(reel, reel.takes);
   const loads = reel.beats.map(load), sum = loads.reduce((a, b) => a + b, 0) || 1, total = Math.round(reel.seconds / PULSE); let at = 0, acc = 0;
   return reel.beats.map((beat, i) => {
     acc += loads[i]; const left = reel.beats.length - 1 - i, end = i === reel.beats.length - 1 ? total : Math.min(total - left * 2, Math.max(at + 2, Math.round(acc / sum * total))), t0 = at * PULSE, t1 = end * PULSE, span = t1 - t0, cuts = [t0]; at = end;
@@ -26,21 +37,23 @@ export function plan(reel: Reel): Shot[] {
     return { beat, t0, t1, cuts, words: w.map((text, j) => { const a = k; k += size[j] / all * room; return { text, t0: a, t1: k }; }) };
   });
 }
-export const lengthOf = (reel: Reel) => Math.round(reel.seconds / PULSE) * PULSE;
+export const bodyOf = (reel: Reel) => plan(reel).at(-1)?.t1 ?? 0;
+export const lengthOf = (reel: Reel) => bodyOf(reel) + END;
 /** Frases cortas: hasta cuatro palabras, y se parten donde hay un punto o una coma. */
 export function phrases(words: Word[]) { const out: Word[][] = []; let now: Word[] = [], n = 0; for (const w of words) { if (now.length && (now.length >= 4 || n + w.text.length > 21)) { out.push(now); now = []; n = 0; } now.push(w); n += w.text.length + 1; if (/[.;:?!]$/.test(w.text) || (/,$/.test(w.text) && now.length > 1)) { out.push(now); now = []; n = 0; } } if (now.length) { if (now.length === 1 && out.length && out[out.length - 1].length < 4 && !/[.?!]$/.test(out[out.length - 1].at(-1)!.text)) out[out.length - 1].push(...now); else out.push(now); } return out; }
 
 const loaded = new Map<string, HTMLImageElement>();
 export async function gather(reel: Reel, base: string) {
   await document.fonts.load('800 100px Jost').catch(() => undefined); await document.fonts.load('600 40px Jost').catch(() => undefined);
+  if (!loaded.has('nacar')) { const im = new Image(); im.src = `data:image/svg+xml,${encodeURIComponent(texture('marea', 5, 600).replace('<svg', '<svg width="1200" height="1200"'))}`; await im.decode().then(() => loaded.set('nacar', im)).catch(() => undefined); }
   await Promise.all([...new Set(reel.beats.flatMap(b => picturesFor(b.scene)))].filter(f => !loaded.has(f)).map(async f => { const im = new Image(); im.src = base + f; try { await im.decode(); loaded.set(f, im); } catch { /* la escena sale sin foto */ } }));
 }
 
 type G = CanvasRenderingContext2D;
 export class Stage {
-  readonly shots: Shot[]; readonly w: number; readonly h: number; readonly length: number; private pal: Palette; private env: Env; private run = -1; private scene: Scene | null = null; private steps = 0; private runs: number[]; private groups: { words: Word[]; t0: number; t1: number }[]; private reel: Reel;
+  readonly shots: Shot[]; readonly w: number; readonly h: number; readonly length: number; readonly body: number; private pal: Palette; private env: Env; private run = -1; private scene: Scene | null = null; private steps = 0; private runs: number[]; private groups: { words: Word[]; t0: number; t1: number }[]; private reel: Reel;
   constructor(reel: Reel, facts: Facts) {
-    this.reel = reel; [this.w, this.h] = FORMATS[reel.format]; this.shots = plan(reel); this.length = lengthOf(reel); this.pal = PALETTES.find(p => p.id === reel.palette) ?? PALETTES[0];
+    this.reel = reel; [this.w, this.h] = FORMATS[reel.format]; this.shots = plan(reel); this.body = bodyOf(reel); this.length = lengthOf(reel); this.pal = PALETTES.find(p => p.id === reel.palette) ?? PALETTES[0];
     this.env = { w: this.w, h: this.h, u: Math.min(this.w, this.h) / 1080, pal: this.pal, facts, before: 0, seed: reel.seed, lang: reel.lang, pile: reel.pile, img: n => loaded.get(n) ?? null };
     // Dos planos seguidos con la misma escena comparten simulación: cambia la cámara, no el mundo.
     this.runs = this.shots.map((s, i) => { let k = i; while (k > 0 && this.shots[k - 1].beat.scene === s.beat.scene) k--; return k; });
@@ -50,12 +63,22 @@ export class Stage {
   /** Todos los golpes de la física, con su hora en el reel. El sonido sale de aquí. */
   sounds() { const out: { t: number; v: number; kind: string }[] = []; this.shots.forEach((s, i) => { if (this.runs[i] !== i || !/^(bloques|tempano|mapa)/.test(s.beat.scene)) return; let j = i; while (j + 1 < this.shots.length && this.runs[j + 1] === i) j++; const span = this.shots[j].t1 - s.t0, q = buildScene(s.beat.scene, { ...this.env, before: s.t0, seed: this.env.seed + i * 97 }); for (let k = 0; k < span / DT; k++) q.step(DT); for (const h of q.hits?.() ?? []) if (h.t < span) out.push({ ...h, t: h.t + s.t0 }); }); return out; }
   draw(g: G, time: number, scale = 1) {
-    const t = Math.min(this.length - 1e-4, Math.max(0, time)), i = this.shotAt(t), shot = this.shots[i], run = this.runs[i], start = this.shots[run].t0, want = Math.round((t - start) / DT);
+    const real = Math.min(this.length - 1e-4, Math.max(0, time)), t = Math.min(this.body - 1e-4, real); if (real >= this.body) { this.ending(g, real - this.body, scale); return; }
+    const i = this.shotAt(t), shot = this.shots[i], run = this.runs[i], start = this.shots[run].t0, want = Math.round((t - start) / DT);
     if (run !== this.run || want < this.steps) { this.scene = buildScene(shot.beat.scene, { ...this.env, before: start, seed: this.env.seed + run * 97 }); this.run = run; this.steps = 0; } while (this.steps < want) { this.scene!.step(DT); this.steps++; }
     const scene = this.scene!; let cut = 0; for (let k = run; k <= i; k++) for (const c of this.shots[k].cuts) if (c <= t + 1e-6 && !(k === run && c === start)) cut++;
     const from = this.shots.slice(run, i + 1).flatMap(s => s.cuts).filter(c => c <= t + 1e-6).at(-1) ?? start, age = t - from, { w, h } = this, [z0, fx, fy, spin = 0] = scene.cams[cut % scene.cams.length], still = /^curva/.test(shot.beat.scene), z = z0 * (1 + (still ? .006 : .028) * age + (cut ? .045 * Math.exp(-age * 9) : 0));
     g.save(); g.setTransform(scale, 0, 0, scale, 0, 0); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.save(); const tilt = still ? 0 : spin, grow = 1 + Math.abs(tilt) * 1.9; g.translate(w / 2, h / 2); g.rotate(tilt); g.scale(z * grow, z * grow); g.translate(-(w / 2 / z + fx * (w - w / z)), -(h / 2 / z + fy * (h - h / z))); scene.draw(g, t - start, cut); g.restore();
     this.words(g, t, shot, scene, t - start); g.restore();
+  }
+  /** La firma: la O se llena de nácar, entran las letras y queda la frase. */
+  private ending(g: G, age: number, scale: number) {
+    const { w, h, pal } = this, u = this.env.u, es = this.reel.lang === 'es', [bx, by, bw, bh] = LOGO_BOX.split(' ').map(Number), ls = w * (w > h ? .42 : .74) / bw, x = (w - bw * ls) / 2 - bx * ls, y = h * .45 - (by + bh / 2) * ls, tex = loaded.get('nacar'), grow = spring(age + .02, 1.7, .5), wipe = ease(age / .38);
+    g.save(); g.setTransform(scale, 0, 0, scale, 0, 0); g.fillStyle = '#05050f'; g.fillRect(0, 0, w, h);
+    // Una ola de nácar cruza la pantalla y se recoge dentro de la O.
+    if (tex) { const r = Math.hypot(w, h) * .62 * (1 - wipe) + 50 * ls * Math.max(.02, grow); g.save(); g.translate(x, y); g.beginPath(); if (wipe >= 1) { const o = new Path2D(); o.addPath(new Path2D(MARK), new DOMMatrix().scale(ls * grow)); g.clip(o, 'evenodd'); } else { g.arc(0, 0, r, 0, 7); g.clip(); } g.filter = `hue-rotate(${Math.round(Math.sin(age * 1.7) * 45)}deg) saturate(1.3)`; const s = Math.max(r * 2.1, 130 * ls); g.drawImage(tex, -s / 2 + Math.sin(age * 1.4) * 14 * u, -s / 2, s, s); g.filter = 'none'; if (wipe < 1 && wipe > .45) { g.globalAlpha = (wipe - .45) / .55; g.fillStyle = '#05050f'; g.scale(r / 50, r / 50); g.beginPath(); g.fill(new Path2D(`${MARK.split('Z')[1]}Z`)); } g.restore(); }
+    const on = ease((age - .3) / .4); g.save(); g.globalAlpha = on; g.translate(x + (1 - on) * -40 * u, y); g.scale(ls, ls); g.fillStyle = '#fff'; g.fill(new Path2D(WORD)); if (!tex) g.fill(new Path2D(MARK), 'evenodd'); g.restore();
+    const lines = es ? ['La Antártida no es de nadie.', 'Cuidarla es de todos.'] : ['Antarctica belongs to no one.', 'Its care belongs to everyone.'], size = Math.min(58 * u, w * .062); this.font(g, size, 600); g.letterSpacing = '0px'; g.textAlign = 'center'; lines.forEach((q, i) => { const a = ease((age - .62 - i * .22) / .4); g.globalAlpha = a; g.fillStyle = i ? pal.accent : '#fff'; g.fillText(q, w / 2, y + (by + bh) * ls + size * (2.3 + i * 1.3) + (1 - a) * 26 * u); }); g.globalAlpha = ease((age - 1.1) / .4) * .8; this.font(g, size * .62, 500); g.letterSpacing = '0px'; g.fillStyle = '#fff'; g.fillText(es ? 'OLEA, observatorio polar' : 'OLEA, polar observatory', w / 2, h * .93); g.restore();
   }
   private font(g: G, size: number, weight = 800) { g.font = `${weight} ${size}px Jost, sans-serif`; g.letterSpacing = `${-size * .022}px`; }
   /** Reparte palabras en renglones y devuelve dónde va cada una. */
@@ -91,6 +114,6 @@ export class Stage {
   private credits(g: G, age: number, span: number) {
     const { w, h, pal, reel } = this, u = this.env.u, tall = h > w, on = Math.min(1, Math.max(0, (age - Math.min(.9, span * .3)) * 3)), left = w * .07; if (on <= 0) return; g.save(); g.globalAlpha = on; const shade = g.createLinearGradient(0, h * .55, 0, h); shade.addColorStop(0, fade(pal.deep, 0)); shade.addColorStop(.5, fade(pal.deep, .85)); shade.addColorStop(1, pal.deep); g.fillStyle = shade; g.fillRect(0, h * .55, w, h * .45);
     const es = reel.lang === 'es', size = 40 * u, lines: string[] = []; this.font(g, size, 500); g.letterSpacing = '0px'; let line = `${es ? 'Fuente' : 'Source'}: `; for (const q of plain(reel.fact.source[es ? 0 : 1])) { if (g.measureText(line + q).width > w * .78) { lines.push(line.trim()); line = ''; } line += `${q} `; } lines.push(line.trim()); if (reel.fact.date.length >= 10) lines.push(`${es ? 'Dato al' : 'Data as of'} ${longDate(reel.fact.date, reel.lang)}`);
-    const ls = (tall ? 1.55 : 1.2) * u, [bx, by] = LOGO_BOX.split(' ').map(Number); let y = h * (tall ? .69 : .7); g.save(); g.translate(left - bx * ls, y - by * ls); g.scale(ls, ls); g.fillStyle = pal.ink; g.fill(new Path2D(MARK), 'evenodd'); g.fill(new Path2D(WORD), 'evenodd'); g.restore(); y += 100 * ls + size * 1.7; g.fillStyle = pal.ink; g.textAlign = 'left'; this.font(g, size, 500); g.letterSpacing = '0px'; for (const q of lines) { g.fillText(q, left, y); y += size * 1.3; } g.restore();
+    const ls = (tall ? 1.55 : 1.2) * u, [bx, by] = LOGO_BOX.split(' ').map(Number); let y = h * (tall ? .69 : .7); g.save(); g.translate(left - bx * ls, y - by * ls); g.scale(ls, ls); g.fillStyle = pal.ink; g.fill(new Path2D(MARK), 'evenodd'); g.fill(new Path2D(WORD)); g.restore(); y += 100 * ls + size * 1.7; g.fillStyle = pal.ink; g.textAlign = 'left'; this.font(g, size, 500); g.letterSpacing = '0px'; for (const q of lines) { g.fillText(q, left, y); y += size * 1.3; } g.restore();
   }
 }
