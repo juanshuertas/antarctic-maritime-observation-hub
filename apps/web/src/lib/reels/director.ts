@@ -3,6 +3,7 @@
 import { LOGO_BOX, MARK, WORD } from '../brand';
 import { inkOn } from '../palette';
 import { texture } from '../art';
+import { boxFor, drawFace, type FaceTrack } from './face';
 import { drawHost, enterAt, pose, type Host } from './host';
 import { DT, ease, spring } from './physics';
 import { PALETTES, buildScene, fade, picturesFor, type Env, type Palette, type Scene } from './scenes';
@@ -52,7 +53,7 @@ export async function gather(reel: Reel, base: string) {
 
 type G = CanvasRenderingContext2D;
 export class Stage {
-  readonly shots: Shot[]; readonly w: number; readonly h: number; readonly length: number; readonly body: number; private pal: Palette; private env: Env; private run = -1; private scene: Scene | null = null; private steps = 0; private runs: number[]; private groups: { words: Word[]; t0: number; t1: number }[]; private reel: Reel; /** volumen de la voz a 60 por segundo: mueve la boca */ env60: Float32Array | null = null;
+  readonly shots: Shot[]; readonly w: number; readonly h: number; readonly length: number; readonly body: number; private pal: Palette; private env: Env; private run = -1; private scene: Scene | null = null; private steps = 0; private runs: number[]; private groups: { words: Word[]; t0: number; t1: number }[]; private reel: Reel; /** volumen de la voz a 60 por segundo: mueve la boca */ env60: Float32Array | null = null; /** video propio de quien presenta */ face: FaceTrack | null = null;
   constructor(reel: Reel, facts: Facts) {
     this.reel = reel; [this.w, this.h] = FORMATS[reel.format]; this.shots = plan(reel); this.body = bodyOf(reel); this.length = lengthOf(reel); this.pal = PALETTES.find(p => p.id === reel.palette) ?? PALETTES[0];
     this.env = { w: this.w, h: this.h, u: Math.min(this.w, this.h) / 1080, pal: this.pal, facts, before: 0, seed: reel.seed, lang: reel.lang, pile: reel.pile, img: n => loaded.get(n) ?? null };
@@ -73,8 +74,12 @@ export class Stage {
     this.words(g, t, shot, scene, t - start); this.host(g, t, shot); g.restore();
   }
   private host(g: G, t: number, shot: Shot) {
-    const who = this.reel.host; if (!who || who === 'nadie') return; const last = this.shots.at(-1)!, { w, h, pal } = this, tall = h > w, size = (tall ? 470 : 380) * this.env.u, speaking = this.shots.some(s => s.words.some(q => t >= q.t0 && t < q.t1)), p = pose(this.env60, t, speaking, shot.beat.kind === 'dato' ? Math.min(1, spring(t - shot.t0 - .2, 2, .6)) : 0, enterAt(t, .15, last.t0 - .1));
+    const who = this.reel.host; if (!who || who === 'nadie') return; if (who === 'camara') { this.selfie(g, t, shot); return; } const last = this.shots.at(-1)!, { w, h, pal } = this, tall = h > w, size = (tall ? 470 : 380) * this.env.u, speaking = this.shots.some(s => s.words.some(q => t >= q.t0 && t < q.t1)), p = pose(this.env60, t, speaking, shot.beat.kind === 'dato' ? Math.min(1, spring(t - shot.t0 - .2, 2, .6)) : 0, enterAt(t, .15, last.t0 - .1));
     drawHost(g, who, p, w * (tall ? .79 : .87), h + size * .1, size, loaded.get('nacar') ?? null, pal.accent);
+  }
+  private selfie(g: G, t: number, shot: Shot) {
+    const pic = this.face?.picture(t); if (!pic) return; const i = this.shots.indexOf(shot), old = i > 0 && this.face!.has(this.shots[i - 1].t0) ? this.shots[i - 1] : null, to = boxFor(shot.beat.kind, this.w, this.h);
+    drawFace(g, pic, old ? boxFor(old.beat.kind, this.w, this.h) : { ...to, y: this.h * 1.1 }, to, t - shot.t0, loaded.get('nacar') ?? null, i === 0);
   }
   /** La firma: la O se llena de nácar, entran las letras y queda la frase. */
   private ending(g: G, age: number, scale: number) {

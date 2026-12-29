@@ -19,4 +19,6 @@ assert.ok(spring(0) === 0 && Math.abs(spring(4) - 1) < 1e-3);
 assert.ok(darkDays(-90) > 175 && darkDays(-90) < 187 && darkDays(-60) === 0 && darkDays(-78) > 100, 'noche polar');
 assert.ok(Math.abs(seaMean({ 1981: [[1226, 8]], 1982: [[1227, 6], [1228, 8]] }, 1227, 1981, 1982) - 7.5) < 1e-9 && Number.isNaN(seaMean({}, 101, 1981, 2010)), 'media por fecha');
 const old = [{ text: 'a', t0: 0, t1: 1 }, { text: 'b', t0: 1, t1: 2 }]; assert.deepEqual(rewrite(old, 'x y').map(w => w.t0), [0, 1]); const more = rewrite(old, 'x y z w'); assert.ok(more.length === 4 && more[3].t1 === 2 && more.every((w, i) => !i || w.t0 >= more[i - 1].t0));
+const { boxFor, crop, frameAt } = await import('../src/lib/reels/face.ts'); assert.deepEqual([-.1, 0, .04, .05, 9].map(t => frameAt([0, .033, .05, .1], t)), [0, 0, 1, 2, 3], 'cada instante con su cuadro');
+for (const [w, h] of [[1280, 720], [720, 1280], [600, 800]]) { const q = crop(w, h); assert.ok(Math.abs(q.w / q.h - .75) < 1e-9 && q.x >= 0 && q.y >= 0 && q.x + q.w <= w + 1e-9 && q.y + q.h <= h + 1e-9, 'recorte dentro del video'); } for (const [w, h] of [[1080, 1920], [1080, 1080], [1920, 1080]]) for (const k of ['gancho', 'dato', 'remate']) { const q = boxFor(k, w, h); assert.ok(q.x > 0 && q.y > 0 && q.x + q.w < w && q.y + q.h < h, `${k} cabe en ${w}x${h}`); }
 console.log('Reels: física y datos en orden');

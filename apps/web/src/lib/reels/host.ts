@@ -3,8 +3,8 @@
 // No imitan a nadie ni parecen una persona: quien mira sabe que es un dibujo.
 import { spring } from './physics';
 type G = CanvasRenderingContext2D;
-export type Host = 'nadie' | 'pola' | 'tempano';
-export const HOSTS: [Host, string, string][] = [['nadie', 'Sin presentador', 'No host'], ['pola', 'Pola', 'Pola'], ['tempano', 'Don Témpano', 'Mr. Berg']];
+export type Host = 'nadie' | 'pola' | 'tempano' | 'sebastian' | 'camara';
+export const HOSTS: [Host, string, string][] = [['nadie', 'Sin presentador', 'No host'], ['pola', 'Pola', 'Pola'], ['tempano', 'Don Témpano', 'Mr. Berg'], ['sebastian', 'Sebastian', 'Sebastian'], ['camara', 'Mi rostro', 'My face']];
 /** Volumen de la voz, 60 veces por segundo, de 0 a 1. */
 export function loudness(b: AudioBuffer): Float32Array {
   const d = b.getChannelData(0), n = Math.floor(b.sampleRate / 60), out = new Float32Array(Math.ceil(d.length / n)); let top = 1e-4;
@@ -39,7 +39,31 @@ function tempano(g: G, p: Pose, tex: CanvasImageSource | null, ink: string) {
   g.save(); g.translate(0, -112); eyes(g, p, 34, -18, 20, true); g.strokeStyle = '#17306b'; g.lineWidth = 8; g.lineCap = 'round'; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(s * 16, -52 - p.mood * 12); g.lineTo(s * 54, -48 - p.mood * 20 - (s > 0 ? p.point * 14 : 0)); g.stroke(); } const o = p.mouth * 30; g.fillStyle = '#17306b'; g.beginPath(); g.roundRect(-26, 22 - o * .2, 52, 9 + o, 6 + o * .4); g.fill(); if (o > 9) { g.fillStyle = '#ff7f93'; oval(g, 0, 26 + o * .72, 15, o * .22); g.fill(); } g.restore();
   g.fillStyle = ink; g.save(); g.translate(0, -58); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(0, 0); g.lineTo(s * 34, -17); g.lineTo(s * 34, 17); g.closePath(); g.fill(); } oval(g, 0, 0, 10, 10); g.fill(); g.restore(); g.restore();
 }
+/** Sebastian, dibujado: boina, bigote y camisa blanca. Es una caricatura a propósito: no pasa por un video suyo. */
+function sebastian(g: G, p: Pose, tex: CanvasImageSource | null, ink: string) {
+  const nod = Math.sin(p.t * 1.7) * .022 + (p.mood - .2) * .07, breath = Math.sin(p.t * 2.2) * 1.6, skin = '#d9a07c', shade = '#c18663', hair = '#1d1614', open = p.mouth;
+  // Brazo que señala la cifra.
+  if (p.point > .02) { g.save(); g.translate(-96, 6); g.rotate(.5 - p.point * .75); g.fillStyle = '#e6eaf5'; g.beginPath(); g.roundRect(-24, -104, 48, 120, 22); g.fill(); g.fillStyle = skin; oval(g, 0, -116, 23, 25); g.fill(); g.beginPath(); g.roundRect(-9, -172, 17, 56, 8.5); g.fill(); g.restore(); }
+  // Camisa, cuello y pañuelo de nácar en el bolsillo.
+  g.fillStyle = '#fbfcff'; g.beginPath(); g.moveTo(-138, 60); g.bezierCurveTo(-138, -22, -96, -46 + breath, -40, -60 + breath); g.lineTo(40, -60 + breath); g.bezierCurveTo(96, -46 + breath, 138, -22, 138, 60); g.closePath(); g.fill();
+  g.fillStyle = shade; g.beginPath(); g.moveTo(-31, -106); g.lineTo(31, -106); g.lineTo(34, -56 + breath); g.lineTo(0, -16 + breath); g.lineTo(-34, -56 + breath); g.closePath(); g.fill();
+  g.fillStyle = '#e6eaf5'; for (const q of [-1, 1]) { g.beginPath(); g.moveTo(q * 32, -76 + breath); g.lineTo(q * 66, -52 + breath); g.lineTo(q * 36, -14 + breath); g.lineTo(0, -16 + breath); g.closePath(); g.fill(); } g.strokeStyle = '#cbd2e6'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -14 + breath); g.lineTo(0, 60); g.stroke();
+  g.save(); g.beginPath(); g.moveTo(54, 10); g.lineTo(70, -14); g.lineTo(80, 4); g.lineTo(94, -10); g.lineTo(98, 10); g.closePath(); g.clip(); g.fillStyle = ink; g.fillRect(50, -20, 60, 40); if (tex) g.drawImage(tex, 40, -40, 120, 120); g.restore();
+  g.save(); g.translate(0, -150); g.rotate(nod);
+  g.fillStyle = shade; for (const q of [-1, 1]) { oval(g, q * 71, -8, 13, 21, q * .12); g.fill(); }
+  g.fillStyle = hair; g.beginPath(); g.roundRect(-72, -62, 144, 60, 18); g.fill();
+  const jaw = open * 7; g.fillStyle = skin; g.beginPath(); g.moveTo(-66, -56); g.lineTo(66, -56); g.bezierCurveTo(70, 4, 60, 44 + jaw, 26, 66 + jaw); g.quadraticCurveTo(0, 78 + jaw, -26, 66 + jaw); g.bezierCurveTo(-60, 44 + jaw, -70, 4, -66, -56); g.closePath(); g.fill();
+  // Ojos y cejas.
+  g.save(); g.translate(0, -12); eyes(g, p, 28, 0, 12, true); g.restore(); g.strokeStyle = hair; g.lineCap = 'round'; g.lineWidth = 6; for (const q of [-1, 1]) { const up = p.mood * 9 + p.point * 4; g.beginPath(); g.moveTo(q * 14, -35 - up * .8); g.quadraticCurveTo(q * 30, -42 - up, q * 48, -31 - up * .5); g.stroke(); }
+  g.strokeStyle = shade; g.lineWidth = 5; g.beginPath(); g.moveTo(3, -8); g.quadraticCurveTo(13, 14, 7, 18); g.quadraticCurveTo(0, 22, -8, 18); g.stroke();
+  // Boca y bigote.
+  g.fillStyle = '#6e1f2a'; g.beginPath(); g.ellipse(0, 41 + open * 5, 17 - open * 2, 3 + open * 12, 0, 0, Math.PI * 2); g.fill(); if (open > .25) { g.fillStyle = '#fff'; g.beginPath(); g.roundRect(-10, 34, 20, 4 + open * 2, 2); g.fill(); g.fillStyle = '#e2707d'; oval(g, 0, 47 + open * 10, 8, open * 4); g.fill(); }
+  g.fillStyle = hair; for (const q of [-1, 1]) { g.beginPath(); g.globalAlpha *= .8; g.moveTo(q * 2, 28); g.quadraticCurveTo(q * 16, 26, q * 27, 39); g.quadraticCurveTo(q * 13, 35, q * 2, 33); g.closePath(); g.fill(); g.globalAlpha /= .8; }
+  // Boina de lana.
+  g.fillStyle = '#4b4642'; g.beginPath(); g.moveTo(-82, -56); g.bezierCurveTo(-104, -112, -52, -142, 6, -138); g.bezierCurveTo(66, -136, 100, -104, 82, -56); g.closePath(); g.fill(); g.save(); g.clip(); g.strokeStyle = '#5f5953'; g.lineWidth = 3; for (let q = -140; q < 140; q += 15) { g.beginPath(); g.moveTo(q, -150); g.lineTo(q + 44, -50); g.stroke(); g.beginPath(); g.moveTo(q + 44, -150); g.lineTo(q, -50); g.stroke(); } g.restore();
+  g.fillStyle = '#35312e'; g.beginPath(); g.moveTo(-80, -58); g.quadraticCurveTo(0, -88, 80, -58); g.quadraticCurveTo(66, -36, 0, -46); g.quadraticCurveTo(-66, -36, -80, -58); g.fill(); g.fillStyle = '#4b4642'; oval(g, 4, -139, 9, 5); g.fill(); g.restore();
+}
 export function drawHost(g: G, who: Host, p: Pose, x: number, y: number, size: number, tex: CanvasImageSource | null, ink: string) {
-  if (who === 'nadie' || p.enter <= 0) return; const k = size / 300; g.save(); g.translate(x, y + (1 - p.enter) * size * 1.15); g.scale(k, k * (1 + (1 - Math.min(1, p.enter)) * .1)); g.shadowColor = '#00001f88'; g.shadowBlur = 26 * k; g.shadowOffsetY = 8 * k; if (who === 'pola') { g.shadowColor = 'transparent'; pola(g, p, tex, ink); } else { g.shadowColor = 'transparent'; tempano(g, p, tex, ink); } g.restore();
+  if (who === 'nadie' || who === 'camara' || p.enter <= 0) return; const k = size / 300; g.save(); g.translate(x, y + (1 - p.enter) * size * 1.15); g.scale(k, k * (1 + (1 - Math.min(1, p.enter)) * .1)); g.shadowColor = '#00001f88'; g.shadowBlur = 26 * k; g.shadowOffsetY = 8 * k; g.shadowColor = 'transparent'; (who === 'pola' ? pola : who === 'sebastian' ? sebastian : tempano)(g, p, tex, ink); g.restore();
 }
 export const enterAt = (t: number, from: number, to: number) => t < from ? 0 : t > to ? Math.max(0, 1 - (t - to) * 4) : Math.min(1.08, spring(t - from, 1.9, .5));

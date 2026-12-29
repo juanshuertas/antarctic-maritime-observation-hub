@@ -467,3 +467,4 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 [CLAUDE | 2026-12-28 21:32 UTC | feat/lote-5 | OjoMenu, Nacar, shine, GivingPage, ReelStudio, ActionsPage, TvRadio, aviones, brand/* | Fusionar; siguen revistas por tema y OLEA Cable]
 [CLAUDE | 2026-12-29 02:07 UTC | feat/lote-6 | revistas por tema, /cable, reels con voz y cierre, App, OjoMenu | Fusionar; la tienda espera las imágenes de Sebastian (rama agente/tienda2)]
 [CLAUDE | 2026-12-29 04:44 UTC | feat/estudio-presentadores | lib/reels/host.ts, voices.ts, ReelStudio, public/studio/voz | Fusionar y comprobar /reels en vivo; la tienda sigue esperando imágenes]
+[CLAUDE | 2026-12-29 05:29 UTC | feat/estudio-mi-rostro | lib/reels/face.ts, director.ts, export.ts, ReelStudio | Fusionar y comprobar «Mi rostro» en vivo; la tienda sigue esperando imágenes]
