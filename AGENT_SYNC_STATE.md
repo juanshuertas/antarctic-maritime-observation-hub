@@ -466,3 +466,4 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 [CLAUDE | 2026-12-28 21:45 UTC | feat/antartida-4d-capas | apps/web/src/components/{PhotoAntarctica.tsx,photo-antarctica.css}, apps/web/src/lib/living/{antarctica4d,shaders4d}.ts, apps/web/src/lib/world-polar-twin.ts | Incluye el PR #107. Fusionar y mirar ?ver=fotos4d en un equipo con tarjeta gráfica real]
 [CLAUDE | 2026-12-28 21:32 UTC | feat/lote-5 | OjoMenu, Nacar, shine, GivingPage, ReelStudio, ActionsPage, TvRadio, aviones, brand/* | Fusionar; siguen revistas por tema y OLEA Cable]
 [CLAUDE | 2026-12-29 02:07 UTC | feat/lote-6 | revistas por tema, /cable, reels con voz y cierre, App, OjoMenu | Fusionar; la tienda espera las imágenes de Sebastian (rama agente/tienda2)]
+[CLAUDE | 2026-12-29 04:44 UTC | feat/estudio-presentadores | lib/reels/host.ts, voices.ts, ReelStudio, public/studio/voz | Fusionar y comprobar /reels en vivo; la tienda sigue esperando imágenes]

@@ -3,6 +3,7 @@
 import { LOGO_BOX, MARK, WORD } from '../brand';
 import { inkOn } from '../palette';
 import { texture } from '../art';
+import { drawHost, enterAt, pose, type Host } from './host';
 import { DT, ease, spring } from './physics';
 import { PALETTES, buildScene, fade, picturesFor, type Env, type Palette, type Scene } from './scenes';
 import { fmt, longDate, type Beat, type Fact, type Facts, type Lang, type Pile } from './stories';
@@ -13,7 +14,7 @@ export const END = PULSE * 5;
 export const FORMATS = { '9:16': [1080, 1920], '1:1': [1080, 1080], '16:9': [1920, 1080] } as const;
 export type Format = keyof typeof FORMATS;
 export interface Word { text: string; t0: number; t1: number }
-export interface Reel { topic: string; lang: Lang; seconds: number; format: Format; palette: string; beats: Beat[]; fact: Fact; pile?: Pile; seed: number; voice?: Word[]; /** segundos de cada toma de voz, una por plano */ takes?: number[] }
+export interface Reel { topic: string; lang: Lang; seconds: number; format: Format; palette: string; beats: Beat[]; fact: Fact; pile?: Pile; seed: number; voice?: Word[]; /** segundos de cada toma de voz, una por plano */ takes?: number[]; host?: Host; /** la voz es sintética: se dice en el cierre */ cloned?: boolean }
 export interface Shot { beat: Beat; t0: number; t1: number; cuts: number[]; words: Word[] }
 
 const plain = (s: string) => s.split(/\s+/).filter(Boolean);
@@ -51,7 +52,7 @@ export async function gather(reel: Reel, base: string) {
 
 type G = CanvasRenderingContext2D;
 export class Stage {
-  readonly shots: Shot[]; readonly w: number; readonly h: number; readonly length: number; readonly body: number; private pal: Palette; private env: Env; private run = -1; private scene: Scene | null = null; private steps = 0; private runs: number[]; private groups: { words: Word[]; t0: number; t1: number }[]; private reel: Reel;
+  readonly shots: Shot[]; readonly w: number; readonly h: number; readonly length: number; readonly body: number; private pal: Palette; private env: Env; private run = -1; private scene: Scene | null = null; private steps = 0; private runs: number[]; private groups: { words: Word[]; t0: number; t1: number }[]; private reel: Reel; /** volumen de la voz a 60 por segundo: mueve la boca */ env60: Float32Array | null = null;
   constructor(reel: Reel, facts: Facts) {
     this.reel = reel; [this.w, this.h] = FORMATS[reel.format]; this.shots = plan(reel); this.body = bodyOf(reel); this.length = lengthOf(reel); this.pal = PALETTES.find(p => p.id === reel.palette) ?? PALETTES[0];
     this.env = { w: this.w, h: this.h, u: Math.min(this.w, this.h) / 1080, pal: this.pal, facts, before: 0, seed: reel.seed, lang: reel.lang, pile: reel.pile, img: n => loaded.get(n) ?? null };
@@ -69,7 +70,11 @@ export class Stage {
     const scene = this.scene!; let cut = 0; for (let k = run; k <= i; k++) for (const c of this.shots[k].cuts) if (c <= t + 1e-6 && !(k === run && c === start)) cut++;
     const from = this.shots.slice(run, i + 1).flatMap(s => s.cuts).filter(c => c <= t + 1e-6).at(-1) ?? start, age = t - from, { w, h } = this, [z0, fx, fy, spin = 0] = scene.cams[cut % scene.cams.length], still = /^curva/.test(shot.beat.scene), z = z0 * (1 + (still ? .006 : .028) * age + (cut ? .045 * Math.exp(-age * 9) : 0));
     g.save(); g.setTransform(scale, 0, 0, scale, 0, 0); g.beginPath(); g.rect(0, 0, w, h); g.clip(); g.save(); const tilt = still ? 0 : spin, grow = 1 + Math.abs(tilt) * 1.9; g.translate(w / 2, h / 2); g.rotate(tilt); g.scale(z * grow, z * grow); g.translate(-(w / 2 / z + fx * (w - w / z)), -(h / 2 / z + fy * (h - h / z))); scene.draw(g, t - start, cut); g.restore();
-    this.words(g, t, shot, scene, t - start); g.restore();
+    this.words(g, t, shot, scene, t - start); this.host(g, t, shot); g.restore();
+  }
+  private host(g: G, t: number, shot: Shot) {
+    const who = this.reel.host; if (!who || who === 'nadie') return; const last = this.shots.at(-1)!, { w, h, pal } = this, tall = h > w, size = (tall ? 470 : 380) * this.env.u, speaking = this.shots.some(s => s.words.some(q => t >= q.t0 && t < q.t1)), p = pose(this.env60, t, speaking, shot.beat.kind === 'dato' ? Math.min(1, spring(t - shot.t0 - .2, 2, .6)) : 0, enterAt(t, .15, last.t0 - .1));
+    drawHost(g, who, p, w * (tall ? .79 : .87), h + size * .1, size, loaded.get('nacar') ?? null, pal.accent);
   }
   /** La firma: la O se llena de nácar, entran las letras y queda la frase. */
   private ending(g: G, age: number, scale: number) {
@@ -114,6 +119,7 @@ export class Stage {
   private credits(g: G, age: number, span: number) {
     const { w, h, pal, reel } = this, u = this.env.u, tall = h > w, on = Math.min(1, Math.max(0, (age - Math.min(.9, span * .3)) * 3)), left = w * .07; if (on <= 0) return; g.save(); g.globalAlpha = on; const shade = g.createLinearGradient(0, h * .55, 0, h); shade.addColorStop(0, fade(pal.deep, 0)); shade.addColorStop(.5, fade(pal.deep, .85)); shade.addColorStop(1, pal.deep); g.fillStyle = shade; g.fillRect(0, h * .55, w, h * .45);
     const es = reel.lang === 'es', size = 40 * u, lines: string[] = []; this.font(g, size, 500); g.letterSpacing = '0px'; let line = `${es ? 'Fuente' : 'Source'}: `; for (const q of plain(reel.fact.source[es ? 0 : 1])) { if (g.measureText(line + q).width > w * .78) { lines.push(line.trim()); line = ''; } line += `${q} `; } lines.push(line.trim()); if (reel.fact.date.length >= 10) lines.push(`${es ? 'Dato al' : 'Data as of'} ${longDate(reel.fact.date, reel.lang)}`);
+    if (reel.cloned) lines.push(es ? 'Voz de Sebastian Huertas, hecha con IA' : 'Voice of Sebastian Huertas, made with AI');
     const ls = (tall ? 1.55 : 1.2) * u, [bx, by] = LOGO_BOX.split(' ').map(Number); let y = h * (tall ? .69 : .7); g.save(); g.translate(left - bx * ls, y - by * ls); g.scale(ls, ls); g.fillStyle = pal.ink; g.fill(new Path2D(MARK), 'evenodd'); g.fill(new Path2D(WORD)); g.restore(); y += 100 * ls + size * 1.7; g.fillStyle = pal.ink; g.textAlign = 'left'; this.font(g, size, 500); g.letterSpacing = '0px'; for (const q of lines) { g.fillText(q, left, y); y += size * 1.3; } g.restore();
   }
 }

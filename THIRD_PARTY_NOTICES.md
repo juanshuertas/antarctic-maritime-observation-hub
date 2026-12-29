@@ -121,3 +121,5 @@ Licencia de Unsplash (https://unsplash.com/license), descargadas el 28 de diciem
 - **Jay Ruzesky**: [semana-2](https://unsplash.com/photos/white-iceberg-near-white-mountains-nvBfwtaUBnI).
 
 El tema del fondo marino usa además el relieve propio (IBCSO v2 y BedMachine) y las fotos de Purser et al. (2021), PANGAEA, CC BY 4.0.
+
+- **Chatterbox Multilingual** (MIT, Resemble AI): voz sintética de Sebastian Huertas en `public/studio/voz`, hecha con su permiso y con marca de agua Perth. https://github.com/resemble-ai/chatterbox
