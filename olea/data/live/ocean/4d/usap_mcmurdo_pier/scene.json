@@ -377,6 +377,45 @@
     }
    ],
    "vocabulary": 3
+  },
+  {
+   "t": "2026-12-30T06:52:59Z",
+   "sha256": "9acf6d387327df44d209eaaba253fa7af695031ebaa3e13e2e381068f7c4e1b3",
+   "image": "20261230T065259Z.webp",
+   "depth": "20261230T065259Z_d.webp",
+   "objects": [
+    {
+     "label": "contenedor",
+     "score": 0.373,
+     "box_rel": [
+      0.0,
+      0.7179,
+      0.1621,
+      0.8583
+     ]
+    },
+    {
+     "label": "contenedor",
+     "score": 0.335,
+     "box_rel": [
+      0.4657,
+      0.6559,
+      0.9995,
+      0.9577
+     ]
+    },
+    {
+     "label": "montaña nevada",
+     "score": 0.328,
+     "box_rel": [
+      0.3974,
+      0.236,
+      0.67,
+      0.3012
+     ]
+    }
+   ],
+   "vocabulary": 3
   }
  ]
 }

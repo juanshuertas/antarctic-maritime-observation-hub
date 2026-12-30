@@ -197,6 +197,45 @@
     }
    ],
    "vocabulary": 3
+  },
+  {
+   "t": "2026-12-30T06:52:59Z",
+   "sha256": "7c2153d4b6d735e1dd0fd8b818efeb6b5b1e8a5f2491016324f764a97096bdf1",
+   "image": "20261230T065259Z.webp",
+   "depth": "20261230T065259Z_d.webp",
+   "objects": [
+    {
+     "label": "colina",
+     "score": 0.421,
+     "box_rel": [
+      0.0029,
+      0.2048,
+      0.9866,
+      0.4838
+     ]
+    },
+    {
+     "label": "tanque o domo",
+     "score": 0.348,
+     "box_rel": [
+      0.6652,
+      0.7292,
+      0.9045,
+      0.9083
+     ]
+    },
+    {
+     "label": "poste",
+     "score": 0.321,
+     "box_rel": [
+      0.4841,
+      0.7181,
+      0.5096,
+      0.835
+     ]
+    }
+   ],
+   "vocabulary": 3
   }
  ]
 }
