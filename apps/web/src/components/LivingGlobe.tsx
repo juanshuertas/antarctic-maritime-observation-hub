@@ -1,19 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // La Tierra en 3D vista desde el sur: satélites a su altura real con su órbita, aviones, barcos,
 // bases y rutas. Relieve trazado con Blender a partir de IBCSO v2 (art/render/relief.py) y ETOPO 2022.
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import './one-ocean.css';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { fromPolar } from '../lib/polar-smoc-field';
 import { loadEtopo } from '../lib/living/frame';
 import { ago } from '../lib/living/bases';
+import { apart, writeShare } from '../lib/living/live-planes';
+import { slug } from '../lib/living/stations';
+import type { Target } from '../lib/living/track';
 import { showKey, showValue, type Props } from '../lib/living/store';
 
 const DATA = import.meta.env.BASE_URL + 'data/', R_KM = 6371, HALF = 4_524_000, RAD = Math.PI / 180;
 const TRAFFIC = 'https://raw.githubusercontent.com/juanshuertas/antarctic-maritime-observation-hub/olea-traffic/aircraft.geojson';
+const TrackView = lazy(() => import('./TrackView'));
 type Kind = 'satelite' | 'avion' | 'barco' | 'base';
 interface Thing { kind: Kind; name: string; lon: number; lat: number; alt: number; props: Props; id: string; heading?: number }
+/** Lo mismo que se ve en el globo, listo para mirarlo de cerca. */
+const targetOf = (x: Thing): Target => { const n = (v: unknown) => v === undefined || v === null || !Number.isFinite(Number(v)) ? null : Number(v), id = x.id.slice(1), kind = ({ satelite: 'satellite', avion: 'plane', barco: 'ship', base: 'site' } as const)[x.kind]; return { key: kind === 'site' ? `b-${slug(x.name)}` : `${{ satellite: 's', plane: 'p', ship: 'v' }[kind]}${id}`, kind, id, title: x.name, lon: x.lon, lat: x.lat, km: x.alt, heading: n(x.heading), speedKt: n(x.props.velocidad_nudos), time: String(x.props.hora ?? ''), layer: { satellite: 'satellites', plane: 'aircraft', ship: 'vessels', site: 'bases' }[kind], props: { ...x.props, source: x.props.fuente, timestamp_utc: x.props.hora, aircraft_type: x.props.modelo, velocity_kms: x.props.velocidad_km_s } }; };
 interface Row { name: string; norad_id: number; tle1: string; tle2: string; epoch: string }
 /** Radio de la Tierra = 1. `km` es la altura real. */
 const place = (lon: number, lat: number, km = 0, out = new THREE.Vector3()) => { const r = 1 + km / R_KM, a = lon * RAD, b = lat * RAD; return out.set(r * Math.cos(b) * Math.sin(a), r * Math.sin(b), r * Math.cos(b) * Math.cos(a)); };
@@ -31,7 +37,7 @@ export default function LivingGlobe({ english, onModels }: { english: boolean; o
   const [show, setShow] = useState<Record<Kind | 'orbita' | 'rutas', boolean>>({ satelite: true, avion: true, barco: true, base: true, orbita: true, rutas: false });
   const [bare, setBare] = useState(false), [relief, setRelief] = useState(12), [picked, setPicked] = useState<Thing | null>(null), [follow, setFollow] = useState(false), [note, setNote] = useState(''), [count, setCount] = useState<Partial<Record<Kind, number>>>({});
   const live = useRef({ show, bare, relief, picked, follow, english }); live.current = { show, bare, relief, picked, follow, english };
-  const engine = useRef({ relief: () => {}, face: () => {}, home: () => {} });
+  const engine = useRef({ relief: () => {}, face: () => {}, home: () => {}, things: () => [] as Thing[] }), [near, setNear] = useState<Target | null>(null), rest = useRef(false); rest.current = !!near;
   useEffect(() => { engine.current.relief(); }, [relief]); useEffect(() => { engine.current.face(); }, [bare]);
 
   useEffect(() => {
@@ -80,6 +86,7 @@ export default function LivingGlobe({ english, onModels }: { english: boolean; o
     // --- Lo que se mueve
     const textures = Object.fromEntries((Object.keys(STYLE) as Kind[]).map(k => [k, glyph(k)])) as unknown as Record<Kind, THREE.Texture>;
     const sprites = new Map<string, { thing: Thing; sprite: THREE.Sprite; tag: HTMLSpanElement | null }>(), orbits = new THREE.Group(), routes = new THREE.Group(); scene.add(orbits, routes);
+    engine.current.things = () => [...sprites.values()].map(s => s.thing);
     const put = (thing: Thing) => {
       let s = sprites.get(thing.id);
       if (!s) { const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: textures[thing.kind], sizeAttenuation: false, depthTest: false, transparent: true })); sprite.renderOrder = 5; scene.add(sprite); let tag: HTMLSpanElement | null = null; if (thing.kind === 'satelite') { tag = document.createElement('span'); tag.textContent = thing.name; over.appendChild(tag); } s = { thing, sprite, tag }; sprites.set(thing.id, s); }
@@ -103,7 +110,7 @@ export default function LivingGlobe({ english, onModels }: { english: boolean; o
     const traffic = async () => {
       const [a, b] = await Promise.all([read(TRAFFIC), read(DATA + 'live/tracks.geojson')]); if (gone) return; const planes = new Map<string, Thing>(), ships = new Map<string, Thing>();
       for (const f of [...(b?.features ?? []), ...(a?.features ?? [])]) { const p = f.properties as Props, [lon, lat] = f.geometry.coordinates, vessel = p.kind === 'vessel', time = String(p.observed_at ?? p.timestamp_utc), id = (vessel ? 'b' : 'a') + (p.icao24 ?? p.id); if (!vessel && !(Date.now() - Date.parse(time) < 3_600_000)) continue;
-        (vessel ? ships : planes).set(id, { kind: vessel ? 'barco' : 'avion', id, name: String(p.callsign ?? p.name ?? p.id).trim(), lon, lat, alt: vessel ? 0 : Number(p.alt_m ?? Number(p.altitude_ft ?? 0) * .3048) / 1000 || 0, props: { hora: time, velocidad_nudos: p.speed_kt ?? p.speed_kts, altura_m: vessel ? undefined : p.alt_m ?? (p.altitude_ft ? Math.round(Number(p.altitude_ft) * .3048) : undefined), matricula: p.registration, modelo: p.aircraft_type, fuente: p.source } }); }
+        (vessel ? ships : planes).set(id, { kind: vessel ? 'barco' : 'avion', id, name: String(p.callsign ?? p.name ?? p.id).trim(), lon, lat, heading: Number(p.heading ?? p.heading_deg ?? NaN), alt: vessel ? 0 : Number(p.alt_m ?? Number(p.altitude_ft ?? 0) * .3048) / 1000 || 0, props: { hora: time, velocidad_nudos: p.speed_kt ?? p.speed_kts, altura_m: vessel ? undefined : p.alt_m ?? (p.altitude_ft ? Math.round(Number(p.altitude_ft) * .3048) : undefined), matricula: p.registration, modelo: p.aircraft_type, fuente: p.source } }); }
       for (const m of [planes, ships]) for (const x of m.values()) put(x); drop('avion', new Set(planes.keys())); drop('barco', new Set(ships.keys())); tally('avion', planes.size); tally('barco', ships.size);
     };
     void traffic(); const slow = window.setInterval(() => void traffic(), 120_000);
@@ -121,7 +128,7 @@ export default function LivingGlobe({ english, onModels }: { english: boolean; o
     el.addEventListener('pointerdown', press); el.addEventListener('pointerup', lift);
     const size = new ResizeObserver(() => { const { clientWidth: w, clientHeight: h } = box; if (!w || !h) return; renderer.setSize(w, h); camera.aspect = w / h; camera.fov = w < h ? 58 : 38; camera.updateProjectionMatrix(); }); size.observe(box);
     const goal = new THREE.Vector3(), draw = () => {
-      frame = requestAnimationFrame(draw); if (document.hidden) return; const o = live.current, chosen = o.picked && sprites.get(o.picked.id);
+      frame = requestAnimationFrame(draw); if (document.hidden || rest.current) return; const o = live.current, chosen = o.picked && sprites.get(o.picked.id);
       if (chosen && o.follow) { goal.copy(chosen.sprite.position).setLength(Math.max(camera.position.length(), chosen.sprite.position.length() + .25)); camera.position.lerp(goal, .04); }
       controls.rotateSpeed = Math.min(.6, (camera.position.length() - 1) * .45); controls.update(); orbits.visible = o.show.orbita && o.show.satelite; routes.visible = o.show.rutas;
       for (const l of orbits.children) ((l as THREE.Line).material as THREE.LineBasicMaterial).opacity = l.name === o.picked?.id ? .95 : .2;
@@ -146,6 +153,7 @@ export default function LivingGlobe({ english, onModels }: { english: boolean; o
       <small>{t('Satélites a su altura real. Relieve: IBCSO v2 y ETOPO 2022.', 'Satellites at true height. Relief: IBCSO v2 and ETOPO 2022.')}</small></details>{note && <p role="alert">{note}</p>}</div>
     {picked && <aside className="living-card ocean-glass"><button type="button" className="living-close" onClick={() => { setPicked(null); setFollow(false); }} aria-label={t('Cerrar', 'Close')}>×</button><h2>{picked.name}</h2>
       <dl>{rows.map(([k, x]) => <div key={k}><dt>{showKey(k)}</dt><dd>{k === 'hora' ? `${String(x).slice(0, 16).replace('T', ' ')} UTC (${ago(x, english)})` : showValue(k, x)}</dd></div>)}<div><dt>WGS84</dt><dd>{picked.lat.toFixed(2)}, {picked.lon.toFixed(2)}</dd></div></dl>
-      {picked.kind !== 'base' && <button type="button" className="living-follow" aria-pressed={follow} onClick={() => setFollow(!follow)}>{follow ? t('Dejar de seguir', 'Stop following') : t('Seguir', 'Follow')}</button>}</aside>}
+      {picked.kind !== 'base' && <button type="button" className="living-follow" aria-pressed={follow} onClick={() => setFollow(!follow)}>{follow ? t('Dejar de seguir', 'Stop following') : t('Seguir', 'Follow')}</button>}<button type="button" className="living-follow" onClick={() => setNear(targetOf(picked))}>{t('Verlo de cerca en 3D', 'See it up close in 3D')}</button></aside>}
+    {near && <Suspense fallback={null}><TrackView first={near} english={english} look="" boxes={false} contacts={(lon, lat, km) => engine.current.things().filter(x => apart([lon, lat], [x.lon, x.lat]) <= km).map(targetOf)} change={setNear} close={() => setNear(null)} share={(key, camera, look, boxes) => { const u = new URL(location.href); u.hash = ''; u.searchParams.delete('ver'); writeShare(u.searchParams, { at: [near.lon, near.lat, 8], look, boxes, follow: key, camera }); return u.toString(); }} /></Suspense>}
   </section>;
 }

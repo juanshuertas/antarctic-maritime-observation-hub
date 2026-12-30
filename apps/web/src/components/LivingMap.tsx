@@ -25,11 +25,13 @@ import { LOCAL, openFile } from '../lib/living/local';
 import { EXTRA_LAYERS, WHY_UNSEEN } from '../lib/living/airfields';
 import { LIVE_EVERY, LIVE_NORTH, apart, askLive, readPlace, readShare, toward, writeShare, type LiveAnswer, type Look } from '../lib/living/live-planes';
 import type { Contact } from './LivingAround';
-import type { Flight } from './CockpitView';
+import { findStation, loadStations, nearestCam, slug, type Station } from '../lib/living/stations';
+import { FrameGate } from '../lib/living/frame-gate';
+import { MODES, type Mode, type Target } from '../lib/living/track';
 import LivingView from './LivingView';
 import { ANY_BASE, baseGlyph, keepsBase, keepsTrack, type BaseFilter, type TrafficFilter } from '../lib/living/bases';
 
-const CockpitView = lazy(() => import('./CockpitView'));
+const TrackView = lazy(() => import('./TrackView'));
 const BridgeView = lazy(() => import('./BridgeView'));
 const GalleryHall = lazy(() => import('./GalleryHall'));
 const LivingGallery = lazy(() => import('./LivingGallery'));
@@ -115,7 +117,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
   const sea = useRef(onSea); sea.current = onSea;
   const relief = useRef<HTMLCanvasElement>(null), flow = useRef<HTMLCanvasElement>(null), fluidRef = useRef<HTMLCanvasElement>(null), overRef = useRef<HTMLCanvasElement>(null), marks = useRef<HTMLCanvasElement>(null), tip = useRef<HTMLDivElement>(null);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
-  const sent = useRef(readShare(new URLSearchParams(location.search))), [look, setLook] = useState<Look>(sent.current.look), [boxes, setBoxes] = useState(sent.current.boxes), [mirar, setMirar] = useState(false), [cockpit, setCockpit] = useState<Flight | null>(null), [sky, setSky] = useState('');
+  const sent = useRef(readShare(new URLSearchParams(location.search))), [look, setLook] = useState<Look>(sent.current.look), [boxes, setBoxes] = useState(sent.current.boxes), [mirar, setMirar] = useState(false), [close_, setClose] = useState<{ target: Target; mode?: Mode } | null>(null), [places, setPlaces] = useState<Station[]>([]), eager = useRef(sent.current.camera as Mode | undefined), [sky, setSky] = useState('');
   const [on, setOn] = useState<string[]>(sent.current.layers ?? BALANCED);
   const [status, setStatus] = useState<Record<string, string>>({});
   const [times, setTimes] = useState<Record<string, string>>({});
@@ -128,17 +130,19 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
   const [drawer, setDrawer] = useState(false), [cams, setCams] = useState<string | null>(null), [goals, setGoals] = useState(false), [gallery, setGallery] = useState(false), [hall, setHall] = useState(false), [bridge, setBridge] = useState<string | null>(null), [painting, setPainting] = useState(''), [studio, setStudio] = useState(''), [reports, setReports] = useState<Omit<ComponentProps<typeof ReportCenter>, 'drawn' | 'english' | 'conditionsAt' | 'capture' | 'close' | 'draw' | 'activate'> | null>(null), [drawing, setDrawing] = useState(false), [drawn, setDrawn] = useState<Area | null>(null), [corners, setCorners] = useState(0);
   const [following, setFollowing] = useState<string | null>(null);
   const [feed, setFeed] = useState(false), [items, setItems] = useState<FeedItem[]>([]), [tracks, setTracks] = useState<TrackStatus | null>(null), [beat, setBeat] = useState(0), [crowd, setCrowd] = useState({ ships: 0, planes: 0, sats: 0 }), [mineNote, setMineNote] = useState(''), [, second] = useState(0);
+  const track = useRef((_id: string, _m?: Mode) => {}); track.current = (id, mode) => { const target = engine.current.target(id); if (!target) return; setFollowing(id); setClose({ target, mode: mode && MODES.includes(mode) ? mode : undefined }); };
   const [satOpen, setSatOpen] = useState(false), [sat, setSat] = useState<SatSpec | null>(null), [satState, setSatState] = useState<[SatState, SatState]>(['loading', 'loading']);
   const [baseFilter, setBaseFilter] = useState<BaseFilter>(ANY_BASE), [trafficFilter, setTrafficFilter] = useState<TrafficFilter>('all');
   const [query, setQuery] = useSearchParams(), only = query.get('especie') ?? '';
-  const wanted = useRef(sent.current.follow);
+  const wanted = useRef(sent.current.follow), sites = useRef<Station[]>([]);
+  useEffect(() => { void loadStations().then(l => { sites.current = l; setPlaces(l); }); }, []);
   useEffect(() => { if (only) setOn(['currents', 'migrations', 'bases']); else setOn(o => o.length === 3 && o[1] === 'migrations' ? BALANCED : o); }, [only]);
-  const live = useRef({ only, on, playing, english, labels, photos, measuring, following, feed, baseFilter, trafficFilter, drawing, boxes, covered: !!(reports || cams || gallery || hall || bridge || cockpit || painting || studio) });
-  live.current = { only, on, playing, english, labels, photos, measuring, following, feed, baseFilter, trafficFilter, drawing, boxes, covered: !!(reports || cams || gallery || hall || bridge || cockpit || painting || studio) };
+  const live = useRef({ only, on, playing, english, labels, photos, measuring, following, feed, baseFilter, trafficFilter, drawing, boxes, near: close_?.target ?? null, covered: !!(reports || cams || gallery || hall || bridge || close_ || painting || studio) });
+  live.current = { only, on, playing, english, labels, photos, measuring, following, feed, baseFilter, trafficFilter, drawing, boxes, near: close_?.target ?? null, covered: !!(reports || cams || gallery || hall || bridge || close_ || painting || studio) };
   const clock = useRef(day), loaded = useRef(new Map<string, Loaded>());
   const engine = useRef({ sync: () => {}, again: (_ids: string[]) => {}, zoom: (_f: number) => {}, go: (_x: number, _y: number, _z?: number) => {}, clearMeasure: () => {}, photo: (_l: CatalogLayer, _p: Props): Photo | undefined => undefined,
     view: (): Area => ({ id: 'vista', name: 'Vista actual', ring: [] }), tracks: (): Track[] => [], conditions: (_a: Area): Condition[] => [], prepare: () => Promise.resolve(), capture: (_a: Area): string => '', corners: (): XY[] => [], satellite: (_s: SatSpec | null) => {}, box: (): Box | null => null,
-    where: (): [number, number, number] => [0, -90, 1], put: (_lon: number, _lat: number, _z: number): boolean => false, find: (_t: string): { at: XY; hit?: Hit; name: string } | null => null, around: (_lon: number, _lat: number, _km: number): Contact[] => [], flight: (_id: string): Flight | null => null, live: () => {} });
+    where: (): [number, number, number] => [0, -90, 1], put: (_lon: number, _lat: number, _z: number): boolean => false, find: (_t: string): { at: XY; hit?: Hit; name: string } | null => null, ahead: (_d: string): Promise<void> => Promise.reject(new Error()), around: (_lon: number, _lat: number, _km: number): Contact[] => [], target: (_id: string): Target | null => null, targets: (_lon: number, _lat: number, _km: number): Target[] => [], live: () => {} });
 
   useEffect(() => {
     let gone = false;
@@ -176,6 +180,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     let placed: Placed[] = [], book: PhotoBook | null = null, iceCells: Map<number, number> | null = null;
     let measure: XY[] = [];
     let packs: Flock<Mover>[] = [], packed = { scale: 0, until: 0 };
+    const gate = new FrameGate<Shot>(12); let size_: [Box, number, number] | null = null;
     let space: SatSpec | null = null, shots: (Shot | null)[] = [null, null], asked = '', spaceAbort: AbortController | null = null;
 
     const dense = frame.stretch(0, -75), ICE_KEY = frame.id === 'polar' ? 25_000 : 40_000, iceKey = (x: number, y: number) => Math.round(x / ICE_KEY) * 1000 + Math.round(y / ICE_KEY);
@@ -231,8 +236,8 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     const loadSpace = () => {
       const box = space && frame.id === 'polar' ? spaceBox() : null, key = space && box ? [space.sensor.id, space.date, space.other, ...box.map(Math.round)].join() : ''; if (key === asked) return; asked = key; spaceAbort?.abort(); if (!space || !box) return;
       const spec = space, mine = spaceAbort = new AbortController(), k = Math.min(dpr, 2560 / ((box[2] - box[0]) * scale), 2560 / ((box[3] - box[1]) * scale)), pw = Math.max(16, Math.round((box[2] - box[0]) * scale * k)), ph = Math.max(16, Math.round((box[3] - box[1]) * scale * k));
-      setSatState(['loading', 'loading']);
-      [spec.date, spec.other].forEach((d, i) => { if (i && !d) return; const put = (shot: Shot | null, state: SatState) => { if (mine.signal.aborted || abort.signal.aborted) return; shots[i] = shot; setSatState(v => i ? [v[0], state] : [state, v[1]]); drawBase(); }; takeShot(spec.sensor, d, box, pw, ph, mine.signal).then(s => put(s, s.image ? 'ok' : 'empty')).catch(() => { if (!mine.signal.aborted) asked = ''; put(null, 'error'); }); });
+      size_ = [box, pw, ph]; setSatState(['loading', 'loading']);
+      [spec.date, spec.other].forEach((d, i) => { if (i && !d) return; const put = (shot: Shot | null, state: SatState) => { if (mine.signal.aborted || abort.signal.aborted) return; shots[i] = shot; setSatState(v => i ? [v[0], state] : [state, v[1]]); drawBase(); }; gate.load([spec.sensor.id, d, pw, ph, ...box.map(Math.round)].join(), () => takeShot(spec.sensor, d, box, pw, ph)).then(s => put(s, s.image ? 'ok' : 'empty')).catch(() => { if (!mine.signal.aborted) asked = ''; put(null, 'error'); }); });
     };
     const drawBase = () => {
       bc.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -588,12 +593,14 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     };
 
     const orbitLayer = byId.get('satellites')!, shipLayer = byId.get('vessels')!;
-    const drawSatellites = () => {
-      movers = (orbits?.reckonedSatellitePositions()?.features ?? []).filter(f => frame.id === 'spilhaus' || f.geometry.coordinates[1] < -50).map(f => {
+    const satellitesNow = (id = '') => (orbits?.reckonedSatellitePositions()?.features ?? []).filter(f => id ? String(f.properties!.norad_id) === id : frame.id === 'spilhaus' || f.geometry.coordinates[1] < -50).map((f): Mover => {
         const p = f.properties as Props;
         return { at: frame.forward(f.geometry.coordinates[0], f.geometry.coordinates[1]), title: String(p.name), layer: orbitLayer, props: p, follow: `s${p.norad_id}`,
           photo: photoOf(orbitLayer, p), horizonKm: 6371 * Math.acos(6371 / (6371 + Number(p.altitude_km))) };
       });
+    const placeSatellites = () => { movers = satellitesNow(); };
+    const drawSatellites = () => {
+      placeSatellites();
       const used: number[][] = [];
       for (const s of movers) {
         const x = sx(s.at[0]), y = sy(s.at[1]);
@@ -676,7 +683,14 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       }
       drawPlanes();
     };
-    const chased = (id: string) => movers.find(s => s.follow === id) ?? planes.find(s => s.follow === id) ?? reported.find(s => s.follow === id) ?? ships.find(s => s.follow === id);
+    const siteKey = (layer: string, p: Props) => layer === 'bases' ? `b-${slug(String(p.base ?? ''))}` : layer === 'airfields' ? `b-${slug(String(p.nombre ?? ''))}` : undefined;
+    const spotOf = (id: string): Mover | undefined => { const s = id.startsWith('b-') && sites.current.find(q => q.key === id); return s ? { at: frame.forward(s.lon, s.lat), title: s.name, layer: byId.get(s.kind === 'pista' ? 'airfields' : 'bases')!, props: s.props, follow: id } : undefined; };
+    /** El mismo contacto, con lo que pide la vista cercana. Sin altura o rumbo recibidos quedan en cero o vacíos, no inventados. */
+    const targetOf = (s: Mover): Target => {
+      const p = s.props, kind = s.follow[0] === 'p' ? 'plane' : s.follow[0] === 'v' ? 'ship' : s.follow[0] === 's' ? 'satellite' : 'site', num = (v: unknown) => v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v), [lon, lat] = s.from ?? frame.inverse(...s.at), head = kind === 'plane' ? num(p.rumbo) : num(p.heading_deg ?? p.heading ?? p.cog ?? p.course);
+      return { key: s.follow, kind, id: s.follow.slice(1), title: s.title, lon, lat, km: kind === 'plane' ? (num(p.altitud_ft) ?? 0) * .0003048 : kind === 'satellite' ? num(p.altitude_km) ?? 0 : 0, heading: head !== null && head < 360.01 ? head : null, speedKt: num(p.speed_kt ?? p.sog), time: String(p.timestamp_utc ?? p.timestamp ?? p.calculated_at ?? ''), layer: s.layer.id, props: { ...p, aircraft_type: p.modelo }, trail: kind === 'plane' ? flown.get(s.follow.slice(1))?.map(q => [q[0], q[1], (num(p.altitud_ft) ?? 0) * .0003048] as [number, number, number]) : kind === 'ship' ? trails[`vessel:${p.id ?? p.mmsi}`]?.map(q => [q[1], q[2], 0] as [number, number, number]) : undefined };
+    };
+    const chased = (id: string): Mover | undefined => spotOf(id) ?? movers.find(s => s.follow === id) ?? planes.find(s => s.follow === id) ?? reported.find(s => s.follow === id) ?? ships.find(s => s.follow === id);
     /** Recuadro y nombre a lo que se mueve y está a la vista. Son posiciones recibidas o calculadas, no una cámara que reconoce. */
     const drawBoxes = () => {
       const all: [XY, string, string, string][] = [...(shown('satellites') ? movers : []).map(s => [s.at, s.title, `${Math.round(Number(s.props.altitude_km))} km`, '#ffd54a'] as [XY, string, string, string]),
@@ -725,7 +739,8 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       if (shown('vessels') || shown('aircraft')) drawVessels();
       if (live.current.boxes) drawBoxes();
       drawMeasure();
-      if (wanted.current && chased(wanted.current)) { const w_ = wanted.current; wanted.current = ''; setFollowing(w_); }
+      // Un satélite puede estar al otro lado del planeta: de cerca se ve igual, aunque aquí no aparezca.
+      if (wanted.current && (chased(wanted.current) ?? (wanted.current[0] === 's' && eager.current && satellitesNow(wanted.current.slice(1))[0]))) { const w_ = wanted.current; wanted.current = ''; setFollowing(w_); if (eager.current) { const m = eager.current; eager.current = undefined; track.current(w_, m); } }
       const id = live.current.following;
       if (id) {
         const p = chased(id)?.at ?? heads.find(d => `a${d.corridor.id}` === id)?.at;
@@ -753,7 +768,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       for (const p of placed) {
         const d = Math.hypot(sx(p.x) - px, sy(p.y) - py); if (d >= REACH + (p.photo ? 4 : 0)) continue;
         const l = loaded.current.get(p.layer.id)!;
-        p.rows.slice(0, 40).forEach((i, k) => add(d + k * .01, { layer: p.layer, title: rowName(p.layer, l.rows[i].props, live.current.english), props: l.rows[i].props, photo: photoOf(p.layer, l.rows[i].props), at: [l.rows[i].lon, l.rows[i].lat] }));
+        p.rows.slice(0, 40).forEach((i, k) => add(d + k * .01, { layer: p.layer, title: rowName(p.layer, l.rows[i].props, live.current.english), props: l.rows[i].props, photo: photoOf(p.layer, l.rows[i].props), at: [l.rows[i].lon, l.rows[i].lat], follow: siteKey(p.layer.id, l.rows[i].props) }));
       }
       for (const l of active()) {
         const put = (d: number, row: Loaded['rows'][number]) => add(d, { layer: l.layer, title: rowName(l.layer, row.props, live.current.english), props: row.props, at: l.shapes.length ? undefined : [row.lon, row.lat] });
@@ -904,8 +919,8 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       planes = [...newest.values()].filter(s => Date.now() - Date.parse(String(s.props.timestamp_utc)) < 3_600_000); packed.until = 0; pulse();
     };
     const lookLive = async (soon = false) => {
-      if (asking_ || document.hidden || live.current.covered || !shown('aircraft') || Date.now() - lookedAt < (soon ? 2500 : LIVE_EVERY - 500)) return;
-      const chase = live.current.following ?? wanted.current, hex = /^p[0-9a-f]{6}$/.test(chase) ? chase.slice(1) : '', [lon, lat] = frame.inverse(cx, cy), wide = Math.min(w, h) / 2 / scale < 1_600_000, area = wide && lat <= LIVE_NORTH;
+      if (asking_ || document.hidden || live.current.covered && !live.current.near || !shown('aircraft') || Date.now() - lookedAt < (soon ? 2500 : LIVE_EVERY - 500)) return;
+      const by = live.current.near, chase = live.current.following ?? wanted.current, hex = !by && /^p[0-9a-f]{6}$/.test(chase) ? chase.slice(1) : '', mine = by && chased(by.key), [lon, lat] = by ? mine ? mine.from ?? frame.inverse(...mine.at) : [by.lon, by.lat] : frame.inverse(cx, cy), wide = !!by || Math.min(w, h) / 2 / scale < 1_600_000, area = wide && lat <= LIVE_NORTH;
       if (!hex && !area) { setSky(t('Acércate, o sigue un avión, para verlo en vivo.', 'Zoom in, or follow an aircraft, to see it live.')); return; }
       asking_ = true; lookedAt = Date.now();
       try { const d = await askLive(hex ? { hex } : { lat, lon }, abort.signal); if (abort.signal.aborted) return; take(d); if (hex && wanted.current === chase && !d.aircraft.length) wanted.current = ''; setSky(hex ? t('Siguiendo en vivo, cada 10 segundos.', 'Following live, every 10 seconds.') : d.aircraft.length ? t(`${d.aircraft.length} aviones en vivo a 460 km del centro.`, `${d.aircraft.length} aircraft live within 460 km of the centre.`) : t('En vivo: ninguna antena oye aviones aquí ahora.', 'Live: no antenna hears aircraft here now.')); }
@@ -990,10 +1005,14 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     const again = (ids: string[]) => { for (const id of ids) started.delete(id); sync(); };
     engine.current = { sync, again, photo: photoOf, view, conditions, capture, prepare: () => special.wind().then(() => {}).catch(() => {}), corners: () => measure,
       tracks: () => traffic().map(s => { const [lon, lat] = frame.inverse(...s.at); return { layer: s.layer, title: s.title, props: s.props, lon, lat }; }), zoom: f => zoomAt(f, [w / 2, h / 2]), clearMeasure: () => { measure = []; }, box: spaceBox,
-      satellite: s => { if (s?.sensor.id !== space?.sensor.id || s?.date !== space?.date) shots[0] = null; if (s?.sensor.id !== space?.sensor.id || s?.other !== space?.other) shots[1] = null; space = s; if (!s) shots = [null, null]; loadSpace(); drawBase(); },
+      satellite: s => { if (s?.sensor.id !== space?.sensor.id) shots[0] = null; // al cambiar de día queda la imagen anterior hasta que llegue la nueva
+        if (s?.sensor.id !== space?.sensor.id || s?.other !== space?.other) shots[1] = null; space = s; if (!s) shots = [null, null]; loadSpace(); drawBase(); },
       go: (x, y, z) => { cx = x; cy = y; if (z) scale = Math.max(scale, fit * z); moved(); }, live: () => void lookLive(true),
+      ahead: date => { if (!space || !size_) return Promise.reject(new Error('sin vista')); const [b, pw, ph] = size_, s = space.sensor; return gate.load([s.id, date, pw, ph, ...b.map(Math.round)].join(), () => takeShot(s, date, b, pw, ph)).then(q => { if (!q.image) throw new Error('vacía'); }); },
       where: () => [...frame.inverse(cx, cy), scale / fit], put: (lon, lat, z) => { const p = frame.forward(lon, lat); if (!frame.has(...p)) return false; [cx, cy] = p; scale = Math.max(fit * .8, Math.min(fit * 60, fit * z)); moved(); return true; },
-      flight: id => { const s = planes.find(q => q.props.id === id), p = s?.props; return s?.from && p && Number(p.altitud_ft) > 300 && Number.isFinite(Number(p.speed_kt)) && Number.isFinite(Number(p.rumbo)) && p.rumbo !== null ? { icao24: id, callsign: s.title, registration: p.matricula as string | null ?? null, aircraft_type: p.modelo as string | null ?? null, lon: s.from[0], lat: s.from[1], altitude_ft: Number(p.altitud_ft), speed_kts: Number(p.speed_kt), heading: Number(p.rumbo), observed_at: String(p.timestamp_utc) } : null; },
+      target: id => { const s = chased(id) ?? (id[0] === 's' ? satellitesNow(id.slice(1))[0] : undefined); return s ? targetOf(s) : null; },
+      targets: (lon, lat, km) => (shown('satellites') && placeSatellites(), [...traffic(), ...(shown('satellites') ? movers : [])].filter(s => s.follow).map(targetOf).concat(sites.current.filter(q => q.kind === 'base').map(q => targetOf(spotOf(q.key)!)))
+        .filter(q => apart([lon, lat], [q.lon, q.lat]) <= km)),
       find: text => {
         const flat = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(), q = flat(text); let best: { at: XY; hit?: Hit; name: string; rank: number } | null = null;
         const offer = (name: string, at: XY, hit?: Hit) => { const n = flat(name), rank = n === q ? 0 : n.startsWith(q) ? 1 : n.includes(q) ? 2 : 9; if (rank < (best?.rank ?? 9)) best = { at, hit, name, rank }; };
@@ -1003,7 +1022,8 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       around: (lon, lat, km) => {
         const out: Contact[] = [], add = (key: string, at: XY, x: number, y: number, hit: Hit) => { const d = apart([lon, lat], at); if (d <= km) out.push({ key, km: d, bearing: toward([lon, lat], at), x, y, hit }); };
         for (const s of [...traffic(), ...(shown('satellites') ? movers : [])]) add(s.follow, frame.inverse(...s.at), ...s.at, { layer: s.layer, title: s.title, props: s.props, photo: s.photo, follow: s.follow || undefined });
-        for (const id of ['bases', 'airfields', 'cameras', 'gfw_events', 'colombia', 'recent_media']) { const l = shown(id) && loaded.current.get(id); if (l) l.rows.forEach((r, i) => add(`${id}${i}`, [r.lon, r.lat], r.x, r.y, { layer: l.layer, title: rowName(l.layer, r.props, live.current.english), props: r.props, at: [r.lon, r.lat], photo: photoOf(l.layer, r.props) })); }
+        for (const id of ['bases', 'airfields', 'cameras', 'gfw_events', 'colombia', 'recent_media']) { const l = shown(id) && loaded.current.get(id); if (l) l.rows.forEach((r, i) => add(`${id}${i}`, [r.lon, r.lat], r.x, r.y, { layer: l.layer, title: rowName(l.layer, r.props, live.current.english), props: r.props, at: [r.lon, r.lat], photo: photoOf(l.layer, r.props), follow: siteKey(id, r.props) })); }
+        if (!shown('bases')) for (const q of sites.current) if (q.kind === 'base') { const m = spotOf(q.key)!; add(q.key, [q.lon, q.lat], ...m.at, { layer: m.layer, title: m.title, props: m.props, at: [q.lon, q.lat], follow: q.key }); } // las instalaciones cuentan aunque su capa esté apagada
         return out.sort((a, b) => a.km - b.km);
       } };
     const observer = new ResizeObserver(resize); observer.observe(top); resize(); if (sent.current.at) { engine.current.put(...sent.current.at); sent.current.at = undefined; } sync();
@@ -1089,16 +1109,18 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       conditionsAt={a => engine.current.conditions(a)} capture={a => engine.current.capture(a)} close={() => setReports(null)} activate={id => toggle([id], true)} draw={() => { setReports(null); setMeasuring(false); setPicked(null); setCorners(0); engine.current.clearMeasure(); setDrawing(true); }} /></Suspense>}
     {mirar && !picked && !satOpen && <LivingView english={english} look={look} setLook={setLook} boxes={boxes} setBoxes={setBoxes} sky={sky} close={() => setMirar(false)} home={() => { setFollowing(null); setLook(''); setBoxes(false); setOn(BALANCED); engine.current.put(...home_(frame)); }}
       share={() => { const u = new URL(location.href); u.hash = ''; writeShare(u.searchParams, { at: engine.current.where(), layers: on, look, boxes, follow: following && !following.startsWith('a') ? following : '' }); return u.toString(); }}
-      find={text => { const at = readPlace(text), hit = at ? null : engine.current.find(text); if (at) { setFollowing(null); return engine.current.put(at[0], at[1], Math.max(6, engine.current.where()[2])) ? '' : english ? 'That is outside the polar map. Try “One ocean”.' : 'Eso queda fuera del mapa polar. Prueba en «Un océano».'; } if (!hit) return english ? 'Not found on this map.' : 'No está en este mapa.'; setFollowing(null); engine.current.go(hit.at[0], hit.at[1], 7); if (hit.hit) { const [lon, lat] = frame.inverse(...hit.at); setPicked({ lon, lat, lines: [], hits: [hit.hit] }); } return hit.name; }} />}
-    {cockpit && <Suspense fallback={null}><CockpitView first={cockpit} english={english} close={() => setCockpit(null)} /></Suspense>}
-    {satOpen && <Suspense fallback={null}><LivingSatellite english={english} polar={frame.id === 'polar'} spec={sat} state={satState} set={setSat} view={() => engine.current.box()} close={() => setSatOpen(false)} /></Suspense>}
+      find={text => { const at = readPlace(text), hit = at ? null : engine.current.find(text); if (at) { setFollowing(null); return engine.current.put(at[0], at[1], Math.max(6, engine.current.where()[2])) ? '' : english ? 'That is outside the polar map. Try “One ocean”.' : 'Eso queda fuera del mapa polar. Prueba en «Un océano».'; } const site = at || !places.length ? null : findStation(places, text); if (site) { setFollowing(null); if (!engine.current.put(site.lon, site.lat, Math.max(9, engine.current.where()[2]))) return english ? 'That is outside this map.' : 'Eso queda fuera de este mapa.'; const layer = catalog?.layers.find(l => l.id === (site.kind === 'pista' ? 'airfields' : site.kind === 'base' ? 'bases' : 'visited')) ?? catalog?.layers.find(l => l.id === 'bases'); if (layer) setPicked({ lon: site.lon, lat: site.lat, lines: [], hits: [{ layer, title: site.name, props: site.props, at: [site.lon, site.lat], follow: site.kind === 'sitio' ? undefined : site.key }] }); return site.name; }
+        if (!hit) return english ? 'Not found on this map.' : 'No está en este mapa.'; setFollowing(null); engine.current.go(hit.at[0], hit.at[1], 7); if (hit.hit) { const [lon, lat] = frame.inverse(...hit.at); setPicked({ lon, lat, lines: [], hits: [hit.hit] }); } return hit.name; }} />}
+    {close_ && <Suspense fallback={null}><TrackView first={close_.target} mode={close_.mode} english={english} look={look} boxes={boxes} contacts={(lon, lat, km) => engine.current.targets(lon, lat, km)} change={q => track.current(q.key)} close={() => setClose(null)}
+      share={(key, mode, l, b) => { const u = new URL(location.href); u.hash = ''; writeShare(u.searchParams, { at: engine.current.where(), layers: on, look: l, boxes: b, follow: key, camera: mode }); return u.toString(); }} /></Suspense>}
+    {satOpen && <Suspense fallback={null}><LivingSatellite english={english} polar={frame.id === 'polar'} spec={sat} state={satState} set={setSat} view={() => engine.current.box()} ahead={d => engine.current.ahead(d)} close={() => setSatOpen(false)} /></Suspense>}
     {!satOpen && sat && <button type="button" className="sat-chip" onClick={() => setSatOpen(true)}>{sat.date ? [sat.date, sat.other].filter(Boolean).join(' | ') : english ? 'Satellite' : 'Satélite'}</button>}
     {feed && !picked && !satOpen && <LivingFeed items={items} bases={loaded.current.get('bases')?.rows.map(r => r.props) ?? []} base={baseFilter} traffic={trafficFilter} status={tracks} english={english} setBase={setBaseFilter} setTraffic={setTrafficFilter} close={() => setFeed(false)}
       choose={i => { engine.current.go(i.x, i.y, 6); const [lon, lat] = frame.inverse(i.x, i.y); setPicked({ lon, lat, lines: [], hits: [i.hit] }); }} />}
     {studio && <div className="living-studio" role="dialog" aria-modal="true" aria-label={english ? '4D art' : 'Obras 4D'} onKeyDown={e => { if (e.key === 'Escape') setStudio(''); }}>
       <button type="button" autoFocus onClick={() => setStudio('')}>{hall ? (english ? 'Back to the hall' : 'Volver a la sala') : gallery ? (english ? 'Back to the gallery' : 'Volver a la galería') : english ? 'Back to the map' : 'Volver al mapa'}</button>
       <iframe title={english ? '4D art' : 'Obras 4D'} src={`${import.meta.env.BASE_URL}studio/index.html?${studio}`} /></div>}
-    {picked && <LivingCard picked={picked} openStudio={id => setStudio(`expedition=${encodeURIComponent(id)}&palette=noche&t=0.7`)} openCamera={setCams} openBridge={setBridge} flight={id => engine.current.flight(id)} openCockpit={setCockpit} around={(lon, lat, km) => engine.current.around(lon, lat, km)} choose={c => { engine.current.go(c.x, c.y, 6); const [lon, lat] = frame.inverse(c.x, c.y); setPicked({ lon, lat, lines: [], hits: [c.hit] }); }} openSea={onSea && (() => onSea(picked.lon, picked.lat, true))} english={english} following={following} times={times} close={() => setPicked(null)}
+    {picked && <LivingCard picked={picked} openStudio={id => setStudio(`expedition=${encodeURIComponent(id)}&palette=noche&t=0.7`)} openCamera={setCams} openBridge={setBridge} canTrack={id => !!id && !id.startsWith('a')} openTrack={id => track.current(id)} camera={(lon, lat) => nearestCam(places, lon, lat)} around={(lon, lat, km) => engine.current.around(lon, lat, km)} choose={c => { engine.current.go(c.x, c.y, 6); const [lon, lat] = frame.inverse(c.x, c.y); setPicked({ lon, lat, lines: [], hits: [c.hit] }); }} openSea={onSea && (() => onSea(picked.lon, picked.lat, true))} english={english} following={following} times={times} close={() => setPicked(null)}
       follow={id => { setFollowing(id); if (id) engine.current.zoom(1.8); }} />}
     {bridge !== null && <Suspense fallback={null}><BridgeView first={bridge || undefined} english={english} close={() => setBridge(null)} /></Suspense>}
     {hall && <Suspense fallback={null}><GalleryHall english={english} open={act => { if (act.startsWith('cuadro:')) { setPainting(act.slice(7)); setGallery(true); } else setStudio(act); }} close={() => setHall(false)} /></Suspense>}
