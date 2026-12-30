@@ -27,3 +27,7 @@ assert.ok(page.includes('Prueba &lt;b&gt;') && page.includes('No apto para naveg
 const data = { ...scene, kind: 'data' }; assert.ok(reportCsv(data, buildReport(data)).includes("'=1+1"), 'sin fórmulas en el CSV');
 assert.ok(looksSecret('TOKEN_GFW=abcdefghijklmnop')); assert.ok(!looksSecret('Falta TOKEN_GFW en el entorno'));
 console.log('reports: ok');
+{ // El centro abre con cualquier tema. Una revista nueva sin ángulo propio lo dejó en blanco una vez.
+  const { angleOf } = await import('../src/lib/reports/trends.ts'), { TOPICS12, ALIAS } = await import('../src/lib/reports/edition.ts'), { VISIONS } = await import('../src/lib/reports/magazine.ts'), back = Object.fromEntries(Object.entries(ALIAS).map(([a, b]) => [b, a]));
+  for (const id of [...TOPICS12, ...VISIONS].flatMap(t => [t.id, back[t.id] ?? t.id])) { const a = angleOf(id); assert.ok(a && Array.isArray(a.series) && Array.isArray(a.asks) && a.next.length, `el tema ${id} abre`); }
+}

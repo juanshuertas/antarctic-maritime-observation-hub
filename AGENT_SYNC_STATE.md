@@ -470,3 +470,4 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 [CLAUDE | 2026-12-29 05:29 UTC | feat/estudio-mi-rostro | lib/reels/face.ts, director.ts, export.ts, ReelStudio | Fusionar y comprobar «Mi rostro» en vivo; la tienda sigue esperando imágenes]
 [CLAUDE | 2026-12-29 07:04 UTC | fix/voz-de-entrada | ReelStudio, stories.ts, public/studio/voz | Fusionar y comprobar que /reels abre con la voz puesta]
 [CLAUDE | 2026-12-29 17:37 UTC | fix/enlaces-directos | deploy-pages.yml, scripts/listar_rutas.mjs, Credits.tsx, dos audios | Publicar desde el computador de Sebastian (bundle pr119), fusionar y abrir /rov, /sala, /forecast y /reports]
+[CLAUDE | 2026-12-30 12:28 UTC | fix/centro-de-reportes | lib/reports/trends.ts, ExpeditionsLayout.tsx, test-reports.mjs | Fusionar y abrir /reports en vivo con cada tema]
