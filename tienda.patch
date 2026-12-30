@@ -1,0 +1,390 @@
+diff --git a/apps/web/src/lib/shopCollection.ts b/apps/web/src/lib/shopCollection.ts
+new file mode 100644
+index 0000000..120823d
+--- /dev/null
++++ b/apps/web/src/lib/shopCollection.ts
+@@ -0,0 +1,133 @@
++// SPDX-License-Identifier: AGPL-3.0-or-later
++import { PRODUCTS, type Group, type Product } from './shop';
++
++// Fichas v3 en el orden del documento del 28 de diciembre.
++// Son propuestas de diseño. Las cifras impresas son motivos gráficos.
++const GROUP = {
++  'Frases del sur': 'Ropa y calle', Ropa: 'Ropa y calle', Accesorios: 'Ropa y calle',
++  Tenis: 'Ropa y calle', Tablas: 'Tablas', Relojes: 'Relojes', Joyas: 'Joyas',
++  Objetos: 'Coleccionables', Casa: 'Casa', 'Piezas únicas': 'Piezas únicas',
++} as const satisfies Record<string, Group>;
++
++type Series = keyof typeof GROUP;
++interface Design {
++  id: string;
++  series: Series;
++  name: string;
++  line: string;
++  made: string;
++  plan: string;
++}
++
++function design(id: string, series: Series, name: string, line: string, made: string, plan: string): Design {
++  return { id, series, name, line, made, plan };
++}
++
++export const DESIGNS = [
++  design('frase', 'Frases del sur', 'No hay osos', 'Viven en el Ártico. Al otro lado.', 'Una línea naranja cruza la silueta de un oso polar dibujado con caracteres ASCII.', 'Camiseta blanca de algodón · 240 g/m²'),
++  design('frio', 'Frases del sur', 'Muerto de frío', 'Gracias por preguntar.', 'Miles de puntos blancos dibujan un pingüino fantasma sobre el algodón negro lavado.', 'Camiseta negra de algodón · 240 g/m²'),
++  design('noche', 'Frases del sur', 'Seis meses de noche', 'Y tú con sueño.', 'Un pingüino emperador duerme bajo un cielo de caracteres ASCII. Su plumaje cambia de tono con la luz.', 'Camiseta azul noche · Tinta nacarada'),
++  design('hielo', 'Frases del sur', 'El hielo no miente', 'Las cifras se derriten.', 'Doce columnas de números se alargan hasta caer en gotas sobre el algodón blanco.', 'Camiseta de algodón · 240 g/m²'),
++  design('kriltee', 'Frases del sur', 'Sin kril no hay ballenas', 'Una ballena hecha de kril.', 'Los puntos blancos y turquesa se agrupan en los pliegues del vientre y se dispersan en la cola.', 'Camiseta negra de algodón · 240 g/m²'),
++  design('sur', 'Frases del sur', 'Al sur de todo', 'Sin vecinos. 29 países votan.', 'Cada manga lleva una frase. En la espalda, los caracteres blancos dibujan la Antártida.', 'Manga larga azul noche · 220 g/m²'),
++
++  design('sudadera', 'Ropa', 'Capucha Muerto de frío', 'Un fantasma en el pecho.', 'El pingüino de luz se asoma por encima del bolsillo. Los cordones terminan en nácar pulido.', 'Algodón perchado · 420 g/m²'),
++  design('cifras', 'Ropa', 'Camiseta Cifras', 'El hielo en columnas.', 'El estampado recorre la prenda de costura a costura. La tinta nacarada destaca algunas cifras.', 'Algodón azul noche · 240 g/m²'),
++  design('camiseta', 'Ropa', 'Camiseta La O', 'El océano al frente. El vacío, en el centro.', 'La Antártida aparece en el espacio que deja el símbolo de OLEA.', 'Algodón azul noche · Tinta nacarada'),
++  design('polo', 'Ropa', 'Polo 60 Sur', 'Tres botones de nácar.', 'El símbolo bordado a la izquierda hace juego con la línea blanca del cuello y las mangas.', 'Piqué de algodón · 220 g/m²'),
++  design('liga', 'Ropa', 'Camiseta Liga Polar', 'El paralelo 60 entra a la cancha.', 'El número lleva pequeños dígitos sobre sarga negra y un borde de hilo iridiscente.', 'Malla de baloncesto · Ribetes blancos'),
++  design('gorro', 'Ropa', 'Gorro 60 Sur', 'Punto acanalado y borde de nácar.', 'Una etiqueta tejida marca los 60° sur en la vuelta del gorro.', 'Mezcla de merino · Azul noche'),
++
++  design('gafas', 'Accesorios', 'Gafas Blanco', 'De transparente a esmeralda.', 'La montura de puente alto integra una cámara y una luz en las esquinas. Una tira de nácar recorre cada patilla.', 'Acetato grafito · Lentes fotocromáticos'),
++  design('bolsa', 'Accesorios', 'Bolsa de lona', 'Carga libros, pan y convicciones.', 'El símbolo de OLEA se lee de lejos. De cerca aparecen los caracteres que lo forman.', 'Lona negra · 38 × 42 cm'),
++  design('pulsera', 'Accesorios', 'Pulsera Un kilo', 'Siete cuentas de nácar.', 'Un nudo ajusta la trenza negra. La inscripción de la placa forma parte del diseño y no acredita una recogida de residuos.', 'Hilo de pesca trenzado · Placa de acero'),
++  design('paraguas', 'Accesorios', 'Paraguas Ozono', 'Un agujero sobre la Antártida.', 'Al abrirlo aparece el continente en caracteres blancos. Un aro de nácar enmarca la abertura superior.', 'Sarga negra y fresno · 120 cm'),
++
++  design('tenis', 'Tenis', 'Tenis Corriente', 'Para ir contra ella.', 'Una ola bordada en caracteres blancos recorre el costado. Los cordones pasan por aros de nácar.', 'Gamuza azul y lona cruda · Suela de caucho'),
++  design('alto', 'Tenis', 'Tenis Rompehielos', 'Un témpano en el talón.', 'Una ventana transparente deja ver el iceberg de puntos de luz. La correa del tobillo cierra con una hebilla de nácar.', 'Caña alta · Cuero blanco y azul noche'),
++
++  design('tablas', 'Tablas', 'Patinetas Nadie es dueño', 'Cinco tablas, cinco estampas.', 'La Antártida en ASCII, una ballena de kril, el hielo en nácar, el camuflaje y una aurora que brilla en la oscuridad.', 'Siete láminas de arce · Ruedas de 53 mm'),
++  design('snowboard', 'Tablas', 'Snowboards Al Sur', 'Luz, temperatura y relieve.', 'Una tabla se ilumina de noche. Otra revela un glaciar con el frío. La tercera deja sentir el fondo marino bajo los dedos.', 'Madera, carbono y acero · 156 cm'),
++
++  design('reloj90', 'Relojes', 'Reloj 90 Sur', 'El continente marca el contorno.', 'El bisel negro sigue la silueta de la Antártida alrededor de una sola lámina de nácar.', 'Caja de 42 mm · Cristal de zafiro'),
++  design('correa', 'Relojes', 'Correa 90 Sur', 'Una hebra de luz.', 'Un hilo iridiscente recorre la trama negra de la correa ajustable para reloj inteligente.', 'Tejido negro · 45 mm'),
++  design('buzo', 'Relojes', 'Reloj Fosa', 'Siete terrazas bajo el cristal.', 'La esfera desciende en círculos de nácar hasta la Antártida. El segundero lleva una punta naranja.', 'Acero y cerámica · Caja de 41 mm'),
++
++  design('anillo', 'Joyas', 'Anillo Borde', 'Un continente que cabe en el dedo.', 'La costa antártica separa el oro pulido del martillado. Ocho garras sostienen la esmeralda.', 'Oro de 18 quilates · Esmeralda colombiana'),
++  design('collar', 'Joyas', 'Dije La O', 'Una gota bajo el continente.', 'Pequeños cristales siguen el contorno interior del símbolo. Debajo cuelga una esmeralda en forma de pera.', 'Oro cepillado · Dije de 22 mm'),
++  design('aretes', 'Joyas', 'Aretes Deshielo', 'Arriba el hielo. Abajo, la gota.', 'Una línea de oro separa la punta de cristal del cuerpo de nácar y la pequeña esmeralda en bruto.', 'Oro, nácar y cristal · 30 mm'),
++  design('brazalete', 'Joyas', 'Brazalete Borde de hielo', 'Doce ondas para doce meses.', 'Cristales y zafiros blancos recorren las tres crestas más altas del brazalete abierto.', 'Plata de ley cepillada · 2 cm de ancho'),
++  design('broche', 'Joyas', 'Broche Kril', 'Lo más importante del océano, en la solapa.', 'El tejido de iraca asoma entre los segmentos del cuerpo. Tres esmeraldas rematan la cola.', 'Bronce con baño de oro e iraca · 6 cm'),
++  design('ballena', 'Joyas', 'Broche Ballena del sur', 'Un salto sobre esmeraldas.', 'La jorobada lleva cristales en las aletas. La iraca y el hilo de oro dibujan los pliegues del vientre.', 'Bronce con baño de oro e iraca · 7 cm'),
++  design('pinguino', 'Joyas', 'Broche Pingüino emperador', 'La cría viaja sobre sus patas.', 'El pecho de nácar contrasta con el esmalte negro. La cría está tejida en iraca gris.', 'Nácar, iraca y esmalte · 5 cm'),
++  design('pines', 'Joyas', 'Pines de esmalte', 'Seis miniaturas del sur.', 'El símbolo, un pingüino, un kril, un iceberg, un faro y una brújula comparten los bordes dorados.', 'Esmalte negro y nácar · 25 mm'),
++
++  design('bloques', 'Objetos', 'Base de bloques', 'Una estación para armar.', 'Las piezas encajan por ranuras para construir una base, un faro, un témpano y dos pingüinos.', 'Plástico con fragmentos de nácar · Módulos de 4 cm'),
++  design('kril', 'Objetos', 'Kril de escritorio', 'Puntos de luz en resina.', 'La silueta transparente deja ver los puntos suspendidos. Las patas y antenas son de latón.', 'Resina y piedra negra · 15 cm'),
++  design('radio', 'Objetos', 'Radio Témpano', 'El amanecer sobre la mesa.', 'Una luz interior enciende el iceberg translúcido. El botón naranja permite aplazar la alarma.', 'Radio y despertador · 18 × 12 × 10 cm'),
++  design('pinguinos', 'Objetos', 'Pila de pingüinos', 'Tres tamaños en equilibrio.', 'El pingüino negro sostiene al blanco y el blanco al pequeño de nácar.', 'Figuras de 12, 9 y 6 cm'),
++  design('rov', 'Objetos', 'Core 11 de bolsillo', 'Un submarino en la palma de la mano.', 'La miniatura lleva una cámara bajo la cúpula frontal, dos brazos plegados y cuatro propulsores.', 'Modelo para impresión 3D · 10 cm'),
++
++  design('tope', 'Casa', 'Tope Témpano', 'La mayor parte queda bajo la línea.', 'Una punta facetada sobresale del cuerpo moteado de nácar que sostiene la puerta.', 'Plástico prensado y nácar · 2 kg'),
++  design('tempano', 'Casa', 'Lámpara Témpano', 'Alumbra la parte que nadie ve.', 'La luz nace bajo la línea del agua y deja la punta del iceberg casi a oscuras.', 'Lámpara de mesa translúcida · 35 cm'),
++  design('reloj', 'Casa', 'Reloj sin husos', 'En el polo son todas las horas.', 'Cada una de las veinticuatro marcas se compone de caracteres blancos. Las agujas giran sobre una pequeña pieza de nácar.', 'Reloj de pared negro mate · 40 cm'),
++  design('bandeja', 'Casa', 'Bandeja Plataforma', 'Deja las llaves en el fondo del mar.', 'Cinco escalones bajan hasta una incrustación de nácar en el fondo de la bandeja.', 'Plástico negro tallado · 30 × 20 cm'),
++  design('vela', 'Casa', 'Vela Témpano', 'El hielo se derrite a la luz de la llama.', 'Una vela de cera blanca en forma de témpano sobre un plato negro mate.', 'Cera vegetal · 15 cm'),
++  design('taza', 'Casa', 'Taza de campamento', 'Para el café que sí exportamos.', 'El borde y el símbolo de OLEA comparten el mismo azul sobre el esmalte blanco.', 'Acero esmaltado · 350 ml'),
++  design('goteo', 'Casa', 'Cafetera Deshielo', 'Gota a gota.', 'Una franja de nácar recorre el embudo de cerámica que descansa sobre la jarra de vidrio.', 'Cerámica colombiana y vidrio de borosilicato'),
++  design('pisapapeles', 'Casa', 'Pisapapeles 60 Sur', 'El continente bajo una gota de vidrio.', 'La cúpula amplía una Antártida dorada suspendida sobre un disco de nácar.', 'Vidrio y nácar · 8 cm'),
++  design('botella', 'Casa', 'Botella OLEA', 'Llénala. Vacíala. Vuelve a llenarla.', 'El logo blanco resalta sobre el acabado negro mate. La tapa de acero tiene un asa.', 'Acero de doble pared · 750 ml'),
++  design('libretas', 'Casa', 'Libretas de campo', 'Nunca se quedan sin batería.', 'Tres libretas de bolsillo con la Antártida en ASCII sobre la cubierta negra y hojas de puntos.', 'Papel cosido con hilo blanco · 9 × 14 cm'),
++  design('afiches', 'Casa', 'Afiches', 'Tres miradas al océano Austral.', 'Hielo marino en ASCII, un banco de kril en puntos de luz y relieve submarino en tinta nacarada.', 'Marcos negros · 50 × 70 cm'),
++
++  design('nacar', 'Piezas únicas', 'Océano de nácar', 'Las corrientes, astilla por astilla.', 'Cientos de fragmentos de nácar rodean una Antártida de piedra clara sobre laca negra.', 'Panel de laca, concha y piedra · 100 × 70 cm'),
++  design('acero', 'Piezas únicas', 'Tarjeta de acero', 'Un arrecife en una esquina.', 'Una incrustación de nácar crece sobre una lámina de acero cepillado con los bordes biselados.', 'Muestra de diseño sin función bancaria'),
++  design('caja', 'Piezas únicas', 'La caja del custodio', 'Se abre despacio. A propósito.', 'La caja azul noche reúne la tarjeta de acero, un pasaporte, una ficha de nácar y una carta.', 'Muestra de diseño · Papel de algodón'),
++  design('tarjetas', 'Piezas únicas', 'Coral, Manglar y Antártida', 'Tres paisajes a escala de bolsillo.', 'Un arrecife en ASCII, un manglar de luz y una plataforma de hielo en tinta nacarada.', 'Muestras de diseño sin función bancaria'),
++  design('moneda', 'Piezas únicas', 'Ficha Kril', 'No es dinero.', 'El arrecife sobresale en relieve sobre el metal dorado. La inscripción recorre el canto estriado.', 'Ficha de colección · 38 mm'),
++  design('carro', 'Piezas únicas', 'Forro para carro', 'Camuflaje en caracteres ASCII.', 'Los caracteres forman manchas en azul noche, negro, grafito y gris sobre la carrocería de un vehículo eléctrico.', 'Vinilo de acabado satinado'),
++];
++
++export interface Photo { id: string; src: string; label: string }
++export interface ShopEntry extends Product { photos: Photo[]; series?: Series; notice?: string }
++
++// Mantener los avisos de las fichas originales también al cambiar su imagen.
++const NOTICES: Partial<Record<string, string>> = {
++  alto: 'Faltan la horma y el prototipo.',
++  bloques: 'Falta la prueba de seguridad para niños.',
++  pinguinos: 'Falta la prueba de seguridad para niños.',
++  gafas: 'Falta el prototipo.',
++  buzo: 'Faltan el prototipo y la prueba de presión. Todavía no lo mojes.',
++  correa: 'Producto independiente, sin relación con Apple.',
++  moneda: 'No se vende ni se cambia.',
++  cifras: 'Las cifras de la imagen son ilustrativas y no representan mediciones reales.',
++};
++
++const extras: Record<string, [string, string][]> = {
++  tablas: [['tabla4', 'Camuflaje · Base'], ['tabla4-2', 'Camuflaje · Lija'], ['tabla5', 'Seis meses de noche · Día y noche']],
++  snowboard: [['snow1', 'Al Sur · Día'], ['snow1-2', 'Al Sur · Noche'], ['snow3', 'Fondo · Relieve']],
++};
++
++export function collection(images: ReadonlyMap<string, string>, preview: boolean): ShopEntry[] {
++  const old = new Map(PRODUCTS.map(item => [item.id, item]));
++  const items: ShopEntry[] = [];
++  for (const spec of DESIGNS) {
++    const { id, series } = spec;
++    if (!images.has(id)) continue;
++    const shots: [string, string][] = [[id, 'Principal'], [id + '-2', 'En uso'], [id + '-3', 'Detalle'], ...(extras[id] ?? [])];
++    const photos = shots.flatMap(([key, label]) => {
++      const src = images.get(key);
++      return src ? [{ id: key, label, src }] : [];
++    });
++    if (!photos.length) continue;
++    items.push({ group: GROUP[series], floor: '#ffffff', ...old.get(id), ...spec, photos, notice: NOTICES[id] });
++    old.delete(id);
++  }
++  if (!preview) {
++    for (const product of old.values()) {
++      const src = import.meta.env.BASE_URL + 'marca/merch/' + product.id + '.webp';
++      items.push({ ...product, photos: [{ id: product.id, src, label: 'Principal' }] });
++    }
++  }
++  return items;
++}
+diff --git a/apps/web/src/pages/ShopPage.tsx b/apps/web/src/pages/ShopPage.tsx
+index a6dc24e..5d25790 100644
+--- a/apps/web/src/pages/ShopPage.tsx
++++ b/apps/web/src/pages/ShopPage.tsx
+@@ -4,32 +4,144 @@ import { useEffect, useRef, useState } from 'react';
+ import { Link } from 'react-router-dom';
+ import './plain.css';
+ import './shop.css';
+-import { PAY_URL, PLANNED, PRODUCTS, planned, type Group, type Product } from '../lib/shop';
+-import { inkOn } from '../lib/palette';
++import { PAY_URL, PLANNED, planned, type Group } from '../lib/shop';
++import { collection, type ShopEntry } from '../lib/shopCollection';
++import './shopCollection.css';
+ 
+-const LIKED = 'olea:tienda:v1', B = import.meta.env.BASE_URL, liked = (): string[] => { try { const v = JSON.parse(localStorage.getItem(LIKED) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
++const LIKED = 'olea:tienda:v1', liked = (): string[] => { try { const v = JSON.parse(localStorage.getItem(LIKED) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+ const GROUPS: ('Todo' | 'Del mar' | Group)[] = ['Todo', 'Ropa y calle', 'Liga Polar', 'Relojes', 'Joyas', 'Tablas', 'Coleccionables', 'Casa', 'Piezas únicas', 'Del mar'];
+ const VOWS: [string, string][] = [['Decir de dónde salió el plástico', 'Cada pieza llevará el lugar de recolección, el peso y el porcentaje reciclado. Sin prueba del proveedor, no se imprime la palabra «reciclado».'],
+   ['Limpiar el sur con cada venta', 'La idea es que una parte fija vaya a recoger basura marina en la Antártida. Falta firmar con una organización que trabaje allí; hasta entonces no se cobra ni se promete una cifra.'],
+   ['Empacar sin plástico', 'Papel reciclado y nada más. Seguimos los criterios del Blue Standard de Oceanic Global. OLEA todavía no tiene esa verificación y no usa su sello.'],
+   ['Hacer pocas', 'Series cortas y numeradas. Si se rompe, se arregla o vuelve al molino.']];
++
++// Las variantes públicas llevan sufijos numéricos. Excluir las versiones privadas desde la compilación.
++const sources = import.meta.glob<string>([
++  '../assets/tienda/*.{png,webp}',
++  '!../assets/tienda/*-[a-z]*.{png,webp}',
++], {
++  eager: true, query: '?url', import: 'default',
++});
++const published = new Map(Object.entries(sources).map(([file, url]) =>
++  [file.slice(file.lastIndexOf('/') + 1, file.lastIndexOf('.')), url]));
++
++const catalog = collection(published, false);
++
+ export default function ShopPage() {
+-  const [group, setGroup] = useState<typeof GROUPS[number]>('Todo'), [open, setOpen] = useState<Product | null>(null), [mine, setMine] = useState(liked), box = useRef<HTMLDialogElement>(null);
++  const [group, setGroup] = useState<typeof GROUPS[number]>('Todo');
++  const [selected, setSelected] = useState<number | null>(null);
++  const [mine, setMine] = useState(liked);
++  const list = catalog.filter(p => group === 'Todo' || (group === 'Del mar' ? p.ocean : group === p.group));
+   useEffect(() => { document.title = 'OLEA · Tienda'; }, []);
+-  useEffect(() => { if (open) box.current?.showModal(); }, [open]);
+-  const like = (id: string) => { const next = mine.includes(id) ? mine.filter(q => q !== id) : [...mine, id]; setMine(next); try { localStorage.setItem(LIKED, JSON.stringify(next)); } catch { /* sin guardar */ } };
+-  const list = PRODUCTS.filter(p => group === 'Todo' || (group === 'Del mar' ? p.ocean : p.group === group));
+-  return <div className="plain shop"><nav><Link to="/observatory">Volver al mapa</Link><Link to="/laminas">Hacer una lámina</Link><Link to="/marca">Marca</Link></nav>
+-    <header><h1>Cosas con sur</h1><p>Objetos pensados para hacerse con plástico que ya estuvo en el mar. </p><p className="shop-now">Nada está a la venta todavía. Las fotos son modelos en 3D y los precios, lo que esperamos que valga cada cosa.</p></header>
+-    <div className="shop-tabs" role="group" aria-label="Categoría">{GROUPS.map(g => <button key={g} type="button" aria-pressed={g === group} onClick={() => setGroup(g)}>{g}</button>)}</div>
+-    <ul className="shelf" data-all={group === 'Todo' || undefined}>{list.map(p => <li key={p.id}><button type="button" onClick={() => setOpen(p)}><img src={`${B}marca/merch/${p.id}.webp`} alt="" loading="lazy" width="1200" height="1200" /><b>{p.name}</b><span>{p.line}</span>{planned(p.id) && <em>{planned(p.id)}{PLANNED[p.id] !== 'encargo' && ' previsto'}</em>}</button></li>)}</ul>
++
++  function like(id: string) {
++    const next = mine.includes(id) ? mine.filter(q => q !== id) : [...mine, id];
++    setMine(next);
++    try { localStorage.setItem(LIKED, JSON.stringify(next)); } catch { /* sin guardar */ }
++  }
++
++  return <div className="plain shop">
++    <nav><Link to="/observatory">Volver al mapa</Link><Link to="/laminas">Hacer una lámina</Link><Link to="/marca">Marca</Link></nav>
++    <header>
++      <h1>Cosas con sur</h1>
++      <p>Objetos pensados para hacerse con plástico que ya estuvo en el mar.</p>
++      <p className="shop-now">Nada está a la venta todavía. Las imágenes son propuestas de diseño y los precios son estimaciones.</p>
++    </header>
++    <div className="shop-tabs" role="group" aria-label="Categoría">
++      {GROUPS.map(g => <button key={g} type="button" aria-pressed={g === group} onClick={() => setGroup(g)}>{g}</button>)}
++    </div>
++    <ul className="shelf" data-all={group === 'Todo' || undefined}>{list.map((p, i) =>
++      <li key={p.id}><button type="button" aria-haspopup="dialog" onClick={() => setSelected(i)}>
++        <img src={p.photos[0].src} alt="" loading={i < 5 ? 'eager' : 'lazy'} width="1200" height="1200" />
++        <b>{p.name}</b><span>{p.line}</span>
++        {p.photos.length > 1 && <em>{p.photos.length} vistas</em>}
++        {planned(p.id) && <em>{planned(p.id)}{PLANNED[p.id] !== 'encargo' && ' previsto'}</em>}
++      </button></li>)}</ul>
+     {(group === 'Todo' || group === 'Liga Polar') && <section className="liga"><h2>Liga Polar</h2><p>Un equipo que no existe, de 1996, con uniforme propio. Entrena seis meses de noche.</p><p className="liga-gap">Espacio para una colaboración, cuando la firmen.</p></section>}
+-    <section className="cifras"><h2>Dígitos vivos</h2><p>El estampado son datos. Cada columna es un año y cada número, el hielo marino antártico de esa fecha, en millones de km². Brilla más cuando hay más hielo. El rosa es menos que el promedio de 1981 a 2010.</p><a href="https://nsidc.org/data/seaice_index" target="_blank" rel="noreferrer">NSIDC, Sea Ice Index v4</a></section>
++    <section className="cifras"><h2>Dígitos vivos</h2><p>El estampado original se inspira en datos. Cada columna es un año y cada número, el hielo marino antártico de esa fecha, en millones de km². Brilla más cuando hay más hielo. El rosa es menos que el promedio de 1981 a 2010. Las imágenes generadas de la colección son ilustrativas y no permiten leer mediciones reales.</p><a href="https://nsidc.org/data/seaice_index" target="_blank" rel="noreferrer">NSIDC, Sea Ice Index v4</a></section>
+     <section className="sea"><h2>De red perdida a bandeja</h2><ol><li><b>Se recoge</b><span>Redes, boyas y tapas.</span></li><li><b>Se lava y se tritura</b><span>Cada color por aparte.</span></li><li><b>Se prensa</b><span>Con calor, sin pintura.</span></li><li><b>Se corta</b><span>Lo que sobra vuelve al molino.</span></li></ol></section>
+     <section className="move"><h2>Una pieza. Un kilo menos.</h2><p>Queremos un movimiento, no solo una tienda: cada objeto pagaría la recogida de un peso fijo de basura, con acta, foto y balanza.</p><ol><li><b>Compras</b><span>La pieza dice cuántos kilos paga.</span></li><li><b>Se recoge</b><span>Una cuadrilla local, con contrato y sueldo.</span></li><li><b>Se pesa</b><span>El acta queda pública, con lugar y fecha.</span></li><li><b>Lo ves en el mapa</b><span>Tu kilo, donde salió del mar.</span></li></ol><p className="move-src">Así trabaja <a href="https://4oceanfoundation.org/" target="_blank" rel="noreferrer">4ocean</a>, que publica sus kilos cada mes. OLEA no tiene relación con ellos y todavía no recoge ni cobra. Para las joyas, el modelo es el certificado de origen, como el de <a href="https://muzo.co/" target="_blank" rel="noreferrer">Muzo</a>. Tampoco hay relación.</p></section>
+     <h2>Lo que prometemos antes de vender</h2><div className="vow">{VOWS.map(([a, b]) => <details key={a}><summary>{a}</summary><p>{b}</p></details>)}</div>
+-    <dialog ref={box} className="shop-card" onClose={() => setOpen(null)} onClick={e => { if (e.target === e.currentTarget) box.current?.close(); }} aria-label={open?.name}>{open && <div style={{ background: open.floor, color: inkOn(open.floor) }}><img src={`${B}marca/merch/${open.id}.webp`} alt={`${open.name}, imagen en 3D`} width="1200" height="1200" /><div><h2>{open.name}</h2><p>{open.line}</p><p>{open.made}</p><small>{open.plan}</small>{planned(open.id) && <p className="shop-price"><b>{planned(open.id)}</b><span>{PLANNED[open.id] === 'encargo' ? 'Se cotiza con el metal y la piedra del día. Todavía no recibimos encargos.' : 'Precio previsto. Todavía no está a la venta.'}</span></p>}
++    {selected !== null && list[selected] &&
++      <Viewer entries={list} index={selected} preview={false} mine={mine} like={like}
++        select={setSelected} close={() => setSelected(null)} />}
++    {mine.length > 0 && <p className="easel-end">Tu lista: {mine.map(id => catalog.find(p => p.id === id)?.name).filter(Boolean).join(', ')}. Se guarda en este navegador.</p>}
++  </div>;
++}
++
++interface ViewerProps {
++  entries: ShopEntry[];
++  index: number;
++  preview: boolean;
++  mine: string[];
++  like: (id: string) => void;
++  select: (index: number) => void;
++  close: () => void;
++}
++
++export function Viewer({ entries, index, preview, mine, like, select, close }: ViewerProps) {
++  const box = useRef<HTMLDialogElement>(null);
++  const controls = useRef<HTMLDivElement>(null);
++  const [shot, setShot] = useState(0);
++  const [zoom, setZoom] = useState(false);
++  const open = entries[index];
++  const photo = open.photos[shot];
++  useEffect(() => { box.current?.showModal(); }, []);
++
++  function move(step: number) {
++    if (!controls.current?.contains(document.activeElement)) {
++      controls.current?.querySelector('button')?.focus();
++    }
++    setShot(0);
++    setZoom(false);
++    select((index + step + entries.length) % entries.length);
++    box.current?.scrollTo(0, 0);
++  }
++
++  return <dialog className="shop-inspector" ref={box} onClose={close}
++    onClick={e => { if (e.target === e.currentTarget) box.current?.close(); }}
++    aria-labelledby="shop-title"
++    onKeyDown={e => {
++      if (entries.length < 2 || e.ctrlKey || e.altKey || e.metaKey || zoom) return;
++      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
++        e.preventDefault();
++        move(e.key === 'ArrowRight' ? 1 : -1);
++      }
++    }}>
++    <div className="shop-tools" ref={controls}>
++      {entries.length > 1 && <>
++        <button type="button" aria-label="Diseño anterior" onClick={() => move(-1)}>←</button>
++        <span aria-live="polite">{index + 1} / {entries.length}</span>
++        <button type="button" aria-label="Diseño siguiente" onClick={() => move(1)}>→</button>
++      </>}
++      <button type="button" className="shop-close" onClick={() => box.current?.close()}>Cerrar ×</button>
++    </div>
++    <div className="shop-details" data-zoom={zoom || undefined}>
++      <div className="shop-picture">
++        <button type="button" className="shop-zoom" onClick={() => setZoom(!zoom)} aria-label={zoom ? 'Reducir imagen' : 'Ampliar imagen'} aria-pressed={zoom}>
++          <img key={photo.id} src={photo.src} alt={open.name + ' · ' + photo.label} />
++        </button>
++        <div className="shop-links">
++          <button type="button" onClick={() => setZoom(!zoom)} aria-pressed={zoom}>{zoom ? 'Reducir' : 'Ampliar'}</button>
++          <a href={photo.src} target="_blank" rel="noreferrer">Abrir original ↗</a>
++        </div>
++        {open.photos.length > 1 && <div className="shop-shots" role="group" aria-label="Vistas del diseño">
++          {open.photos.map((p, i) => <button key={p.id} type="button" aria-pressed={i === shot}
++            onClick={() => { setShot(i); setZoom(false); }}>
++            <img src={p.src} alt="" width="48" height="48" />{p.label}
++          </button>)}
++        </div>}
++      </div>
++      <div className="shop-description">
++        <small>{open.series ?? open.group}{preview && ' · ' + photo.id + '.png'}</small>
++        <h2 id="shop-title" aria-live="polite">{open.name}</h2>
++        <p>{open.line}</p><p>{open.made}</p><small>{open.plan}</small>
++        {open.notice && <small>{open.notice}</small>}
++        {preview ? <small className="check-note">Diseño conceptual. Los materiales y las medidas son propuestas.</small> :
++          <>{planned(open.id) && <p className="shop-price"><b>{planned(open.id)}</b><span>{PLANNED[open.id] === 'encargo' ? 'Se cotiza con el metal y la piedra del día. Todavía no recibimos encargos.' : 'Precio previsto. Todavía no está a la venta.'}</span></p>}
+       {open.buy || (PAY_URL && typeof PLANNED[open.id] === 'number') ? <a className="plain-main" href={open.buy?.url ?? PAY_URL} target="_blank" rel="noreferrer">Pagar con Nequi o tarjeta</a> : open.id === 'afiches' ? <Link className="plain-main" to="/laminas">Hacer el mío</Link> : <button type="button" className="plain-main" aria-pressed={mine.includes(open.id)} onClick={() => like(open.id)}>{mine.includes(open.id) ? 'En tu lista' : 'Avísame'}</button>}
+-      {(open.id === 'tarjetas' || open.id === 'acero') && <Link className="plain-main plain-more" to="/aportes">Ver cómo funciona</Link>}{open.id === 'rov' && <Link className="plain-main plain-more" to="/observatory?ver=modelos">Verlo en 3D</Link>}<button type="button" className="plain-main plain-more" onClick={() => box.current?.close()}>Cerrar</button>{mine.includes(open.id) && <small className="shop-note" role="status">Quedó en tu lista, en este navegador. No pedimos datos, así que el aviso eres tú: vuelve a mirar.</small>}</div></div>}</dialog>
+-    {mine.length > 0 && <p className="easel-end">Tu lista: {mine.map(id => PRODUCTS.find(p => p.id === id)?.name).filter(Boolean).join(', ')}. Se guarda en este navegador.</p>}</div>;
++      {(open.id === 'tarjetas' || open.id === 'acero') && <Link className="plain-main plain-more" to="/aportes">Ver cómo funciona</Link>}{open.id === 'rov' && <Link className="plain-main plain-more" to="/observatory?ver=modelos">Verlo en 3D</Link>}{mine.includes(open.id) && <small className="shop-note" role="status">Quedó en tu lista, en este navegador. No pedimos datos, así que el aviso eres tú: vuelve a mirar.</small>}</>}
++      </div>
++    </div>
++  </dialog>;
+ }
+diff --git a/apps/web/src/pages/shopCollection.css b/apps/web/src/pages/shopCollection.css
+new file mode 100644
+index 0000000..cb3699a
+--- /dev/null
++++ b/apps/web/src/pages/shopCollection.css
+@@ -0,0 +1,81 @@
++/* OLEA · Catálogo con distintas vistas de una misma pieza. */
++.shop .shop-tabs { flex-wrap: wrap; overflow: visible; }
++.shop .shelf li { min-width: 0; }
++.shop .shelf img { object-fit: contain; }
++html:has(.shop-inspector[open]) { overflow: hidden; }
++.shop-inspector {
++  margin: auto;
++  width: min(1140px, 94vw);
++  max-width: 94vw;
++  max-height: 94dvh;
++  overflow: auto;
++  overscroll-behavior: contain;
++  padding: 0;
++  color: var(--navy);
++  background: #fff;
++  border: 0;
++  border-radius: 26px;
++  font: inherit;
++}
++.shop-inspector::backdrop { background: #01031fa6; backdrop-filter: blur(12px); }
++.shop-inspector button { color: var(--navy); }
++.shop-tools, .shop-links, .shop-shots { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
++.shop-tools { position: sticky; top: 0; background: white; z-index: 1; padding: 10px 20px; font-variant-numeric: tabular-nums; }
++.shop-tools button, .shop-links button, .shop-shots button {
++  min-width: 44px;
++  min-height: 44px;
++  padding: 6px 14px;
++  background: #edf0fb;
++  font-size: 16px;
++  font-weight: 500;
++  border-radius: 24px;
++}
++.shop-tools button:hover, .shop-links button:hover, .shop-shots button:hover { background: #d7dff7; }
++.shop-tools .shop-close { margin-left: auto; }
++.shop-details {
++  display: grid;
++  grid-template-columns: 1.25fr 1fr;
++  align-items: center;
++  gap: 16px;
++  padding: 0 20px 20px;
++}
++.shop-picture { min-width: 0; }
++.shop-zoom { display: block; position: relative; width: 100%; cursor: zoom-in; }
++.shop-zoom img {
++  display: block;
++  margin: 0 auto;
++  width: auto;
++  height: auto;
++  max-width: 100%;
++  max-height: calc(93dvh - 160px);
++  border-radius: 18px;
++}
++.shop-details[data-zoom] { display: block; }
++.shop-details[data-zoom] .shop-zoom { cursor: zoom-out; overflow: auto; max-height: calc(93dvh - 154px); }
++.shop-details[data-zoom] .shop-zoom img { width: max(125%, 950px); max-width: none; max-height: none; }
++.shop-links { justify-content: space-between; padding-top: 10px; }
++.shop-links a { line-height: 44px; padding: 0 8px; text-underline-offset: 4px; }
++.shop-shots { margin-top: 12px; }
++.shop-shots button { display: flex; gap: 8px; align-items: center; border-radius: 16px; padding: 4px 12px 4px 4px; }
++.shop-shots button[aria-pressed=true] { background: var(--navy); color: #fff; }
++.shop-shots img { border-radius: 12px; object-fit: contain; }
++.shop-description { padding: 20px clamp(0px, 2vw, 42px); }
++.shop-description h2 { margin: 16px 0 8px; font-size: clamp(32px,4vw,54px); line-height: 1.02; }
++.shop-description p { font-size: 21px; line-height: 1.35; }
++.shop-description p + p { font-size: 17px; }
++.shop-description small { display: block; font-size: 16px; color: #50509c; margin: 0 0 16px; }
++.shop-description .plain-main { margin: 4px 10px 4px 0; }
++.shop-description .check-note { margin: 24px 0 0; border-top: 1px solid #d3d8ef; padding-top: 12px; font-size: 14px; }
++@media (max-width: 760px) {
++  .shop-details { display: block; padding: 0 12px 12px; }
++  .shop-description { padding: 18px 6px 4px; }
++  .shop-tools { padding: 8px 12px; gap: 5px; }
++  .shop-zoom img { max-height: 49dvh; }
++  .shop .shop-tabs button { font-size: 16px; padding-inline: 12px; }
++  .shop-inspector { border-radius: 20px; }
++  .shop-links { gap: 4px; }
++}
++@media (prefers-reduced-motion: reduce) {
++  .shop .shelf img { transition: none; }
++  .shop .shelf button:hover img { scale: 1; }
++}
