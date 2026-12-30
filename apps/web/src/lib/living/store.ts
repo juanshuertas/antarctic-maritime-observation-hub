@@ -111,7 +111,7 @@ export function showValue(key: string, value: unknown): string {
   return typeof value === 'object' ? JSON.stringify(value) : String(value);
 }
 const SEEN: Record<string, string> = { ground: 'desde tierra', vhr: 'satélite de alta resolución', uav: 'dron', 'offshore vessel': 'desde un barco', landsat: 'satélite Landsat', 'ground photo': 'foto desde tierra' };
-const PLAIN: Record<string, string> = { ccamlrregion: 'subárea CCRVMA', ccamlr_region: 'subárea CCRVMA', country: 'país', countryname: 'país', operator: 'operador', status: 'estado', season: 'temporada', species: 'especie', vantage: 'forma de contar' };
+const PLAIN: Record<string, string> = { ccamlrregion: 'subárea CCRVMA', ccamlr_region: 'subárea CCRVMA', country: 'país', countryname: 'país', operator: 'operador', status: 'estado', season: 'temporada', species: 'especie', vantage: 'forma de contar', altitud_ft: 'altura, en pies', speed_kt: 'velocidad, en nudos', heading_deg: 'rumbo', timestamp_utc: 'hora UTC', matricula: 'matrícula', aerolinea: 'aerolínea', source: 'fuente', callsign: 'vuelo', name: 'nombre' };
 export const showKey = (key: string) => PLAIN[key.toLowerCase()] ?? key.replace(/^_+/, '').replace(/_/g, ' ');
 export function rowName(layer: CatalogLayer, p: Props, english: boolean): string {
   const v = (layer.name && p[layer.name]) || p.name || p.title;

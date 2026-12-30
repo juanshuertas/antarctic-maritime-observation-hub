@@ -26,7 +26,7 @@ export default function Observatory() {
   const [params, setParams] = useSearchParams(), { language } = useI18nStore();
   const english = language !== 'es', t = (es: string, en: string) => (english ? en : es);
   const plane = params.get('plano') === 'spilhaus' ? 'spilhaus' : 'polar', view = params.get('ver') ?? '';
-  const [menu, setMenu] = useState(false), [intro, setIntro] = useState(() => !view && introDue()), [sea, setSea] = useState<[number, number] | null>(null), opener = useRef<HTMLButtonElement>(null);
+  const [menu, setMenu] = useState(false), [intro, setIntro] = useState(() => !view && !params.get('lugar') && introDue()), [sea, setSea] = useState<[number, number] | null>(null), opener = useRef<HTMLButtonElement>(null);
   const put = (key: string, value: string | null) => setParams(p => { const q = new URLSearchParams(p); if (value) q.set(key, value); else q.delete(key); if (value === 'satelital') q.delete('plano'); return q; }, { replace: true });
   useEffect(() => { document.title = 'OLEA · Ojo Polar'; const id = setTimeout(() => earn('mapa'), introDue() ? 14000 : 6000); return () => clearTimeout(id); }, []);
   useEffect(() => { const goal = ({ '3d': 'orbita', puente: 'puente', datos: 'fuentes' } as Record<string, string>)[view]; if (goal) earn(goal); }, [view]);

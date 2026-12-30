@@ -22,9 +22,14 @@ import LivingCard, { type Hit, type Photo, type Picked } from './LivingCard';
 import type { Area, Condition, Track } from '../lib/reports/build';
 import LivingFeed, { type FeedItem, type TrackStatus } from './LivingFeed';
 import { LOCAL, openFile } from '../lib/living/local';
-import { EXTRA_LAYERS, WHY_UNSEEN, flightradar } from '../lib/living/airfields';
+import { EXTRA_LAYERS, WHY_UNSEEN } from '../lib/living/airfields';
+import { LIVE_EVERY, LIVE_NORTH, apart, askLive, readPlace, readShare, toward, writeShare, type LiveAnswer, type Look } from '../lib/living/live-planes';
+import type { Contact } from './LivingAround';
+import type { Flight } from './CockpitView';
+import LivingView from './LivingView';
 import { ANY_BASE, baseGlyph, keepsBase, keepsTrack, type BaseFilter, type TrafficFilter } from '../lib/living/bases';
 
+const CockpitView = lazy(() => import('./CockpitView'));
 const BridgeView = lazy(() => import('./BridgeView'));
 const GalleryHall = lazy(() => import('./GalleryHall'));
 const LivingGallery = lazy(() => import('./LivingGallery'));
@@ -57,6 +62,8 @@ const ICE = [[0, 158, 184, 202], [800, 186, 206, 220], [2500, 214, 228, 238], [4
 const MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const EARTH_M = 6371008.8;
+/** El encuadre con el que abre cada mapa. */
+const home_ = (frame: Frame): [number, number, number] => [...frame.inverse(...frame.home), 1];
 
 function ramp(table: number[][], z: number, out: number[]) {
   let i = 1;
@@ -108,7 +115,8 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
   const sea = useRef(onSea); sea.current = onSea;
   const relief = useRef<HTMLCanvasElement>(null), flow = useRef<HTMLCanvasElement>(null), fluidRef = useRef<HTMLCanvasElement>(null), overRef = useRef<HTMLCanvasElement>(null), marks = useRef<HTMLCanvasElement>(null), tip = useRef<HTMLDivElement>(null);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
-  const [on, setOn] = useState<string[]>(BALANCED);
+  const sent = useRef(readShare(new URLSearchParams(location.search))), [look, setLook] = useState<Look>(sent.current.look), [boxes, setBoxes] = useState(sent.current.boxes), [mirar, setMirar] = useState(false), [cockpit, setCockpit] = useState<Flight | null>(null), [sky, setSky] = useState('');
+  const [on, setOn] = useState<string[]>(sent.current.layers ?? BALANCED);
   const [status, setStatus] = useState<Record<string, string>>({});
   const [times, setTimes] = useState<Record<string, string>>({});
   const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -123,12 +131,14 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
   const [satOpen, setSatOpen] = useState(false), [sat, setSat] = useState<SatSpec | null>(null), [satState, setSatState] = useState<[SatState, SatState]>(['loading', 'loading']);
   const [baseFilter, setBaseFilter] = useState<BaseFilter>(ANY_BASE), [trafficFilter, setTrafficFilter] = useState<TrafficFilter>('all');
   const [query, setQuery] = useSearchParams(), only = query.get('especie') ?? '';
+  const wanted = useRef(sent.current.follow);
   useEffect(() => { if (only) setOn(['currents', 'migrations', 'bases']); else setOn(o => o.length === 3 && o[1] === 'migrations' ? BALANCED : o); }, [only]);
-  const live = useRef({ only, on, playing, english, labels, photos, measuring, following, feed, baseFilter, trafficFilter, drawing, covered: !!(reports || cams || gallery || hall || bridge || painting || studio) });
-  live.current = { only, on, playing, english, labels, photos, measuring, following, feed, baseFilter, trafficFilter, drawing, covered: !!(reports || cams || gallery || hall || bridge || painting || studio) };
+  const live = useRef({ only, on, playing, english, labels, photos, measuring, following, feed, baseFilter, trafficFilter, drawing, boxes, covered: !!(reports || cams || gallery || hall || bridge || cockpit || painting || studio) });
+  live.current = { only, on, playing, english, labels, photos, measuring, following, feed, baseFilter, trafficFilter, drawing, boxes, covered: !!(reports || cams || gallery || hall || bridge || cockpit || painting || studio) };
   const clock = useRef(day), loaded = useRef(new Map<string, Loaded>());
   const engine = useRef({ sync: () => {}, again: (_ids: string[]) => {}, zoom: (_f: number) => {}, go: (_x: number, _y: number, _z?: number) => {}, clearMeasure: () => {}, photo: (_l: CatalogLayer, _p: Props): Photo | undefined => undefined,
-    view: (): Area => ({ id: 'vista', name: 'Vista actual', ring: [] }), tracks: (): Track[] => [], conditions: (_a: Area): Condition[] => [], prepare: () => Promise.resolve(), capture: (_a: Area): string => '', corners: (): XY[] => [], satellite: (_s: SatSpec | null) => {}, box: (): Box | null => null });
+    view: (): Area => ({ id: 'vista', name: 'Vista actual', ring: [] }), tracks: (): Track[] => [], conditions: (_a: Area): Condition[] => [], prepare: () => Promise.resolve(), capture: (_a: Area): string => '', corners: (): XY[] => [], satellite: (_s: SatSpec | null) => {}, box: (): Box | null => null,
+    where: (): [number, number, number] => [0, -90, 1], put: (_lon: number, _lat: number, _z: number): boolean => false, find: (_t: string): { at: XY; hit?: Hit; name: string } | null => null, around: (_lon: number, _lat: number, _km: number): Contact[] => [], flight: (_id: string): Flight | null => null, live: () => {} });
 
   useEffect(() => {
     let gone = false;
@@ -137,6 +147,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
   }, []);
   useEffect(() => { engine.current.sync(); }, [on, labels, photos, feed, baseFilter, trafficFilter]);
   useEffect(() => { engine.current.satellite(sat); }, [sat, catalog]);
+  useEffect(() => { if (following) engine.current.live(); }, [following]);
   useEffect(() => { if (!measuring) { engine.current.clearMeasure(); setDistance(''); } }, [measuring]);
 
   useEffect(() => {
@@ -161,7 +172,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     let smoc: PolarSmoc | null = null, global: CurrentField | null = null, currentField: PlaneField | null = null, fluid: Fluid | null = null, fluidView: FluidView | null = null, fluidOn = false, windField: PlaneField | null = null;
     let corridors: FluidCorridor[] = [], species: MultispeciesDoc['species'] | null = null;
     let orbits: typeof import('../lib/observatory-orbits') | null = null;
-    let movers: Mover[] = [], ships: Mover[] = [], planes: Mover[] = [], reported: Mover[] = [], trails: Record<string, [string, number, number][]> = {}, heads: { at: XY; corridor: FluidCorridor }[] = [];
+    let movers: Mover[] = [], ships: Mover[] = [], planes: Mover[] = [], reported: Mover[] = [], newest = new Map<string, Mover>(), trails: Record<string, [string, number, number][]> = {}, heads: { at: XY; corridor: FluidCorridor }[] = [];
     let placed: Placed[] = [], book: PhotoBook | null = null, iceCells: Map<number, number> | null = null;
     let measure: XY[] = [];
     let packs: Flock<Mover>[] = [], packed = { scale: 0, until: 0 };
@@ -601,7 +612,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
         const image = live.current.photos && s.photo && badge(s.photo, '#facc15');
         if (image) tc.drawImage(image, x - 16, y - 16, 32, 32);
         else { const g = glyphSprite('satellite', '#facc15', 6, dpr), size = g.width / dpr; tc.drawImage(g, x - size / 2, y - size / 2, size, size); }
-        if (!live.current.labels || used.some(q => Math.abs(q[0] - x) < 78 && Math.abs(q[1] - y) < 13)) continue;
+        if (!live.current.labels || live.current.boxes || used.some(q => Math.abs(q[0] - x) < 78 && Math.abs(q[1] - y) < 13)) continue;
         used.push([x, y]);
         tc.font = '600 11px system-ui'; tc.lineJoin = 'round'; tc.strokeStyle = 'rgba(2,10,20,.88)'; tc.lineWidth = 3; tc.fillStyle = '#fde68a';
         tc.strokeText(s.title, x + (image ? 19 : 10), y + 4); tc.fillText(s.title, x + (image ? 19 : 10), y + 4);
@@ -639,7 +650,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
         const x = sx(s.at[0]), y = sy(s.at[1]); if (!seen(x, y)) continue;
         const old = quiet(s), g = glyphSprite('plane', old ? '#8b9bb0' : s.layer.color!, r, dpr), size = g.width / dpr, n = all.length;
         tc.save(); tc.translate(x, y); tc.rotate(s.heading ?? 0); tc.globalAlpha = old ? .75 : 1; tc.drawImage(g, -size / 2, -size / 2, size, size); tc.restore();
-        const text = n > 1 ? count(n) : zoom > 3 && live.current.labels ? s.title : ''; if (!text) continue;
+        const text = live.current.boxes ? '' : n > 1 ? count(n) : zoom > 3 && live.current.labels ? s.title : ''; if (!text) continue;
         tc.strokeStyle = 'rgba(2,10,20,.9)'; tc.fillStyle = n > 1 ? '#fff' : '#bff3f8'; tc.strokeText(text, x + r * 1.3 + 2, y + 4); tc.fillText(text, x + r * 1.3 + 2, y + 4);
       }
     };
@@ -659,7 +670,25 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
         tc.save(); tc.translate(x, y); tc.rotate(s.heading ?? 0); tc.drawImage(g, -size / 2, -size / 2, size, size); tc.restore();
         const image = live.current.photos && s.photo && badge(s.photo, '#ffffff'); if (image) tc.drawImage(image, x + 8, y - 24, 32, 32);
       }
+      const mine = live.current.following, path = mine?.startsWith('p') ? flown.get(mine.slice(1)) : undefined, me = path && planes.find(s => s.follow === mine);
+      if (path && me) { // solo del avión que se sigue: por donde una antena lo oyó, y se apaga hacia atrás
+        const pts = [...path.map(q => frame.forward(q[0], q[1])), me.at]; tc.lineWidth = 2.6; tc.strokeStyle = '#ffd54a'; for (let i = 1; i < pts.length; i++) { tc.globalAlpha = .12 + .8 * i / pts.length; tc.beginPath(); tc.moveTo(sx(pts[i - 1][0]), sy(pts[i - 1][1])); tc.lineTo(sx(pts[i][0]), sy(pts[i][1])); tc.stroke(); } tc.globalAlpha = 1;
+      }
       drawPlanes();
+    };
+    const chased = (id: string) => movers.find(s => s.follow === id) ?? planes.find(s => s.follow === id) ?? reported.find(s => s.follow === id) ?? ships.find(s => s.follow === id);
+    /** Recuadro y nombre a lo que se mueve y está a la vista. Son posiciones recibidas o calculadas, no una cámara que reconoce. */
+    const drawBoxes = () => {
+      const all: [XY, string, string, string][] = [...(shown('satellites') ? movers : []).map(s => [s.at, s.title, `${Math.round(Number(s.props.altitude_km))} km`, '#ffd54a'] as [XY, string, string, string]),
+        ...packs.map(({ lead: s, all: q }) => [s.at, q.length > 1 ? `${q.length} ${t('aviones', 'aircraft')}` : s.title, q.length > 1 || !Number.isFinite(Number(s.props.altitud_ft)) ? '' : `${count(Math.round(Number(s.props.altitud_ft) * .3048))} m`, '#8be9f7'] as [XY, string, string, string]),
+        ...traffic().filter(s => s.layer.id !== 'aircraft').map(s => [s.at, s.title, Number.isFinite(Number(s.props.speed_kt)) ? `${Math.round(Number(s.props.speed_kt))} ${t('nudos', 'knots')}` : '', '#ffffff'] as [XY, string, string, string]),
+        ...heads.map(({ at, corridor }) => [at, animalInfo(corridor).title, '', '#7dffb0'] as [XY, string, string, string])];
+      const used: number[][] = []; tc.textAlign = 'left'; tc.lineCap = 'butt';
+      for (const [at, name, more, color] of all.map(q => ({ q, d: Math.hypot(sx(q[0][0]) - w / 2, sy(q[0][1]) - h / 2) })).sort((a, b) => a.d - b.d).slice(0, 90).map(q => q.q)) {
+        const x = sx(at[0]), y = sy(at[1]), r = 17, c = 7; if (!seen(x, y)) continue; tc.strokeStyle = color; tc.lineWidth = 1.6; tc.beginPath(); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { tc.moveTo(x + a * r, y + b * (r - c)); tc.lineTo(x + a * r, y + b * r); tc.lineTo(x + a * (r - c), y + b * r); } tc.stroke();
+        const text = more ? `${name}  ${more}` : name; tc.font = '600 11px system-ui'; const wide = tc.measureText(text).width + 10; if (used.some(q => Math.abs(q[0] - x) < (q[2] + wide) / 2 && Math.abs(q[1] - y) < 19)) continue; used.push([x, y, wide]);
+        tc.fillStyle = color; tc.fillRect(x - r - .8, y - r - 17, wide, 15); tc.fillStyle = '#02033a'; tc.fillText(text, x - r + 4, y - r - 5.5);
+      }
     };
     const drawMeasure = () => {
       if (!measure.length) return;
@@ -694,10 +723,12 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       if (shown('migrations')) drawAnimals();
       if (shown('satellites')) drawSatellites();
       if (shown('vessels') || shown('aircraft')) drawVessels();
+      if (live.current.boxes) drawBoxes();
       drawMeasure();
+      if (wanted.current && chased(wanted.current)) { const w_ = wanted.current; wanted.current = ''; setFollowing(w_); }
       const id = live.current.following;
       if (id) {
-        const p = movers.find(s => s.follow === id)?.at ?? heads.find(d => `a${d.corridor.id}` === id)?.at;
+        const p = chased(id)?.at ?? heads.find(d => `a${d.corridor.id}` === id)?.at;
         if (!p) setFollowing(null); // salió de la zona o terminó su recorrido
         else if (Math.hypot(p[0] - cx, p[1] - cy) * scale > 1) { cx = p[0]; cy = p[1]; if (Math.hypot(cx - frozen.cx, cy - frozen.cy) * scale > w / 3) repaint(); else drawBase(); }
       }
@@ -710,10 +741,10 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       const add = (d: number, hit: Hit) => hits.push({ ...hit, d });
       for (const s of [...(shown('satellites') ? movers : []), ...traffic()]) {
         if (s.layer.id === 'aircraft') continue;
-        const d = Math.hypot(sx(s.at[0]) - px, sy(s.at[1]) - py); if (d < REACH + 4) add(d - 6, { layer: s.layer, title: s.title, props: s.props, photo: s.photo, follow: s.layer.id === 'satellites' ? s.follow : undefined });
+        const d = Math.hypot(sx(s.at[0]) - px, sy(s.at[1]) - py); if (d < REACH + 4) add(d - 6, { layer: s.layer, title: s.title, props: s.props, photo: s.photo, follow: s.follow || undefined });
       }
       if (shown('aircraft')) for (const { lead, all } of packs) { // tocar un grupo muestra todos sus aviones
-        const d = Math.hypot(sx(lead.at[0]) - px, sy(lead.at[1]) - py); if (d < REACH + 4) all.forEach((s, k) => add(d - 6 + k * .001, { layer: s.layer, title: s.title, props: s.props }));
+        const d = Math.hypot(sx(lead.at[0]) - px, sy(lead.at[1]) - py); if (d < REACH + 4) all.forEach((s, k) => add(d - 6 + k * .001, { layer: s.layer, title: s.title, props: s.props, follow: s.follow || undefined }));
       }
       for (const { at: p, corridor } of heads) {
         const d = Math.hypot(sx(p[0]) - px, sy(p[1]) - py); if (d >= REACH) continue;
@@ -846,7 +877,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
         const [open] = await Promise.allSettled([fetchOpenVessels(86_400), readTracks()]); if (open.status === 'rejected' && !reported.length) throw open.reason;
         if (open.status === 'fulfilled') ships = open.value.data.features.map(f => {
           const p = f.properties as Props, [lon, lat] = (f.geometry as unknown as { coordinates: XY }).coordinates, course = Number(p.heading ?? p.cog ?? p.course);
-          return { at: frame.forward(lon, lat), title: String(p.name || `MMSI ${p.mmsi}`), layer: shipLayer, props: p, follow: '', photo: photoOf(shipLayer, p), heading: Number.isFinite(course) && course < 361 ? course * Math.PI / 180 + frame.turn(lon, lat) : 0 };
+          return { at: frame.forward(lon, lat), title: String(p.name || `MMSI ${p.mmsi}`), layer: shipLayer, props: p, follow: `v${p.id ?? p.mmsi}`, photo: photoOf(shipLayer, p), heading: Number.isFinite(course) && course < 361 ? course * Math.PI / 180 + frame.turn(lon, lat) : 0 };
         });
         const n = new Set([...ships, ...reported].map(s => String(s.props.id ?? s.props.mmsi))).size;
         return n ? count(n) : t('ninguno recibido ahora', 'none received now');
@@ -857,25 +888,45 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       if (frame.id === 'polar' && away) return `${here ? count(here) : t('ninguno', 'none')} ${t('al sur de 50° S', 'south of 50° S')} · ${count(away)} ${t('más al norte, en «Un océano»', 'further north, in “One ocean”')}`; // el disco termina en 50° S: fuera de él no se dibuja nada
       return !planes.length ? t('ninguno recibido ahora', 'none received now') : away ? `${count(here)} ${t('al sur de 50° S', 'south of 50° S')} · ${count(away)} ${t('en las rutas que rodean el océano Austral', 'on routes around the Southern Ocean')}` : count(here);
     };
+    // --- En vivo: adsb.fi cada diez segundos, solo donde se está mirando ---
+    const flown = new Map<string, [number, number, string][]>(), instant = new Map<string, string>(); let lookedAt = 0, asking_ = false;
+    const plane_ = (lon: number, lat: number, id: string, name: unknown, time: string, p: Props, heading: unknown) => {
+      const age = Date.now() - Date.parse(time), old = newest.get(id); if (!(age < 3_600_000) || old && String(old.props.timestamp_utc) >= time) return;
+      newest.set(id, { at: frame.forward(lon, lat), title: String(name ?? id).trim(), layer: byId.get('aircraft')!, props: { ...p, kind: 'aircraft', id, rumbo: heading as number, timestamp_utc: time, zone: lat < -60 ? 'antarctic_lt_60S' : lat <= -50 ? 'gateway_50_60S' : 'approach_25_50S' }, follow: `p${id}`, heading: Number(heading ?? 0) * Math.PI / 180 + frame.turn(lon, lat), from: [lon, lat] });
+    };
+    const track_ = (id: string, lon: number, lat: number, time: string) => { const line = flown.get(id) ?? []; if (!line.length || line[line.length - 1][2] < time) { line.push([lon, lat, time]); flown.set(id, line.slice(-180)); } };
+    const take = (d: LiveAnswer) => {
+      for (const p of d.aircraft) {
+        if (p.on_ground && p.lat > -60) continue; const old = newest.get(p.icao24); plane_(p.lon, p.lat, p.icao24, p.callsign ?? p.registration ?? p.icao24, p.observed_at, { ...(old ? { aerolinea: old.props.aerolinea, ruta: old.props.ruta, programa: old.props.programa } : {}), matricula: p.registration, modelo: p.aircraft_type, en_tierra: p.on_ground ? 'sí' : undefined, altitud_ft: p.altitude_ft, speed_kt: p.speed_kts, source: 'adsb.fi, en vivo' }, p.heading);
+        instant.set(p.icao24, p.observed_at); track_(p.icao24, p.lon, p.lat, p.observed_at);
+      }
+      for (const [id, time] of instant) if (Date.now() - Date.parse(time) > 900_000) { instant.delete(id); flown.delete(id); }
+      planes = [...newest.values()].filter(s => Date.now() - Date.parse(String(s.props.timestamp_utc)) < 3_600_000); packed.until = 0; pulse();
+    };
+    const lookLive = async (soon = false) => {
+      if (asking_ || document.hidden || live.current.covered || !shown('aircraft') || Date.now() - lookedAt < (soon ? 2500 : LIVE_EVERY - 500)) return;
+      const chase = live.current.following ?? wanted.current, hex = /^p[0-9a-f]{6}$/.test(chase) ? chase.slice(1) : '', [lon, lat] = frame.inverse(cx, cy), wide = Math.min(w, h) / 2 / scale < 1_600_000, area = wide && lat <= LIVE_NORTH;
+      if (!hex && !area) { setSky(t('Acércate, o sigue un avión, para verlo en vivo.', 'Zoom in, or follow an aircraft, to see it live.')); return; }
+      asking_ = true; lookedAt = Date.now();
+      try { const d = await askLive(hex ? { hex } : { lat, lon }, abort.signal); if (abort.signal.aborted) return; take(d); if (hex && wanted.current === chase && !d.aircraft.length) wanted.current = ''; setSky(hex ? t('Siguiendo en vivo, cada 10 segundos.', 'Following live, every 10 seconds.') : d.aircraft.length ? t(`${d.aircraft.length} aviones en vivo a 460 km del centro.`, `${d.aircraft.length} aircraft live within 460 km of the centre.`) : t('En vivo: ninguna antena oye aviones aquí ahora.', 'Live: no antenna hears aircraft here now.')); }
+      catch { if (!abort.signal.aborted) setSky(t('El dato en vivo no responde. Quedan las posiciones de cada 5 minutos.', 'Live data is not responding. The 5-minute positions remain.')); } finally { asking_ = false; }
+    };
     /** Lo que publica scripts/collect_tracks.py. Si aún no existe o no hay red, el mapa sigue sin él. */
     const readTracks = async () => {
       const read = (n: string) => fetch(DATA + 'live/' + n, { signal: abort.signal, cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
       const [found, past, state, recent] = await Promise.all([...['tracks.geojson', 'history.json', 'status.json'].map(read), fetch(TRAFFIC, { signal: abort.signal, cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)]);
       if (abort.signal.aborted) return;
       if (state?.providers) setTracks(state);
-      trails = past?.tracks ?? {}; planes = []; reported = [];
+      trails = past?.tracks ?? {}; reported = [];
       // Aviones: gana la posición más nueva entre las dos corridas; lo que pasa de una hora ya no es «ahora».
-      const newest = new Map<string, Mover>();
-      const plane_ = (lon: number, lat: number, id: string, name: unknown, time: string, p: Props, heading: unknown) => {
-        const age = Date.now() - Date.parse(time), old = newest.get(id); if (!(age < 3_600_000) || old && String(old.props.timestamp_utc) >= time) return;
-        newest.set(id, { at: frame.forward(lon, lat), title: String(name ?? id).trim(), layer: byId.get('aircraft')!, props: { ...p, kind: 'aircraft', id, rumbo: heading as number, timestamp_utc: time, zone: lat < -60 ? 'antarctic_lt_60S' : lat <= -50 ? 'gateway_50_60S' : 'approach_25_50S' }, follow: '', heading: Number(heading ?? 0) * Math.PI / 180 + frame.turn(lon, lat), from: [lon, lat] });
-      };
+      newest = new Map([...newest].filter(([id]) => instant.has(id)));
       for (const f of (recent?.features ?? []) as { geometry: { coordinates: XY }; properties: Props }[]) { const p = f.properties; plane_(...f.geometry.coordinates, String(p.icao24), p.callsign, new Date(String(p.observed_at)).toISOString(), { matricula: p.registration, modelo: p.aircraft_type, aerolinea: p.operator, ruta: p.route, [p.program_only ? 'programa' : 'operador_con_vuelos_antarticos']: p.program, en_tierra: p.on_ground ? 'sí' : undefined, altitud_ft: p.altitude_ft, speed_kt: p.speed_kts, source: p.source }, p.heading); }
       for (const f of (found?.features ?? []) as { geometry: { coordinates: XY }; properties: Props }[]) {
         const p = f.properties, plane = p.kind === 'aircraft', layer = plane ? byId.get('aircraft')! : shipLayer, [lon, lat] = f.geometry.coordinates;
         if (plane) { plane_(lon, lat, String(p.id), p.callsign ?? p.registration, String(p.timestamp_utc), p, p.heading_deg); continue; }
-        reported.push({ at: frame.forward(lon, lat), title: String(p.name ?? p.id), layer, props: p, follow: '', photo: photoOf(shipLayer, { mmsi: p.id }), heading: Number(p.heading_deg ?? 0) * Math.PI / 180 + frame.turn(lon, lat) });
+        reported.push({ at: frame.forward(lon, lat), title: String(p.name ?? p.id), layer, props: p, follow: `v${p.id}`, photo: photoOf(shipLayer, { mmsi: p.id }), heading: Number(p.heading_deg ?? 0) * Math.PI / 180 + frame.turn(lon, lat) });
       }
+      const mine = live.current.following?.slice(1); if (mine && newest.has(mine) && live.current.following!.startsWith('p')) { const q = newest.get(mine)!; track_(mine, ...q.from!, String(q.props.timestamp_utc)); }
       planes = [...newest.values()]; packed.until = 0;
     };
     special.wind = special.wind_arrows = async () => { await loadFrozenWind(); windField ??= frame.id === 'polar' ? planeField(sampleFrozenWind, 3_400_000, 50_000) : planeField(sampleFrozenWind, frame.half, 100_000, frame); return ''; };
@@ -940,8 +991,22 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     engine.current = { sync, again, photo: photoOf, view, conditions, capture, prepare: () => special.wind().then(() => {}).catch(() => {}), corners: () => measure,
       tracks: () => traffic().map(s => { const [lon, lat] = frame.inverse(...s.at); return { layer: s.layer, title: s.title, props: s.props, lon, lat }; }), zoom: f => zoomAt(f, [w / 2, h / 2]), clearMeasure: () => { measure = []; }, box: spaceBox,
       satellite: s => { if (s?.sensor.id !== space?.sensor.id || s?.date !== space?.date) shots[0] = null; if (s?.sensor.id !== space?.sensor.id || s?.other !== space?.other) shots[1] = null; space = s; if (!s) shots = [null, null]; loadSpace(); drawBase(); },
-      go: (x, y, z) => { cx = x; cy = y; if (z) scale = Math.max(scale, fit * z); moved(); } };
-    const observer = new ResizeObserver(resize); observer.observe(top); resize(); sync();
+      go: (x, y, z) => { cx = x; cy = y; if (z) scale = Math.max(scale, fit * z); moved(); }, live: () => void lookLive(true),
+      where: () => [...frame.inverse(cx, cy), scale / fit], put: (lon, lat, z) => { const p = frame.forward(lon, lat); if (!frame.has(...p)) return false; [cx, cy] = p; scale = Math.max(fit * .8, Math.min(fit * 60, fit * z)); moved(); return true; },
+      flight: id => { const s = planes.find(q => q.props.id === id), p = s?.props; return s?.from && p && Number(p.altitud_ft) > 300 && Number.isFinite(Number(p.speed_kt)) && Number.isFinite(Number(p.rumbo)) && p.rumbo !== null ? { icao24: id, callsign: s.title, registration: p.matricula as string | null ?? null, aircraft_type: p.modelo as string | null ?? null, lon: s.from[0], lat: s.from[1], altitude_ft: Number(p.altitud_ft), speed_kts: Number(p.speed_kt), heading: Number(p.rumbo), observed_at: String(p.timestamp_utc) } : null; },
+      find: text => {
+        const flat = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(), q = flat(text); let best: { at: XY; hit?: Hit; name: string; rank: number } | null = null;
+        const offer = (name: string, at: XY, hit?: Hit) => { const n = flat(name), rank = n === q ? 0 : n.startsWith(q) ? 1 : n.includes(q) ? 2 : 9; if (rank < (best?.rank ?? 9)) best = { at, hit, name, rank }; };
+        for (const s of [...traffic(), ...movers]) offer(s.title, s.at, { layer: s.layer, title: s.title, props: s.props, follow: s.follow || undefined }); for (const [id, l] of loaded.current) if (['bases', 'airfields', 'names', 'cameras', 'file_points'].includes(id)) for (const r of l.rows) { const name = rowName(l.layer, r.props, live.current.english); offer(name, [r.x, r.y], { layer: l.layer, title: name, props: r.props, at: [r.lon, r.lat], photo: photoOf(l.layer, r.props) }); }
+        for (const n of frame.names) offer(live.current.english ? n.en : n.es, n.at as XY); return best;
+      },
+      around: (lon, lat, km) => {
+        const out: Contact[] = [], add = (key: string, at: XY, x: number, y: number, hit: Hit) => { const d = apart([lon, lat], at); if (d <= km) out.push({ key, km: d, bearing: toward([lon, lat], at), x, y, hit }); };
+        for (const s of [...traffic(), ...(shown('satellites') ? movers : [])]) add(s.follow, frame.inverse(...s.at), ...s.at, { layer: s.layer, title: s.title, props: s.props, photo: s.photo, follow: s.follow || undefined });
+        for (const id of ['bases', 'airfields', 'cameras', 'gfw_events', 'colombia', 'recent_media']) { const l = shown(id) && loaded.current.get(id); if (l) l.rows.forEach((r, i) => add(`${id}${i}`, [r.lon, r.lat], r.x, r.y, { layer: l.layer, title: rowName(l.layer, r.props, live.current.english), props: r.props, at: [r.lon, r.lat], photo: photoOf(l.layer, r.props) })); }
+        return out.sort((a, b) => a.km - b.km);
+      } };
+    const observer = new ResizeObserver(resize); observer.observe(top); resize(); if (sent.current.at) { engine.current.put(...sent.current.at); sent.current.at = undefined; } sync();
     tick = requestAnimationFrame(draw);
     fetch(DATA + 'science/object_photos.json', { signal: abort.signal }).then(r => r.ok ? r.json() : null).then(d => { if (d && !abort.signal.aborted) { book = d; repaint(); } }).catch(() => {});
     const relief_ = Promise.all([import('../lib/world-polar-twin').then(m => m.loadIbcsoElevation()), frame.id === 'spilhaus' ? loadEtopo() : null]).then(([south, world_]) => !world_ ? south : (lon: number, lat: number) => {
@@ -955,11 +1020,12 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       elevation = sample; world = paintRelief(frame, sample, size, size, -frame.half, frame.half, 2 * frame.half / size); moved();
     }).catch(() => { if (!abort.signal.aborted) setFailed(true); });
     const vesselTimer = setInterval(() => { for (const id of ['vessels', 'aircraft']) if (shown(id)) special[id]().then(s => { say(id, s); pulse(); tell(); }).catch(() => {}); }, 60_000);
+    const liveTimer = setInterval(() => void lookLive(), 1000);
     // Lo demás que se publica en vivo se vuelve a pedir cada cinco minutos, sin recargar la página.
     const freshTimer = setInterval(() => { if (!document.hidden) again([...byId.values()].filter(l => l.live && !special[l.id] && shown(l.id)).map(l => l.id)); }, 5 * 60_000);
     const orbitTimer = setInterval(() => { orbits?.getActiveSatellitePositions().catch(() => {}); }, 25 * 60_000);
     return () => {
-      abort.abort(); fluidView?.dispose(); cancelAnimationFrame(tick); clearTimeout(settle); clearTimeout(refresh); clearTimeout(telling); clearInterval(vesselTimer); clearInterval(freshTimer); clearInterval(orbitTimer); observer.disconnect();
+      abort.abort(); fluidView?.dispose(); cancelAnimationFrame(tick); clearTimeout(settle); clearTimeout(refresh); clearTimeout(telling); clearInterval(vesselTimer); clearInterval(liveTimer); clearInterval(freshTimer); clearInterval(orbitTimer); observer.disconnect();
       top.removeEventListener('pointerdown', down); top.removeEventListener('pointermove', move); top.removeEventListener('pointerleave', hide);
       top.removeEventListener('pointerup', up); top.removeEventListener('pointercancel', up);
       top.removeEventListener('wheel', wheel); top.removeEventListener('keydown', key);
@@ -984,9 +1050,11 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
   const date = new Date(Date.UTC(2026, 0, 1 + day));
   const label = `${date.getUTCDate()} ${(english ? MONTHS_EN : MONTHS_ES)[date.getUTCMonth()]}`;
   return <section className="living-map" aria-label={english ? 'Living map of Antarctica' : 'Mapa vivo de la Antártida'}>
-    <canvas ref={relief} aria-hidden="true" /><canvas ref={fluidRef} aria-hidden="true" /><canvas ref={overRef} aria-hidden="true" /><canvas ref={flow} aria-hidden="true" />
+    <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}><filter id="lente-noche" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values=".12 .22 .06 0 0  .5 .85 .3 0 .03  .14 .26 .1 0 0  0 0 0 1 0" /></filter>
+      <filter id="lente-termica" colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values=".35 .55 .2 0 0  .35 .55 .2 0 0  .35 .55 .2 0 0  0 0 0 1 0" /><feComponentTransfer><feFuncR type="table" tableValues="0 .25 .62 .95 1 1" /><feFuncG type="table" tableValues="0 .02 .1 .38 .78 1" /><feFuncB type="table" tableValues=".14 .48 .5 .16 .1 .86" /></feComponentTransfer></filter></svg>
+    <div className="living-lens" data-look={look || undefined}><canvas ref={relief} aria-hidden="true" /><canvas ref={fluidRef} aria-hidden="true" /><canvas ref={overRef} aria-hidden="true" /><canvas ref={flow} aria-hidden="true" />
     <canvas ref={marks} tabIndex={0} role="application" data-testid="living-map"
-      aria-label={english ? 'Map. Drag to move, scroll to zoom, tap for details. Arrow keys, plus and minus also work.' : 'Mapa. Arrastra para mover, rueda para acercar, toca para ver detalles. También sirven las flechas, más y menos.'} />
+      aria-label={english ? 'Map. Drag to move, scroll to zoom, tap for details. Arrow keys, plus and minus also work.' : 'Mapa. Arrastra para mover, rueda para acercar, toca para ver detalles. También sirven las flechas, más y menos.'} /></div>
     {only && <button type="button" className="living-only" onClick={() => setQuery(q => { const n = new URLSearchParams(q); n.delete('especie'); return n; }, { replace: true })}><b>{ONLY[only]?.[english ? 1 : 0] ?? (english ? 'Tracked animals' : 'Animales con rastreador')}</b><span>{english ? 'Show all' : 'Ver todo'}</span></button>}
     <div ref={tip} className="living-tip" hidden aria-hidden="true" />
     {failed && <p role="alert" className="living-alert">{english ? 'Part of the map could not be loaded.' : 'No se pudo cargar una parte del mapa.'}</p>}
@@ -1008,7 +1076,8 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     <div className="living-zoom ocean-glass">
       <button type="button" onClick={() => engine.current.zoom(1.6)} aria-label={english ? 'Zoom in' : 'Acercar'}>+</button>
       <button type="button" onClick={() => engine.current.zoom(1 / 1.6)} aria-label={english ? 'Zoom out' : 'Alejar'}>−</button>
-      <button type="button" aria-pressed={!!sat} onClick={() => setSatOpen(o => !o)} aria-label={english ? 'Satellites' : 'Satélites'} title={english ? 'Satellites' : 'Satélites'}><svg viewBox="-12 -12 24 24" width="22" height="22" aria-hidden="true"><path d="M-3-3H3V3H-3ZM-10-2H-3V2H-10ZM3-2H10V2H3ZM0 3V7M-4 10A6 6 0 0 1 4 10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg></button>
+      <button type="button" aria-pressed={mirar} onClick={() => { setMirar(m => !m); setSatOpen(false); }} aria-label={english ? 'Look' : 'Mirar'} title={english ? 'Look' : 'Mirar'}><svg viewBox="-12 -12 24 24" width="22" height="22" aria-hidden="true"><path d="M-10 0Q0-11 10 0Q0 11-10 0Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /><circle r="3" fill="currentColor" /></svg></button>
+      <button type="button" aria-pressed={!!sat} onClick={() => { setMirar(false); setSatOpen(o => !o); }} aria-label={english ? 'Satellites' : 'Satélites'} title={english ? 'Satellites' : 'Satélites'}><svg viewBox="-12 -12 24 24" width="22" height="22" aria-hidden="true"><path d="M-3-3H3V3H-3ZM-10-2H-3V2H-10ZM3-2H10V2H3ZM0 3V7M-4 10A6 6 0 0 1 4 10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg></button>
     </div>
     {drawing && <div className="living-draw ocean-glass" role="status"><span>{english ? `Tap the corners of the area (${corners})` : `Toca las esquinas de la zona (${corners})`}</span>
       <button type="button" disabled={corners < 3} onClick={() => {
@@ -1018,6 +1087,10 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       }}>{english ? 'Use it' : 'Usar'}</button><button type="button" onClick={() => { setDrawing(false); engine.current.clearMeasure(); }}>{english ? 'Cancel' : 'Cancelar'}</button></div>}
     {reports && catalog && <Suspense fallback={null}><ReportCenter {...reports} drawn={drawn} english={english}
       conditionsAt={a => engine.current.conditions(a)} capture={a => engine.current.capture(a)} close={() => setReports(null)} activate={id => toggle([id], true)} draw={() => { setReports(null); setMeasuring(false); setPicked(null); setCorners(0); engine.current.clearMeasure(); setDrawing(true); }} /></Suspense>}
+    {mirar && !picked && !satOpen && <LivingView english={english} look={look} setLook={setLook} boxes={boxes} setBoxes={setBoxes} sky={sky} close={() => setMirar(false)} home={() => { setFollowing(null); setLook(''); setBoxes(false); setOn(BALANCED); engine.current.put(...home_(frame)); }}
+      share={() => { const u = new URL(location.href); u.hash = ''; writeShare(u.searchParams, { at: engine.current.where(), layers: on, look, boxes, follow: following && !following.startsWith('a') ? following : '' }); return u.toString(); }}
+      find={text => { const at = readPlace(text), hit = at ? null : engine.current.find(text); if (at) { setFollowing(null); return engine.current.put(at[0], at[1], Math.max(6, engine.current.where()[2])) ? '' : english ? 'That is outside the polar map. Try “One ocean”.' : 'Eso queda fuera del mapa polar. Prueba en «Un océano».'; } if (!hit) return english ? 'Not found on this map.' : 'No está en este mapa.'; setFollowing(null); engine.current.go(hit.at[0], hit.at[1], 7); if (hit.hit) { const [lon, lat] = frame.inverse(...hit.at); setPicked({ lon, lat, lines: [], hits: [hit.hit] }); } return hit.name; }} />}
+    {cockpit && <Suspense fallback={null}><CockpitView first={cockpit} english={english} close={() => setCockpit(null)} /></Suspense>}
     {satOpen && <Suspense fallback={null}><LivingSatellite english={english} polar={frame.id === 'polar'} spec={sat} state={satState} set={setSat} view={() => engine.current.box()} close={() => setSatOpen(false)} /></Suspense>}
     {!satOpen && sat && <button type="button" className="sat-chip" onClick={() => setSatOpen(true)}>{sat.date ? [sat.date, sat.other].filter(Boolean).join(' | ') : english ? 'Satellite' : 'Satélite'}</button>}
     {feed && !picked && !satOpen && <LivingFeed items={items} bases={loaded.current.get('bases')?.rows.map(r => r.props) ?? []} base={baseFilter} traffic={trafficFilter} status={tracks} english={english} setBase={setBaseFilter} setTraffic={setTrafficFilter} close={() => setFeed(false)}
@@ -1025,9 +1098,8 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     {studio && <div className="living-studio" role="dialog" aria-modal="true" aria-label={english ? '4D art' : 'Obras 4D'} onKeyDown={e => { if (e.key === 'Escape') setStudio(''); }}>
       <button type="button" autoFocus onClick={() => setStudio('')}>{hall ? (english ? 'Back to the hall' : 'Volver a la sala') : gallery ? (english ? 'Back to the gallery' : 'Volver a la galería') : english ? 'Back to the map' : 'Volver al mapa'}</button>
       <iframe title={english ? '4D art' : 'Obras 4D'} src={`${import.meta.env.BASE_URL}studio/index.html?${studio}`} /></div>}
-    {picked && <LivingCard picked={picked} openStudio={id => setStudio(`expedition=${encodeURIComponent(id)}&palette=noche&t=0.7`)} openCamera={setCams} openBridge={setBridge} openSea={onSea && (() => onSea(picked.lon, picked.lat, true))} english={english} following={following} times={times} close={() => setPicked(null)}
+    {picked && <LivingCard picked={picked} openStudio={id => setStudio(`expedition=${encodeURIComponent(id)}&palette=noche&t=0.7`)} openCamera={setCams} openBridge={setBridge} flight={id => engine.current.flight(id)} openCockpit={setCockpit} around={(lon, lat, km) => engine.current.around(lon, lat, km)} choose={c => { engine.current.go(c.x, c.y, 6); const [lon, lat] = frame.inverse(c.x, c.y); setPicked({ lon, lat, lines: [], hits: [c.hit] }); }} openSea={onSea && (() => onSea(picked.lon, picked.lat, true))} english={english} following={following} times={times} close={() => setPicked(null)}
       follow={id => { setFollowing(id); if (id) engine.current.zoom(1.8); }} />}
-    {picked?.hits.map(hit => ({ hit, url: flightradar(hit.layer.id, hit.props) })).filter(q => q.url).slice(0, 1).map(({ hit, url }) => <a key={url} className="living-follow" style={{ position: 'absolute', left: '50%', bottom: 'calc(20px + env(safe-area-inset-bottom))', translate: '-50% 0', zIndex: 6, display: 'inline-flex', alignItems: 'center', minHeight: 44, margin: 0, padding: '0 20px', borderRadius: 22, textDecoration: 'none' }} href={url!} target="_blank" rel="noreferrer">{`${english ? 'See' : 'Ver'} ${hit.props.codigo ?? hit.props.matricula ?? hit.props.registration} ${english ? 'on' : 'en'} Flightradar24`}</a>)}
     {bridge !== null && <Suspense fallback={null}><BridgeView first={bridge || undefined} english={english} close={() => setBridge(null)} /></Suspense>}
     {hall && <Suspense fallback={null}><GalleryHall english={english} open={act => { if (act.startsWith('cuadro:')) { setPainting(act.slice(7)); setGallery(true); } else setStudio(act); }} close={() => setHall(false)} /></Suspense>}
     {gallery && !studio && <Suspense fallback={null}><LivingGallery key={painting} first={painting} english={english} open={setStudio} hall={() => { setGallery(false); setPainting(''); setHall(true); }} close={() => { setGallery(false); setPainting(''); }} /></Suspense>}
