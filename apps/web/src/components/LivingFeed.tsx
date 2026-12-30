@@ -12,15 +12,15 @@ const STATUS: Record<string, [string, string]> = { ok: ['activo', 'active'], sin
 
 interface Flight { aeropuerto: string; sentido: 'llegada' | 'salida'; vuelo: string; aerolinea?: string; otro?: string; otro_iata?: string; hora_local: string; hora_estimada?: string; estado?: string }
 interface Board { status: string; data_utc: string | null; places: Record<string, string>; flights: Flight[] }
-const FLYING: Record<string, [string, string]> = { scheduled: ['programado', 'scheduled'], active: ['en vuelo', 'in the air'], landed: ['aterrizó', 'landed'], cancelled: ['cancelado', 'cancelled'], incident: ['con novedad', 'incident'], diverted: ['desviado', 'diverted'] };
-/** Vuelos de las dos ciudades desde donde se sale al hielo. Una copia al día, con su fecha. */
+const FLYING: Record<string, [string, string]> = { landed: ['aterrizó', 'landed'], cancelled: ['cancelado', 'cancelled'], incident: ['con novedad', 'incident'], diverted: ['desviado', 'diverted'] };
+/** Vuelos de las dos ciudades desde donde se sale al hielo. La copia es diaria: solo se dicen estados que ya no cambian, nunca «en vuelo». */
 function Gateways({ english }: { english: boolean }) {
   const [board, setBoard] = useState<Board | null>(null), t = (es: string, en: string) => (english ? en : es);
   useEffect(() => { let gone = false; fetch(DATA + 'live/flight_board.json').then(r => r.ok ? r.json() : null).then(d => { if (!gone && Array.isArray(d?.flights)) setBoard(d); }).catch(() => {}); return () => { gone = true; }; }, []);
   if (!board) return null;
   return <details><summary>{t('Vuelos en Punta Arenas y Ushuaia', 'Flights at Punta Arenas and Ushuaia')}</summary>
-    {!board.flights.length ? <p>{board.status === 'sin_clave' ? t('Falta la clave de Aviationstack.', 'The Aviationstack key is missing.') : t('Aviationstack no trajo vuelos en la última consulta.', 'Aviationstack returned no flights last time.')}</p>
-      : <ul className="living-board">{board.flights.slice(-60).map(f => <li key={f.aeropuerto + f.sentido + f.vuelo + f.hora_local}><b>{f.vuelo}</b> {f.sentido === 'llegada' ? `${f.otro ?? f.otro_iata ?? '?'} → ${board.places[f.aeropuerto]}` : `${board.places[f.aeropuerto]} → ${f.otro ?? f.otro_iata ?? '?'}`}<small>{[f.hora_local.slice(5).replace('T', ' '), f.hora_estimada && f.hora_estimada !== f.hora_local ? `${t('ahora', 'now')} ${f.hora_estimada.slice(11)}` : '', f.estado && FLYING[f.estado]?.[english ? 1 : 0], f.aerolinea].filter(Boolean).join(' · ')}</small></li>)}</ul>}
+    {!board.flights.some(f => f.hora_local >= String(board.data_utc).slice(0, 10)) ? <p>{board.status === 'sin_clave' ? t('Falta la clave de Aviationstack.', 'The Aviationstack key is missing.') : t('Aviationstack no trajo vuelos en la última consulta.', 'Aviationstack returned no flights last time.')}</p>
+      : <ul className="living-board">{board.flights.filter(f => f.hora_local >= String(board.data_utc).slice(0, 10)).map(f => <li key={f.aeropuerto + f.sentido + f.vuelo + f.hora_local}><b>{f.vuelo}</b> {f.sentido === 'llegada' ? `${f.otro ?? f.otro_iata ?? '?'} → ${board.places[f.aeropuerto]}` : `${board.places[f.aeropuerto]} → ${f.otro ?? f.otro_iata ?? '?'}`}<small>{[f.hora_local.slice(5).replace('T', ' '), f.hora_estimada && f.hora_estimada !== f.hora_local ? `${t('ajustada', 'revised')} ${f.hora_estimada.slice(11)}` : '', f.estado && FLYING[f.estado]?.[english ? 1 : 0], f.aerolinea].filter(Boolean).join(' · ')}</small></li>)}</ul>}
     {board.data_utc && <p className="living-source">{t('Copia del', 'Copy from')} {formatTime(board.data_utc)}. {t('Hora local de cada aeropuerto.', 'Local time at each airport.')} <a href="https://aviationstack.com/" target="_blank" rel="noreferrer">Aviationstack</a></p>}</details>;
 }
 
