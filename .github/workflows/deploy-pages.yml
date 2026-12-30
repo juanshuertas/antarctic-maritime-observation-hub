@@ -70,7 +70,7 @@ jobs:
           VITE_PUBLIC_BASE: /antarctic-maritime-observation-hub/olea/
       - name: Verify Pages bundle and MapLibre workers
         run: |
-          grep -oP '<Route path="/\K[A-Za-z0-9/_-]+(?=" element=\{<(?!Navigate))' apps/web/src/App.tsx | sort -u > apps/web/dist-pages-olea/rutas.txt
+          node scripts/listar_rutas.mjs > apps/web/dist-pages-olea/rutas.txt
           test "$(wc -l < apps/web/dist-pages-olea/rutas.txt)" -gt 15
           test -s apps/web/dist-pages-olea/index.html
           test -s apps/web/dist-pages-olea/assets/maplibre-gl-worker.mjs
@@ -116,6 +116,7 @@ jobs:
           if test -d pages/olea/reports; then # los informes semanales se conservan entre despliegues
             mkdir -p dist-pages-olea/reports
             cp -a pages/olea/reports/. dist-pages-olea/reports/
+            rm -f dist-pages-olea/reports/index.html # la portada vieja apunta a archivos que ya no existen
           fi
           find pages/olea -type f -name index.html -printf '%P\n' \
             | grep -v '^index\.html$' > "$RUNNER_TEMP/olea-routes.txt"
@@ -129,7 +130,7 @@ jobs:
           done < "$RUNNER_TEMP/olea-routes.txt"
           # Páginas que se abren desde un enlace o un código QR: responden 200 y no dependen del 404.
           # Salen solas de App.tsx: una página nueva no se queda en blanco por olvidarla aquí.
-          for route in $(cat dist-pages-olea/rutas.txt) fieldfly marca tienda laminas viva aportes revistas logros telefono verificar core11 pronostico mapas-clasicos cobertura-ais-radar passport opportunities expeditions credits field/device-test; do
+          for route in $(cat dist-pages-olea/rutas.txt); do
             mkdir -p "pages/olea/$route"
             cp dist-pages-olea/index.html "pages/olea/$route/index.html"
           done
