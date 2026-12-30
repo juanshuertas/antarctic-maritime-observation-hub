@@ -4,12 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './plain.css';
 import './shop.css';
-import { PAY_URL, PLANNED, planned, type Group } from '../lib/shop';
+import { PAY_URL, PLANNED, planned } from '../lib/shop';
 import { collection, type ShopEntry } from '../lib/shopCollection';
 import './shopCollection.css';
 
 const LIKED = 'olea:tienda:v1', liked = (): string[] => { try { const v = JSON.parse(localStorage.getItem(LIKED) ?? '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
-const GROUPS: ('Todo' | 'Del mar' | Group)[] = ['Todo', 'Ropa y calle', 'Liga Polar', 'Relojes', 'Joyas', 'Tablas', 'Coleccionables', 'Casa', 'Piezas únicas', 'Del mar'];
 const VOWS: [string, string][] = [['Decir de dónde salió el plástico', 'Cada pieza llevará el lugar de recolección, el peso y el porcentaje reciclado. Sin prueba del proveedor, no se imprime la palabra «reciclado».'],
   ['Limpiar el sur con cada venta', 'La idea es que una parte fija vaya a recoger basura marina en la Antártida. Falta firmar con una organización que trabaje allí; hasta entonces no se cobra ni se promete una cifra.'],
   ['Empacar sin plástico', 'Papel reciclado y nada más. Seguimos los criterios del Blue Standard de Oceanic Global. OLEA todavía no tiene esa verificación y no usa su sello.'],
@@ -26,12 +25,19 @@ const published = new Map(Object.entries(sources).map(([file, url]) =>
   [file.slice(file.lastIndexOf('/') + 1, file.lastIndexOf('.')), url]));
 
 const catalog = collection(published, false);
+const B = import.meta.env.BASE_URL;
+// Secciones en el orden de las fichas. Lo que no tiene serie va con la ropa.
+const SECTIONS = [...new Set(catalog.map(p => p.series ?? 'Ropa'))].map(name =>
+  ({ name, items: catalog.filter(p => (p.series ?? 'Ropa') === name) }));
+const GROUPS = ['Todo', ...SECTIONS.map(s => s.name)];
 
 export default function ShopPage() {
-  const [group, setGroup] = useState<typeof GROUPS[number]>('Todo');
+  const [group, setGroup] = useState('Todo');
   const [selected, setSelected] = useState<number | null>(null);
   const [mine, setMine] = useState(liked);
-  const list = catalog.filter(p => group === 'Todo' || (group === 'Del mar' ? p.ocean : group === p.group));
+  const visible = SECTIONS.filter(sec => group === 'Todo' || sec.name === group);
+  const list = visible.flatMap(sec => sec.items);
+  const shots = list.reduce((n, p) => n + p.photos.length, 0);
   useEffect(() => { document.title = 'OLEA · Tienda'; }, []);
 
   function like(id: string) {
@@ -41,7 +47,10 @@ export default function ShopPage() {
   }
 
   return <div className="plain shop">
-    <nav><Link to="/observatory">Volver al mapa</Link><Link to="/laminas">Hacer una lámina</Link><Link to="/marca">Marca</Link></nav>
+    <div className="shop-top">
+      <img src={`${B}marca/logo-azul.svg`} alt="OLEA" width="128" height="37" />
+      <nav><Link to="/observatory">Volver al mapa</Link><Link to="/laminas">Hacer una lámina</Link><Link to="/marca">Marca</Link></nav>
+    </div>
     <header>
       <h1>Cosas con sur</h1>
       <p>Objetos pensados para hacerse con plástico que ya estuvo en el mar.</p>
@@ -50,14 +59,20 @@ export default function ShopPage() {
     <div className="shop-tabs" role="group" aria-label="Categoría">
       {GROUPS.map(g => <button key={g} type="button" aria-pressed={g === group} onClick={() => setGroup(g)}>{g}</button>)}
     </div>
-    <ul className="shelf" data-all={group === 'Todo' || undefined}>{list.map((p, i) =>
-      <li key={p.id}><button type="button" aria-haspopup="dialog" onClick={() => setSelected(i)}>
-        <img src={p.photos[0].src} alt="" loading={i < 5 ? 'eager' : 'lazy'} width="1200" height="1200" />
-        <b>{p.name}</b><span>{p.line}</span>
-        {p.photos.length > 1 && <em>{p.photos.length} vistas</em>}
-        {planned(p.id) && <em>{planned(p.id)}{PLANNED[p.id] !== 'encargo' && ' previsto'}</em>}
-      </button></li>)}</ul>
-    {(group === 'Todo' || group === 'Liga Polar') && <section className="liga"><h2>Liga Polar</h2><p>Un equipo que no existe, de 1996, con uniforme propio. Entrena seis meses de noche.</p><p className="liga-gap">Espacio para una colaboración, cuando la firmen.</p></section>}
+    <p className="shop-count" role="status">{list.length} {list.length === 1 ? 'diseño' : 'diseños'} · {shots} {shots === 1 ? 'imagen' : 'imágenes'}</p>
+    {visible.map(sec => <section key={sec.name} className="shop-section" data-section={sec.name}>
+      <h2>{sec.name}</h2>
+      <ul className="shelf">{sec.items.map(p => {
+        const i = list.indexOf(p);
+        return <li key={p.id}><button type="button" aria-haspopup="dialog" onClick={() => setSelected(i)}>
+          <img src={p.photos[0].src} alt="" loading={i < 6 ? 'eager' : 'lazy'} width="1200" height="1200" />
+          <b>{p.name}</b><span>{p.line}</span>
+          {p.photos.length > 1 && <em>{p.photos.length} vistas</em>}
+          {planned(p.id) && <em>{planned(p.id)}{PLANNED[p.id] !== 'encargo' && ' previsto'}</em>}
+        </button></li>;
+      })}</ul>
+    </section>)}
+    {group === 'Todo' && <section className="liga"><h2>Liga Polar</h2><p>Un equipo que no existe, de 1996, con uniforme propio. Entrena seis meses de noche.</p><p className="liga-gap">Espacio para una colaboración, cuando la firmen.</p></section>}
     <section className="cifras"><h2>Dígitos vivos</h2><p>El estampado original se inspira en datos. Cada columna es un año y cada número, el hielo marino antártico de esa fecha, en millones de km². Brilla más cuando hay más hielo. El rosa es menos que el promedio de 1981 a 2010. Las imágenes generadas de la colección son ilustrativas y no permiten leer mediciones reales.</p><a href="https://nsidc.org/data/seaice_index" target="_blank" rel="noreferrer">NSIDC, Sea Ice Index v4</a></section>
     <section className="sea"><h2>De red perdida a bandeja</h2><ol><li><b>Se recoge</b><span>Redes, boyas y tapas.</span></li><li><b>Se lava y se tritura</b><span>Cada color por aparte.</span></li><li><b>Se prensa</b><span>Con calor, sin pintura.</span></li><li><b>Se corta</b><span>Lo que sobra vuelve al molino.</span></li></ol></section>
     <section className="move"><h2>Una pieza. Un kilo menos.</h2><p>Queremos un movimiento, no solo una tienda: cada objeto pagaría la recogida de un peso fijo de basura, con acta, foto y balanza.</p><ol><li><b>Compras</b><span>La pieza dice cuántos kilos paga.</span></li><li><b>Se recoge</b><span>Una cuadrilla local, con contrato y sueldo.</span></li><li><b>Se pesa</b><span>El acta queda pública, con lugar y fecha.</span></li><li><b>Lo ves en el mapa</b><span>Tu kilo, donde salió del mar.</span></li></ol><p className="move-src">Así trabaja <a href="https://4oceanfoundation.org/" target="_blank" rel="noreferrer">4ocean</a>, que publica sus kilos cada mes. OLEA no tiene relación con ellos y todavía no recoge ni cobra. Para las joyas, el modelo es el certificado de origen, como el de <a href="https://muzo.co/" target="_blank" rel="noreferrer">Muzo</a>. Tampoco hay relación.</p></section>
