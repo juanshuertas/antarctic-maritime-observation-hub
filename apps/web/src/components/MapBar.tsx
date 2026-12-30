@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// La barra que va igual en los cuatro mapas: cuántos hay, de cuándo es el dato y la lista para elegir uno. Lo elegido
+// sigue elegido al cambiar de mapa.
+import { useEffect, useMemo, useRef, useState } from 'react';
+import FeedTag from './FeedTag';
+import { feedState } from '../lib/living/feed-state';
+import { GROUPS_LIVE, goPick, setPick, startHub, targetByKey, toggleLayers, useHub, type Group } from '../lib/living/hub';
+import { GLYPHS } from '../lib/living/catalog';
+import type { Target } from '../lib/living/track';
+import './map-bar.css';
+
+const GLYPH = { ship: 'ship', plane: 'plane', satellite: 'satellite', site: 'square' } as const;
+const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export const placeText = (lon: number, lat: number, english: boolean) => { const n = (v: number) => Math.abs(v).toLocaleString(english ? 'en' : 'es-CO', { maximumFractionDigits: 1 }); return `${n(lat)}° ${lat < 0 ? 'S' : 'N'}, ${n(lon)}° ${lon < 0 ? english ? 'W' : 'O' : 'E'}`; };
+const facts = (q: Target, english: boolean) => { const n = (v: number) => Math.round(v).toLocaleString(english ? 'en' : 'es-CO'), p = q.props; return [q.kind === 'site' ? String(p.pais ?? '') : placeText(q.lon, q.lat, english), q.kind === 'plane' && q.km > 0 ? `${n(q.km * 1000)} m` : q.kind === 'satellite' ? `${n(q.km)} km` : '', q.speedKt !== null && q.kind !== 'satellite' ? q.kind === 'plane' ? `${n(q.speedKt * 1.852)} km/h` : `${n(q.speedKt)} ${english ? 'kn' : 'nudos'}` : ''].filter(Boolean).join(' · '); };
+
+export default function MapBar({ english, report, blocked }: { english: boolean; report: () => void; /** nombre del mapa donde sí cabe lo elegido */ blocked?: { say: string; go: () => void; label: string } | null }) {
+  const t = (es: string, en: string) => (english ? en : es), hub = useHub(), [open, setOpen] = useState<Group | null>(null), [query, setQuery] = useState(''), [, tick] = useState(0), box = useRef<HTMLDivElement>(null);
+  useEffect(() => startHub(), []); useEffect(() => { const id = setInterval(() => tick(v => v + 1), 20_000); return () => clearInterval(id); }, []);
+  useEffect(() => { if (!open) return; const out = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(null); }, key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(null); } }; addEventListener('pointerdown', out); addEventListener('keydown', key, true); return () => { removeEventListener('pointerdown', out); removeEventListener('keydown', key, true); }; }, [open]);
+  const group = GROUPS_LIVE.find(g => g.id === open), list = open ? hub[open] : [], shown = useMemo(() => { const q = plain(query.trim()); return list.filter(x => !q || plain(`${x.title} ${x.id} ${x.props.pais ?? ''} ${x.props.aerolinea ?? x.props.operator ?? ''}`).includes(q)).sort((a, b) => open === 'site' ? a.title.localeCompare(b.title, 'es') : open === 'satellite' ? a.lat - b.lat : b.time.localeCompare(a.time) || a.lat - b.lat).slice(0, 80); }, [list, query, open]);
+  const old = Math.floor((Date.now() - hub.at) / 60_000), when = !hub.at ? t('leyendo…', 'reading…') : old < 1 ? t('ahora', 'now') : t(`hace ${old} min`, `${old} min ago`), chosen = targetByKey(hub.pick), all = GROUPS_LIVE.every(g => hub.on.includes(g.layer));
+  return <div className="map-bar" ref={box} data-open={open ?? undefined}><div role="group" aria-label={t('En vivo', 'Live')}>
+      <button type="button" className="map-bar-live" aria-pressed={all} onClick={() => toggleLayers(GROUPS_LIVE.map(g => g.layer), true)} title={t('Mostrar todo lo que llega en vivo', 'Show everything live')}><i aria-hidden="true" /><b>{t('En vivo', 'Live')}</b><small>{when}</small></button>
+      {GROUPS_LIVE.map(g => { const n = hub[g.id].length, name = (english ? g.en : g.es)[n === 1 ? 0 : 1]; return <button key={g.id} type="button" aria-expanded={open === g.id} data-off={!hub.on.includes(g.layer) || undefined} title={hub.down.includes(g.id) ? t('Esta fuente no responde ahora', 'This source is not responding now') : name} onClick={() => { setQuery(''); setOpen(o => o === g.id ? null : g.id); }}><svg viewBox="-1.7 -1.7 3.4 3.4" aria-hidden="true"><path d={GLYPHS[GLYPH[g.id]]} fill={g.tint} fillRule="evenodd" /></svg><b>{hub.at ? hub.down.includes(g.id) && !n ? '–' : n.toLocaleString(english ? 'en' : 'es-CO') : '…'}</b><span>{name}</span></button>; })}</div>
+    {chosen && !open && <p className="map-bar-pick" role="status"><b>{chosen.title}</b>{blocked ? <><span>{blocked.say}</span><button type="button" onClick={blocked.go}>{blocked.label}</button></> : <span>{facts(chosen, english)}</span>}<button type="button" onClick={() => setPick('')} aria-label={t('Soltar', 'Release')}>×</button></p>}
+    {group && <section aria-label={(english ? group.en : group.es)[1]}><header><label><input type="checkbox" checked={hub.on.includes(group.layer)} onChange={e => toggleLayers([group.layer], e.target.checked)} />{t('En el mapa', 'On the map')}</label><button type="button" onClick={() => { setOpen(null); report(); }}>{t('Llevar a un reporte', 'Take to a report')}</button></header>
+      {list.length > 8 && <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={t('Nombre, país o código', 'Name, country or code')} aria-label={t('Buscar en la lista', 'Search the list')} />}
+      {hub.down.includes(group.id) && <p>{t('Esta fuente no responde ahora.', 'This source is not responding now.')}</p>}
+      {shown.length ? <ul>{shown.map(x => <li key={x.key}><button type="button" aria-pressed={hub.pick === x.key} onClick={() => { if (!hub.on.includes(group.layer)) toggleLayers([group.layer], true); goPick(x.key); setOpen(null); }}><b>{x.title}</b><FeedTag state={x.kind === 'site' ? { tag: 'FIXED', utc: '', ageS: null } : feedState(x.layer, { ...x.props, timestamp_utc: x.time, calculated_at: x.time })} english={english} /><small>{facts(x, english)}</small></button></li>)}</ul> : <p>{query ? t('Nada con ese nombre.', 'Nothing with that name.') : t('Ninguno ahora.', 'None right now.')}</p>}
+      <footer>{open === 'ship' ? <><a href="https://openwaters.io/ais/" target="_blank" rel="noreferrer">Open Waters</a>, <a href="https://www.barentswatch.no" target="_blank" rel="noreferrer">BarentsWatch</a></> : open === 'plane' ? <><a href="https://adsb.fi/" target="_blank" rel="noreferrer">adsb.fi</a>, <a href="https://adsb.lol/" target="_blank" rel="noreferrer">adsb.lol</a></> : open === 'satellite' ? <a href="https://celestrak.org/" target="_blank" rel="noreferrer">CelesTrak</a> : <a href="https://www.comnap.aq/" target="_blank" rel="noreferrer">COMNAP</a>}</footer></section>}
+  </div>;
+}

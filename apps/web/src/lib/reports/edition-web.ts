@@ -7,7 +7,10 @@ import { loadFluid } from '../living/fluid';
 import { DATA } from '../living/store';
 import { editionHtml, setEditionLocale, topicById, type Made, type Photo, type Sign, type Topic, type Zone } from './edition';
 import { photoShelf } from './edition-photos';
-import { LIVING } from './magazine';
+import { snapshot } from '../living/hub';
+import { MORE, dossierEdition, lookOf, nowPlate, themeOf, visionEdition, type Dossier } from './edition-more';
+import { LIVING, setReportLocale, type Rights, type Vision } from './magazine';
+import type { Report, Scene } from './build';
 import { weeklyHtml, type WeekData } from './weekly';
 
 const BASE = import.meta.env.BASE_URL, json = async (path: string) => { const r = await fetch(path); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); }, soft = async (p: Promise<unknown>) => p.catch(() => null);
@@ -28,9 +31,15 @@ const withPictures = async (list: Photo[], tema: string) => Promise.all(list.fil
 /** Arma la revista de un tema. La misma semana y la misma semilla dan la misma revista. */
 export async function makeEdition(id: string, o: { week: string; seed: number; sign: Sign; zone?: Zone; locale?: string }): Promise<Made & { topic: Topic }> {
   const t = topicById(id); if (!t) throw new Error(id); if (!data.has(id)) { const p = t.load(io); p.catch(() => data.delete(id)); data.set(id, p); }
-  const [d, own, kit] = await Promise.all([data.get(id)!, photos().then(p => withPictures(p, id)), kitFor(t.nacre, id === 'fondo' ? 'data/science/antartida_sin_hielo.webp' : '')]);
-  setEditionLocale(o.locale ?? 'es-CO'); try { return { ...editionHtml(t, d, { week: o.week, seed: o.seed, day: today(), photos: own, kit, sign: o.sign, zone: o.zone }), topic: t }; } finally { setEditionLocale('es-CO'); }
+  const [d, own, kit, now] = await Promise.all([data.get(id)!, photos().then(p => withPictures(p, id)), kitFor(t.nacre, id === 'fondo' ? 'data/science/antartida_sin_hielo.webp' : ''), soft(snapshot())]);
+  setEditionLocale(o.locale ?? 'es-CO'); try { return { ...editionHtml(t, d, { week: o.week, seed: o.seed, day: today(), photos: own, kit, sign: o.sign, zone: o.zone, css: MORE, live: now ? nowPlate(now as Awaited<ReturnType<typeof snapshot>>, kit.outline, id) : '' }), topic: t }; } finally { setEditionLocale('es-CO'); }
 }
+type Moment = Awaited<ReturnType<typeof snapshot>> | null;
+const dressed = async (id: string) => { const all = await photos(), look = lookOf(id, all), [own, kit, now] = await Promise.all([withPictures(all, themeOf(id)), kitFor(look.nacre, ''), soft(snapshot())]); return { own, kit, now: now as Moment }; };
+/** Un tema del SCAR, con la línea gráfica de las demás. */
+export async function makeVision(s: Scene, r: Report, v: Vision, k: Rights, week: string, locale = 'es-CO') { const { own, kit, now } = await dressed(v.id); setEditionLocale(locale); setReportLocale(locale); try { return visionEdition(s, r, v, k, own, kit, now, week); } finally { setEditionLocale('es-CO'); setReportLocale('es-CO'); } }
+/** Auditoría y tablas de datos. */
+export async function makeDossier(d: Dossier, week: string, locale = 'es-CO') { const { own, kit, now } = await dressed(d.id); setEditionLocale(locale); try { return dossierEdition(d, own, kit, now, week); } finally { setEditionLocale('es-CO'); } }
 /** Arma la semanal. Lo que no responda llega vacío y la lámina lo dice. */
 export async function makeWeekly(week: string, locale = 'es-CO') {
   const at = `${BASE}reports/${week}/`, audit = await json(at + 'audit.json'), [a, b] = audit.period as [string, string], next = new Date(Date.parse(`${b}T00:00Z`) + 864e5).toISOString().slice(0, 10);
