@@ -56,8 +56,11 @@ export function joinWindows(parts: { window: Window; boxes: Box[] }[], w: number
 
 /** Vocabulario del ojo grande (OWLv2, Apache-2.0): palabras sueltas, sin listas cerradas. Nunca personas. */
 export const POLAR_WORDS: Record<string, [string, number]> = {
-  'a photo of a penguin': ['pingüino', .3], 'a photo of a seal': ['foca', .33], 'a photo of a whale': ['ballena', .36], 'a photo of a flying bird': ['ave', .32], 'a photo of an iceberg': ['témpano', .26], 'a photo of a ship': ['barco', .3], 'a photo of a small boat': ['bote', .32], 'a photo of an airplane': ['avión', .36], 'a photo of a helicopter': ['helicóptero', .36], 'a photo of a truck': ['vehículo', .3],
+  'a photo of a penguin': ['pingüino', .3], 'a photo of a seal': ['foca', .34], 'a photo of a whale': ['ballena', .22], 'a photo of a flying bird': ['ave', .26], 'a photo of an iceberg': ['témpano', .26], 'a photo of a ship': ['barco', .3], 'a photo of a small boat': ['bote', .32], 'a photo of an airplane': ['avión', .36], 'a photo of a helicopter': ['helicóptero', .36], 'a photo of a truck': ['vehículo', .3],
   'a photo of a building': ['edificio', .27], 'a photo of a shipping container': ['contenedor', .27], 'a photo of a storage tank': ['tanque o domo', .27], 'a photo of a pier': ['muelle', .28], 'a photo of a snowy mountain': ['montaña nevada', .28], 'a photo of a hill': ['colina', .33], 'a photo of a rock': ['roca', .3], 'a photo of an antenna': ['antena', .28], 'a photo of a crane': ['grúa', .28], 'a photo of a flag': ['bandera', .32], 'a photo of a lifeboat': ['bote salvavidas', .3], 'a photo of a ship deck': ['cubierta', .3], 'a photo of a person': ['', .2] };
+/** De cada diez fotos marcadas, cuántas eran. Medido con fotos que otra gente identificó (science/ojo_polar_calibracion.json). Los demás nombres no se han medido. */
+export const TRUST: Record<string, number> = { pingüino: 8, foca: 9, ballena: 9, ave: 10 };
+export const trustNote = (labels: Iterable<string>, english: boolean) => { const l = [...new Set(labels)].filter(k => TRUST[k]); return l.length ? `${english ? ' Tested on open photos: out of 10 marked, right in ' : ' Probado con fotos abiertas: de 10 marcadas, acierta en '}${l.map(k => `${TRUST[k]} (${k})`).join(', ')}.` : ''; };
 export interface LookHow { closed?: boolean; step?: (done: number, all: number) => void; cover?: (person: Box) => void }
 export type Look = ((c: HTMLCanvasElement, how?: LookHow) => Promise<Box[]>) & { /** Modelo chico: solo aves, barcos, aviones y vehículos. */ small: boolean };
 let polar: Promise<Look> | null = null;

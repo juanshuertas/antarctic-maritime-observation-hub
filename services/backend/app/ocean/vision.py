@@ -10,8 +10,9 @@ Two layers, both reported separately so nobody mistakes one for the other:
    penguins, seals, whales, birds, icebergs, ships, boats, aircraft, vehicles and station
    structures. Panoramas are read in overlapping windows that wrap around 360 degrees. On the USAP
    frames of 27 Dec 2026 it boxed the penguins of Torgersen Island and the icebergs of Palmer and
-   gave no boxes at Hut Point; it is still NOT validated against human labels, so counts are
-   candidates. People are never counted, stored or reported. If transformers or its weights are
+   gave no boxes at Hut Point. The minimum scores for penguin, seal, whale and bird were tuned on
+   open photos whose species people had identified (scripts/calibrate_polar_eye.py). Those are
+   mostly close-ups, not webcam frames, so counts are still candidates. People are never counted, stored or reported. If transformers or its weights are
    missing, the older COCO detector (torchvision Faster R-CNN, ``boat`` only) answers, and says so:
    on 9 Dec 2026 its four detections were all false positives.
 """
@@ -94,8 +95,8 @@ def detect_vessels(image) -> dict[str, Any]:
 
 
 OBJECTS = {  # what the model is asked -> (published label, minimum score)
-    "a photo of a penguin": ("pingüino", 0.30), "a photo of a seal": ("foca", 0.35), "a photo of a whale": ("ballena", 0.40),
-    "a photo of a flying seabird": ("ave marina", 0.35), "a photo of an iceberg": ("témpano", 0.28), "a photo of a ship": ("barco", 0.35),
+    "a photo of a penguin": ("pingüino", 0.30), "a photo of a seal": ("foca", 0.34), "a photo of a whale": ("ballena", 0.22),
+    "a photo of a flying bird": ("ave marina", 0.26), "a photo of an iceberg": ("témpano", 0.28), "a photo of a ship": ("barco", 0.35),
     "a photo of a small boat": ("bote", 0.35), "a photo of an airplane": ("avión", 0.40), "a photo of a helicopter": ("helicóptero", 0.40),
     "a photo of a truck": ("vehículo", 0.35), "a photo of a building": ("edificio", 0.30), "a photo of a shipping container": ("contenedor", 0.30),
     "a photo of a storage tank": ("tanque o domo", 0.30), "a photo of a radar dome": ("tanque o domo", 0.30), "a photo of a pier": ("muelle", 0.30),
@@ -104,7 +105,7 @@ OBJECTS = {  # what the model is asked -> (published label, minimum score)
     "a photo of a tent": ("carpa", 0.32), "a photo of a fuel barrel": ("barril", 0.32),
     "a photo of a person": (None, 0.20),
 }
-VOCABULARY = 3  # raise it when OBJECTS changes: frames read with an older list are read again
+VOCABULARY = 4  # raise it when OBJECTS changes: frames read with an older list are read again
 OWL = "google/owlv2-base-patch16-ensemble"
 _OWL: Any = None
 _OWL_ERROR: str | None = None

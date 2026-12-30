@@ -2,7 +2,7 @@
 // La vuelta entera, desenrollada, con lo que reconoce el modelo. También abre fotos 360 propias o de un enlace que lo permita.
 import { useEffect, useRef, useState } from 'react';
 import { openPhoto } from '../lib/device';
-import { countLabels, loadPolarEye, type Box } from '../lib/detect';
+import { countLabels, loadPolarEye, trustNote, type Box } from '../lib/detect';
 
 export interface Lap { image: string; ratio: number; boxes: Box[]; title: string; note: string; done?: number }
 export const simpleNote = (english: boolean) => english ? ' This device uses the small model: it only knows birds, vessels, aircraft and vehicles.' : ' Este equipo usa el modelo chico: solo conoce aves, barcos, aviones y vehículos.';
@@ -24,7 +24,7 @@ export function OwnPanorama({ from, english, close }: { from: Blob | string; eng
       let c: HTMLCanvasElement; try { c = await openPhoto(blob); } catch { if (ok()) setBad(t('Ese archivo no es una foto que se pueda abrir.', 'That file is not a picture that can be opened.')); return; }
       const g = c.getContext('2d', { willReadFrequently: true })!, base: Lap = { image: c.toDataURL('image/jpeg', .85), ratio: c.width / c.height, boxes: [], title: t('Tu foto', 'Your picture'), note: t('Preparando el modelo…', 'Preparing the model…'), done: 0 }; if (!ok()) return; setLap(base);
       try { const look = await loadPolarEye(p => ok() && setLap({ ...base, note: `${t('Bajando el modelo', 'Downloading the model')}: ${p} %` })), people: Box[] = [], boxes = await look(c, { step: (i, n) => ok() && setLap({ ...base, note: `${t('Leyendo la vista', 'Reading view')} ${i + 1} ${t('de', 'of')} ${n}` }), cover: b => people.push(b) }); if (!ok()) return;
-        for (const b of people) coverPerson(g, b.x * c.width, b.y * c.height, b.w * c.width, b.h * c.height); setLap({ ...base, image: people.length ? c.toDataURL('image/jpeg', .85) : base.image, boxes, done: undefined, note: t('Candidatos sin confirmar. La foto no salió de tu equipo.', 'Unconfirmed candidates. The picture never left your device.') + (look.small ? simpleNote(english) : '') }); } catch { if (ok()) setBad(t('El modelo no cargó en este equipo.', 'The model did not load on this device.')); }
+        for (const b of people) coverPerson(g, b.x * c.width, b.y * c.height, b.w * c.width, b.h * c.height); setLap({ ...base, image: people.length ? c.toDataURL('image/jpeg', .85) : base.image, boxes, done: undefined, note: t('Candidatos sin confirmar. La foto no salió de tu equipo.', 'Unconfirmed candidates. The picture never left your device.') + (look.small ? simpleNote(english) : trustNote(boxes.map(b => b.label), english)) }); } catch { if (ok()) setBad(t('El modelo no cargó en este equipo.', 'The model did not load on this device.')); }
     })(); return () => { live.current++; };
   }, [from]); // eslint-disable-line react-hooks/exhaustive-deps
   return <div className="tv-own">{bad ? <section className="tv-lap"><header><h3>{t('No se pudo', 'Not possible')}</h3><button type="button" onClick={close}>{t('Quitar', 'Dismiss')}</button></header><p role="alert">{bad}</p></section> : lap ? <LapView lap={lap} english={english} close={close} /> : <p role="status" className="tv-wait">{t('Abriendo la foto…', 'Opening the picture…')}</p>}</div>;
