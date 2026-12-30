@@ -22,14 +22,14 @@ export function readPlace(text: string): [number, number] | null {
   const lat = m[2] ? Math.abs(Number(m[1])) * (/s/i.test(m[2]) ? -1 : 1) : Number(m[1]), lon = m[4] ? Math.abs(Number(m[3])) * (/[wo]/i.test(m[4]) ? -1 : 1) : Number(m[3]); return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? [lon, lat] : null;
 }
 export type Look = '' | 'noche' | 'termica' | 'crt' | 'noir';
-export const LOOKS: [Look, string, string][] = [['', 'Normal', 'Normal'], ['noche', 'Noche', 'Night'], ['termica', 'Térmica', 'Thermal'], ['crt', 'Tubo', 'CRT'], ['noir', 'Noir', 'Noir']];
-export interface Shared { at?: [number, number, number]; layers?: string[]; look: Look; boxes: boolean; follow: string }
+export const LOOKS: [Look, string, string][] = [['', 'Natural', 'Natural'], ['termica', 'Térmica (FLIR)', 'Thermal (FLIR)'], ['noche', 'Nocturna (NVG)', 'Night (NVG)'], ['noir', 'Noir', 'Noir'], ['crt', 'Tubo', 'CRT']];
+export interface Shared { at?: [number, number, number]; layers?: string[]; look: Look; boxes: boolean; follow: string; /** cámara de la vista cercana, si está abierta */ camera?: string; /** día del año en «Antártida en 4D» */ day?: number }
 /** La vista entera cabe en la dirección: lugar, capas, mirada y a quién se sigue. */
 export function writeShare(q: URLSearchParams, s: Shared) {
   if (s.at) q.set('lugar', `${s.at[1].toFixed(3)},${s.at[0].toFixed(3)},${s.at[2].toFixed(2)}`); if (s.layers) q.set('capas', s.layers.join('.'));
-  for (const [k, v] of [['mirada', s.look], ['recuadros', s.boxes ? '1' : ''], ['sigue', s.follow]] as const) if (v) q.set(k, v); else q.delete(k); return q;
+  for (const [k, v] of [['mirada', s.look], ['recuadros', s.boxes ? '1' : ''], ['sigue', s.follow], ['camara', s.camera ?? ''], ['dia', s.day === undefined ? '' : String(Math.floor(s.day))]] as const) if (v) q.set(k, v); else q.delete(k); return q;
 }
 export function readShare(q: URLSearchParams, known?: Set<string>): Shared {
   const p = (q.get('lugar') ?? '').split(',').map(Number), look = q.get('mirada') ?? '', follow = q.get('sigue') ?? '', layers = (q.get('capas') ?? '').split('.').filter(id => /^[\w-]{1,60}$/.test(id) && (!known || known.has(id)));
-  return { at: p.length === 3 && p.every(Number.isFinite) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180 && p[2] > 0 ? [p[1], p[0], Math.min(60, p[2])] : undefined, layers: layers.length ? layers.slice(0, 80) : undefined, look: LOOKS.some(l => l[0] === look) ? look as Look : '', boxes: q.get('recuadros') === '1', follow: /^(p[0-9a-f]{6}|[sv]\d{1,12})$/.test(follow) ? follow : '' };
+  return { at: p.length === 3 && p.every(Number.isFinite) && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180 && p[2] > 0 ? [p[1], p[0], Math.min(60, p[2])] : undefined, layers: layers.length ? layers.slice(0, 80) : undefined, look: LOOKS.some(l => l[0] === look) ? look as Look : '', boxes: q.get('recuadros') === '1', follow: /^(p[0-9a-f]{6}|[sv]\d{1,12}|b-[a-z0-9-]{1,60})$/.test(follow) ? follow : '', ...(/^(detras|dentro|oblicua)$/.test(q.get('camara') ?? '') ? { camera: q.get('camara')! } : {}), ...(/^\d{1,3}$/.test(q.get('dia') ?? '') && Number(q.get('dia')) < 365 ? { day: Number(q.get('dia')) } : {}) };
 }

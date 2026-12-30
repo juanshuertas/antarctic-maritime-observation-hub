@@ -9,6 +9,7 @@ const SNAPSHOT_URL = `${import.meta.env.BASE_URL}data/live/satellites_tle.json`;
 const DIRECT_URL = 'https://celestrak.org/NORAD/elements/gp.php?GROUP=earth-resources&FORMAT=json';
 const MAX_EPOCH_AGE_MS = 14 * 24 * 60 * 60_000;
 const EO_NAMES = new Set([
+  'SENTINEL-1A', 'SENTINEL-1C', 'SENTINEL-1D', 'SENTINEL-2A', 'SENTINEL-2B', 'SENTINEL-2C', 'SENTINEL-3A', 'SENTINEL-3B', 'METOP-B',
   'NISAR', 'LANDSAT 8', 'LANDSAT 9', 'ALOS 2', 'ALOS-4', 'CRYOSAT 2', 'ICESAT-2',
   'RADARSAT 2', 'TERRA', 'AQUA', 'METOP-C', 'NOAA 20', 'NOAA 21',
   'RESOURCESAT 2A', 'CARTOSAT 3', 'PLEIADES 1B', 'KOMPSAT 5',
@@ -74,6 +75,9 @@ function groundPosition(orbit: Orbit, at: Date): [number, number, number, number
   return [longitude, latitude, geo.height, velocity].every(Number.isFinite)
     ? [longitude, latitude, geo.height, velocity] : null;
 }
+
+/** Las órbitas ya leídas, para calcular pases. */
+export async function satelliteEntries() { return (await loadCatalog()).entries.map(({ name, norad, epoch, orbit }) => ({ name, norad, epoch, orbit })); }
 
 export async function getActiveSatellitePositions(): Promise<{
   data: FeatureCollection<Point>; tracks: FeatureCollection<LineString>; catalogDate: string | null; bundled: boolean;

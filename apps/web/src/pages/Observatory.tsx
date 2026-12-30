@@ -54,7 +54,7 @@ export default function Observatory() {
     <Suspense fallback={null}>
       {sea && <OceanWaves english={english} lon={sea[0]} lat={sea[1]} onClose={() => setSea(null)} />}
       {view === 'hielo' && <IceDive english={english} close={() => put('ver', null)} find={code => setParams(code ? { especie: code } : { especie: 'todas' }, { replace: true })} />}
-      {view === 'fotos4d' && <PhotoAntarctica english={english} close={() => put('ver', null)} camera={key => setParams({ ver: 'camaras', canal: key }, { replace: true })} />}
+      {view === 'fotos4d' && <PhotoAntarctica english={english} close={() => setParams(p => { const q = new URLSearchParams(p); for (const k of ['ver', 'dia', 'sigue', 'camara', 'mirada']) q.delete(k); return q; }, { replace: true })} camera={key => setParams({ ver: 'camaras', canal: key }, { replace: true })} />}
       {view === 'fondo' && <SeabedView english={english} close={() => put('ver', null)} />}
       {view === 'modelos' && <OleaVisor3D english={english} onClose={() => put('ver', null)} />}
       {view === 'observar' && <ObservationModal isOpen onClose={() => put('ver', null)} onSave={r => { addRecord(r); earn('registro'); if (r.latitude !== null) earn('lugar'); if (r.location_source === 'browser' && r.latitude !== null && r.latitude < -60) earn('sur60'); }} />}
