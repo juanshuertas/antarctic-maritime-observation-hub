@@ -23,8 +23,8 @@ jobs:
           fetch-depth: 1
       - name: Watch the open ADS-B sectors and publish every five minutes
         env:
-          # Vacío: solo adsb.lol (ODbL). «adsb.fi» lo suma de respaldo; sus condiciones son de uso personal no comercial.
-          OLEA_ADSB_BACKUP: ${{ vars.OLEA_ADSB_BACKUP }}
+          # Si adsb.lol dice basta, sigue adsb.fi (uso personal no comercial). Con la variable en «no» queda solo adsb.lol.
+          OLEA_ADSB_BACKUP: ${{ vars.OLEA_ADSB_BACKUP || 'adsb.fi' }}
         run: |
           git -C traffic-output config user.name 'OLEA traffic bot'
           git -C traffic-output config user.email 'github-actions[bot]@users.noreply.github.com'

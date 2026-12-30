@@ -12,7 +12,7 @@ interface Cam { key: string; name: string; lon: number; lat: number; time: strin
 const RANGE = 110, N = 220, LIFT = 3, RAD = Math.PI / 180;
 let grid: Promise<{ at: (lon: number, lat: number) => number }> | null = null;
 /** IBCSO v2 en celdas de unos 5 km; metros, negativos bajo el mar. */
-const terrain = () => grid ??= (async () => {
+export const terrain = () => grid ??= (async () => {
   const meta = await fetch(`${DATA}science/polar_twin_ibcso_surface.json`).then(r => r.json()), g = meta.grid, raw = await fetch(`${DATA}science/${meta.payload.file}`).then(r => new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), v = new Int16Array(raw), cols = g.cols as number, rows = g.rows as number;
   for (let j = 0; j < rows; j++) for (let i = 1; i < cols; i++) v[j * cols + i] += v[j * cols + i - 1];
   const cell = (i: number, j: number) => { const h = v[Math.max(0, Math.min(rows - 1, j)) * cols + ((i % cols) + cols) % cols]; return h === -32768 ? NaN : h; };

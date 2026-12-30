@@ -473,3 +473,4 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 [CLAUDE | 2026-12-30 12:28 UTC | fix/centro-de-reportes | lib/reports/trends.ts, ExpeditionsLayout.tsx, test-reports.mjs | Fusionar y abrir /reports en vivo con cada tema]
 [CLAUDE | 2026-12-30 13:03 UTC | feat/aviationstack | collect_flight_board.py, collect-tracks.yml, LivingFeed.tsx | Sebastian guarda AVIATIONSTACK_KEY en Secrets de Actions; lanzar collect-tracks y comprobar flight_board.json]
 [CLAUDE | 2026-12-30 13:23 UTC | fix/tablero-honesto | LivingFeed.tsx | Fusionar; Aviationstack ya trae datos]
+[CLAUDE | 2026-12-30 14:12 UTC | feat/ojo-en-vivo | live-planes.ts, LivingMap, LivingView, LivingAround, CockpitView, services/edge/aviones-en-vivo (Supabase), olea-traffic.yml | Fusionar y comprobar aviones en vivo, cabina y enlaces compartidos]

@@ -6,6 +6,9 @@ import { showKey, showValue, type Props } from '../lib/living/store';
 import { ago } from '../lib/living/bases';
 import LivingNearby from './LivingNearby';
 import LivingLaw from './LivingLaw';
+import { flightradar } from '../lib/living/airfields';
+import LivingAround, { type Contact } from './LivingAround';
+import type { Flight } from './CockpitView';
 
 export interface Photo { img: string; by: string; lic: string; url: string }
 export interface Hit { layer: CatalogLayer; title: string; props: Props; photo?: Photo; follow?: string; at?: [number, number] }
@@ -18,7 +21,7 @@ const link = (hit: Hit) => {
 
 function Body({ hit, english, times, following, follow }: { hit: Hit; english: boolean; times: Record<string, string>; following: string | null; follow: (id: string | null) => void }) {
   const { layer, props, photo } = hit, url = link(hit);
-  const rows = Object.entries(props).filter(([k, v]) => !/^_|thumb_url|media_url|^url$|source_url|^page$|^webcam_url$/.test(k) && v !== null && v !== '' && v !== undefined);
+  const rows = Object.entries(props).filter(([k, v]) => !/^_|thumb_url|media_url|^url$|source_url|^page$|^webcam_url$/.test(k) && v !== null && v !== '' && v !== undefined && !(/^(aircraft|vessels)$/.test(layer.id) && /^(kind|zone|data_freshness|rumbo)$/.test(k)));
   return <>
     {photo && <figure><img key={photo.img} src={photo.img} alt={hit.title} referrerPolicy="no-referrer" onError={e => { e.currentTarget.parentElement!.hidden = true; }} />
       <figcaption>{photo.url.startsWith('https://') ? <a href={photo.url} target="_blank" rel="noreferrer">{photo.by || (english ? 'Author' : 'Autor')}</a> : photo.by} · {photo.lic}{layer.photo && !layer.photo.startsWith('@') || layer.id === 'migrations' ? (english ? ' · photo of the species' : ' · foto de la especie') : ''}</figcaption></figure>}
@@ -28,12 +31,14 @@ function Body({ hit, english, times, following, follow }: { hit: Hit; english: b
     {layer.note && <p className="living-source">{layer.note}</p>}
     {hit.follow && <button type="button" className="living-follow" aria-pressed={following === hit.follow} onClick={() => follow(following === hit.follow ? null : hit.follow!)}>
       {following === hit.follow ? (english ? 'Stop following' : 'Dejar de seguir') : (english ? 'Follow' : 'Seguir')}</button>}
-    {layer.id === 'aircraft' && <><p className="living-source">{english ? 'Between reports the aircraft moves along its last heading and speed, up to 20 minutes. That stretch is estimated.' : 'Entre un reporte y otro, el avión avanza con su último rumbo y velocidad, hasta 20 minutos. Ese tramo es estimado.'}</p>{/^[0-9a-f]{6}$/i.test(String(props.id)) && <a href={`https://adsb.lol/?icao=${props.id}`} target="_blank" rel="noreferrer">{english ? 'Track it live' : 'Seguirlo en vivo'}</a>}</>}
+    {layer.id === 'aircraft' && <><p className="living-source">{english ? 'Between reports the aircraft moves along its last heading and speed, up to 20 minutes. That stretch is estimated. If you follow it, it is checked every 10 seconds.' : 'Entre un reporte y otro, el avión avanza con su último rumbo y velocidad, hasta 20 minutos. Ese tramo es estimado. Si lo sigues, se pregunta por él cada 10 segundos.'}</p>{/^[0-9a-f]{6}$/i.test(String(props.id)) && <a href={`https://adsb.lol/?icao=${props.id}`} target="_blank" rel="noreferrer">{english ? 'Open in adsb.lol' : 'Abrir en adsb.lol'}</a>}</>}
+    {flightradar(layer.id, props) && <a href={flightradar(layer.id, props)!} target="_blank" rel="noreferrer">{english ? 'Open in Flightradar24' : 'Abrir en Flightradar24'}</a>}
     {url && <a href={url} target="_blank" rel="noreferrer">{english ? 'See source' : 'Ver fuente'}</a>}
   </>;
 }
 
-export default function LivingCard({ picked, english, times, following, follow, close, openSea, openStudio, openCamera, openBridge }: {
+export default function LivingCard({ picked, english, times, following, follow, close, openSea, openStudio, openCamera, openBridge, flight, openCockpit, around, choose }: {
+  flight: (id: string) => Flight | null; openCockpit: (f: Flight) => void; around: (lon: number, lat: number, km: number) => Contact[]; choose: (c: Contact) => void;
   openBridge: (id: string) => void; picked: Picked; openSea?: () => void; openStudio: (id: string) => void; openCamera: (key: string) => void; english: boolean; times: Record<string, string>; following: string | null; follow: (id: string | null) => void; close: () => void;
 }) {
   const [first, ...rest] = picked.hits, [limit, setLimit] = useState(12);
@@ -47,11 +52,13 @@ export default function LivingCard({ picked, english, times, following, follow, 
     {station && nearby}
     {first?.layer.id === 'vessels' && Number.isFinite(first.props.speed_kt) && <button type="button" className="living-follow" onClick={() => openBridge(String(first.props.id))}>{english ? 'See it from the bridge' : 'Ver desde el puente'}</button>}
     {first?.layer.id === 'vessels' && MORE_CAMERAS.filter(m => m.ship?.test(first.title)).map(m => <a key={m.name} href={m.url} target="_blank" rel="noreferrer">{english ? 'Live camera on this ship' : 'Cámara en vivo de este barco'}</a>)}
+    {first?.layer.id === 'aircraft' && flight(String(first.props.id)) && <button type="button" className="living-follow" onClick={() => { const f = flight(String(first.props.id)); if (f) openCockpit(f); }}>{english ? 'Ride in the cockpit' : 'Ir en la cabina'}</button>}
     {first && <Body key={first.title + JSON.stringify(first.props).length} hit={first} english={english} times={times} following={following} follow={follow} />}
     {first?.layer.id === 'cameras' && <button type="button" className="living-follow" onClick={() => openCamera(String(first.props.key))}>{english ? 'Open the camera' : 'Abrir la cámara'}</button>}
     {first?.layer.id === 'colombia' && <button type="button" className="living-follow" onClick={() => openStudio(String(first.props.obra))}>{english ? 'See its 4D artwork' : 'Ver su obra 4D'}</button>}
     <LivingLaw lon={first?.at?.[0] ?? picked.lon} lat={first?.at?.[1] ?? picked.lat} english={english} />
     {!station && nearby}
+    <LivingAround key={first?.title ?? place} lon={first?.at?.[0] ?? picked.lon} lat={first?.at?.[1] ?? picked.lat} name={first?.title ?? ''} english={english} around={around} choose={choose} />
     <h3>{english ? 'At this point' : 'En este punto'}</h3>
     <dl><div><dt>WGS84</dt><dd>{place}</dd></div>{picked.lines.map(([k, v, s]) => <div key={k}><dt>{k}</dt><dd>{v}<small>{s}</small></dd></div>)}</dl>
     {picked.sea && openSea && <button type="button" className="living-follow" onClick={openSea}>{english ? 'See the waves here' : 'Ver el oleaje aquí'}</button>}

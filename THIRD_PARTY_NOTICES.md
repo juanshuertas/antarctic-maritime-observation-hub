@@ -123,3 +123,7 @@ Licencia de Unsplash (https://unsplash.com/license), descargadas el 28 de diciem
 El tema del fondo marino usa además el relieve propio (IBCSO v2 y BedMachine) y las fotos de Purser et al. (2021), PANGAEA, CC BY 4.0.
 
 - **Chatterbox Multilingual** (MIT, Resemble AI): voz sintética de Sebastian Huertas en `public/studio/voz`, hecha con su permiso y con marca de agua Perth. https://github.com/resemble-ai/chatterbox
+
+- **adsb.fi**: posiciones de aviones en vivo, por la función `services/edge/aviones-en-vivo`. Uso personal no comercial, con cita y enlace. https://github.com/adsbfi/opendata
+- **NASA Blue Marble** (GIBS): suelo de la vista de cabina. Dominio público. https://visibleearth.nasa.gov/collection/1484/blue-marble
+- **God's Eye View** (MIT): de su lista de funciones salieron las ideas de cabina, cercanos, recuadros, miradas y enlaces. El código de esas funciones es propio. https://github.com/bilawalsidhu/gods-eye-view
