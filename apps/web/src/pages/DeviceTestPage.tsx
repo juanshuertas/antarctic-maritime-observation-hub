@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import './plain.css';
+import PhoneCheck from '../components/PhoneCheck';
 import { nfcRead, nfcWay, sha256 } from '../lib/credential';
 
 type Turn = DeviceOrientationEvent & { webkitCompassHeading?: number };
@@ -20,7 +21,8 @@ export default function DeviceTestPage() {
   const shot = async (f?: File) => { if (!f) return; if (photo) URL.revokeObjectURL(photo.url); setPhoto({ url: URL.createObjectURL(f), hash: await sha256(await f.arrayBuffer()), size: `${(f.size / 1e6).toLocaleString('es-CO', { maximumFractionDigits: 1 })} MB` }); };
   const tap = async () => { const c = new AbortController(); off.current.push(() => c.abort()); setTag('Acerca la tarjeta…'); try { setTag(`Leída: ${(await nfcRead(c.signal)).slice(0, 60)}…`); } catch (e) { setTag(e instanceof Error ? e.message : 'No se pudo leer.'); } };
   const row = (name: string, value: string, act?: [string, () => void]) => <li><div><h3>{name}</h3><p role="status">{value}</p></div>{act && <button type="button" className="plain-main plain-more" onClick={act[1]}>{act[0]}</button>}</li>;
-  return <div className="plain"><nav><Link to="/observatory">Volver al mapa</Link><Link to="/telefono">Conectar mi teléfono</Link></nav><h1>Prueba tus sensores</h1><p>Antes de salir a campo, comprueba qué entrega tu teléfono. Nada se envía.</p>
+  return <div className="plain"><nav><Link to="/observatory">Volver al mapa</Link><Link to="/telefono">Conectar mi teléfono</Link></nav><h1>Prueba tu teléfono</h1><p>Un toque por prueba. Nada se envía.</p>
+    <PhoneCheck /><h2>Otros sensores</h2>
     <ul className="sensors">{row('Posición', place, ['Leer', gps])}{row('Brújula', compass, ['Leer', () => void turn()])}{row('Presión del aire', air, ['Leer', pressure])}{row('Tarjeta NFC', tag, nfcWay() ? ['Leer', () => void tap()] : undefined)}{row('Conexión', online ? 'En línea' : 'Sin red: los registros se guardan aquí')}{disk && row('Espacio', disk)}
       <li><div><h3>Cámara</h3>{photo ? <><img src={photo.url} alt="Foto de prueba" /><p>{photo.size}. Huella SHA-256 <code>{photo.hash}</code></p></> : <p>Toma una foto para ver su huella.</p>}</div><label className="plain-main plain-more" style={{ position: 'relative' }}>Tomar foto<input type="file" accept="image/*" capture="environment" style={{ position: 'absolute', inset: 0, opacity: 0 }} onChange={e => { void shot(e.target.files?.[0]); e.target.value = ''; }} /></label></li></ul></div>;
 }

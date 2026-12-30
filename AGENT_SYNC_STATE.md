@@ -475,3 +475,4 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 [CLAUDE | 2026-12-30 13:23 UTC | fix/tablero-honesto | LivingFeed.tsx | Fusionar; Aviationstack ya trae datos]
 [CLAUDE | 2026-12-30 14:12 UTC | feat/ojo-en-vivo | live-planes.ts, LivingMap, LivingView, LivingAround, CockpitView, services/edge/aviones-en-vivo (Supabase), olea-traffic.yml | Fusionar y comprobar aviones en vivo, cabina y enlaces compartidos]
 [CLAUDE | 2026-12-30 14:54 UTC | feat/flota-3d | fleet.ts, track.ts, TrackView, FeedTag, passes, sensor-looks, frame-gate, stations, LivingMap, LivingGlobe, PhotoAntarctica, collect_open_polar_data.py | Fusionar, lanzar update-open-data y comprobar Sentinel/NOAA, vista cercana y ?ver=fotos4d]
+[CLAUDE | 2026-12-30 15:48 UTC | fix/equipos-reales | device.ts, depth.ts, PhoneCheck, DeviceTestPage, shine, FieldScan, ReelStudio, face.ts, detect, LapView, magazine | Sebastian abre /field/device-test en su celular y pega el resultado]

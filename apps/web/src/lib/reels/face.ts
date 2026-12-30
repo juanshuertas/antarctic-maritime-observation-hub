@@ -11,13 +11,19 @@ export function crop(w: number, h: number) { const k = Math.min(w / 3, h / 4), c
 
 /** Pasa el video una vez, sin sonido, y guarda sus cuadros con la hora exacta. */
 export async function readFace(file: Blob): Promise<Omit<FaceTake, 'head'>> {
-  const v = document.createElement('video'), url = URL.createObjectURL(file), c = document.createElement('canvas'), times: number[] = [], jobs: Promise<Blob | null>[] = []; c.width = FACE_W; c.height = FACE_H; const g = c.getContext('2d', { alpha: false })!; v.muted = true; v.playsInline = true; v.src = url;
+  const v = document.createElement('video'), url = URL.createObjectURL(file), c = document.createElement('canvas'), times: number[] = [], jobs: Promise<Blob | null>[] = []; c.width = FACE_W; c.height = FACE_H; const g = c.getContext('2d', { alpha: false })!; v.muted = true; v.playsInline = true; v.preload = 'auto';
+  // Safari no entrega cuadros de un video que no está en la página, ni lo carga si nadie lo pide.
+  v.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none'; v.setAttribute('aria-hidden', 'true'); document.body.append(v); v.src = url; v.load();
+  const wait = (ms: number, start: (ok: () => void, no: (e: unknown) => void) => void) => new Promise<void>((ok, no) => { const t = setTimeout(() => no(new Error('tardó')), ms); start(() => { clearTimeout(t); ok(); }, e => { clearTimeout(t); no(e); }); });
   try {
-    await new Promise<void>((ok, no) => { v.onloadeddata = () => ok(); v.onerror = () => no(new Error('video')); });
+    await wait(12_000, (ok, no) => { v.onloadedmetadata = ok; v.onerror = () => no(new Error('video')); if (v.readyState >= 1) ok(); });
     const take = (at: number) => { if (!v.videoWidth || (times.length && at - times[times.length - 1] < .028)) return; const q = crop(v.videoWidth, v.videoHeight); g.drawImage(v, q.x, q.y, q.w, q.h, 0, 0, FACE_W, FACE_H); times.push(at); jobs.push(new Promise(r => c.toBlob(r, 'image/jpeg', .88))); };
-    await new Promise<void>((ok, no) => { let done = false; const end = () => { if (!done) { done = true; v.pause(); ok(); } }, next = () => { if (done) return; if (v.requestVideoFrameCallback) v.requestVideoFrameCallback((_, m) => { take(m.mediaTime); if (m.mediaTime >= MAX_TAKE) end(); else next(); }); else requestAnimationFrame(() => { take(v.currentTime); if (v.currentTime >= MAX_TAKE) end(); else next(); }); }; v.onended = end; v.onerror = () => no(new Error('video')); next(); v.play().catch(no); });
+    const roll = () => new Promise<void>((ok, no) => { let done = false, idle = 0; const end = () => { if (!done) { done = true; clearInterval(idle); v.pause(); ok(); } }, bad = (e: unknown) => { if (!done) { done = true; clearInterval(idle); no(e); } }, next = () => { if (done) return; if (v.requestVideoFrameCallback) v.requestVideoFrameCallback((_, m) => { if (done) return; take(m.mediaTime); if (m.mediaTime >= MAX_TAKE) end(); else next(); }); else requestAnimationFrame(() => { if (done) return; take(v.currentTime); if (v.currentTime >= MAX_TAKE) end(); else next(); }); }; let seen = -1; idle = window.setInterval(() => { if (times.length === seen && !document.hidden) bad(new Error('quieto')); seen = times.length; }, 3500); v.onended = end; v.onerror = () => bad(new Error('video')); next(); v.play().catch(bad); });
+    // Con la batería en ahorro, iPhone no reproduce solo: se salta de cuadro en cuadro.
+    const step = async () => { times.length = 0; jobs.length = 0; v.pause(); const end = Math.min(MAX_TAKE, Number.isFinite(v.duration) ? v.duration : MAX_TAKE); for (let t = 0; t < end; t += 1 / 20) { await wait(4000, ok => { v.onseeked = ok; v.currentTime = t + .001; }); if (v.currentTime + .1 < t) break; take(t); } };
+    await roll().catch(async e => { if ((e as Error).message === 'video') throw e; await step(); });
     const blobs = await Promise.all(jobs), keep = blobs.map((b, i) => [b, times[i]] as const).filter((q): q is readonly [Blob, number] => !!q[0]); if (!keep.length) throw new Error('sin cuadros'); return { frames: keep.map(q => q[0]), times: keep.map(q => q[1]) };
-  } finally { URL.revokeObjectURL(url); v.removeAttribute('src'); v.load(); }
+  } finally { v.onerror = null; v.removeAttribute('src'); v.load(); v.remove(); URL.revokeObjectURL(url); }
 }
 
 interface Slot { t0: number; t1: number; take: FaceTake | null }

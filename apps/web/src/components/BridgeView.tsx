@@ -68,7 +68,9 @@ export default function BridgeView({ first, english, close }: { first?: string; 
   }, [ship?.id, ships, english]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const camera = ship && cams.map(c => ({ c, d: Math.hypot(...local(ship, c.lon, c.lat)) })).sort((a, b) => a.d - b.d)[0];
-  const own = async () => { if (mine) { stream.current?.getTracks().forEach(q => q.stop()); setMine(false); return; } try { stream.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } }); setMine(true); requestAnimationFrame(() => { if (video.current) { video.current.srcObject = stream.current; void video.current.play(); } }); } catch { setNote(t('No se pudo abrir la cámara.', 'The camera could not be opened.')); } };
+  // El video existe cuando la página ya se dibujó: conectarlo antes dejaba la cámara en negro.
+  useEffect(() => { const v = video.current; if (mine && v) { v.srcObject = stream.current; void v.play().catch(() => {}); } }, [mine]);
+  const own = async () => { if (mine) { stream.current?.getTracks().forEach(q => q.stop()); setMine(false); return; } try { stream.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } }); setMine(true); } catch { setNote(t('No se pudo abrir la cámara.', 'The camera could not be opened.')); } };
   return <div className="bridge" role="dialog" aria-modal="true" aria-label={t('Vista de puente', 'Bridge view')}><div ref={host} className="bridge-stage" /><div ref={labels} className="bridge-tags" aria-hidden="true" />
     <header>{ship ? <div><b>{Math.round(ship.speed)}</b><span>{t('nudos', 'knots')}</span></div> : <p role="status">{ships ? t('No hay barcos con velocidad recibida ahora.', 'No vessel with a received speed right now.') : t('Buscando barcos…', 'Looking for vessels…')}</p>}
       {ships && ships.length > 0 && <label>{t('Barco', 'Vessel')}<select value={ship?.id} onChange={e => setId(e.target.value)}>{ships.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}<button type="button" onClick={close}>{t('Volver al mapa', 'Back to the map')}</button></header>
