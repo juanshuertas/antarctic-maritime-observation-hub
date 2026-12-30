@@ -471,3 +471,4 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 [CLAUDE | 2026-12-29 07:04 UTC | fix/voz-de-entrada | ReelStudio, stories.ts, public/studio/voz | Fusionar y comprobar que /reels abre con la voz puesta]
 [CLAUDE | 2026-12-29 17:37 UTC | fix/enlaces-directos | deploy-pages.yml, scripts/listar_rutas.mjs, Credits.tsx, dos audios | Publicar desde el computador de Sebastian (bundle pr119), fusionar y abrir /rov, /sala, /forecast y /reports]
 [CLAUDE | 2026-12-30 12:28 UTC | fix/centro-de-reportes | lib/reports/trends.ts, ExpeditionsLayout.tsx, test-reports.mjs | Fusionar y abrir /reports en vivo con cada tema]
+[CLAUDE | 2026-12-30 13:03 UTC | feat/aviationstack | collect_flight_board.py, collect-tracks.yml, LivingFeed.tsx | Sebastian guarda AVIATIONSTACK_KEY en Secrets de Actions; lanzar collect-tracks y comprobar flight_board.json]
