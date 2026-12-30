@@ -1,7 +1,37 @@
 {
- "run_utc": "2026-12-30T06:24:57.371031+00:00",
+ "run_utc": "2026-12-30T12:58:01.445030+00:00",
  "provider": "Global Fishing Watch",
  "license": "CC BY-NC 4.0",
  "attribution": "Powered by Global Fishing Watch. https://globalfishingwatch.org",
- "status": "sin_clave"
+ "status": "ok",
+ "kinds": {
+  "fishing": {
+   "status": "ok",
+   "count": 1633,
+   "total": 1633
+  },
+  "encounter": {
+   "status": "ok",
+   "count": 272,
+   "total": 272
+  },
+  "loitering": {
+   "status": "ok",
+   "count": 2334,
+   "total": 2334
+  },
+  "port_visit": {
+   "status": "ok",
+   "count": 2687,
+   "total": 2687
+  },
+  "gap": {
+   "status": "ok",
+   "count": 36,
+   "total": 36
+  }
+ },
+ "start": "2026-11-26",
+ "end": "2026-12-26",
+ "count": 6962
 }

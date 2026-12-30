@@ -1,5 +1,5 @@
 {
- "run_utc": "2026-12-30T06:23:49Z",
+ "run_utc": "2026-12-30T12:56:49Z",
  "north_limit": -50.0,
  "north_limit_aircraft": -25.0,
  "providers": [
@@ -7,8 +7,8 @@
    "provider": "adsb.lol",
    "kind": "aircraft",
    "status": "ok",
-   "count": 28,
-   "detail": "14 zonas respondieron"
+   "count": 6,
+   "detail": "15 zonas respondieron"
   },
   {
    "provider": "open-waters",
@@ -20,9 +20,9 @@
   {
    "provider": "global-fishing-watch",
    "kind": "vessel",
-   "status": "sin_clave",
+   "status": "error",
    "count": 0,
-   "detail": "Falta TOKEN_GFW en el entorno"
+   "detail": "HTTP 404"
   }
  ],
  "coverage_note": "Hay muy pocos receptores ADS-B y AIS terrestres al sur de 60° S. Que no aparezca un avión o un barco no significa que no esté.",
@@ -44,9 +44,9 @@
   }
  ],
  "data_status": "fresh",
- "data_generated_utc": "2026-12-30T06:23:49Z",
+ "data_generated_utc": "2026-12-30T12:56:49Z",
  "counts": {
-  "aircraft_approach_25_50S": 28,
+  "aircraft_approach_25_50S": 6,
   "aircraft_gateway_50_60S": 0,
   "aircraft_antarctic_lt_60S": 0,
   "vessel_approach_25_50S": 0,
@@ -54,7 +54,7 @@
   "vessel_antarctic_lt_60S": 1
  },
  "sha256": {
-  "tracks.geojson": "8864dff0173d87f37883139b03ce23340262f2dcd6117459e09a5f4d51b65b57",
-  "history.json": "a141f8fe26d12e19634c44edfde8dde798176435bb19ba35e2abcb54d6ccc667"
+  "tracks.geojson": "3b8a7bace03752bc254b3995e052bc2fc72ec6413bd1265130b9bb2b3cacc949",
+  "history.json": "2ad1256233534d850be8fe685523bdf38cc8529d566b153ef6bf73a902f20501"
  }
 }
