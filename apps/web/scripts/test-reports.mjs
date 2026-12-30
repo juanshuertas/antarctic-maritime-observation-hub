@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { registerHooks } from 'node:module';
 registerHooks({ resolve(s, c, next) { try { return next(s, c); } catch (e) { if (s.startsWith('.')) return next(s + '.ts', c); throw e; } },
-  load(url, c, next) { const r = next(url, c); if (url.endsWith('store.ts')) r.source = String(r.source).replace('import.meta.env.BASE_URL', "'/'"); return r; } });
+  load(url, c, next) { const r = next(url, c); if (url.endsWith('.ts')) r.source = String(r.source).replaceAll('import.meta.env', "({ BASE_URL: '/' })"); return r; } });
 const { geodesic, sha256 } = await import('../src/lib/reports/geodesy.ts');
 const { AREAS, buildReport, inside, looksSecret, reportCsv, reportHtml, reportJson } = await import('../src/lib/reports/build.ts');
 const { toPolar } = await import('../src/lib/polar-smoc-field.ts');
@@ -22,6 +22,7 @@ const built = buildReport(scene), l = built.report.layers[0];
 assert.deepEqual([l.count, l.min, l.max, l.mean], [2, 1, 3, 2], 'solo cuenta lo que cae en la zona');
 const saved = JSON.parse(reportJson(built.report)), { checksum, ...body } = saved;
 assert.equal(createHash('sha256').update(JSON.stringify(body, null, 1)).digest('hex'), checksum.value, 'la huella se puede comprobar fuera');
+{ const like = 'AIza' + 'iMayaqSj0123456789abcdefghijkl'; assert.ok(looksSecret(`x ${like}`)); assert.ok(!looksSecret(`<img src="data:image/webp;base64,AAAA${like}">`), 'una foto no es una clave'); }
 const page = reportHtml(scene, built, checksum.value);
 assert.ok(page.includes('Prueba &lt;b&gt;') && page.includes('No apto para navegación directa') && !/https?:\/\/[^"]*\.(js|css)/.test(page), 'página autónoma y sin inyección');
 const data = { ...scene, kind: 'data' }; assert.ok(reportCsv(data, buildReport(data)).includes("'=1+1"), 'sin fórmulas en el CSV');

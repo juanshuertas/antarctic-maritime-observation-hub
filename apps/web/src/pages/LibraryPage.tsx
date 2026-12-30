@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // El quiosco: todas las portadas a la vista. Al tocar una, la revista se arma en el momento, con los datos del tema, y se
-// abre aquí mismo. «Sorpréndeme» elige por ti. Los temas del SCAR 2026 siguen abajo, con su formato de siempre.
+// abre aquí mismo. «Sorpréndeme» elige por ti. Los temas del SCAR 2026 van abajo, con la misma línea gráfica.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import './plain.css';
 import './library.css';
 import EditionCover from '../components/EditionCover';
-import VisionCover from '../components/VisionCover';
 import { ALIAS, TOPICS12, topicById, weekOf } from '../lib/reports/edition';
 import { freshWeekly, makeEdition, makeWeekly } from '../lib/reports/edition-web';
 import { LANGS, translateHtml, type Lang } from '../lib/reports/language';
@@ -39,7 +38,7 @@ export default function LibraryPage() {
   const save = () => { const u = URL.createObjectURL(new Blob([open!.html], { type: 'text/html' })), a = document.createElement('a'); a.href = u; a.download = file('html'); a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
   const surprise = () => { const others = TOPICS12.filter(t => t.id !== open?.id), t = others[Math.floor(Math.random() * others.length)]; void make(t.id, first(), lang); };
   const bank = useMemo(() => trends ? asks(trends) : null, [trends]), q = plain(query.trim()), topics = TOPICS12.filter(t => !q || t.words.test(q) || plain(`${t.name} ${t.note} ${t.titles.join(' ')}`).includes(q)), scar = VISIONS.filter(v => v.group && (!q || plain(`${v.name} ${v.title} ${v.note} ${v.parts.map(p => p.title).join(' ')}`).includes(q))), last = weeks[0];
-  const card = (v: Vision, i: number) => { const a = bank?.[angleOf(v.id).asks[0]]; return <li key={v.id}><Link to={`/observatory?ver=reportes&tema=${v.id}`}><VisionCover v={v} i={i} /><h4>{v.name}</h4><p>{a ? a.q : v.note}</p></Link></li>; };
+  const card = (v: Vision) => { const a = bank?.[angleOf(v.id).asks[0]]; return <li key={v.id}><Link to={`/observatory?ver=reportes&tema=${v.id}`}><EditionCover id={v.id} week={week} /><h4>{v.name}</h4><p>{a ? a.q : v.note}</p></Link></li>; };
   const frame = useMemo(() => open?.html.replace(/<button class="go"[^>]*>[^<]*<\/button>/, '') ?? '', [open?.html]);
   return <div className="plain library kiosk"><nav><Link to="/observatory">Volver al mapa</Link><Link to="/observatory?ver=reportes">Hacer la mía con mi zona</Link><Link to="/verificar">Verificar</Link></nav>
     <header><h1>El quiosco</h1><p>Doce temas, cada uno con sus datos. Toca una portada y se arma ahora.</p>
@@ -49,7 +48,7 @@ export default function LibraryPage() {
       {last && !q && <li><button type="button" onClick={() => void make(`semana:${last.week}`, 1, lang)} aria-label={`Abrir la semana ${Number(last.week.slice(-2))}`}><EditionCover id="semanal" week={last.week} /><b>La semana</b></button></li>}</ul>
     {!topics.length && !scar.length && <p>Nada con esa palabra. Prueba con otra.</p>}
     {weeks.length > 1 && !q && <><h2>Semanas pasadas</h2><ul className="old-weeks">{weeks.slice(1, 13).map(w => <li key={w.week}><button type="button" onClick={() => void make(`semana:${w.week}`, 1, lang)}>Semana {Number(w.week.slice(-2))}, {w.week.slice(0, 4)}</button></li>)}</ul></>}
-    {scar.length > 0 && <><h2>Los temas del SCAR 2026</h2><p>Salen de las sesiones de la conferencia de Oslo (<a href={SCAR_PAGE} target="_blank" rel="noreferrer">programa</a>). OLEA eligió las capas y escribió los textos: no resume los pósteres ni representa al SCAR.</p><ul className="covers">{scar.map((v, i) => card(v, i + 1))}</ul></>}
+    {scar.length > 0 && <><h2>Los temas del SCAR 2026</h2><p>Salen de las sesiones de la conferencia de Oslo (<a href={SCAR_PAGE} target="_blank" rel="noreferrer">programa</a>). OLEA eligió las capas y escribió los textos: no resume los pósteres ni representa al SCAR.</p><ul className="covers">{scar.map(card)}</ul></>}
     <p className="kiosk-end">Fotos de Unsplash y de OLEA, con autor en cada hoja. Las entrevistas son inventadas. Las cifras, no.</p>
     {open && <div className="reader" role="dialog" aria-modal="true" aria-label={open.title || 'Revista'} ref={dialog} tabIndex={-1}><header><button type="button" onClick={close}>Cerrar</button><button type="button" onClick={surprise} disabled={!!busy}>Sorpréndeme</button>{!open.id.startsWith('semana') && <button type="button" disabled={!!busy} onClick={() => void make(open.id, first(), lang)}>Otra versión</button>}<button type="button" disabled={!open.html || !!busy} onClick={save}>HTML</button><button type="button" className="main" disabled={!open.html || !!busy} onClick={() => void pdf()}>{busy || 'Descargar PDF'}</button><p role="status" className={note ? '' : 'sr'}>{note || busy}</p></header>
       {frame ? <iframe key={frame.length + open.title} title={open.title} srcDoc={frame} allow="accelerometer; gyroscope" /> : <div className="making"><EditionCover id={open.id.startsWith('semana') ? 'semanal' : open.id} seed={open.seed} week={open.id.startsWith('semana') ? open.id.slice(7) : week} /></div>}</div>}
