@@ -31,7 +31,7 @@
      ]
     }
    ],
-   "vocabulary": 3
+   "vocabulary": 4
   },
   {
    "t": "2026-12-30T17:10:47Z",
@@ -60,7 +60,26 @@
      ]
     }
    ],
-   "vocabulary": 3
+   "vocabulary": 4
+  },
+  {
+   "t": "2026-12-30T23:49:39Z",
+   "sha256": "ac2f39cfba0a0c6dfab8296986f6a2733526c3fa0b81c370d2c2afd1517bb61e",
+   "image": "20261230T234939Z.webp",
+   "depth": "20261230T234939Z_d.webp",
+   "objects": [
+    {
+     "label": "colina",
+     "score": 0.404,
+     "box_rel": [
+      0.0035,
+      0.0,
+      0.6233,
+      0.4
+     ]
+    }
+   ],
+   "vocabulary": 4
   }
  ]
 }

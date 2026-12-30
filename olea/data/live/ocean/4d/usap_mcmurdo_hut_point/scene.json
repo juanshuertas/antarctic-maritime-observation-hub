@@ -41,7 +41,7 @@
      ]
     }
    ],
-   "vocabulary": 3
+   "vocabulary": 4
   },
   {
    "t": "2026-12-30T17:10:47Z",
@@ -80,7 +80,36 @@
      ]
     }
    ],
-   "vocabulary": 3
+   "vocabulary": 4
+  },
+  {
+   "t": "2026-12-30T23:49:39Z",
+   "sha256": "2cca0fcc70df0dea33853c49eb58231d21da24d9bd9102b73502439eadb2008d",
+   "image": "20261230T234939Z.webp",
+   "depth": "20261230T234939Z_d.webp",
+   "objects": [
+    {
+     "label": "montaña nevada",
+     "score": 0.407,
+     "box_rel": [
+      0.0027,
+      0.2215,
+      0.9915,
+      0.3748
+     ]
+    },
+    {
+     "label": "colina",
+     "score": 0.355,
+     "box_rel": [
+      0.3152,
+      0.7117,
+      0.9892,
+      0.9581
+     ]
+    }
+   ],
+   "vocabulary": 4
   }
  ]
 }

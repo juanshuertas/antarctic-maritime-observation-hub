@@ -61,7 +61,7 @@
      ]
     }
    ],
-   "vocabulary": 3
+   "vocabulary": 4
   },
   {
    "t": "2026-12-28T09:51:49Z",
@@ -100,7 +100,7 @@
      ]
     }
    ],
-   "vocabulary": 3
+   "vocabulary": 4
   },
   {
    "t": "2026-12-28T22:45:14Z",
@@ -169,7 +169,7 @@
      ]
     }
    ],
-   "vocabulary": 3
+   "vocabulary": 4
   },
   {
    "t": "2026-12-29T07:27:28Z",
@@ -208,7 +208,7 @@
      ]
     }
    ],
-   "vocabulary": 3
+   "vocabulary": 4
   },
   {
    "t": "2026-12-29T17:26:04Z",
@@ -287,7 +287,7 @@
      ]
     }
    ],
-   "vocabulary": 3
+   "vocabulary": 4
   },
   {
    "t": "2026-12-29T23:48:51Z",
@@ -376,7 +376,7 @@
      ]
     }
    ],
-   "vocabulary": 3
+   "vocabulary": 4
   },
   {
    "t": "2026-12-30T06:52:59Z",
@@ -415,7 +415,7 @@
      ]
     }
    ],
-   "vocabulary": 3
+   "vocabulary": 4
   },
   {
    "t": "2026-12-30T17:10:47Z",
@@ -444,7 +444,56 @@
      ]
     }
    ],
-   "vocabulary": 3
+   "vocabulary": 4
+  },
+  {
+   "t": "2026-12-30T23:49:39Z",
+   "sha256": "b27eaa2ac258a6666a35dd73dc4118fe289d50333a73a2e290b91e9fb3a064fb",
+   "image": "20261230T234939Z.webp",
+   "depth": "20261230T234939Z_d.webp",
+   "objects": [
+    {
+     "label": "contenedor",
+     "score": 0.407,
+     "box_rel": [
+      0.0026,
+      0.7244,
+      0.1637,
+      0.8586
+     ]
+    },
+    {
+     "label": "montaña nevada",
+     "score": 0.385,
+     "box_rel": [
+      0.4115,
+      0.2339,
+      0.6605,
+      0.3026
+     ]
+    },
+    {
+     "label": "contenedor",
+     "score": 0.315,
+     "box_rel": [
+      0.8915,
+      0.8049,
+      0.9978,
+      0.9397
+     ]
+    },
+    {
+     "label": "contenedor",
+     "score": 0.3,
+     "box_rel": [
+      0.6043,
+      0.814,
+      0.6663,
+      0.9479
+     ]
+    }
+   ],
+   "vocabulary": 4
   }
  ]
 }

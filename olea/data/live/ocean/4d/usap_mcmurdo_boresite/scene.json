@@ -41,7 +41,7 @@
      ]
     }
    ],
-   "vocabulary": 3
+   "vocabulary": 4
   },
   {
    "t": "2026-12-28T09:51:49Z",
@@ -70,7 +70,7 @@
      ]
     }
    ],
-   "vocabulary": 3
+   "vocabulary": 4
   },
   {
    "t": "2026-12-28T22:45:14Z",
@@ -99,7 +99,7 @@
      ]
     }
    ],
-   "vocabulary": 3
+   "vocabulary": 4
   },
   {
    "t": "2026-12-29T07:27:28Z",
@@ -128,7 +128,7 @@
      ]
     }
    ],
-   "vocabulary": 3
+   "vocabulary": 4
   },
   {
    "t": "2026-12-29T17:26:04Z",
@@ -157,7 +157,7 @@
      ]
     }
    ],
-   "vocabulary": 3
+   "vocabulary": 4
   },
   {
    "t": "2026-12-29T23:48:51Z",
@@ -196,7 +196,7 @@
      ]
     }
    ],
-   "vocabulary": 3
+   "vocabulary": 4
   },
   {
    "t": "2026-12-30T06:52:59Z",
@@ -235,7 +235,7 @@
      ]
     }
    ],
-   "vocabulary": 3
+   "vocabulary": 4
   },
   {
    "t": "2026-12-30T17:10:47Z",
@@ -274,7 +274,36 @@
      ]
     }
    ],
-   "vocabulary": 3
+   "vocabulary": 4
+  },
+  {
+   "t": "2026-12-30T23:49:39Z",
+   "sha256": "774e1f0c7edb78403016174644e50794dff62fb329b72271ffcb8d1334feccf3",
+   "image": "20261230T234939Z.webp",
+   "depth": "20261230T234939Z_d.webp",
+   "objects": [
+    {
+     "label": "colina",
+     "score": 0.385,
+     "box_rel": [
+      0.0046,
+      0.1959,
+      0.9873,
+      0.4739
+     ]
+    },
+    {
+     "label": "tanque o domo",
+     "score": 0.308,
+     "box_rel": [
+      0.6671,
+      0.7297,
+      0.906,
+      0.9078
+     ]
+    }
+   ],
+   "vocabulary": 4
   }
  ]
 }
