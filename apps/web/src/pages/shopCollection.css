@@ -79,3 +79,19 @@ html:has(.shop-inspector[open]) { overflow: hidden; }
   .shop .shelf img { transition: none; }
   .shop .shelf button:hover img { scale: 1; }
 }
+
+/* Vista por secciones, como la revisión local. */
+.shop{position:relative}
+.shop::before{content:'';position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#ffc30c,#e4154c 30%,#9a166f 52%,#0071bb 76%,#71b03c)}
+.shop-top{display:flex;align-items:center;gap:16px;margin:18px 0 clamp(28px,3vw,40px)}
+.shop-top img{margin-right:auto;max-width:34vw;height:auto}
+.plain.shop .shop-top>nav{position:static;margin:0;box-shadow:none;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+.plain.shop .shop-top>nav a{font-size:16px;color:var(--navy);padding:0 12px}
+.shop .shop-tabs{margin-bottom:10px}
+.shop .shop-count{margin:0 2px 18px;color:#50509c;font-size:16px;font-variant-numeric:tabular-nums}
+.shop-section+.shop-section{margin-top:clamp(48px,5.6vw,80px)}
+.shop-section h2{margin:0 0 18px;font-size:clamp(30px,3.2vw,48px)}
+.shop-section .shelf{grid-template-columns:repeat(4,minmax(0,1fr))}
+.shop-section[data-section="Frases del sur"] .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:900px){.shop-section .shelf,.shop-section[data-section="Frases del sur"] .shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.shop-section .shelf img{border-radius:18px}}
+@media (max-width:560px){.shop-top img{max-width:26vw}.plain.shop .shop-top>nav a{padding:0 6px;font-size:14px}}
