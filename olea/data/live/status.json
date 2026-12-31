@@ -1,14 +1,14 @@
 {
- "run_utc": "2026-12-31T17:11:40Z",
+ "run_utc": "2026-12-31T23:36:56Z",
  "north_limit": -50.0,
  "north_limit_aircraft": -25.0,
  "providers": [
   {
    "provider": "adsb.lol",
    "kind": "aircraft",
-   "status": "ok",
-   "count": 73,
-   "detail": "26 zonas respondieron"
+   "status": "sin_detecciones",
+   "count": 0,
+   "detail": "11 zonas respondieron"
   },
   {
    "provider": "open-waters",
@@ -37,17 +37,17 @@
   }
  ],
  "data_status": "fresh",
- "data_generated_utc": "2026-12-31T17:11:40Z",
+ "data_generated_utc": "2026-12-31T23:36:56Z",
  "counts": {
-  "aircraft_approach_25_50S": 73,
+  "aircraft_approach_25_50S": 0,
   "aircraft_gateway_50_60S": 0,
   "aircraft_antarctic_lt_60S": 0,
   "vessel_approach_25_50S": 0,
-  "vessel_gateway_50_60S": 1,
-  "vessel_antarctic_lt_60S": 5
+  "vessel_gateway_50_60S": 0,
+  "vessel_antarctic_lt_60S": 6
  },
  "sha256": {
-  "tracks.geojson": "8ad398a8863a3177f3549569035f782d5ddbef00a5f2a58e01222fc17e527c93",
-  "history.json": "cc776731c13ac9a3fde521a41f45f4888944c91c0a933d71dbde75ab952b33aa"
+  "tracks.geojson": "3ff8b3686d9e1897d9400ad23bc518d44cd3d548b94729a42e9187f01fd7a312",
+  "history.json": "08f8f01e40c71d9674adac28f7a7f22a653848e558c9a98114af291add0124ae"
  }
 }
