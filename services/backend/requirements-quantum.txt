@@ -1,0 +1,10 @@
+# OLEA quantum-kernel processing (scripts/run_quantum_kernel.py, .github/workflows/ibm-quantum.yml,
+# .github/workflows/quantum-tests.yml). The FastAPI backend does not need these.
+# qiskit-ibm-runtime >= 0.40 talks to the IBM Quantum Platform (channel "ibm_quantum_platform").
+numpy>=1.24,<3
+scipy>=1.11
+scikit-learn>=1.3
+qiskit>=2.1,<3
+qiskit-ibm-runtime>=0.40
+qiskit-aer>=0.17
+pytest>=8
