@@ -7,7 +7,6 @@ import { EXTRA_LAYERS, WHY_UNSEEN } from './airfields';
 import type { Catalog, CatalogLayer } from './catalog';
 import { askLive, readShare, type LiveAnswer } from './live-planes';
 import { LOCAL } from './local';
-import { QUANTUM_LAYERS } from './quantum';
 import { DATA, type Props } from './store';
 import { loadStations } from './stations';
 import type { Target } from './track';
@@ -38,7 +37,7 @@ export const goPick = (pick: string) => useHub.setState(s => ({ pick, turn: s.tu
 export const setSpot = (spot: Hub['spot']) => useHub.setState({ spot });
 
 let catalog: Promise<Catalog> | null = null;
-export const loadCatalog = () => catalog ??= fetch(DATA + 'science/living_catalog.json').then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then((c: Catalog) => ({ ...c, layers: [...c.layers.map((l: CatalogLayer) => l.id === 'aircraft' ? { ...l, note: WHY_UNSEEN[0] } : l), ...EXTRA_LAYERS, ...QUANTUM_LAYERS, ...LOCAL] })).catch(e => { catalog = null; throw e; });
+export const loadCatalog = () => catalog ??= fetch(DATA + 'science/living_catalog.json').then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then((c: Catalog) => ({ ...c, layers: [...c.layers.map((l: CatalogLayer) => l.id === 'aircraft' ? { ...l, note: WHY_UNSEEN[0] } : l), ...EXTRA_LAYERS, ...LOCAL] })).catch(e => { catalog = null; throw e; });
 
 /* ---------- lectura ---------- */
 export interface Feature { geometry: { coordinates: [number, number] }; properties: Props }

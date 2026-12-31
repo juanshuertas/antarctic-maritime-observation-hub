@@ -135,6 +135,18 @@ add("pangaea", "science", "Datos publicados en PANGAEA", "PANGAEA datasets", W +
 add("pangaea_n", "science", "Densidad de datos PANGAEA", "PANGAEA data density", W + "pangaea_global_density.geojson", REF, "field", value="c", unit="conjuntos", ramp="algae", log=True, source="PANGAEA", cell_km=156)
 add("eonet", "science", "Témpanos y eventos naturales", "Icebergs and natural events", W + "natural_events.geojson", OBS, "glyph", glyph="triangle", color="#bae6fd", source="NASA EONET", name="title", note="Copia de julio de 2026.")
 
+# --- Ciencia publicada: resultados de IBM Quantum (scripts/build_quantum_map_layers.py, corridas del 31 dic 2026)
+Q = dict(source="IBM Quantum (ibm_kingston, ibm_fez) sobre ERA5, Global Fishing Watch, OBIS/GBIF, KRILLBASE y estaciones WAP 2024",
+         license="Datos de origen con sus licencias; GFW CC BY-NC 4.0", reference="docs/OLEA_QUANTUM_KERNEL.md", time="2026-12-31", name="nombre", world=True,
+         method="SVM y kernel ridge con núcleo cuántico de fidelidad ZZ frente a RBF clásico, validación cruzada",
+         note="Experimento con 118 a 253 disparos por circuito. Empata con el clásico en hielo marino, pausas AIS y fauna; pierde en krill y estaciones 4D/5D.")
+for qid, es, en, glyph, color, who in (
+        ("quantum_only", "Cuántico: acierta solo el cuántico", "Quantum: only the quantum model is right", "star", "#34d399", "solo_cuantico"),
+        ("quantum_classical_only", "Cuántico: acierta solo el clásico", "Quantum: only the classical model is right", "triangle", "#fb923c", "solo_clasico"),
+        ("quantum_both", "Cuántico: aciertan los dos", "Quantum: both models are right", "circle", "#60a5fa", "ambos"),
+        ("quantum_none", "Cuántico: no acierta ninguno", "Quantum: neither model is right", "cross", "#94a3b8", "ninguno")):
+    add(qid, "science", es, en, S + "quantum_kernel_layers.geojson", "modelo", "glyph", glyph=glyph, color=color, only={"acierta": who}, **Q)
+
 NOT_DRAWN = {  # archivo: (estado, motivo)
     "antarctic_fauna": ("duplicado", "Unión de las capas de fauna que ya se dibujan por separado."),
     "antarctic_marine_monitoring_all": ("duplicado", "Unión de las capas de fauna que ya se dibujan por separado."),
