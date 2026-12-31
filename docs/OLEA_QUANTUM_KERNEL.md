@@ -1,0 +1,76 @@
+# Núcleo cuántico de OLEA en IBM Quantum
+
+Código: `services/backend/app/ocean/quantum_kernel.py`, `scripts/run_quantum_kernel.py`,
+`.github/workflows/ibm-quantum.yml` (manual) y `.github/workflows/quantum-tests.yml` (pruebas sin claves).
+
+## Qué hace
+
+Calcula un núcleo cuántico de fidelidad, k(x, y) = |⟨0|U(y)†U(x)|0⟩|², con un mapa de rasgos ZZ
+(un qubit por variable, 2 repeticiones, entrelazado lineal), para cada par de puntos de cada conjunto,
+y compara un modelo con ese núcleo contra el mismo modelo con un núcleo clásico RBF sobre los mismos
+puntos. Todos los conjuntos van a la QPU en **un solo trabajo** Sampler V2 (un PUB por conjunto), para
+gastar los minutos del mes de una vez.
+
+| Conjunto | Puntos | Qubits | Circuitos | Pregunta |
+|---|---|---|---|---|
+| `telemanom` | 106 alertas del LSTM sobre los 82 canales SMAP/MSL de la NASA (91 verdaderas, 15 falsas) | 4 | 5.565 | ¿Filtra falsas alarmas del detector? |
+| `field4d` | 26 estaciones WAP 2024 con densidad medida: latitud, longitud, profundidad, tiempo | 4 | 325 | ¿Predice log10 de densidad de microfitoplancton? |
+| `field5d` | Las mismas + temperatura del agua | 5 | 325 | Igual, con una quinta dimensión |
+| `--csv` | Cualquier exportación del mapa 4D/5D (2 a 8 columnas) | 2–8 | n(n−1)/2 | La que se elija |
+
+Sin datos inventados: todo sale de archivos del repositorio (`research/telemanom_benchmark/channels.jsonl`,
+`research/olea_catalog/field_ground_truth/`). Filas con valores vacíos se omiten, nunca se rellenan.
+
+## Pasos de una corrida
+
+1. **Ajuste gratis** en simulador exacto: ancho de banda del mapa de rasgos (ángulos en [0, π·b]) y gamma
+   del RBF, cada uno con la misma validación cruzada (por canal en `telemanom`, dejando uno fuera en las
+   estaciones). Ambos ajustes son optimistas por igual.
+2. **Núcleo** en el backend elegido: `statevector` (exacto), `fake` (ruido de `FakeFez` en Aer) o `qpu`.
+   Los núcleos muestreados se proyectan a semidefinido positivo (autovalores negativos a cero).
+3. **Comparación** cuántico vs clásico vs línea base (quedarse con todas las alertas / predecir la media).
+
+## Presupuesto en la QPU
+
+Plan Open: hasta 10 minutos de QPU por ventana móvil de 28 días. En `qpu` el script:
+
+- lee lo que queda en la instancia (`service.usage()`) y usa como presupuesto lo menor entre eso menos
+  45 s de margen y 540 s;
+- elige los disparos que llenan ese presupuesto (con los tres conjuntos: 6.215 circuitos × 237 disparos,
+  estimado 538 s); con menos de 64 disparos no envía nada;
+- no envía el trabajo si la estimación supera el presupuesto, y lo cancela en cola si la estimación de
+  IBM (`usage_estimation`) lo supera;
+- registra el id del trabajo, los segundos cuánticos usados y lo que queda.
+
+La estimación propia es conservadora (0,35 ms por disparo + 2 ms por circuito + 10 s). Si IBM estima más y
+cancela, volver a correr con menos disparos (`shots`).
+
+## Resultados en simulador (31 dic 2026)
+
+| Conjunto | Clásico RBF | Cuántico exacto | Cuántico con ruido FakeFez (237 disparos) |
+|---|---|---|---|
+| `telemanom` (exactitud balanceada) | 0,791 | 0,818 | 0,840–0,846 |
+| `field4d` (RMSE log10 / Spearman) | 0,373 / 0,41 | 0,384 / 0,29 | 0,363–0,367 / 0,33–0,55 |
+| `field5d` (RMSE log10 / Spearman) | 0,370 / 0,48 | 0,374 / 0,47 | 0,348–0,351 / 0,54–0,55 |
+
+En `telemanom` ambos filtros quitan 14 de 15 falsas alarmas, pero el clásico también quita 32 de 91 alertas
+verdaderas y el cuántico 22–27. Con 26 estaciones espacialmente correlacionadas las cifras son indicativas.
+El ruido puede actuar como regularización; solo la corrida en QPU real dice si la ventaja se sostiene.
+
+## Alcance honesto
+
+Esto no acelera el mapa: con 10 minutos al mes y QPU ruidosas, es un experimento que mide si un núcleo
+cuántico ayuda en estos datos. El mapa sigue con su camino clásico (LSTM y modelos actuales).
+
+## Uso
+
+```bash
+pip install -r services/backend/requirements-quantum.txt
+python scripts/run_quantum_kernel.py                         # exacto
+python scripts/run_quantum_kernel.py --backend fake          # ruido de IBM, gratis
+python scripts/run_quantum_kernel.py --backend qpu --dry-run # plan, no envía nada
+```
+
+En GitHub: Actions › «IBM Quantum kernel (manual)» › Run workflow. Para la QPU real marcar
+`use_real_qpu` y desmarcar `dry_run`. Requiere el secreto `IBM_QUANTUM_TOKEN` y la variable
+`IBM_QUANTUM_INSTANCE` (CRN de la instancia).

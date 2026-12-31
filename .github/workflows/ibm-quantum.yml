@@ -1,0 +1,84 @@
+name: IBM Quantum kernel (manual)
+# Runs OLEA's quantum-kernel processing (scripts/run_quantum_kernel.py). Manual only.
+# The real QPU is used only when "use_real_qpu" is ticked; otherwise it runs on the exact
+# simulator or on IBM's FakeFez noise model, which cost nothing.
+# Needs, only for the real QPU: secret IBM_QUANTUM_TOKEN (the IBM Quantum API key) and the
+# instance CRN as variable IBM_QUANTUM_INSTANCE (or as a secret of the same name).
+on:
+  workflow_dispatch:
+    inputs:
+      use_real_qpu:
+        description: 'Run on a real IBM QPU (spends Open Plan minutes)'
+        type: boolean
+        default: false
+      simulator:
+        description: 'Simulator when not on the QPU'
+        type: choice
+        options: [statevector, fake]
+        default: fake
+      dry_run:
+        description: 'With the QPU: only plan (shots, estimated seconds); send nothing'
+        type: boolean
+        default: true
+      qpu_seconds_budget:
+        description: 'Most QPU seconds to spend in this run (capped at 540)'
+        default: '540'
+      shots:
+        description: 'Shots per circuit (empty = fill the budget)'
+        default: ''
+      qpu_backend:
+        description: 'QPU name, e.g. ibm_fez (empty = least busy)'
+        default: ''
+      datasets:
+        description: 'telemanom,field4d,field5d'
+        default: 'telemanom,field4d,field5d'
+permissions:
+  contents: read
+concurrency:
+  group: ibm-quantum
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Qiskit
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r services/backend/requirements-quantum.txt
+      - name: Run on a simulator (free)
+        if: ${{ !inputs.use_real_qpu }}
+        env:
+          SIMULATOR: ${{ inputs.simulator }}
+          SHOTS: ${{ inputs.shots }}
+          DATASETS: ${{ inputs.datasets }}
+        run: |
+          args=(--backend "$SIMULATOR" --datasets "$DATASETS" --out research/quantum_kernel)
+          [ -n "$SHOTS" ] && args+=(--shots "$SHOTS")
+          python scripts/run_quantum_kernel.py "${args[@]}"
+      - name: Run on IBM Quantum
+        if: ${{ inputs.use_real_qpu }}
+        env:
+          IBM_QUANTUM_TOKEN: ${{ secrets.IBM_QUANTUM_TOKEN }}
+          IBM_QUANTUM_INSTANCE: ${{ vars.IBM_QUANTUM_INSTANCE || secrets.IBM_QUANTUM_INSTANCE }}
+          BUDGET: ${{ inputs.qpu_seconds_budget }}
+          SHOTS: ${{ inputs.shots }}
+          QPU: ${{ inputs.qpu_backend }}
+          DATASETS: ${{ inputs.datasets }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          args=(--backend qpu --datasets "$DATASETS" --qpu-seconds-budget "$BUDGET" --out research/quantum_kernel)
+          [ -n "$SHOTS" ] && args+=(--shots "$SHOTS")
+          [ -n "$QPU" ] && args+=(--qpu-backend "$QPU")
+          [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
+          python scripts/run_quantum_kernel.py "${args[@]}"
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: quantum-kernel-${{ github.run_id }}
+          path: research/quantum_kernel
+          if-no-files-found: ignore

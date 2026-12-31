@@ -14,6 +14,19 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 - `sync_quantarctica_online.py --check` falla con «coastline» solo si no se importaron antes los archivos de Pages:
   correr `git fetch origin pb124-pages && pnpm assets:web` y pasa (18 activos).
 
+## Núcleo cuántico en IBM Quantum (31 dic 2026, rama `feat/ibm-quantum-kernel`)
+
+- Código: `services/backend/app/ocean/quantum_kernel.py`, `scripts/run_quantum_kernel.py`, `requirements-quantum.txt`,
+  `.github/workflows/ibm-quantum.yml` (solo manual; QPU real solo con `use_real_qpu`, y `dry_run` marcado por defecto) y
+  `.github/workflows/quantum-tests.yml` (18 pruebas en simulador, sin secretos). Detalle en `docs/OLEA_QUANTUM_KERNEL.md`.
+- Conjuntos reales: 106 alertas LSTM de Telemanom (4 qubits, 5.565 circuitos), estaciones WAP 2024 como puntos 4D y 5D
+  (26 con densidad; 325 circuitos cada uno). Un solo trabajo Sampler V2 con los tres PUB: 6.215 circuitos × 237 disparos,
+  estimado 538 s de QPU (presupuesto 540 s o lo que quede en la ventana de 28 días menos 45 s).
+- Simulador: Telemanom exactitud balanceada RBF 0,791 / cuántico exacto 0,818 / FakeFez 0,84; field5d RMSE log10 0,370 /
+  0,374 / ~0,35. Indicativo (n pequeño). El mapa sigue con su camino clásico.
+- Secretos: `IBM_QUANTUM_TOKEN` (lo guarda Sebastian) y variable `IBM_QUANTUM_INSTANCE` (CRN). Ningún agente los lee ni los
+  escribe. La corrida en QPU real espera el sí de Sebastian.
+
 ## Anomalías LSTM de nivel del mar (9 dic 2026)
 
 - Código: `services/backend/app/ocean/anomaly.py` (LSTM 2×80, dropout 0,3, EWMA, umbral no paramétrico, poda p=0,13),
@@ -479,3 +492,4 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 [CLAUDE | 2026-12-30 16:42 UTC | feat/mapa-unido | hub.ts, MapBar, SceneHud, layers3d, presets, LivingMap, LivingGlobe, PhotoAntarctica, Observatory, edition-more, ReportCenter | Fusionar y comprobar 4D arriba, barra igual en los cuatro mapas y PDF del SCAR]
 [CLAUDE | 2026-12-30 18:05 UTC | feat/ojo-calibrado | detect.ts, vision.py, calibrate_polar_eye.py, ojo_polar_calibracion.json | Fusionar; repetir con cuadros de cámara fija etiquetados a mano]
 [CLAUDE | 2026-12-30 18:40 UTC | feat/tienda-codex | Tienda: 102 imágenes de ChatGPT/Codex en apps/web/src/assets/tienda y el visor con varias vistas (tienda.patch de Codex). Sin -base ni colab-*. | Esperar el sí de Sebastian para unir y publicar.]
+[CLAUDE | 2026-12-31 01:10 UTC | feat/ibm-quantum-kernel | quantum_kernel.py, run_quantum_kernel.py, requirements-quantum.txt, test_quantum_kernel.py, ibm-quantum.yml, quantum-tests.yml, docs/OLEA_QUANTUM_KERNEL.md | Sebastian guarda IBM_QUANTUM_TOKEN y IBM_QUANTUM_INSTANCE; correr ibm-quantum.yml en dry_run y luego en QPU real con su sí]

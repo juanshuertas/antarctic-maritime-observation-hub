@@ -1,0 +1,37 @@
+name: Quantum kernel tests (simulator, no secrets)
+# Runs services/backend/tests/test_quantum_kernel.py on the exact simulator and on the FakeFez
+# noise model. No IBM account or secret is used; nothing is sent to IBM.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - services/backend/app/ocean/quantum_kernel.py
+      - services/backend/tests/test_quantum_kernel.py
+      - services/backend/requirements-quantum.txt
+      - scripts/run_quantum_kernel.py
+      - research/telemanom_benchmark/channels.jsonl
+      - research/olea_catalog/field_ground_truth/**
+      - .github/workflows/quantum-tests.yml
+      - .github/workflows/ibm-quantum.yml
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: services/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Qiskit and pytest
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-quantum.txt
+      - name: Run tests
+        run: python -m pytest tests/test_quantum_kernel.py -v
+      - name: Plan of a real QPU run (dry run, nothing sent)
+        run: python ../../scripts/run_quantum_kernel.py --backend qpu --dry-run --no-tune --out /tmp/qk
