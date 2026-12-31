@@ -10,7 +10,7 @@ export const PAY_URL: string = '';
  *  bolsas 12 a 22, llaveros de esmalte 16, relojes de mesa y pared 39 a 450, cafeteras 60 a 89, tazas 50 las cuatro.
  *  Tenis, tablas, gafas, lámpara, radio y demás: cálculo nuestro, sin cotización de fabricante. */
 export const PLANNED: Record<string, number | 'encargo'> = {
-  camiseta: 110_000, frase: 110_000, noche: 120_000, cifras: 140_000, manga: 150_000, sudadera: 290_000, gorro: 125_000, gafas: 320_000, bolsa: 75_000, tenis: 380_000,
+  camiseta: 110_000, frase: 110_000, noche: 120_000, cifras: 140_000, manga: 150_000, sudadera: 290_000, gorro: 125_000, gafas: 1_900_000, bolsa: 75_000, tenis: 380_000,
   liga: 220_000, alto: 450_000, bloques: 190_000, tablas: 480_000, snowboard: 2_400_000, kril: 190_000, radio: 340_000, pinguinos: 150_000, rov: 140_000, paraguas: 200_000, pines: 55_000,
   tope: 90_000, tempano: 560_000, reloj: 330_000, bandeja: 140_000, vela: 95_000, taza: 60_000, goteo: 260_000, pisapapeles: 170_000, botella: 130_000, libretas: 60_000, reloj90: 260_000, correa: 150_000,
   buzo: 'encargo', anillo: 'encargo', collar: 'encargo', aretes: 'encargo', brazalete: 'encargo', broche: 'encargo', nacar: 'encargo',
