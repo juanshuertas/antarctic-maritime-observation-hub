@@ -166,6 +166,9 @@ function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
   useEffect(() => () => { urls.current.forEach((u) => URL.revokeObjectURL(u)); }, []);
 
 
+  // El video existe cuando la página ya se dibujó: conectarlo antes dejaba la cámara en negro.
+  useEffect(() => { const v = videoRef.current; if (camOpen && step === 'mirar' && v && v.srcObject !== streamRef.current) { v.srcObject = streamRef.current; void v.play().catch(() => {}); } }, [camOpen, step]);
+
   const openCamera = async () => {
     setCamError(null);
     if (!navigator.mediaDevices?.getUserMedia) {
@@ -179,14 +182,9 @@ function OpenModal({ isOpen, onClose, onSave }: ObservationModalProps) {
       });
       streamRef.current = stream;
       setCamOpen(true);
-      requestAnimationFrame(() => {
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          void videoRef.current.play();
-        }
-      });
-    } catch {
-      setCamError('No se pudo abrir la cámara (permiso denegado o en uso). Usa "Subir foto".');
+    } catch (e) {
+      const name = (e as { name?: string }).name;
+      setCamError(`${name === 'NotAllowedError' ? 'Falta el permiso de la cámara. Dalo en los ajustes del sitio' : name === 'NotReadableError' ? 'Otra aplicación está usando la cámara. Ciérrala' : 'No se pudo abrir la cámara'}, o usa "Subir foto".`);
     }
   };
 

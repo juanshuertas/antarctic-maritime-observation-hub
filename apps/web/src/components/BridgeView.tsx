@@ -12,7 +12,7 @@ interface Cam { key: string; name: string; lon: number; lat: number; time: strin
 const RANGE = 110, N = 220, LIFT = 3, RAD = Math.PI / 180;
 let grid: Promise<{ at: (lon: number, lat: number) => number }> | null = null;
 /** IBCSO v2 en celdas de unos 5 km; metros, negativos bajo el mar. */
-const terrain = () => grid ??= (async () => {
+export const terrain = () => grid ??= (async () => {
   const meta = await fetch(`${DATA}science/polar_twin_ibcso_surface.json`).then(r => r.json()), g = meta.grid, raw = await fetch(`${DATA}science/${meta.payload.file}`).then(r => new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), v = new Int16Array(raw), cols = g.cols as number, rows = g.rows as number;
   for (let j = 0; j < rows; j++) for (let i = 1; i < cols; i++) v[j * cols + i] += v[j * cols + i - 1];
   const cell = (i: number, j: number) => { const h = v[Math.max(0, Math.min(rows - 1, j)) * cols + ((i % cols) + cols) % cols]; return h === -32768 ? NaN : h; };
@@ -68,7 +68,9 @@ export default function BridgeView({ first, english, close }: { first?: string; 
   }, [ship?.id, ships, english]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const camera = ship && cams.map(c => ({ c, d: Math.hypot(...local(ship, c.lon, c.lat)) })).sort((a, b) => a.d - b.d)[0];
-  const own = async () => { if (mine) { stream.current?.getTracks().forEach(q => q.stop()); setMine(false); return; } try { stream.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } }); setMine(true); requestAnimationFrame(() => { if (video.current) { video.current.srcObject = stream.current; void video.current.play(); } }); } catch { setNote(t('No se pudo abrir la cámara.', 'The camera could not be opened.')); } };
+  // El video existe cuando la página ya se dibujó: conectarlo antes dejaba la cámara en negro.
+  useEffect(() => { const v = video.current; if (mine && v) { v.srcObject = stream.current; void v.play().catch(() => {}); } }, [mine]);
+  const own = async () => { if (mine) { stream.current?.getTracks().forEach(q => q.stop()); setMine(false); return; } try { stream.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } }); setMine(true); } catch { setNote(t('No se pudo abrir la cámara.', 'The camera could not be opened.')); } };
   return <div className="bridge" role="dialog" aria-modal="true" aria-label={t('Vista de puente', 'Bridge view')}><div ref={host} className="bridge-stage" /><div ref={labels} className="bridge-tags" aria-hidden="true" />
     <header>{ship ? <div><b>{Math.round(ship.speed)}</b><span>{t('nudos', 'knots')}</span></div> : <p role="status">{ships ? t('No hay barcos con velocidad recibida ahora.', 'No vessel with a received speed right now.') : t('Buscando barcos…', 'Looking for vessels…')}</p>}
       {ships && ships.length > 0 && <label>{t('Barco', 'Vessel')}<select value={ship?.id} onChange={e => setId(e.target.value)}>{ships.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>}<button type="button" onClick={close}>{t('Volver al mapa', 'Back to the map')}</button></header>

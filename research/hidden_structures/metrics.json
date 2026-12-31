@@ -1,0 +1,23 @@
+{
+ "modelo": {
+  "auc_roc": 0.878,
+  "precision_media": 0.0215,
+  "lagos_en_el_1pct_superior": 0.172,
+  "lagos_en_el_5pct_superior": 0.466,
+  "vostok_en_el_5pct_superior": 0.054
+ },
+ "solo_hoyo_hidraulico": {
+  "auc_roc": 0.657,
+  "precision_media": 0.0098,
+  "lagos_en_el_1pct_superior": 0.122,
+  "lagos_en_el_5pct_superior": 0.34,
+  "vostok_en_el_5pct_superior": 0.813
+ },
+ "solo_pendiente_superficie": {
+  "auc_roc": 0.582,
+  "precision_media": 0.0028,
+  "lagos_en_el_1pct_superior": 0.017,
+  "lagos_en_el_5pct_superior": 0.08,
+  "vostok_en_el_5pct_superior": 0.821
+ }
+}

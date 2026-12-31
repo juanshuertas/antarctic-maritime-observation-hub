@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // La luz del nácar. En el teléfono la mueve la inclinación; en el computador, el puntero.
 // Deja --x, --y (de -0,5 a 0,5), --h, --gx y --gy en la raíz: cualquier hoja de estilo las usa.
-type Motion = typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> };
+import { askMotion, motionNeedsTap, screenTurn, tiltOf, turnDiff } from './device';
 let on = false;
 export function startShine() {
   if (on || typeof window === 'undefined') return; on = true;
@@ -12,12 +12,11 @@ export function startShine() {
   };
   const aim = (a: number, b: number) => { if (still.matches || document.hidden) return; X = Math.max(-.5, Math.min(.5, a)); Y = Math.max(-.5, Math.min(.5, b)); if (!frame) frame = requestAnimationFrame(put); };
   const tilt = (e: DeviceOrientationEvent) => {
-    if (e.gamma === null || e.beta === null) return; const turn = (screen.orientation?.angle ?? 0) * Math.PI / 180, a = e.gamma * Math.cos(turn) + e.beta * Math.sin(turn), b = e.beta * Math.cos(turn) - e.gamma * Math.sin(turn);
+    if (e.gamma === null || e.beta === null) return; const { side: a, front: b } = tiltOf(e.beta, e.gamma, screenTurn());
     // El centro es como cada quien sostiene el teléfono, y se acomoda despacio.
-    base = base ? [base[0] + (a - base[0]) * .004, base[1] + (b - base[1]) * .004] : [a, b]; aim((a - base[0]) / 44, (b - base[1]) / 44);
+    base = base ? [base[0] + (a - base[0]) * .004, base[1] + turnDiff(b, base[1]) * .004] : [a, b]; aim((a - base[0]) / 44, turnDiff(b, base[1]) / 44);
   };
   addEventListener('deviceorientation', tilt); addEventListener('pointermove', e => { if (e.pointerType === 'mouse') aim(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5); }, { passive: true });
   // iPhone pide permiso, y solo lo acepta después de un toque sobre algo de nácar.
-  const ask = (e: Event) => { const D = window.DeviceOrientationEvent as Motion | undefined; if (!D?.requestPermission) { removeEventListener('click', ask, true); return; } if (!(e.target as Element | null)?.closest?.('[data-nacar]')) return; removeEventListener('click', ask, true); void D.requestPermission().catch(() => {}); };
-  addEventListener('click', ask, true);
+  if (motionNeedsTap()) { const ask = (e: Event) => { if (!(e.target as Element | null)?.closest?.('[data-nacar]')) return; removeEventListener('click', ask, true); void askMotion().then(ok => { if (ok === 'si') { removeEventListener('deviceorientation', tilt); addEventListener('deviceorientation', tilt); } }); }; addEventListener('click', ask, true); }
 }

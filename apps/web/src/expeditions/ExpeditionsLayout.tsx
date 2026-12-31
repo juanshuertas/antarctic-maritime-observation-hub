@@ -151,18 +151,18 @@ export default function ExpeditionsLayout(): ReactNode {
 
         {/* Mission Control Nav Header */}
         <div className="px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+          <div className="flex min-w-0 items-center gap-4">
             <Link
               to="/expeditions"
-              className="p-2 rounded-xl bg-[#0d1947] border border-[#243671] text-[#9ba5bc] hover:text-white hover:border-[#a3d1fe]/50 transition-colors"
+              className="shrink-0 p-2 rounded-xl bg-[#0d1947] border border-[#243671] text-[#9ba5bc] hover:text-white hover:border-[#a3d1fe]/50 transition-colors"
               title="Volver al portafolio de expediciones"
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
 
-            <div>
-              <div className="flex items-center gap-2.5">
-                <h1 className="text-base sm:text-lg font-bold text-white tracking-wide truncate max-w-xl font-sans">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-base sm:text-lg font-bold text-white tracking-wide sm:truncate max-w-xl font-sans">
                   {expedition.title}
                 </h1>
                 {isPac ? (
@@ -185,7 +185,7 @@ export default function ExpeditionsLayout(): ReactNode {
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-3 text-xs text-[#9ba5bc] mt-0.5">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#9ba5bc] mt-0.5">
                 <span>Líder: <strong className="text-white">{expedition.leadName}</strong></span>
                 <span>·</span>
                 <span className="flex items-center gap-1">

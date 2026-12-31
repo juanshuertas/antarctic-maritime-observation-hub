@@ -2,18 +2,22 @@
 // Lo que se ve en la Antártida en 4D y de dónde sale. Aquí solo se leen productos publicados: nada se
 // rellena. Lo que no trae posición no entra; lo que no trae fecha no late con el calendario.
 import { toPolar } from '../polar-smoc-field';
-import { fetchOpenVessels } from '../open-vessel-feed';
+import { snapshot } from './hub';
 import { isoDayOfYear } from '../fluid-migration-engine';
 import { MORE_CAMERAS } from './more-cameras';
 import type { GlyphName } from './catalog';
+import { feedState, type FeedState } from './feed-state';
+import { slug } from './stations';
+import type { Target } from './track';
 
 export const DATA = `${import.meta.env.BASE_URL}data/`, SPAN = 4.524e6, M = 1e-6, RISE = 26e-6, QUAKE = 6e-6, RIM = 4.25;
-const TRAFFIC = 'https://raw.githubusercontent.com/juanshuertas/antarctic-maritime-observation-hub/olea-traffic/aircraft.geojson';
 
 /** Piso del mapa: 0 superficie, 1 fondo marino y lecho, 2 subsuelo. */
 export type Floor = 0 | 1 | 2;
 export type Kind = 'foto' | 'camara' | 'base' | 'turismo' | 'ciencia' | 'trafico' | 'animal' | 'pesca' | 'historia' | 'fondo' | 'roca' | 'sismo';
-export interface Item { kind: Kind; id: string; title: string; lines: string[]; x: number; y: number; z: number; floor: Floor; glyph: GlyphName; size: number; beam: number; doy: number; rank: number; image?: string; page?: string; credit?: string; free?: boolean; cam?: string; tint?: string }
+export interface Item { kind: Kind; id: string; title: string; lines: string[]; x: number; y: number; z: number; floor: Floor; glyph: GlyphName; size: number; beam: number; doy: number; rank: number; image?: string; page?: string; credit?: string; free?: boolean; cam?: string; tint?: string; /** contacto real que se puede seguir de cerca */ track?: Target }
+/** Lo rastreado, lo catalogado y lo que es dibujo o modelo no se mezclan: cada ficha lo dice. */
+export const stateOf = (s: Item): FeedState => s.track && s.track.kind !== 'site' ? feedState(s.track.layer, { ...s.track.props, timestamp_utc: s.track.time }) : { tag: 'FIXED', utc: s.lines.map(l => /\d{4}-\d\d-\d\d/.exec(l)?.[0]).find(Boolean) ?? '', ageS: null };
 export const KINDS: { id: Kind; es: string; en: string; tint: string; glyph: GlyphName }[] = [
   { id: 'base', es: 'Bases', en: 'Stations', tint: '#ffb03a', glyph: 'square' },
   { id: 'turismo', es: 'Turismo', en: 'Tourism', tint: '#ff7a4d', glyph: 'diamond' },
@@ -45,17 +49,14 @@ export async function gather(ground: Ground, t: (es: string, en: string) => stri
   const at = (f: Feature) => f.geometry.coordinates as unknown as [number, number, number?], lines = (f: Feature) => (f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates) as unknown as [number, number][][];
   const day = (iso: string) => /^\d{4}-\d\d-\d\d/.test(iso) ? isoDayOfYear(iso) : -1, free = (l: string) => /^(cc0|public|pd)/i.test(l), limit = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
   const jobs: Promise<void>[] = [
-    features('bases_antarticas_olea.geojson').then(fs => put(fs.flatMap(f => { const p = f.properties, open = p.temporada === 'Todo el año'; return make('base', 0, at(f)[0], at(f)[1], { id: text(p.base), title: text(p.nombre_oficial ?? p.base), lines: [text(p.pais), [p.tipo, p.temporada].map(text).filter(Boolean).join(' · '), p.anio ? `${t('Desde', 'Since')} ${text(p.anio)}` : ''], credit: 'COMNAP', size: open ? 11 : 8, beam: open ? .2 : .09, rank: open ? 5 : 2 }); }))),
+    features('bases_antarticas_olea.geojson').then(fs => put(fs.flatMap(f => { const p = f.properties, open = p.temporada === 'Todo el año'; return make('base', 0, at(f)[0], at(f)[1], { id: text(p.base), title: text(p.nombre_oficial ?? p.base), lines: [text(p.pais), [p.tipo, p.temporada].map(text).filter(Boolean).join(' · '), p.anio ? `${t('Desde', 'Since')} ${text(p.anio)}` : ''], credit: 'COMNAP', size: open ? 11 : 8, beam: open ? .2 : .09, rank: open ? 5 : 2, track: { key: `b-${slug(text(p.base))}`, kind: 'site', id: slug(text(p.base)), title: text(p.base), lon: at(f)[0], lat: at(f)[1], km: 0, heading: null, speedKt: null, time: '', layer: 'bases', props: p } }); }))),
     features('verified_layers/iaato_visited_sites.geojson').then(fs => put(fs.flatMap(f => { const p = f.properties, v = Number(p.visitas) || 0; return make('turismo', 0, at(f)[0], at(f)[1], { id: text(p.nombre) + at(f), title: text(p.nombre), lines: [text(p.region), `${n(v)} ${t('visitas registradas', 'recorded visits')}`], credit: 'IAATO, Quantarctica 4', size: 3.5 + Math.min(6, Math.sqrt(v) / 26), beam: Math.min(.24, Math.sqrt(v) / 700), rank: Math.min(4, v / 9000) }); }))),
     features('verified_layers/cruise_stops_planned.geojson').then(fs => put(fs.flatMap(f => { const p = f.properties; return make('turismo', 0, at(f)[0], at(f)[1], { id: 'c' + text(p.nombre), title: text(p.nombre), lines: [t('Escala anunciada de crucero', 'Announced cruise stop'), text(p.operador)], page: text(p.url), credit: t('Página del operador', 'Operator’s page'), glyph: 'ship', size: 8, rank: 1 }); }))),
     features('verified_layers/colombia_expeditions.geojson').then(fs => put(fs.flatMap(f => { const p = f.properties; return make('ciencia', 0, at(f)[0], at(f)[1], { id: 'co' + text(p.nombre) + at(f), title: text(p.nombre), lines: [text(p.buque), `${t('Temporada', 'Season')} ${text(p.temporada)}`], page: text(p.source_url), credit: 'CCO, CIOH/DIMAR', glyph: 'star', size: 9, beam: .1, doy: day(text(p.fecha_local)), rank: 3, tint: '#ffd400' }); }))),
     features('verified_layers/scientific_drilling_iodp.geojson').then(fs => put(fs.flatMap(f => { const p = f.properties; return make('ciencia', 1, at(f)[0], at(f)[1], { id: 'io' + text(p.name), title: `${t('Perforación', 'Drilling')} · ${text(p.name)}`, lines: [`${t('Expedición', 'Expedition')} ${text(p.expedicion)}`, p.penetracion_m ? `${n(p.penetracion_m)} m ${t('bajo el fondo', 'below the seafloor')}` : ''], page: text(p.url), credit: 'IODP', glyph: 'drill', size: 8, beam: -Number(p.penetracion_m || 0) * RISE, rank: 2 }); }))),
     get('science/argo_columns.json').then(d => put(((d?.columns ?? []) as { wmo: string; lat: number; lon: number; time_utc: string; levels: number[][] }[]).flatMap(c => { const deep = c.levels[c.levels.length - 1]?.[0] ?? 0; return make('ciencia', 0, c.lon, c.lat, { id: 'ar' + c.wmo, title: `${t('Boya Argo', 'Argo float')} ${c.wmo}`, lines: [`${c.time_utc.slice(0, 10)}`, `${t('Midió hasta', 'Measured down to')} ${n(Math.round(deep))} dbar`, `${t('Agua arriba', 'Water at the top')}: ${c.levels[0]?.[1].toLocaleString(t('es-CO', 'en'), { maximumFractionDigits: 1 })} °C`], page: 'https://doi.org/10.17882/42182', credit: 'Argo, CC BY 4.0', glyph: 'drop', size: 7, beam: -deep * RISE, doy: day(c.time_utc), rank: 1, tint: '#8fe8ff' }); }))),
-    Promise.all([features('live/tracks.geojson'), fetchOpenVessels(86_400).then(q => q.data.features as unknown as Feature[]).catch(() => []), features(TRAFFIC)]).then(([mine, open, planes]) => {
-      const fleet = [...mine.filter(f => f.properties.kind === 'vessel'), ...open], hour = Date.now() - 36e5, when = (p: P) => text(p.timestamp_utc ?? p.timestamp ?? p.observed_at);
-      put([...fleet.flatMap(f => { const p = f.properties; return make('trafico', 0, at(f)[0], at(f)[1], { id: text(p.id ?? p.mmsi), title: text(p.name) || `${t('Barco', 'Ship')} ${text(p.id ?? p.mmsi)}`, lines: [t('Barco, posición AIS', 'Ship, AIS position'), when(p).slice(0, 16).replace('T', ' ') + ' UTC', p.speed_kt ? `${n(p.speed_kt)} kt` : ''], credit: text(p.source), glyph: 'ship', size: 14, beam: .16, rank: 6 }); }),
-        ...[...planes, ...mine.filter(f => f.properties.kind === 'aircraft')].filter(f => Date.parse(when(f.properties)) > hour).flatMap(f => { const p = f.properties; return make('trafico', 0, at(f)[0], at(f)[1], { id: text(p.icao24 ?? p.id), title: text(p.callsign ?? p.registration ?? p.id), lines: [t('Avión, posición ADS-B', 'Aircraft, ADS-B position'), when(p).slice(0, 16).replace('T', ' ') + ' UTC'], credit: 'adsb.lol, ODbL', glyph: 'plane', size: 14, beam: -.1, rank: 6, tint: '#67e8f9' }).map(s => ({ ...s, y: s.y + .12 })); })]);
-      put(MORE_CAMERAS.flatMap(q => { const v = q.ship && fleet.find(f => q.ship!.test(text(f.properties.name))), c = q.at ?? (v && at(v)); return c ? make('camara', 0, c[0], c[1], { id: q.name, cam: q.name, title: q.name, lines: [t(q.es, q.en)], page: q.url, credit: q.operator, size: 10, beam: .14, rank: 3 }) : []; }));
+    snapshot().then(({ ship }) => {
+      put(MORE_CAMERAS.flatMap(q => { const v = q.ship && ship.find(f => q.ship!.test(f.title)), c = q.at ?? (v && [v.lon, v.lat]); return c ? make('camara', 0, c[0], c[1], { id: q.name, cam: q.name, title: q.name, lines: [t(q.es, q.en)], page: q.url, credit: q.operator, size: 10, beam: .14, rank: 3 }) : []; }));
     }),
     get('live/ocean/cameras.json').then(d => put(((d?.cameras ?? []) as P[]).filter(q => q.lat !== null).flatMap(q => make('camara', 0, Number(q.lon), Number(q.lat), { id: text(q.key), cam: text(q.key), title: text(q.name), lines: [text(q.image_time_utc).slice(0, 10)], page: text(q.page), credit: text(q.operator), size: 10, beam: .14, rank: 4 })))),
     // Fotos: sin autor a la vista y con 24 horas de espera. El enlace de licencia va siempre.

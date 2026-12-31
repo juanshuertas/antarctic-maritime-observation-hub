@@ -51,22 +51,49 @@ export function joinLap(views: { at: number; width: number; boxes: Box[] }[], fr
   return joinWindows(parts, 1, closed, .3);
 }
 
-/** Vistas derechas de una foto equirectangular: ocho rumbos, cada una de 80° de ancho. */
+/** Vistas derechas de una foto equirectangular: ocho rumbos sobre el horizonte, cada una de 80° de ancho. */
 export const EYES = Array.from({ length: 8 }, (_, i) => ({ yaw: i * Math.PI / 4, pitch: -.06 })), FOV = 80 * Math.PI / 180;
-/** Punto de la vista (de 0 a 1) a la foto entera (de 0 a 1). */
-export function toSphere(x: number, y: number, yaw: number, pitch: number, fov = FOV): [number, number] {
-  const k = Math.tan(fov / 2), a = (x * 2 - 1) * k, b = (1 - y * 2) * k, c = Math.cos(pitch), s = Math.sin(pitch), up = b * c + s, ahead = c - b * s, lon = yaw + Math.atan2(a, ahead), lat = Math.atan2(up, Math.hypot(a, ahead)); return [(((lon / (2 * Math.PI) + .5) % 1) + 1) % 1, .5 - lat / Math.PI];
+/** Cuánto sube y baja desde el horizonte una foto que da la vuelta completa: 90° si es 2:1; menos si es una franja más ancha. */
+export const reachOf = (w: number, h: number) => Math.min(Math.PI / 2, Math.PI * h / w);
+const STRAIGHT = 50 * Math.PI / 180, LOW = 60 * Math.PI / 180;
+export interface Eye { yaw: number; pitch: number; fov: number; ring: number }
+/** Vistas para leer una foto que da la vuelta. Sin vistas (lista vacía) si es una franja angosta: ahí casi no se deforma y basta con ventanas.
+ * Antes solo había el anillo del horizonte y quedaba sin leer lo que está más abajo de unos 40°: la cubierta, el hielo junto al casco, los animales cerca de la cámara.
+ * Ahora un segundo anillo mira 45° hacia abajo. El cielo por encima de unos 40° y el pie de la cámara siguen sin leerse. */
+export function eyesFor(w: number, h: number): Eye[] {
+  const reach = reachOf(w, h); if (reach < STRAIGHT) return [];
+  const full = reach > Math.PI / 2 - .01, eyes: Eye[] = EYES.map(e => ({ yaw: e.yaw, pitch: full ? e.pitch : 0, fov: FOV, ring: 0 }));
+  // Doce vistas de 70°, 45° hacia abajo: mirando hacia abajo, lo que no cae al centro de la vista sale inclinado y el modelo lo pierde; con seis se perdía casi todo entre dos vistas.
+  if (reach >= LOW) for (let i = 0; i < 12; i++) eyes.push({ yaw: (i + .5) * Math.PI / 6, pitch: -45 * Math.PI / 180, fov: 70 * Math.PI / 180, ring: 1 });
+  return eyes;
 }
-export function viewOf(px: ArrayLike<number>, w: number, h: number, yaw: number, pitch: number, side: number, fov = FOV): Uint8ClampedArray<ArrayBuffer> {
-  const out = new Uint8ClampedArray(side * side * 4); for (let j = 0; j < side; j++) for (let i = 0; i < side; i++) { const [u, v] = toSphere((i + .5) / side, (j + .5) / side, yaw, pitch, fov), x = u * w - .5, y = Math.max(0, Math.min(h - 1.001, v * h - .5)), x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0, a = ((x0 % w) + w) % w, b = (a + 1) % w, y1 = Math.min(h - 1, y0 + 1), o = (j * side + i) * 4; for (let c = 0; c < 3; c++) out[o + c] = (px[(y0 * w + a) * 4 + c] * (1 - fx) + px[(y0 * w + b) * 4 + c] * fx) * (1 - fy) + (px[(y1 * w + a) * 4 + c] * (1 - fx) + px[(y1 * w + b) * 4 + c] * fx) * fy; out[o + 3] = 255; } return out;
+/** Lado de la vista en píxeles: tantos por grado como la foto, entre 320 y 960 (lo que mira el modelo). */
+export const sideOf = (w: number, e: Eye) => Math.max(320, Math.min(960, Math.round(w * e.fov / (2 * Math.PI) * 1.15)));
+/** Punto de la vista (de 0 a 1) a la foto entera (de 0 a 1). `reach`: cuánto sube y baja la foto desde el horizonte. */
+export function toSphere(x: number, y: number, yaw: number, pitch: number, fov = FOV, reach = Math.PI / 2): [number, number] {
+  const k = Math.tan(fov / 2), a = (x * 2 - 1) * k, b = (1 - y * 2) * k, c = Math.cos(pitch), s = Math.sin(pitch), up = b * c + s, ahead = c - b * s, lon = yaw + Math.atan2(a, ahead), lat = Math.atan2(up, Math.hypot(a, ahead)); return [(((lon / (2 * Math.PI) + .5) % 1) + 1) % 1, .5 - lat / (2 * reach)];
+}
+/** Vista derecha cuadrada de `side` píxeles. Lo que queda fuera de una franja se pinta gris, sin estirar el borde. */
+export function viewOf(px: ArrayLike<number>, w: number, h: number, yaw: number, pitch: number, side: number, fov = FOV, reach = Math.PI / 2): Uint8ClampedArray<ArrayBuffer> {
+  const out = new Uint8ClampedArray(side * side * 4).fill(128); for (let j = 0; j < side; j++) for (let i = 0; i < side; i++) { const [u, v] = toSphere((i + .5) / side, (j + .5) / side, yaw, pitch, fov, reach), o = (j * side + i) * 4; if (v < -.5 / h || v > 1 + .5 / h) continue; const x = u * w - .5, y = Math.max(0, Math.min(h - 1.001, v * h - .5)), x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0, a = ((x0 % w) + w) % w, b = (a + 1) % w, y1 = Math.min(h - 1, y0 + 1); for (let c = 0; c < 3; c++) out[o + c] = (px[(y0 * w + a) * 4 + c] * (1 - fx) + px[(y0 * w + b) * 4 + c] * fx) * (1 - fy) + (px[(y1 * w + a) * 4 + c] * (1 - fx) + px[(y1 * w + b) * 4 + c] * fx) * fy; } return out;
 }
 /** Una caja de la vista, llevada a la foto entera. */
-export function boxToSphere(b: Box, yaw: number, pitch: number, fov = FOV): Box {
-  const mid = toSphere(b.x + b.w / 2, b.y + b.h / 2, yaw, pitch, fov)[0], us: number[] = [], vs: number[] = []; for (let i = 0; i <= 4; i++) for (const [x, y] of [[b.x + b.w * i / 4, b.y], [b.x + b.w * i / 4, b.y + b.h], [b.x, b.y + b.h * i / 4], [b.x + b.w, b.y + b.h * i / 4]]) { const [u, v] = toSphere(x, y, yaw, pitch, fov); us.push(((u - mid + 1.5) % 1) - .5); vs.push(v); } const l = Math.min(...us), r = Math.max(...us), t = Math.min(...vs); return { ...b, x: (mid + l + 1) % 1, w: r - l, y: t, h: Math.max(...vs) - t };
+export function boxToSphere(b: Box, yaw: number, pitch: number, fov = FOV, reach = Math.PI / 2): Box {
+  const mid = toSphere(b.x + b.w / 2, b.y + b.h / 2, yaw, pitch, fov, reach)[0], us: number[] = [], vs: number[] = []; for (let i = 0; i <= 4; i++) for (const [x, y] of [[b.x + b.w * i / 4, b.y], [b.x + b.w * i / 4, b.y + b.h], [b.x, b.y + b.h * i / 4], [b.x + b.w, b.y + b.h * i / 4]]) { const [u, v] = toSphere(x, y, yaw, pitch, fov, reach); us.push(((u - mid + 1.5) % 1) - .5); vs.push(v); } const l = Math.min(...us), r = Math.max(...us), t = Math.max(0, Math.min(...vs)); return { ...b, x: (mid + l + 1) % 1, w: r - l, y: t, h: Math.min(1, Math.max(...vs)) - t };
 }
+/** ¿La vista la ve entera? Lo cortado por un borde se deja a la vista vecina, que lo ve completo. */
+export const whole = (b: Box, e: Eye, low: boolean) => (b.w >= .3 || b.x > .004 && b.x + b.w < .996) && (!low || b.h >= .3 || (e.ring ? b.y > .004 : b.y + b.h < .996));
 /** ¿El borde izquierdo continúa en el derecho? Solo así una foto ancha es una vuelta completa. */
 export function wraps(px: ArrayLike<number>, w: number, h: number): boolean {
   let seam = 0, near = 0, n = 0; for (let y = Math.floor(h * .15); y < h * .85; y++) { const o = y * w * 4; for (let c = 0; c < 3; c++) { seam += Math.abs(px[o + c] - px[o + (w - 1) * 4 + c]); near += (Math.abs(px[o + 8 + c] - px[o + c]) + Math.abs(px[o + (w - 1) * 4 + c] - px[o + (w - 3) * 4 + c])) / 2; n++; } } return seam / n < 5 + 2.2 * near / n;
 }
+/** Una foto 2:1 es una esfera aunque la costura no case (cámaras que cosen con distinta luz a cada lado). */
+export const isRound = (px: ArrayLike<number>, w: number, h: number) => Math.abs(w / h - 2) < .02 || wraps(px, w, h);
 /** Lo mismo visto desde dos rumbos se cuenta una vez. */
 export const joinSphere = (boxes: Box[]) => joinWindows([{ window: { x: 0, width: 1 }, boxes }], 1, true, .3);
+/** Lee una foto que da la vuelta por vistas derechas. `read` recibe los píxeles RGBA de una vista cuadrada; devuelve null si la foto es una franja angosta. */
+export async function readSphere(px: ArrayLike<number>, w: number, h: number, read: (view: Uint8ClampedArray<ArrayBuffer>, side: number, eye: Eye) => Promise<Box[]>, step?: (done: number, all: number) => void): Promise<Box[] | null> {
+  const eyes = eyesFor(w, h); if (!eyes.length) return null; const reach = reachOf(w, h), low = eyes.some(e => e.ring), seen: Box[] = [];
+  for (const [i, e] of eyes.entries()) { step?.(i, eyes.length); const side = sideOf(w, e); for (const b of await read(viewOf(px, w, h, e.yaw, e.pitch, side, e.fov, reach), side, e)) if (whole(b, e, low)) seen.push(boxToSphere(b, e.yaw, e.pitch, e.fov, reach)); }
+  return joinSphere(seen);
+}

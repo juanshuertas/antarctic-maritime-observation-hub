@@ -25,7 +25,6 @@ jobs:
           fetch-depth: 1
       - name: Collect observed positions
         env:
-          TOKEN_GFW: ${{ secrets.TOKEN_GFW }}
           OPENSKY_CLIENT_ID: ${{ secrets.OPENSKY_CLIENT_ID }}
           OPENSKY_CLIENT_SECRET: ${{ secrets.OPENSKY_CLIENT_SECRET }}
           OLEA_ADSB_FEEDS: ${{ vars.OLEA_ADSB_FEEDS || 'adsb.lol' }}
@@ -35,6 +34,11 @@ jobs:
         env:
           TOKEN_GFW: ${{ secrets.TOKEN_GFW }}
         run: python scripts/collect_gfw_events.py --out pages/olea/data/live
+      - name: Collect flights at the Antarctic gateways (once a day, skipped without a key)
+        continue-on-error: true
+        env:
+          AVIATIONSTACK_KEY: ${{ secrets.AVIATIONSTACK_KEY }}
+        run: python scripts/collect_flight_board.py --out pages/olea/data/live
       - name: Check optional media connectors
         env:
           WINDY_API_KEY: ${{ secrets.WINDY_API_KEY }}
