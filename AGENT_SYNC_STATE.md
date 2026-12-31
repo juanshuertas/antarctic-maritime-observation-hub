@@ -29,6 +29,9 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
   600 s). Secretos reales: `IBM_QUANTUM_API_KEY` y `OPEN_INSTANCE`; el ciclo de IBM cerraba el 31 dic 2026 UTC.
 - Seguridad marítima: `--gfw` añade hasta 60 eventos GFW publicados en Pages (pausas AIS vs resto, 5D; 1.770 circuitos). Descriptivo, sin identidad en pausas; GFW es CC BY-NC (revisar antes de un informe pagado).
   El trabajo lleva `max_execution_time` = presupuesto.
+- QPU real (31 dic 01:13–01:20 UTC): ibm_kingston, job dcqqobh8s8ec73d8ukcg, 12.205 circ × 118 disp, 407 s; quedan 193 s
+  del ciclo que cierra el 31 dic UTC. Cuántico vs RBF: hielo 0,967/0,950, AIS 0,783/0,783, fauna 0,78/0,80, alertas
+  0,696/0,791, field4d/5d y krill peor. Resultados en `research/quantum_kernel/*_qpu.*`. Modelo de tiempo recalibrado a 0,30 ms/disparo.
 - Secretos: `IBM_QUANTUM_TOKEN` (lo guarda Sebastian) y variable `IBM_QUANTUM_INSTANCE` (CRN). Ningún agente los lee ni los
   escribe. La corrida en QPU real espera el sí de Sebastian.
 

@@ -81,6 +81,27 @@ El ruido puede actuar como regularización; solo la corrida en QPU real dice si 
 | Fauna, conservación (exactitud balanceada) | 0,80 | 0,78 |
 | Alertas LSTM con 92–139 disparos | 0,79 | 0,64–0,81 (con pocos disparos el ruido pesa) |
 
+## Primera corrida en QPU real (31 dic 2026)
+
+ibm_kingston (Heron), job `dcqqobh8s8ec73d8ukcg`: 12.205 circuitos × 118 disparos en un solo trabajo, **407 s de QPU**
+(estimado 538 s); quedaron 193 s en el ciclo. Resultados en `research/quantum_kernel/` (`SUMMARY_qpu.md`,
+`results_qpu.json`, `layers_qpu.geojson`, `kernels_qpu.npz`).
+
+| Conjunto | Clásico RBF | Cuántico en QPU | Lectura |
+|---|---|---|---|
+| Hielo marino, navegación (exactitud balanceada) | 0,950 | **0,967** | Empate práctico (1 punto de 60) |
+| Pausas AIS GFW, seguridad (exactitud balanceada) | 0,783 | 0,783 | Empate |
+| Fauna, conservación (exactitud balanceada) | 0,800 | 0,780 | Empate práctico |
+| Alertas LSTM, defensa del detector (exactitud balanceada) | **0,791** | 0,696 | Gana el clásico |
+| Estaciones 4D (RMSE log10) | **0,373** | 0,458 | Gana el clásico |
+| Estaciones 5D (RMSE log10) | **0,370** | 0,552 | Gana el clásico |
+| Krill, pesca (RMSE log10) | 0,423 | 0,597 | Ninguno supera la media |
+
+Conclusión: en el hardware actual, con 118 disparos por circuito, el núcleo cuántico iguala al clásico en hielo marino,
+pausas AIS y fauna, y pierde donde el núcleo necesita distinguir valores muy parecidos (alertas, estaciones, krill),
+porque el ruido y los pocos disparos borran esas diferencias. El mapa sigue con el camino clásico. Para la próxima
+ventana: menos conjuntos y más disparos en hielo marino y pausas AIS, que es donde el cuántico compite.
+
 ## Alcance honesto
 
 Esto no acelera el mapa: con 10 minutos al mes y QPU ruidosas, es un experimento que mide si un núcleo

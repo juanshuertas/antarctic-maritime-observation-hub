@@ -65,9 +65,10 @@ SHOTS_MAX = 4096
 MAX_POINTS_PER_DATASET = 130          # 130 points -> 8,385 kernel circuits
 QPU_SECONDS_BUDGET_MAX = 540.0        # Open Plan: up to 600 QPU s per 28-day window
 QPU_SAFETY_MARGIN_SECONDS = 45.0
-# Conservative QPU time model, used only to choose shots and to decide whether to submit:
-# per shot ~ repetition delay (~250 us) plus a short circuit; per parameter set a small overhead.
-SECONDS_PER_SHOT = 0.00035
+# QPU time model, used only to choose shots and to decide whether to submit. Measured on
+# ibm_kingston (job dcqqobh8s8ec73d8ukcg, 31 Dec 2026): 12,205 circuits x 118 shots used 407 QPU s,
+# i.e. ~0.28 ms per shot all included; 0.30 ms keeps a margin.
+SECONDS_PER_SHOT = 0.00030
 SECONDS_PER_CIRCUIT = 0.002
 JOB_OVERHEAD_SECONDS = 10.0
 
