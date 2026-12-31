@@ -5,15 +5,19 @@ export type Group = 'Ropa y calle' | 'Liga Polar' | 'Tablas' | 'Coleccionables' 
 export interface Product { id: string; name: string; group: Group; line: string; made: string; plan: string; floor: string; ocean?: boolean; buy?: { price: string; url: string; maker: string } }
 /** Enlace de cobro real de Nequi Negocios o Wompi. Vacío: no hay botón de pago. Cómo crearlo: docs/cobrar-con-nequi.md */
 export const PAY_URL: string = '';
-/** Precio previsto en pesos: cuánto queremos que valga, no una oferta. `encargo` se cotiza con el metal y la piedra del día.
- *  Con referencia (MoMA Design Store en Shop, visto el 28 dic 2026, dólar a $3.386,60): camisetas 30 a 36 USD, sudadera 85, gorras 36 a 48,
+/** Precio previsto en pesos: cuánto queremos que valga, no una oferta. Desde el 30 dic 2026 la tienda se posiciona como marca de lujo:
+ *  cada precio es unas 5,2 veces el costo estimado de una serie corta, para un margen bruto cercano al 81 %.
+ *  Los precios son cifras exactas (como $287.400) y no redondas: un precio exacto se lee como calculado y se negocia menos
+ *  (Janiszewski y Uy, Psychological Science, 2008). Costos sin cotización de fabricante.
+ *  `encargo` se cotiza con el metal y la piedra del día.
+ *  Referencia anterior, de precios de tienda de museo (MoMA Design Store en Shop, visto el 28 dic 2026, dólar a $3.386,60): camisetas 30 a 36 USD, sudadera 85, gorras 36 a 48,
  *  bolsas 12 a 22, llaveros de esmalte 16, relojes de mesa y pared 39 a 450, cafeteras 60 a 89, tazas 50 las cuatro.
  *  Tenis, tablas, gafas, lámpara, radio y demás: cálculo nuestro, sin cotización de fabricante. */
 export const PLANNED: Record<string, number | 'encargo'> = {
-  camiseta: 110_000, frase: 110_000, noche: 120_000, cifras: 140_000, manga: 150_000, sudadera: 290_000, gorro: 125_000, gafas: 320_000, bolsa: 75_000, tenis: 380_000,
-  liga: 220_000, alto: 450_000, bloques: 190_000, tablas: 480_000, snowboard: 2_400_000, kril: 190_000, radio: 340_000, pinguinos: 150_000, rov: 140_000, paraguas: 200_000, pines: 55_000,
-  tope: 90_000, tempano: 560_000, reloj: 330_000, bandeja: 140_000, vela: 95_000, taza: 60_000, goteo: 260_000, pisapapeles: 170_000, botella: 130_000, libretas: 60_000, reloj90: 260_000, correa: 150_000,
-  buzo: 'encargo', anillo: 'encargo', collar: 'encargo', aretes: 'encargo', brazalete: 'encargo', broche: 'encargo', nacar: 'encargo',
+  frase: 287_600, frio: 287_600, hielo: 287_600, kriltee: 287_600, camiseta: 287_600, noche: 339_700, cifras: 392_300, sur: 418_400, manga: 418_400, sudadera: 784_200, polo: 444_600, liga: 496_900,
+  gorro: 287_600, gafas: 3_137_700, bolsa: 209_200, pulsera: 261_200, paraguas: 575_300, tenis: 1_045_700, alto: 1_359_800, tablas: 627_600, snowboard: 4_706_700, reloj90: 3_399_200, correa: 313_800, pines: 104_600, bloques: 470_700,
+  kril: 496_900, radio: 889_100, pinguinos: 366_100, rov: 313_800, tope: 235_400, tempano: 1_359_800, reloj: 836_800, bandeja: 366_100, vela: 156_900, taza: 130_800, goteo: 627_600, pisapapeles: 444_600, botella: 287_600, libretas: 130_800, afiches: 313_800,
+  buzo: 'encargo', anillo: 'encargo', collar: 'encargo', aretes: 'encargo', brazalete: 'encargo', broche: 'encargo', ballena: 'encargo', pinguino: 'encargo', nacar: 'encargo', carro: 'encargo',
 };
 export const money = (n: number) => `$${n.toLocaleString('es-CO')}`;
 export const planned = (id: string) => { const v = PLANNED[id]; return v === undefined ? '' : v === 'encargo' ? 'Por encargo' : money(v); };
