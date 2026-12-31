@@ -507,7 +507,10 @@ def _sample(prepared, sampler, device, shots, budget, info, log, submit_hook=Non
 def _run_qpu(prepared, n_circuits, shots, budget, qpu_name, dry_run, info, log, service_factory):
     budget = min(float(budget or QPU_SECONDS_BUDGET_MAX), QPU_SECONDS_BUDGET_MAX)
     service = None
-    if not dry_run:
+    # A dry run with a key also checks the connection: it only reads the instance's usage and
+    # the list of QPUs, which spends no QPU time. Without a key it plans offline.
+    connect = (not dry_run) or bool(os.environ.get("IBM_QUANTUM_TOKEN", "").strip())
+    if connect:
         service = service_factory()
         remaining = remaining_seconds(service.usage())
         info["instance_remaining_seconds_before"] = remaining
@@ -525,6 +528,15 @@ def _run_qpu(prepared, n_circuits, shots, budget, qpu_name, dry_run, info, log, 
     if estimate > budget:
         raise SystemExit(f"Estimated {estimate:.0f} QPU s exceeds the budget of {budget:.0f} s. Nothing sent.")
     if dry_run:
+        if service is not None:
+            device = service.backend(qpu_name) if qpu_name else service.least_busy(
+                operational=True, simulator=False, min_num_qubits=max(p["ds"].dims for p in prepared))
+            info["device"] = device.name
+            info["connection"] = "ok"
+            rem = info.get("instance_remaining_seconds_before")
+            log(f"::notice title=IBM Quantum::Conexion OK. QPU {device.name}. Quedan "
+                f"{'?' if rem is None else round(rem)} s en la ventana de 28 dias. Plan: "
+                f"{n_circuits} circuitos x {shots} disparos, unos {round(estimate)} s.")
         log("Dry run, nothing sent: " + json.dumps(info, default=str))
         return None
 

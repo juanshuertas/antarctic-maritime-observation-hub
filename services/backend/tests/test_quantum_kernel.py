@@ -249,3 +249,23 @@ def test_gfw_is_capped_so_the_month_fits_one_run(tmp_path):
     out = qk.run(datasets, backend="qpu", dry_run=True, tune_first=False, log=lambda m: None)
     assert out["run"]["kernel_circuits"] == 6215 + 4950
     assert out["run"]["shots"] >= qk.SHOTS_MIN and out["run"]["estimated_qpu_seconds"] <= 540
+
+
+def test_dry_run_with_a_key_checks_the_connection_but_sends_no_job(monkeypatch):
+    monkeypatch.setenv("IBM_QUANTUM_TOKEN", "not-a-real-key")
+
+    class Device:
+        name = "ibm_standin"
+
+    class Svc(_StandInService):
+        def least_busy(self, **kw):
+            self.backend_requested = True
+            return Device()
+
+    svc, lines = Svc(remaining_seconds=600), []
+    out = qk.run([qk.load_field(4)], backend="qpu", dry_run=True, tune_first=False,
+                 log=lines.append, service_factory=lambda: svc)
+    assert out["dry_run"] and out["run"]["connection"] == "ok" and out["run"]["device"] == "ibm_standin"
+    assert out["run"]["instance_remaining_seconds_before"] == 600
+    assert any("Conexion OK" in line for line in lines)
+    assert not any("not-a-real-key" in line for line in lines)
