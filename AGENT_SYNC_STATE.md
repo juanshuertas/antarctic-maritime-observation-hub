@@ -37,6 +37,16 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 - Secretos: `IBM_QUANTUM_TOKEN` (lo guarda Sebastian) y variable `IBM_QUANTUM_INSTANCE` (CRN). Ningún agente los lee ni los
   escribe. La corrida en QPU real espera el sí de Sebastian.
 
+## Lo que el ojo no ve (31 dic 2026, rama `feat/lo-que-el-ojo-no-ve`)
+
+- `scripts/build_hidden_layers.py --lakes-kml <KML de Siegfried2021-GRL>` publica en `science/`: lagos subglaciales activos
+  (131, Siegfried y Fricker 2018), lecho bajo el hielo (BedMachine v4.1, cada 40 km), candidatos de lagos por ML (4.140 celdas,
+  percentil ≥ 99, AUC 0,878 por bloques de 250 km; sin velocidad del hielo, casi no marca Vostok), 10 sitios de patrimonio
+  hallados con lidar/muones/radar/sonar (nivel de sitio, 0,01°) y naufragios HSM 93 y 95. Grupo nuevo `hidden` en
+  `lib/living/catalog.ts`. Detalle y límites: `research/hidden_structures/README.md`.
+- Pendiente: inventario de lagos por radar (figshare y npolar bloqueados en el entorno), pecios mundiales y el modelo global
+  de «patrones de vida humana previa» (paso aparte).
+
 ## Anomalías LSTM de nivel del mar (9 dic 2026)
 
 - Código: `services/backend/app/ocean/anomaly.py` (LSTM 2×80, dropout 0,3, EWMA, umbral no paramétrico, poda p=0,13),
@@ -508,3 +518,4 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 [CLAUDE | 2026-12-31 02:05 UTC | fix/publicar-capas-cuanticas | build_living_catalog.py (capas cuánticas declaradas), living_catalog.json (+SHA), hub.ts, quitado lib/living/quantum.ts | La publicación falló tras #131 porque el catálogo vivo no declaraba quantum_kernel_layers.geojson; fusionar este arreglo y comprobar Pages]
 [CLAUDE | 2026-12-29 02:10 UTC | claude/olea-360-vistas | apps/web/src/lib/{panorama,detect,photo-check}.ts, apps/web/scripts/test-panorama.mjs, apps/web/package.json (test:engine), services/backend/app/ocean/vision.py, services/backend/tests/test_ocean.py, research/olea_360_benchmark/ | Fotos 360 en vistas derechas: el servidor mandaba la 2:1 entera (corte 2,2) y a 1280 px, la web no leía bajo ~40°. Ahora 8 vistas en el horizonte + 12 a 45° abajo, igual en web y servidor (paridad exacta comprobada). Medido con CenterNet (OWLv2 no descargable en la sesión): 149/204 contra 96 (web) y 0 (servidor). 82 pruebas backend, test:engine, typecheck y build pasan. SIGUIENTE: repetir la medición con OWLv2 y fotos 360 reales etiquetadas; fusionar si Sebastian dice sí]
 [CLAUDE | 2026-12-31 03:40 UTC | perf/mapas-fluidos | lib/polar-smoc-field.ts (fromPolar en forma cerrada), lib/living/frame.ts (índice de nodos Spilhaus, inversa sin asignaciones, Frame.inside), components/LivingMap.tsx (relieve por partes con margen, paso mínimo 1,5 km, calidad por tiempo), lib/living/resolution.ts + LivingGlobe/PhotoAntarctica (resolución adaptativa), scripts/test-proyecciones.mjs | Fusionar y probar en vivo los cuatro mapas en un equipo con tarjeta gráfica y en un celular. Medición en Chromium sin GPU: trabajo del hilo principal polar 347→51 ms/s, Un océano 541→38 ms/s; forward Spilhaus 12,7× y fromPolar 3× con el mismo resultado. No hay mapa 5D en el sitio (el 5D vive en el PR 131). Cesium no entra al 3D en este PR: el globo es three.js con capas propias y Cesium sumaría ~1,35 MB comprimidos; el token de Cesium que Sebastian guardó queda para una prueba aparte.]
+[CLAUDE | 2026-12-31 03:40 UTC | feat/lo-que-el-ojo-no-ve | scripts/build_hidden_layers.py, build_living_catalog.py, lib/living/catalog.ts, science/{subglacial_active_lakes,under_ice_bed,subglacial_lake_candidates_ml,hidden_heritage_remote_sensing,antarctic_wrecks_hsm}.geojson, living_catalog.json, scientific_products.json, research/hidden_structures/ | Sebastian revisa el PR; tras su sí, fusionar y comprobar el grupo «Lo que el ojo no ve» en /living y ?ver=fotos4d]

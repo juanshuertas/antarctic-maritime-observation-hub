@@ -146,6 +146,13 @@ for qid, es, en, glyph, color, who in (
         ("quantum_both", "Cuántico: aciertan los dos", "Quantum: both models are right", "circle", "#60a5fa", "ambos"),
         ("quantum_none", "Cuántico: no acierta ninguno", "Quantum: neither model is right", "cross", "#94a3b8", "ninguno")):
     add(qid, "science", es, en, S + "quantum_kernel_layers.geojson", "modelo", "glyph", glyph=glyph, color=color, only={"acierta": who}, **Q)
+# --- Lo que el ojo no ve: láser, radar, muones y sonar (scripts/build_hidden_layers.py, 31 dic 2026)
+add("subglacial_lakes", "hidden", "Lagos bajo el hielo, vistos desde el espacio", "Lakes under the ice, seen from space", S + "subglacial_active_lakes.geojson", OBS, "area", color="#22d3ee", name="nombre")
+add("under_ice_bed", "hidden", "Relieve escondido bajo el hielo", "Bedrock hidden under the ice", S + "under_ice_bed.geojson", ANA, "field", value="value", unit="m", ramp="diverging", lo=-2000, hi=2000)
+add("lake_candidates", "hidden", "Posibles lagos bajo el hielo · ML, sin confirmar", "Possible lakes under the ice · ML, unconfirmed", S + "subglacial_lake_candidates_ml.geojson", MOD, "field", value="value", unit="percentil", ramp="heat", lo=99, hi=100)
+add("hidden_heritage", "hidden", "Ciudades y pirámides halladas con lidar, muones y radar", "Cities and pyramids found with lidar, muons and radar", S + "hidden_heritage_remote_sensing.geojson", OBS, "glyph", glyph="star", color="#fbbf24", name="nombre", world=True)
+add("wrecks", "hidden", "Naufragios protegidos: Endurance y San Telmo", "Protected wrecks: Endurance and San Telmo", S + "antarctic_wrecks_hsm.geojson", REF, "glyph", glyph="ship", color="#e2e8f0", name="nombre")
+
 
 NOT_DRAWN = {  # archivo: (estado, motivo)
     "antarctic_fauna": ("duplicado", "Unión de las capas de fauna que ya se dibujan por separado."),
