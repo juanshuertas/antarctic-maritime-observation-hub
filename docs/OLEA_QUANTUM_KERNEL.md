@@ -97,6 +97,10 @@ ibm_kingston (Heron), job `dcqqobh8s8ec73d8ukcg`: 12.205 circuitos × 118 dispar
 | Estaciones 5D (RMSE log10) | **0,370** | 0,552 | Gana el clásico |
 | Krill, pesca (RMSE log10) | 0,423 | 0,597 | Ninguno supera la media |
 
+Segunda corrida, solo pausas AIS (seguridad marítima): ibm_fez, job `dcqqtjfqvvas73aqfkn0`, 1.770 circuitos × 253
+disparos, **123 s**. Cuántico **0,800** vs clásico 0,783 (un acierto más de 60: deja pasar 6 falsas en lugar de 7, con
+las mismas 24 verdaderas). Resultados en `research/quantum_kernel/run_52878206279/`. Quedaron 70 s del ciclo.
+
 Conclusión: en el hardware actual, con 118 disparos por circuito, el núcleo cuántico iguala al clásico en hielo marino,
 pausas AIS y fauna, y pierde donde el núcleo necesita distinguir valores muy parecidos (alertas, estaciones, krill),
 porque el ruido y los pocos disparos borran esas diferencias. El mapa sigue con el camino clásico. Para la próxima

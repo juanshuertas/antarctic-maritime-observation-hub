@@ -32,6 +32,8 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 - QPU real (31 dic 01:13–01:20 UTC): ibm_kingston, job dcqqobh8s8ec73d8ukcg, 12.205 circ × 118 disp, 407 s; quedan 193 s
   del ciclo que cierra el 31 dic UTC. Cuántico vs RBF: hielo 0,967/0,950, AIS 0,783/0,783, fauna 0,78/0,80, alertas
   0,696/0,791, field4d/5d y krill peor. Resultados en `research/quantum_kernel/*_qpu.*`. Modelo de tiempo recalibrado a 0,30 ms/disparo.
+  Segunda corrida (etiqueta `ibm-quantum-run-ais`): ibm_fez, job dcqqtjfqvvas73aqfkn0, solo GFW, 1.770 × 253, 123 s;
+  cuántico 0,800 vs RBF 0,783. Quedan 70 s. Resultados en `research/quantum_kernel/run_52878206279/`.
 - Secretos: `IBM_QUANTUM_TOKEN` (lo guarda Sebastian) y variable `IBM_QUANTUM_INSTANCE` (CRN). Ningún agente los lee ni los
   escribe. La corrida en QPU real espera el sí de Sebastian.
 

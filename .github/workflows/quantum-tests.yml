@@ -42,4 +42,4 @@ jobs:
           IBM_QUANTUM_INSTANCE: ${{ vars.IBM_QUANTUM_INSTANCE || secrets.IBM_QUANTUM_INSTANCE || secrets.OPEN_INSTANCE }}
         run: |
           if [ -z "$IBM_QUANTUM_TOKEN" ]; then echo "::notice title=IBM Quantum::No hay secreto IBM_QUANTUM_TOKEN ni IBM_QUANTUM_API_KEY: se omite la comprobacion"; exit 0; fi
-          python ../../scripts/run_quantum_kernel.py --backend qpu --dry-run --no-tune --out /tmp/qk-ibm
+          python ../../scripts/run_quantum_kernel.py --backend qpu --dry-run --no-tune --datasets field4d --out /tmp/qk-ibm
