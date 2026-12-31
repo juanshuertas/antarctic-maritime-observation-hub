@@ -2,6 +2,7 @@
 // Etiquetado automático en el propio aparato. La imagen no sale del teléfono.
 // Etapas: características y cajas (D-FINE nano, Apache-2.0, COCO), memoria entre cuadros y decisión.
 // COCO no conoce témpanos ni pingüinos: por eso un ave se anota como «ave» y nada más.
+import { heavy } from './device';
 export interface Box { label: string; score: number; x: number; y: number; w: number; h: number }
 export interface Track extends Box { id: number; seen: number; missed: number; votes: Record<string, number> }
 export interface Reading { tracks: Track[]; people: Box[]; ms: number }
@@ -55,8 +56,11 @@ export function joinWindows(parts: { window: Window; boxes: Box[] }[], w: number
 
 /** Vocabulario del ojo grande (OWLv2, Apache-2.0): palabras sueltas, sin listas cerradas. Nunca personas. */
 export const POLAR_WORDS: Record<string, [string, number]> = {
-  'a photo of a penguin': ['pingüino', .3], 'a photo of a seal': ['foca', .33], 'a photo of a whale': ['ballena', .36], 'a photo of a flying bird': ['ave', .32], 'a photo of an iceberg': ['témpano', .26], 'a photo of a ship': ['barco', .3], 'a photo of a small boat': ['bote', .32], 'a photo of an airplane': ['avión', .36], 'a photo of a helicopter': ['helicóptero', .36], 'a photo of a truck': ['vehículo', .3],
+  'a photo of a penguin': ['pingüino', .3], 'a photo of a seal': ['foca', .34], 'a photo of a whale': ['ballena', .22], 'a photo of a flying bird': ['ave', .26], 'a photo of an iceberg': ['témpano', .26], 'a photo of a ship': ['barco', .3], 'a photo of a small boat': ['bote', .32], 'a photo of an airplane': ['avión', .36], 'a photo of a helicopter': ['helicóptero', .36], 'a photo of a truck': ['vehículo', .3],
   'a photo of a building': ['edificio', .27], 'a photo of a shipping container': ['contenedor', .27], 'a photo of a storage tank': ['tanque o domo', .27], 'a photo of a pier': ['muelle', .28], 'a photo of a snowy mountain': ['montaña nevada', .28], 'a photo of a hill': ['colina', .33], 'a photo of a rock': ['roca', .3], 'a photo of an antenna': ['antena', .28], 'a photo of a crane': ['grúa', .28], 'a photo of a flag': ['bandera', .32], 'a photo of a lifeboat': ['bote salvavidas', .3], 'a photo of a ship deck': ['cubierta', .3], 'a photo of a person': ['', .2] };
+/** De cada diez fotos marcadas, cuántas eran. Medido con fotos que otra gente identificó (science/ojo_polar_calibracion.json). Los demás nombres no se han medido. */
+export const TRUST: Record<string, number> = { pingüino: 8, foca: 9, ballena: 9, ave: 10 };
+export const trustNote = (labels: Iterable<string>, english: boolean) => { const l = [...new Set(labels)].filter(k => TRUST[k]); return l.length ? `${english ? ' Tested on open photos: out of 10 marked, right in ' : ' Probado con fotos abiertas: de 10 marcadas, acierta en '}${l.map(k => `${TRUST[k]} (${k})`).join(', ')}.` : ''; };
 export interface LookHow { closed?: boolean; step?: (done: number, all: number) => void; cover?: (person: Box) => void }
 export type Look = ((c: HTMLCanvasElement, how?: LookHow) => Promise<Box[]>) & { /** Modelo chico: solo aves, barcos, aviones y vehículos. */ small: boolean };
 let polar: Promise<Look> | null = null;
@@ -67,13 +71,13 @@ export const loadPolarEye = (progress?: (percent: number) => void) => polar ??= 
   const progress_callback = (p: { status: string; file?: string; loaded?: number; total?: number }) => { if (p.status !== 'progress' || !p.file || !p.total) return; sizes.set(p.file, [p.loaded ?? 0, p.total]); const [a, b] = [...sizes.values()].reduce((q, v) => [q[0] + v[0], q[1] + v[1]], [0, 0]); if (b > 5e7) progress?.(Math.round(a / b * 100)); }, id = 'onnx-community/owlv2-base-patch16-ensemble-ONNX', adapter = await (navigator as unknown as { gpu?: { requestAdapter: () => Promise<{ features: Set<string> } | null> } }).gpu?.requestAdapter().catch(() => null);
   // El archivo anterior del modelo (Xenova) ya no abre con el motor actual: por eso no reconocía nada. Este es el mismo OWLv2, exportado de nuevo.
   // Sin tarjeta gráfica compatible, OWLv2 no cabe o tarda minutos por cuadro: ahí lee el modelo chico, que sí conoce barcos, aves, aviones y vehículos.
-  const words = Object.keys(POLAR_WORDS), opened = adapter ? await pipeline('zero-shot-object-detection', id, { device: 'webgpu', dtype: adapter.features.has('shader-f16') ? 'q4f16' : 'q4', progress_callback }).catch(e => { console.warn('OLEA, ojo polar:', e); return null; }) : null; let run = opened; if (!run) await loadDetector(progress);
+  const words = Object.keys(POLAR_WORDS), light = heavy.failed('ojo'), opened = adapter && !light ? await (heavy.start('ojo'), pipeline('zero-shot-object-detection', id, { device: 'webgpu', dtype: adapter.features.has('shader-f16') ? 'q4f16' : 'q4', progress_callback })).catch(e => { console.warn('OLEA, ojo polar:', e); heavy.ok('ojo'); return null; }) : null; let run = opened; if (!run) await loadDetector(progress);
   /** Un pedazo de imagen, completado a un cuadrado como espera el modelo: así las cajas salen en la misma escala. */
   const read = async (from: HTMLCanvasElement, w: number, h: number, cover?: (b: Box) => void) => {
     // El chico confunde témpanos con barcos: se le exige más.
     const plain = async () => { const { boxes, people } = await (await loadDetector())(from); if (cover) people.forEach(cover); return boxes.filter(b => b.score >= .55); }; if (!run) return plain();
     const k = document.createElement('canvas'), side = k.width = k.height = Math.max(w, h), g = k.getContext('2d')!; g.fillStyle = '#808080'; g.fillRect(0, 0, side, side); g.drawImage(from, 0, 0);
-    let out: Raw; try { out = await run(k.toDataURL('image/jpeg', .9), words, { threshold: .2 }) as unknown as Raw; } catch (e) { console.warn('OLEA, ojo polar:', e); run = null; look.small = true; return plain(); } const all: Box[] = [];
+    let out: Raw; try { out = await run(k.toDataURL('image/jpeg', .9), words, { threshold: .2 }) as unknown as Raw; heavy.ok('ojo'); } catch (e) { heavy.ok('ojo'); console.warn('OLEA, ojo polar:', e); run = null; look.small = true; return plain(); } const all: Box[] = [];
     for (const o of out) { const [label, min] = POLAR_WORDS[o.label] ?? ['', 1]; if (label && o.score < min) continue; const x = Math.max(0, o.box.xmin / w), y = Math.max(0, o.box.ymin / h), b = { label, score: o.score, x, y, w: Math.min(1, o.box.xmax / w) - x, h: Math.min(1, o.box.ymax / h) - y }; if (b.w > .004 && b.h > .004 && b.w * b.h < .9) all.push(b); }
     // Las personas compiten por la caja para que nada las llame de otra forma, y ahí se descartan.
     const kept: Box[] = []; for (const b of all.sort((p, q) => q.score - p.score)) if (kept.every(q => iou(q, b) < .5)) kept.push(b); if (cover) kept.filter(b => !b.label).forEach(cover);

@@ -1,0 +1,457 @@
+{
+ "product": "olea_quantum_kernel",
+ "generated_utc": "2026-12-31T01:20:16Z",
+ "feature_map": "ZZFeatureMap(reps=2, linear), one qubit per feature",
+ "run": {
+  "backend": "qpu",
+  "kernel_circuits": 12205,
+  "datasets": {
+   "telemanom": {
+    "points": 106,
+    "qubits": 4,
+    "circuits": 5565
+   },
+   "field4d": {
+    "points": 26,
+    "qubits": 4,
+    "circuits": 325
+   },
+   "field5d": {
+    "points": 26,
+    "qubits": 5,
+    "circuits": 325
+   },
+   "seaice_navigation": {
+    "points": 60,
+    "qubits": 5,
+    "circuits": 1770
+   },
+   "krill_fisheries": {
+    "points": 50,
+    "qubits": 4,
+    "circuits": 1225
+   },
+   "fauna_conservation": {
+    "points": 50,
+    "qubits": 4,
+    "circuits": 1225
+   },
+   "gfw_ais_gaps": {
+    "points": 60,
+    "qubits": 5,
+    "circuits": 1770
+   }
+  },
+  "instance_remaining_seconds_before": 600.0,
+  "qpu_seconds_budget": 540.0,
+  "shots": 118,
+  "estimated_qpu_seconds": 538.5,
+  "device": "ibm_kingston",
+  "max_execution_time": 540,
+  "two_qubit_depth": {
+   "4": 18,
+   "5": 22
+  },
+  "job_id": "dcqqobh8s8ec73d8ukcg",
+  "job_quantum_seconds": 407,
+  "instance_remaining_seconds_after": 193.0,
+  "wall_seconds": 425.8
+ },
+ "results": {
+  "telemanom": {
+   "task": "classification",
+   "source": "research/telemanom_benchmark/channels.jsonl",
+   "features": [
+    "log10_score",
+    "log10_length",
+    "relative_start",
+    "channel_normalized_mae"
+   ],
+   "points": 106,
+   "tuning": {
+    "bandwidth": 0.1,
+    "rbf_gamma": 0.03383593882667515,
+    "bandwidth_scores": {
+     "0.05": 0.8018,
+     "0.1": 0.8183,
+     "0.15": 0.7403,
+     "0.2": 0.6458,
+     "0.3": 0.6399,
+     "0.5": 0.5956,
+     "0.75": 0.5894,
+     "1.0": 0.5004
+    },
+    "rbf_gamma_factor": 0.1,
+    "rbf_scores": {
+     "0.03": 0.7253,
+     "0.1": 0.7908,
+     "0.3": 0.7795,
+     "1.0": 0.674,
+     "3.0": 0.6348,
+     "10.0": 0.5396
+    }
+   },
+   "kernel_offdiag_mean": 0.4177,
+   "kernel_offdiag_std": 0.2441,
+   "cv": "GroupKFold(5)",
+   "baseline_keep_all": {
+    "kept": 106,
+    "true_kept": 91,
+    "true_dropped": 0,
+    "false_kept": 15,
+    "false_dropped": 0,
+    "balanced_accuracy": 0.5
+   },
+   "classical_rbf": {
+    "kept": 60,
+    "true_kept": 59,
+    "true_dropped": 32,
+    "false_kept": 1,
+    "false_dropped": 14,
+    "balanced_accuracy": 0.7908
+   },
+   "quantum_kernel": {
+    "kept": 78,
+    "true_kept": 72,
+    "true_dropped": 19,
+    "false_kept": 6,
+    "false_dropped": 9,
+    "balanced_accuracy": 0.6956
+   }
+  },
+  "field4d": {
+   "task": "regression",
+   "source": "research/olea_catalog/field_ground_truth/wap_2024_stations_verified_v3_1.csv",
+   "features": [
+    "latitude",
+    "longitude",
+    "max_chlorophyll_depth_m",
+    "sampling_days_since_2000"
+   ],
+   "points": 26,
+   "tuning": {
+    "bandwidth": 0.05,
+    "rbf_gamma": 0.4404788541924497,
+    "bandwidth_scores": {
+     "0.05": -0.3836,
+     "0.1": -0.3868,
+     "0.15": -0.3975,
+     "0.2": -0.4048,
+     "0.3": -0.4364,
+     "0.5": -0.469,
+     "0.75": -0.4828,
+     "1.0": -0.4666
+    },
+    "rbf_gamma_factor": 3.0,
+    "rbf_scores": {
+     "0.03": -0.3774,
+     "0.1": -0.3785,
+     "0.3": -0.381,
+     "1.0": -0.3793,
+     "3.0": -0.373,
+     "10.0": -0.4026
+    }
+   },
+   "kernel_offdiag_mean": 0.7662,
+   "kernel_offdiag_std": 0.1278,
+   "cv": "LeaveOneOut (points are few and spatially correlated: read as indicative)",
+   "baseline_mean": {
+    "rmse_log10": 0.4317,
+    "spearman": -0.9988
+   },
+   "classical_rbf": {
+    "rmse_log10": 0.373,
+    "spearman": 0.4101
+   },
+   "quantum_kernel": {
+    "rmse_log10": 0.4575,
+    "spearman": 0.1738
+   }
+  },
+  "field5d": {
+   "task": "regression",
+   "source": "research/olea_catalog/field_ground_truth/wap_2024_stations_verified_v3_1.csv",
+   "features": [
+    "latitude",
+    "longitude",
+    "max_chlorophyll_depth_m",
+    "sampling_days_since_2000",
+    "temperature_c"
+   ],
+   "points": 26,
+   "tuning": {
+    "bandwidth": 0.1,
+    "rbf_gamma": 0.3530281284310106,
+    "bandwidth_scores": {
+     "0.05": -0.3819,
+     "0.1": -0.3744,
+     "0.15": -0.399,
+     "0.2": -0.4112,
+     "0.3": -0.4314,
+     "0.5": -0.484,
+     "0.75": -0.4724,
+     "1.0": -0.4386
+    },
+    "rbf_gamma_factor": 3.0,
+    "rbf_scores": {
+     "0.03": -0.3776,
+     "0.1": -0.379,
+     "0.3": -0.3819,
+     "1.0": -0.3818,
+     "3.0": -0.3698,
+     "10.0": -0.3881
+    }
+   },
+   "kernel_offdiag_mean": 0.3991,
+   "kernel_offdiag_std": 0.2774,
+   "cv": "LeaveOneOut (points are few and spatially correlated: read as indicative)",
+   "baseline_mean": {
+    "rmse_log10": 0.4317,
+    "spearman": -0.9988
+   },
+   "classical_rbf": {
+    "rmse_log10": 0.3698,
+    "spearman": 0.4764
+   },
+   "quantum_kernel": {
+    "rmse_log10": 0.5523,
+    "spearman": 0.057
+   }
+  },
+  "seaice_navigation": {
+   "task": "classification",
+   "source": "apps/web/public/data/science/polar_era5_sic.geojson",
+   "features": [
+    "latitude",
+    "longitude",
+    "t2m_c",
+    "wind10m_m_s",
+    "msl_hpa"
+   ],
+   "points": 60,
+   "tuning": {
+    "bandwidth": 0.3,
+    "rbf_gamma": 0.007157808712950753,
+    "bandwidth_scores": {
+     "0.05": 0.9167,
+     "0.1": 0.9,
+     "0.15": 0.9167,
+     "0.2": 0.9333,
+     "0.3": 0.95,
+     "0.5": 0.75,
+     "0.75": 0.7333,
+     "1.0": 0.6667
+    },
+    "rbf_gamma_factor": 0.03,
+    "rbf_scores": {
+     "0.03": 0.95,
+     "0.1": 0.9333,
+     "0.3": 0.95,
+     "1.0": 0.95,
+     "3.0": 0.9333,
+     "10.0": 0.9333
+    }
+   },
+   "kernel_offdiag_mean": 0.0784,
+   "kernel_offdiag_std": 0.1172,
+   "cv": "StratifiedKFold",
+   "baseline_keep_all": {
+    "kept": 60,
+    "true_kept": 30,
+    "true_dropped": 0,
+    "false_kept": 30,
+    "false_dropped": 0,
+    "balanced_accuracy": 0.5
+   },
+   "classical_rbf": {
+    "kept": 33,
+    "true_kept": 30,
+    "true_dropped": 0,
+    "false_kept": 3,
+    "false_dropped": 27,
+    "balanced_accuracy": 0.95
+   },
+   "quantum_kernel": {
+    "kept": 30,
+    "true_kept": 29,
+    "true_dropped": 1,
+    "false_kept": 1,
+    "false_dropped": 29,
+    "balanced_accuracy": 0.9667
+   }
+  },
+  "krill_fisheries": {
+   "task": "regression",
+   "source": "apps/web/public/data/verified_layers/fauna_krill_swarms.geojson",
+   "features": [
+    "latitude",
+    "longitude",
+    "year",
+    "day_of_year"
+   ],
+   "points": 50,
+   "tuning": {
+    "bandwidth": 0.05,
+    "rbf_gamma": 0.007278434316707024,
+    "bandwidth_scores": {
+     "0.05": -0.4327,
+     "0.1": -0.4506,
+     "0.15": -0.4834,
+     "0.2": -0.4611,
+     "0.3": -0.4659,
+     "0.5": -0.4698,
+     "0.75": -0.5254,
+     "1.0": -0.4978
+    },
+    "rbf_gamma_factor": 0.03,
+    "rbf_scores": {
+     "0.03": -0.423,
+     "0.1": -0.43,
+     "0.3": -0.4399,
+     "1.0": -0.449,
+     "3.0": -0.4465,
+     "10.0": -0.4652
+    }
+   },
+   "kernel_offdiag_mean": 0.7532,
+   "kernel_offdiag_std": 0.0955,
+   "cv": "LeaveOneOut (points are few and spatially correlated: read as indicative)",
+   "baseline_mean": {
+    "rmse_log10": 0.4128,
+    "spearman": -1.0
+   },
+   "classical_rbf": {
+    "rmse_log10": 0.423,
+    "spearman": -0.095
+   },
+   "quantum_kernel": {
+    "rmse_log10": 0.5969,
+    "spearman": -0.3598
+   }
+  },
+  "fauna_conservation": {
+   "task": "classification",
+   "source": "apps/web/public/data/verified_layers/antarctic_marine_monitoring.csv",
+   "features": [
+    "latitude",
+    "longitude",
+    "year",
+    "day_of_year"
+   ],
+   "points": 50,
+   "tuning": {
+    "bandwidth": 0.1,
+    "rbf_gamma": 0.2528994788489344,
+    "bandwidth_scores": {
+     "0.05": 0.7,
+     "0.1": 0.78,
+     "0.15": 0.78,
+     "0.2": 0.74,
+     "0.3": 0.76,
+     "0.5": 0.64,
+     "0.75": 0.64,
+     "1.0": 0.72
+    },
+    "rbf_gamma_factor": 1.0,
+    "rbf_scores": {
+     "0.03": 0.74,
+     "0.1": 0.74,
+     "0.3": 0.78,
+     "1.0": 0.8,
+     "3.0": 0.76,
+     "10.0": 0.72
+    }
+   },
+   "kernel_offdiag_mean": 0.3851,
+   "kernel_offdiag_std": 0.2311,
+   "cv": "StratifiedKFold",
+   "baseline_keep_all": {
+    "kept": 50,
+    "true_kept": 25,
+    "true_dropped": 0,
+    "false_kept": 25,
+    "false_dropped": 0,
+    "balanced_accuracy": 0.5
+   },
+   "classical_rbf": {
+    "kept": 31,
+    "true_kept": 23,
+    "true_dropped": 2,
+    "false_kept": 8,
+    "false_dropped": 17,
+    "balanced_accuracy": 0.8
+   },
+   "quantum_kernel": {
+    "kept": 30,
+    "true_kept": 22,
+    "true_dropped": 3,
+    "false_kept": 8,
+    "false_dropped": 17,
+    "balanced_accuracy": 0.78
+   }
+  },
+  "gfw_ais_gaps": {
+   "task": "classification",
+   "source": "/tmp/olea/gfw_events.geojson",
+   "features": [
+    "latitude",
+    "longitude",
+    "start_days_since_2000",
+    "log10_duration_h",
+    "utc_hour"
+   ],
+   "points": 60,
+   "tuning": {
+    "bandwidth": 0.5,
+    "rbf_gamma": 1.7650302210464917,
+    "bandwidth_scores": {
+     "0.05": 0.7167,
+     "0.1": 0.7333,
+     "0.15": 0.7167,
+     "0.2": 0.7167,
+     "0.3": 0.7667,
+     "0.5": 0.8167,
+     "0.75": 0.7167,
+     "1.0": 0.5667
+    },
+    "rbf_gamma_factor": 10.0,
+    "rbf_scores": {
+     "0.03": 0.7,
+     "0.1": 0.7333,
+     "0.3": 0.75,
+     "1.0": 0.75,
+     "3.0": 0.7667,
+     "10.0": 0.7833
+    }
+   },
+   "kernel_offdiag_mean": 0.0439,
+   "kernel_offdiag_std": 0.0745,
+   "cv": "StratifiedKFold",
+   "baseline_keep_all": {
+    "kept": 60,
+    "true_kept": 30,
+    "true_dropped": 0,
+    "false_kept": 30,
+    "false_dropped": 0,
+    "balanced_accuracy": 0.5
+   },
+   "classical_rbf": {
+    "kept": 31,
+    "true_kept": 24,
+    "true_dropped": 6,
+    "false_kept": 7,
+    "false_dropped": 23,
+    "balanced_accuracy": 0.7833
+   },
+   "quantum_kernel": {
+    "kept": 29,
+    "true_kept": 23,
+    "true_dropped": 7,
+    "false_kept": 6,
+    "false_dropped": 24,
+    "balanced_accuracy": 0.7833
+   }
+  }
+ },
+ "note": "Experiment: the map keeps its classical path. Compare quantum_kernel with classical_rbf."
+}

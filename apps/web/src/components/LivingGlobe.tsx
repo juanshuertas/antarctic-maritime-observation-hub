@@ -1,47 +1,52 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // La Tierra en 3D vista desde el sur: satélites a su altura real con su órbita, aviones, barcos,
 // bases y rutas. Relieve trazado con Blender a partir de IBCSO v2 (art/render/relief.py) y ETOPO 2022.
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import './one-ocean.css';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { fromPolar } from '../lib/polar-smoc-field';
+import { fromPolar, loadPolarSmoc, samplePolarSmoc, toPolar } from '../lib/polar-smoc-field';
+import { buildFluidCorridor, streakAlpha, streakAt, streakTailDays, type FluidCorridor, type MultispeciesDoc } from '../lib/fluid-migration-engine';
+import { advect, planeField, samplePlane, type PlaneField } from '../lib/living/flow';
 import { loadEtopo } from '../lib/living/frame';
-import { ago } from '../lib/living/bases';
-import { showKey, showValue, type Props } from '../lib/living/store';
+import { GROUPS_LIVE, placeSatellites, useHub, type Group } from '../lib/living/hub';
+import { Layers3D } from '../lib/living/layers3d';
+import { apart, readShare, writeShare, type Look } from '../lib/living/live-planes';
+import { Lens } from '../lib/living/sensor-looks';
+import type { Mode, Target } from '../lib/living/track';
+import SceneHud, { type SceneTools, type Tapped } from './SceneHud';
 
-const DATA = import.meta.env.BASE_URL + 'data/', R_KM = 6371, HALF = 4_524_000, RAD = Math.PI / 180;
-const TRAFFIC = 'https://raw.githubusercontent.com/juanshuertas/antarctic-maritime-observation-hub/olea-traffic/aircraft.geojson';
-type Kind = 'satelite' | 'avion' | 'barco' | 'base';
-interface Thing { kind: Kind; name: string; lon: number; lat: number; alt: number; props: Props; id: string; heading?: number }
-interface Row { name: string; norad_id: number; tle1: string; tle2: string; epoch: string }
+const DATA = import.meta.env.BASE_URL + 'data/', R_KM = 6371, HALF = 4_524_000, RAD = Math.PI / 180, SMALL = typeof innerWidth === 'number' && innerWidth < 768;
+const TrackView = lazy(() => import('./TrackView'));
 /** Radio de la Tierra = 1. `km` es la altura real. */
 const place = (lon: number, lat: number, km = 0, out = new THREE.Vector3()) => { const r = 1 + km / R_KM, a = lon * RAD, b = lat * RAD; return out.set(r * Math.cos(b) * Math.sin(a), r * Math.sin(b), r * Math.cos(b) * Math.cos(a)); };
-const STYLE: Record<Kind, [string, string, string]> = { satelite: ['#ffd54a', 'Satélites', 'Satellites'], avion: ['#67e8f9', 'Aviones', 'Aircraft'], barco: ['#ffffff', 'Barcos', 'Vessels'], base: ['#fb923c', 'Bases', 'Stations'] };
 
-function glyph(kind: Kind) {
-  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!; g.translate(32, 32); g.fillStyle = STYLE[kind][0]; g.strokeStyle = 'rgba(2,8,16,.9)'; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath();
-  if (kind === 'satelite') { g.rect(-7, -8, 14, 16); g.rect(-28, -6, 16, 12); g.rect(12, -6, 16, 12); } else if (kind === 'avion') { for (const [i, [x, y]] of [[0, -27], [5, -9], [26, 6], [26, 12], [5, 5], [3, 19], [10, 25], [10, 28], [0, 25], [-10, 28], [-10, 25], [-3, 19], [-5, 5], [-26, 12], [-26, 6], [-5, -9]].entries()) if (i) g.lineTo(x, y); else g.moveTo(x, y); g.closePath(); }
-  else if (kind === 'barco') { g.moveTo(0, -26); g.lineTo(13, 20); g.lineTo(0, 12); g.lineTo(-13, 20); g.closePath(); } else g.rect(-13, -13, 26, 26);
+function glyph(kind: Group) {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d')!; g.translate(32, 32); g.fillStyle = GROUPS_LIVE.find(q => q.id === kind)!.tint; g.strokeStyle = 'rgba(2,8,16,.9)'; g.lineWidth = 5; g.lineJoin = 'round'; g.beginPath();
+  if (kind === 'satellite') { g.rect(-7, -8, 14, 16); g.rect(-28, -6, 16, 12); g.rect(12, -6, 16, 12); } else if (kind === 'plane') { for (const [i, [x, y]] of [[0, -27], [5, -9], [26, 6], [26, 12], [5, 5], [3, 19], [10, 25], [10, 28], [0, 25], [-10, 28], [-10, 25], [-3, 19], [-5, 5], [-26, 12], [-26, 6], [-5, -9]].entries()) if (i) g.lineTo(x, y); else g.moveTo(x, y); g.closePath(); }
+  else if (kind === 'ship') { g.moveTo(0, -26); g.lineTo(13, 20); g.lineTo(0, 12); g.lineTo(-13, 20); g.closePath(); } else g.rect(-13, -13, 26, 26);
   g.stroke(); g.fill(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
-export default function LivingGlobe({ english, onModels }: { english: boolean; onModels: () => void }) {
+export default function LivingGlobe({ english, onModels, go }: { english: boolean; onModels: () => void; go: (q: Record<string, string>) => void }) {
   const host = useRef<HTMLDivElement>(null), labels = useRef<HTMLDivElement>(null), t = (es: string, en: string) => (english ? en : es);
-  const [show, setShow] = useState<Record<Kind | 'orbita' | 'rutas', boolean>>({ satelite: true, avion: true, barco: true, base: true, orbita: true, rutas: false });
-  const [bare, setBare] = useState(false), [relief, setRelief] = useState(12), [picked, setPicked] = useState<Thing | null>(null), [follow, setFollow] = useState(false), [note, setNote] = useState(''), [count, setCount] = useState<Partial<Record<Kind, number>>>({});
-  const live = useRef({ show, bare, relief, picked, follow, english }); live.current = { show, bare, relief, picked, follow, english };
-  const engine = useRef({ relief: () => {}, face: () => {}, home: () => {} });
+  const sent = useRef(readShare(new URLSearchParams(location.search))), [rings_, setRings] = useState(true), [names, setNames] = useState(true), [bare, setBare] = useState(false), [relief, setRelief] = useState(12), [tapped, setTapped] = useState<Tapped | null>(null), [note, setNote] = useState(''), [mira, setMira] = useState<Look>(sent.current.look), [ready, setReady] = useState(0), [playing, setPlaying] = useState(() => !matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const pick = useHub(s => s.pick), live = useRef({ rings: rings_, names, bare, relief, pick, mira, playing }); live.current = { rings: rings_, names, bare, relief, pick, mira, playing };
+  const engine = useRef({ relief: () => {}, face: () => {} }), layers = useRef<Layers3D | null>(null), tools = useRef<SceneTools | null>(null), [near, setNear] = useState<{ target: Target; mode?: Mode } | null>(null), rest = useRef(false); rest.current = !!near;
+  const native = useRef<Record<string, string>>({}); if (!Object.keys(native.current).length) native.current = { satellites: t('a su altura real', 'at true height'), vessels: '', aircraft: '', bases: '', currents: t('modelo SMOC, acelerado', 'SMOC model, sped up'), migrations: '' };
+  const seek = useRef((_d: number) => {});
   useEffect(() => { engine.current.relief(); }, [relief]); useEffect(() => { engine.current.face(); }, [bare]);
 
   useEffect(() => {
-    const box = host.current!, over = labels.current!, abort = new AbortController(); let gone = false, frame = 0;
+    const box = host.current!, over = labels.current!, abort = new AbortController(); let gone = false, frame = 0, eager = 0;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch { setNote(t('Este equipo no puede mostrar gráficos 3D.', 'This device cannot show 3D graphics.')); return; }
     renderer.setPixelRatio(Math.min(2, devicePixelRatio)); box.appendChild(renderer.domElement);
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, .01, 60), controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true; controls.enablePan = false; controls.minDistance = 1.12; controls.maxDistance = 9; controls.rotateSpeed = .5;
-    const home = () => { camera.position.copy(place(-40, -69, R_KM * (box.clientWidth < box.clientHeight ? 2.6 : 1.75))); controls.target.set(0, 0, 0); }; home(); engine.current.home = home;
+    const home = () => { camera.position.copy(place(-40, -69, R_KM * (box.clientWidth < box.clientHeight ? 2.6 : 1.75))); controls.target.set(0, 0, 0); }; const spot = sent.current.at ?? useHub.getState().spot, fly = (lon: number, lat: number, far = Math.min(1.7, camera.position.length())) => { flight = { to: place(lon, Math.max(-89.5, Math.min(89.5, lat))), far }; };
+    let flight: { to: THREE.Vector3; far: number } | null = null; home(); if (spot) camera.position.copy(place(spot[0], Math.max(-89.5, spot[1]))).multiplyScalar(Math.max(1.22, 1 + 1.6 / Math.max(1, spot[2]))); controls.addEventListener('start', () => { flight = null; });
+    tools.current = { zoom: f => { flight = { to: camera.position.clone().normalize(), far: Math.max(1.14, Math.min(8.8, 1 + (camera.position.length() - 1) / f)) }; }, fly, home: () => { flight = null; home(); }, center: () => { const p = camera.position, d = p.length(); return { lon: Math.atan2(p.x, p.z) / RAD, lat: Math.asin(p.y / d) / RAD, near: d < 1.55 }; } };
     // Cielo sin adornos: el fondo es liso porque OLEA no tiene un catálogo de estrellas.
     scene.background = new THREE.Color('#02060d');
     const loader = new THREE.TextureLoader(), map = (name: string) => loader.loadAsync(DATA + 'science/' + name).then(x => { x.colorSpace = THREE.SRGBColorSpace; x.anisotropy = 8; return x; });
@@ -77,75 +82,80 @@ export default function LivingGlobe({ english, onModels }: { english: boolean; o
     // Núcleo opaco: tapa lo que queda detrás del planeta.
     scene.add(new THREE.Mesh(new THREE.SphereGeometry(.985, 64, 32), new THREE.MeshBasicMaterial({ color: '#0a1a2b' })));
 
-    // --- Lo que se mueve
-    const textures = Object.fromEntries((Object.keys(STYLE) as Kind[]).map(k => [k, glyph(k)])) as unknown as Record<Kind, THREE.Texture>;
-    const sprites = new Map<string, { thing: Thing; sprite: THREE.Sprite; tag: HTMLSpanElement | null }>(), orbits = new THREE.Group(), routes = new THREE.Group(); scene.add(orbits, routes);
-    const put = (thing: Thing) => {
-      let s = sprites.get(thing.id);
-      if (!s) { const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: textures[thing.kind], sizeAttenuation: false, depthTest: false, transparent: true })); sprite.renderOrder = 5; scene.add(sprite); let tag: HTMLSpanElement | null = null; if (thing.kind === 'satelite') { tag = document.createElement('span'); tag.textContent = thing.name; over.appendChild(tag); } s = { thing, sprite, tag }; sprites.set(thing.id, s); }
-      s.thing = thing; place(thing.lon, thing.lat, thing.alt, s.sprite.position); const size = { satelite: .034, avion: .02, barco: .022, base: .011 }[thing.kind]; s.sprite.scale.set(size, size, 1);
-      if (live.current.picked?.id === thing.id && live.current.picked.lon !== thing.lon) setPicked(thing);
+    // --- Lo que se mueve: sale del mismo lugar que los otros mapas (lib/living/hub.ts)
+    const textures = Object.fromEntries(GROUPS_LIVE.map(g => [g.id, glyph(g.id)])) as unknown as Record<Group, THREE.Texture>, layerOf = Object.fromEntries(GROUPS_LIVE.map(g => [g.id, g.layer])) as Record<Group, string>, size_ = { satellite: .034, plane: .02, ship: .022, site: .011 };
+    const sprites = new Map<string, { thing: Target; sprite: THREE.Sprite; tag: HTMLSpanElement | null }>(), orbits = new THREE.Group(); scene.add(orbits);
+    const put = (thing: Target) => {
+      let s = sprites.get(thing.key);
+      if (!s) { const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: textures[thing.kind], sizeAttenuation: false, depthTest: false, transparent: true })); sprite.renderOrder = 5; scene.add(sprite); let tag: HTMLSpanElement | null = null; if (thing.kind === 'satellite') { tag = document.createElement('span'); tag.textContent = thing.title; over.appendChild(tag); } s = { thing, sprite, tag }; sprites.set(thing.key, s); }
+      s.thing = thing; place(thing.lon, thing.lat, thing.kind === 'plane' ? Math.max(4, thing.km) : thing.km, s.sprite.position); const q = size_[thing.kind]; s.sprite.scale.set(q, q, 1);
     };
-    const drop = (kind: Kind, keep: Set<string>) => { for (const [id, s] of sprites) if (s.thing.kind === kind && !keep.has(id)) { scene.remove(s.sprite); s.sprite.material.dispose(); s.tag?.remove(); sprites.delete(id); } };
-    const tally = (kind: Kind, n: number) => { if (!gone) setCount(c => ({ ...c, [kind]: n })); };
-    const line = (points: THREE.Vector3[], color: string, opacity: number, dashed = false) => { const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), dashed ? new THREE.LineDashedMaterial({ color, transparent: true, opacity, dashSize: .02, gapSize: .014 }) : new THREE.LineBasicMaterial({ color, transparent: true, opacity })); if (dashed) l.computeLineDistances(); return l; };
-    let timer = 0;
-    void Promise.all([import('satellite.js'), fetch(DATA + 'live/satellites_tle.json', { signal: abort.signal, cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(); return r.json(); })]).then(([lib, doc]) => {
-      if (gone) return;
-      const list = (doc.satellites as Row[]).flatMap(row => { try { const orbit = lib.twoline2satrec(row.tle1, row.tle2); return orbit.error ? [] : [{ row, orbit }]; } catch { return []; } });
-      const where = (orbit: (typeof list)[number]['orbit'], at: Date, spin = at) => { const s = lib.propagate(orbit, at); if (!s?.position || !s.velocity) return null; const g = lib.eciToGeodetic(s.position, lib.gstime(spin)); return { lon: lib.degreesLong(g.longitude), lat: lib.degreesLat(g.latitude), alt: g.height, speed: Math.hypot(s.velocity.x, s.velocity.y, s.velocity.z) }; };
-      const move = () => { if (gone || document.hidden) return; const now = new Date(); let n = 0; for (const { row, orbit } of list) { const p = where(orbit, now); if (!p) continue; n++; put({ kind: 'satelite', id: 's' + row.norad_id, name: row.name, lon: p.lon, lat: p.lat, alt: p.alt, props: { norad: row.norad_id, altura_km: Math.round(p.alt), velocidad_km_s: Number(p.speed.toFixed(2)), elementos_orbitales: row.epoch, fuente: 'CelesTrak / SatNOGS · posición calculada con SGP4' } }); } tally('satelite', n); };
-      // La órbita se dibuja quieta en el espacio (con la Tierra de este instante): es el anillo real del plano orbital.
-      const rings = () => { orbits.clear(); const now = new Date(); for (const { row, orbit } of list) { const minutes = 2 * Math.PI / orbit.no, pts: THREE.Vector3[] = []; for (let k = 0; k <= 180; k++) { const p = where(orbit, new Date(now.getTime() + k / 180 * minutes * 60_000), now); if (p) pts.push(place(p.lon, p.lat, p.alt)); } const l = line(pts, '#ffd54a', .22); l.name = 's' + row.norad_id; orbits.add(l); } };
-      move(); rings(); timer = window.setInterval(move, 1000); const slow = window.setInterval(rings, 60_000); abort.signal.addEventListener('abort', () => clearInterval(slow));
-    }).catch(() => { if (!gone) setNote(t('Los satélites no están disponibles ahora.', 'Satellites are unavailable now.')); });
-    const read = (url: string) => fetch(url, { signal: abort.signal, cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
-    const traffic = async () => {
-      const [a, b] = await Promise.all([read(TRAFFIC), read(DATA + 'live/tracks.geojson')]); if (gone) return; const planes = new Map<string, Thing>(), ships = new Map<string, Thing>();
-      for (const f of [...(b?.features ?? []), ...(a?.features ?? [])]) { const p = f.properties as Props, [lon, lat] = f.geometry.coordinates, vessel = p.kind === 'vessel', time = String(p.observed_at ?? p.timestamp_utc), id = (vessel ? 'b' : 'a') + (p.icao24 ?? p.id); if (!vessel && !(Date.now() - Date.parse(time) < 3_600_000)) continue;
-        (vessel ? ships : planes).set(id, { kind: vessel ? 'barco' : 'avion', id, name: String(p.callsign ?? p.name ?? p.id).trim(), lon, lat, alt: vessel ? 0 : Number(p.alt_m ?? Number(p.altitude_ft ?? 0) * .3048) / 1000 || 0, props: { hora: time, velocidad_nudos: p.speed_kt ?? p.speed_kts, altura_m: vessel ? undefined : p.alt_m ?? (p.altitude_ft ? Math.round(Number(p.altitude_ft) * .3048) : undefined), matricula: p.registration, modelo: p.aircraft_type, fuente: p.source } }); }
-      for (const m of [planes, ships]) for (const x of m.values()) put(x); drop('avion', new Set(planes.keys())); drop('barco', new Set(ships.keys())); tally('avion', planes.size); tally('barco', ships.size);
+    const drop = (keep: Set<string>, kind: Group) => { for (const [id, s] of sprites) if (s.thing.kind === kind && !keep.has(id)) { scene.remove(s.sprite); s.sprite.material.dispose(); s.tag?.remove(); sprites.delete(id); } };
+    const take = (kind: Group, list: Target[]) => { list.forEach(put); drop(new Set(list.map(q => q.key)), kind); };
+    { const s = useHub.getState(); for (const g of GROUPS_LIVE) take(g.id, s[g.id]); }
+    const deaf = useHub.subscribe((s, was) => { for (const g of GROUPS_LIVE) if (g.id !== 'satellite' && s[g.id] !== was[g.id]) take(g.id, s[g.id]); if (!was.satellite.length && s.satellite.length) { take('satellite', s.satellite); void drawRings(); } });
+    const line = (points: THREE.Vector3[], color: string, opacity: number) => new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
+    const timer = window.setInterval(() => { if (!document.hidden && !rest.current) { const l = placeSatellites(); if (l.length) take('satellite', l); } }, 1000);
+    // La órbita se dibuja quieta en el espacio (con la Tierra de este instante): es el anillo real del plano orbital.
+    const drawRings = async () => { try { const [lib, { satelliteEntries }] = await Promise.all([import('satellite.js'), import('../lib/observatory-orbits')]), list = await satelliteEntries(), now = new Date(), spin = lib.gstime(now); if (gone) return; for (const o of orbits.children) { (o as THREE.Line).geometry.dispose(); ((o as THREE.Line).material as THREE.Material).dispose(); } orbits.clear(); for (const { norad, orbit } of list) { const minutes = 2 * Math.PI / orbit.no, pts: THREE.Vector3[] = []; for (let k = 0; k <= 180; k++) { const s = lib.propagate(orbit, new Date(now.getTime() + k / 180 * minutes * 60_000)); if (!s?.position) continue; const g = lib.eciToGeodetic(s.position, spin); pts.push(place(lib.degreesLong(g.longitude), lib.degreesLat(g.latitude), g.height)); } const l = line(pts, '#ffd54a', .22); l.name = 's' + norad; orbits.add(l); } } catch { if (!gone) setNote(t('Los satélites no están disponibles ahora.', 'Satellites are unavailable now.')); } };
+    if (useHub.getState().satellite.length) void drawRings(); const slow = window.setInterval(() => void drawRings(), 60_000);
+
+    // --- Capas del catálogo, apoyadas en el relieve
+    const height = (lon: number, lat: number) => { if (lat >= EDGE) return 0; const [x, y] = toPolar(lon, lat), i = Math.max(0, Math.min(N, Math.round((x + HALF) / (2 * HALF) * N))), j = Math.max(0, Math.min(N, Math.round((HALF - y) / (2 * HALF) * N))); return Math.max(0, z[live.current.bare ? 1 : 0][j * (N + 1) + i]) * live.current.relief / 1000; };
+    const above = (lon: number, lat: number, out: THREE.Vector3) => place(lon, lat, height(lon, lat) + 6, out), own = new Layers3D(above, 1 / R_KM, () => camera.fov); layers.current = own; scene.add(own.root);
+    // Al cambiar el relieve, lo apoyado se vuelve a apoyar.
+    let settle = 0; const rise = engine.current.relief; engine.current.relief = () => { rise(); clearTimeout(settle); settle = window.setTimeout(() => { for (const id of own.ids()) own.add(own.loadedOf(id)!); }, 250); };
+
+    // --- Corrientes y animales con rastreador, como en los otros mapas
+    const TN = SMALL ? 700 : 1900, HIST = 9, TAIL = 6, segs = (count: number, color?: [number, number, number]) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 6), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(count * 8).fill(color ? 1 : 0), 4)); g.setDrawRange(0, 0); const m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false })); m.frustumCulled = false; m.renderOrder = 3; scene.add(m); return m; };
+    const water = segs(TN * (HIST - 1)), swim = segs(2400 * TAIL), cp = new Float64Array(2), cs = new Float64Array(2), hx = new Float64Array(TN * HIST), hy = new Float64Array(TN * HIST), age = new Float32Array(TN), a3 = new THREE.Vector3(), b3 = new THREE.Vector3(); let field: PlaneField | null = null, herd: { c: FluidCorridor; ink: THREE.Color }[] = [], day = useHub.getState().day, told = 0, asked = false, fish = false;
+    const xyz = (x: number, y: number, out: THREE.Vector3) => { const [lon, lat] = fromPolar(x, y); return place(lon, lat, 5, out); };
+    const born = (i: number) => { for (let k = 0; k < 8; k++) { const a = Math.random() * 6.2832, q = Math.sqrt(Math.random()) * 4.1e6; cp[0] = q * Math.cos(a); cp[1] = q * Math.sin(a); if (samplePlane(field!, cp[0], cp[1], cs)) break; } hx.fill(cp[0], i * HIST, (i + 1) * HIST); hy.fill(cp[1], i * HIST, (i + 1) * HIST); };
+    const flow = () => {
+      if (!field) { if (!asked) { asked = true; void loadPolarSmoc().then(s => { if (gone) return; field = planeField((lon, lat) => samplePolarSmoc(s, lon, lat), s.half, s.step); for (let i = 0; i < TN; i++) { born(i); age[i] = Math.random() * 150; } }).catch(() => {}); } return; }
+      const p = water.geometry.attributes.position.array as Float32Array, c = water.geometry.attributes.color.array as Float32Array; let k = 0;
+      for (let i = 0; i < TN; i++) { const o = i * HIST; cp[0] = hx[o]; cp[1] = hy[o]; if (++age[i] > 170 || !advect(field, cp, 7000, cs) || Math.hypot(cp[0], cp[1]) > 4.18e6) { born(i); age[i] = 0; } else { if (age[i] % 4 < 1) { hx.copyWithin(o + 1, o, o + HIST - 1); hy.copyWithin(o + 1, o, o + HIST - 1); } hx[o] = cp[0]; hy[o] = cp[1]; } const v = Math.min(1, Math.hypot(cs[0], cs[1]) / .45), life = Math.min(1, age[i] / 24) * Math.min(1, (170 - age[i]) / 30);
+        xyz(hx[o], hy[o], a3); for (let h = 0; h < HIST - 1; h++) { xyz(hx[o + h + 1], hy[o + h + 1], b3); a3.toArray(p, k * 6); b3.toArray(p, k * 6 + 3); for (let e = 0; e < 2; e++) c.set([.3 + .7 * v, .82 + .18 * v, 1, life * (.35 + .6 * v) * (1 - (h + e) / (HIST - 1)) ** 1.3], k * 8 + e * 4); a3.copy(b3); k++; } }
+      water.geometry.setDrawRange(0, k * 2); water.geometry.attributes.position.needsUpdate = water.geometry.attributes.color.needsUpdate = true;
     };
-    void traffic(); const slow = window.setInterval(() => void traffic(), 120_000);
-    void read(DATA + 'bases_antarticas_olea.geojson').then(d => { if (gone || !d) return; for (const [i, f] of d.features.entries()) put({ kind: 'base', id: 'e' + i, name: f.properties.base, lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1], alt: 0, props: { pais: f.properties.pais, temporada: f.properties.temporada, estado: f.properties.estado, fuente: 'COMNAP 2024' } }); tally('base', d.features.length); });
-    void read(DATA + 'verified_layers/air_routes.geojson').then(d => { if (gone || !d) return; for (const f of d.features) for (const part of f.geometry.coordinates) routes.add(line(part.map((p: number[]) => place(p[0], p[1], 14)), '#a5f3fc', .6, true)); });
+    const migrate = () => {
+      if (!herd.length) { if (!fish) { fish = true; void fetch(DATA + 'science/multispecies_migrations.json', { signal: abort.signal }).then(q => q.json()).then((d: MultispeciesDoc) => { if (!gone) herd = d.individuals.slice(0, 2400).map(i => ({ c: buildFluidCorridor(i, toPolar, 4), ink: new THREE.Color(i.color).lerp(new THREE.Color('#fff'), .25) })); }).catch(() => {}); } return; }
+      const p = swim.geometry.attributes.position.array as Float32Array, c = swim.geometry.attributes.color.array as Float32Array, tail = streakTailDays(8); let k = 0;
+      for (const { c: way, ink } of herd) { const s = streakAt(way, day, tail, TAIL); if (!s) continue; let from = s.head; s.tail.forEach((b, i) => { if (k >= 2400 * TAIL) return; xyz(...from, a3).toArray(p, k * 6); xyz(...b, b3).toArray(p, k * 6 + 3); c.set([ink.r, ink.g, ink.b, Math.min(1, streakAlpha(i / TAIL) * 2), ink.r, ink.g, ink.b, Math.min(1, streakAlpha((i + 1) / TAIL) * 2)], k * 8); k++; from = b; }); }
+      swim.geometry.setDrawRange(0, k * 2); swim.geometry.attributes.position.needsUpdate = swim.geometry.attributes.color.needsUpdate = true;
+    };
+    seek.current = d => { day = d; useHub.setState({ day: d }); };
 
     // --- Tocar y seguir
     let down: [number, number] | null = null; const el = renderer.domElement, screen = new THREE.Vector3();
     const hidden = (p: THREE.Vector3) => { const d = camera.position.clone().sub(p), b = p.dot(d), a = d.lengthSq(), c = p.lengthSq() - .985 ** 2, q = b * b - a * c; return q > 0 && -b - Math.sqrt(q) > 0 && b < 0; };
     const press = (e: PointerEvent) => { down = [e.clientX, e.clientY]; }, lift = (e: PointerEvent) => {
-      if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; const r = el.getBoundingClientRect(); let best = 20, hit: Thing | null = null;
-      for (const s of sprites.values()) { if (!s.sprite.visible) continue; screen.copy(s.sprite.position).project(camera); const d = Math.hypot((screen.x + 1) / 2 * r.width - (e.clientX - r.left), (1 - screen.y) / 2 * r.height - (e.clientY - r.top)); if (d < best) { best = d; hit = s.thing; } }
-      setPicked(hit); if (!hit) setFollow(false);
+      if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return; const r = el.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let best = 20, hit: Target | null = null;
+      for (const s of sprites.values()) { if (!s.sprite.visible) continue; screen.copy(s.sprite.position).project(camera); const d = Math.hypot((screen.x + 1) / 2 * r.width - mx, (1 - screen.y) / 2 * r.height - my); if (d < best) { best = d; hit = s.thing; } }
+      if (hit) { setTapped({ lon: hit.lon, lat: hit.lat, key: hit.key }); return; } const row = own.pick(camera, r.width, r.height, mx, my, hidden), q = row?.loaded.rows[row.row]; setTapped(row && q ? { lon: q.lon, lat: q.lat, layer: row.loaded.layer.id, row: row.row } : null);
     };
     el.addEventListener('pointerdown', press); el.addEventListener('pointerup', lift);
     const size = new ResizeObserver(() => { const { clientWidth: w, clientHeight: h } = box; if (!w || !h) return; renderer.setSize(w, h); camera.aspect = w / h; camera.fov = w < h ? 58 : 38; camera.updateProjectionMatrix(); }); size.observe(box);
-    const goal = new THREE.Vector3(), draw = () => {
-      frame = requestAnimationFrame(draw); if (document.hidden) return; const o = live.current, chosen = o.picked && sprites.get(o.picked.id);
-      if (chosen && o.follow) { goal.copy(chosen.sprite.position).setLength(Math.max(camera.position.length(), chosen.sprite.position.length() + .25)); camera.position.lerp(goal, .04); }
-      controls.rotateSpeed = Math.min(.6, (camera.position.length() - 1) * .45); controls.update(); orbits.visible = o.show.orbita && o.show.satelite; routes.visible = o.show.rutas;
-      for (const l of orbits.children) ((l as THREE.Line).material as THREE.LineBasicMaterial).opacity = l.name === o.picked?.id ? .95 : .2;
+    const lens = new Lens(true), goal = new THREE.Vector3(); let turn_ = 0, last = performance.now(); const draw = (now = performance.now()) => {
+      frame = requestAnimationFrame(draw); const ms = Math.min(60, now - last); last = now; if (document.hidden || rest.current) return; const o = live.current, on = useHub.getState().on; turn_++;
+      if (flight) { const far = camera.position.length(), k = 1 - Math.exp(-ms / 260); goal.copy(camera.position).normalize().lerp(flight.to, k); if (goal.lengthSq() < .01) goal.copy(flight.to); goal.normalize().multiplyScalar(far + (flight.far - far) * k); camera.position.copy(goal); if (goal.clone().normalize().distanceTo(flight.to) < .002 && Math.abs(far - flight.far) < .004) flight = null; }
+      controls.rotateSpeed = Math.min(.6, (camera.position.length() - 1) * .45); controls.update(); orbits.visible = o.rings && on.includes('satellites');
+      water.visible = on.includes('currents'); swim.visible = on.includes('migrations'); if (o.playing) day = (day + ms / 1000 * 4) % 365; if (water.visible) flow(); if (swim.visible && turn_ % 2 === 0) migrate(); if (Math.floor(day) !== told && turn_ % 6 === 0) { told = Math.floor(day); useHub.setState({ day: told }); }
+      for (const l of orbits.children) ((l as THREE.Line).material as THREE.LineBasicMaterial).opacity = l.name === o.pick ? .95 : .2;
       const w = box.clientWidth, h = box.clientHeight, taken: number[][] = [];
       for (const s of sprites.values()) {
-        const on = o.show[s.thing.kind] && !hidden(s.sprite.position); s.sprite.visible = on; s.sprite.material.color.set(s.thing.id === o.picked?.id ? '#ff5d73' : '#fff');
-        if (!s.tag) continue; screen.copy(s.sprite.position).project(camera); const x = (screen.x + 1) / 2 * w, y = (1 - screen.y) / 2 * h, free = on && !taken.some(q => Math.abs(q[0] - x) < 96 && Math.abs(q[1] - y) < 15); s.tag.hidden = !free; if (free) { taken.push([x, y]); s.tag.style.transform = `translate(${x + (w > 900 ? 30 : 21)}px,${y - 8}px)`; }
+        const seen = on.includes(layerOf[s.thing.kind]) && !hidden(s.sprite.position), chosen = s.thing.key === o.pick; s.sprite.visible = seen; s.sprite.material.color.set(chosen ? '#ff5d73' : '#fff'); if (seen && s.thing.heading !== null && s.thing.kind !== 'satellite') { screen.copy(s.sprite.position).project(camera); const x = screen.x, y = screen.y, a = s.thing.heading * RAD; place(s.thing.lon + .4 * Math.sin(a) / Math.max(.05, Math.cos(s.thing.lat * RAD)), Math.max(-89.9, s.thing.lat + .4 * Math.cos(a)), s.thing.km, screen).project(camera); s.sprite.material.rotation = Math.atan2((screen.y - y) * h, (screen.x - x) * w) - Math.PI / 2; }
+        if (!s.tag) continue; screen.copy(s.sprite.position).project(camera); const x = (screen.x + 1) / 2 * w, y = (1 - screen.y) / 2 * h, free = seen && (o.names || chosen) && !taken.some(q => Math.abs(q[0] - x) < 96 && Math.abs(q[1] - y) < 15); s.tag.hidden = !free; if (free) { taken.push([x, y]); s.tag.style.transform = `translate(${x + (w > 900 ? 30 : 21)}px,${y - 8}px)`; }
       }
-      renderer.render(scene, camera);
-    }; draw();
-    return () => { gone = true; abort.abort(); cancelAnimationFrame(frame); clearInterval(timer); clearInterval(slow); size.disconnect(); controls.dispose(); scene.traverse(x => { const m = x as THREE.Mesh; m.geometry?.dispose?.(); const q = m.material as THREE.MeshBasicMaterial | undefined; q?.map?.dispose?.(); q?.dispose?.(); }); renderer.dispose(); box.replaceChildren(); over.replaceChildren(); };
+      renderer.setRenderTarget(lens.open(renderer, o.mira)); renderer.clear(); renderer.render(scene, camera); lens.close(renderer, o.mira, now);
+    }; draw(); setReady(1); if (sent.current.camera) eager = window.setInterval(() => { const s = sprites.get(live.current.pick); if (s) { clearInterval(eager); setNear({ target: s.thing, mode: sent.current.camera as Mode }); } }, 400);
+    return () => { gone = true; abort.abort(); cancelAnimationFrame(frame); clearInterval(timer); clearInterval(slow); clearInterval(eager); clearTimeout(settle); deaf(); lens.dispose(); own.dispose(); layers.current = null; { const p = camera.position, d = p.length(); useHub.setState({ spot: d < 2.3 ? [Math.atan2(p.x, p.z) / RAD, Math.asin(p.y / d) / RAD, Math.min(20, 1.6 / (d - 1))] : null, day: Math.floor(day) }); } tools.current = null; size.disconnect(); controls.dispose(); scene.traverse(x => { const m = x as THREE.Mesh; m.geometry?.dispose?.(); const q = m.material as THREE.MeshBasicMaterial | undefined; q?.map?.dispose?.(); q?.dispose?.(); }); renderer.dispose(); box.replaceChildren(); over.replaceChildren(); };
   }, [english]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const rows = picked ? Object.entries(picked.props).filter(([, v]) => v !== undefined && v !== null && v !== '') : [];
   return <section className="globe" aria-label={t('La Antártida en 3D con satélites en órbita', 'Antarctica in 3D with orbiting satellites')}>
-    <div ref={host} className="globe-stage" /><div ref={labels} className="globe-labels" aria-hidden="true" />
-    <div className="ocean-glass globe-panel"><details open={window.innerWidth >= 768}><summary>{t('Qué se ve', 'What is shown')}</summary>
-      {([...(Object.keys(STYLE) as Kind[]).map(k => [k, STYLE[k][english ? 2 : 1], count[k]] as const), ['orbita', t('Órbitas', 'Orbits'), undefined] as const, ['rutas', t('Rutas aéreas cercanas', 'Nearby air routes'), undefined] as const]).map(([k, name, n]) => <label key={k}><input type="checkbox" checked={show[k]} onChange={e => setShow({ ...show, [k]: e.target.checked })} />{k in STYLE && <i style={{ background: STYLE[k as Kind][0] }} />}{name}{n !== undefined && <span>{n}</span>}</label>)}
-      <label><input type="checkbox" checked={bare} onChange={e => setBare(e.target.checked)} />{t('Quitar el hielo', 'Remove the ice')}</label>
-      <label className="globe-range">{t(`Altura del relieve ×${relief}`, `Relief height ×${relief}`)}<input type="range" min="0" max="40" value={relief} onChange={e => setRelief(Number(e.target.value))} /></label>
-      <div className="living-buttons"><button type="button" onClick={() => { setFollow(false); engine.current.home(); }}>{t('Vista inicial', 'Reset view')}</button><button type="button" onClick={onModels}>{t('Ir al visor 3D', 'Go to the 3D viewer')}</button></div>
-      <small>{t('Satélites a su altura real. Relieve: IBCSO v2 y ETOPO 2022.', 'Satellites at true height. Relief: IBCSO v2 and ETOPO 2022.')}</small></details>{note && <p role="alert">{note}</p>}</div>
-    {picked && <aside className="living-card ocean-glass"><button type="button" className="living-close" onClick={() => { setPicked(null); setFollow(false); }} aria-label={t('Cerrar', 'Close')}>×</button><h2>{picked.name}</h2>
-      <dl>{rows.map(([k, x]) => <div key={k}><dt>{showKey(k)}</dt><dd>{k === 'hora' ? `${String(x).slice(0, 16).replace('T', ' ')} UTC (${ago(x, english)})` : showValue(k, x)}</dd></div>)}<div><dt>WGS84</dt><dd>{picked.lat.toFixed(2)}, {picked.lon.toFixed(2)}</dd></div></dl>
-      {picked.kind !== 'base' && <button type="button" className="living-follow" aria-pressed={follow} onClick={() => setFollow(!follow)}>{follow ? t('Dejar de seguir', 'Stop following') : t('Seguir', 'Follow')}</button>}</aside>}
+    <div ref={host} className="globe-stage" /><div ref={labels} className="globe-labels" aria-hidden="true" />{note && <p role="alert" className="living-alert">{note}</p>}
+    <SceneHud english={english} view="3d" layers={layers} native={native.current} tools={tools} tapped={tapped} setTapped={setTapped} look={mira} setLook={setMira} labels={names} setLabels={setNames} playing={playing} setPlaying={setPlaying} seek={d => { setPlaying(false); seek.current(d); }} go={go} openNear={q => setNear({ target: q })} version={ready}
+      extra={<div className="scene-own"><label><input type="checkbox" checked={rings_} onChange={e => setRings(e.target.checked)} />{t('Órbitas', 'Orbits')}</label><label><input type="checkbox" checked={bare} onChange={e => setBare(e.target.checked)} />{t('Quitar el hielo', 'Remove the ice')}</label><label className="wide">{t(`Relieve ×${relief}`, `Relief ×${relief}`)}<input type="range" min="0" max="40" value={relief} onChange={e => setRelief(Number(e.target.value))} /></label><button type="button" onClick={onModels}>{t('Modelos 3D', '3D models')}</button></div>} />
+    {near && <Suspense fallback={null}><TrackView first={near.target} mode={near.mode} english={english} look={mira} boxes={false} contacts={(lon, lat, km) => { const q = useHub.getState(); return GROUPS_LIVE.flatMap(g => q[g.id]).filter(x => apart([lon, lat], [x.lon, x.lat]) <= km); }} change={q => setNear({ target: q })} close={() => setNear(null)} share={(key, camera, look, boxes) => { const u = new URL(location.href); u.hash = ''; u.searchParams.set('ver', '3d'); writeShare(u.searchParams, { layers: useHub.getState().on, look, boxes, follow: key, camera }); return u.toString(); }} /></Suspense>}
   </section>;
 }

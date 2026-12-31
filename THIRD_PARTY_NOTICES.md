@@ -84,3 +84,46 @@ licencias, listadas en `pnpm-lock.yaml`.
 - **mp4-muxer 5.2.2** (MIT, Copyright (c) 2023 Vanilagy): copiado en `apps/web/src/vendor/mp4-muxer/` con su licencia. Arma el MP4. https://github.com/Vanilagy/mp4-muxer
 - **Whisper tiny** (OpenAI, MIT), versión ONNX de onnx-community: subtítulos desde la voz, en el navegador y solo si se piden. https://github.com/openai/whisper
 - **HyperFrames** (HeyGen, Apache-2.0): referencia para dibujar cuadro a cuadro. No se copió código. https://github.com/heygen-com/hyperframes
+
+## Fotos de las revistas por tema
+
+Licencia de Unsplash (https://unsplash.com/license), descargadas el 28 de diciembre de 2026 a `apps/web/public/revista/fotos/`, recortadas a vertical y pasadas a WebP. Ningún autor avala a OLEA.
+
+- **Derek Oyen**: [hielo-1](https://unsplash.com/photos/iceberg-with-natural-arch-4ReskwNsh68), [ballenas-2](https://unsplash.com/photos/view-of-whales-tail-at-the-body-of-water-Pp-zoKs3pXQ), [pinguinos-1](https://unsplash.com/photos/penguins-on-snow-covered-fields-during-daytime-3Xd5j9-drDA).
+- **Kristaps Ungurs**: [hielo-2](https://unsplash.com/photos/abstract-pattern-of-ice-with-dark-water-pockets-f0BKOe5J_Cg).
+- **Conservation Commons**: [hielo-3](https://unsplash.com/photos/top-view-of-ice-land-M7EnqaUt6Yg).
+- **Ivan Bandura**: [corrientes-1](https://unsplash.com/photos/blue-sea-water-2FEE6BR343k).
+- **Jakob Owens**: [corrientes-2](https://unsplash.com/photos/turbulent-blue-ocean-wave-with-foam-8tyCOqTqdqg).
+- **Ivana Cajina**: [corrientes-3](https://unsplash.com/photos/aerial-view-photography-of-sea-LlDQPnErFxo).
+- **Gerald Schömbs**: [ballenas-1](https://unsplash.com/photos/a-humpback-whale-swims-in-the-deep-blue-ocean-mM_e5LFdTp0).
+- **Bryan Goff**: [ballenas-3](https://unsplash.com/photos/closeup-photo-of-killer-whale-on-body-of-water-wT-dwxXCsE8).
+- **Tam Minton**: [pinguinos-2](https://unsplash.com/photos/adelie-penguins-on-snowy-antarctic-beach-0eYHcCrcFNM).
+- **Dawid Tkocz**: [pinguinos-3](https://unsplash.com/photos/a-penguin-preening-on-an-ice-floe-u6vD26lMvSk).
+- **Gabriel Dizzi**: [kril-1](https://unsplash.com/photos/humpback-whale-in-deep-blue-water-WPXxp36tkHQ).
+- **Jiayin Liu**: [kril-2](https://unsplash.com/photos/a-leopard-seal-rests-on-an-iceberg-in-cold-water-K8g38rXar4M).
+- **Dylan Shaw**: [kril-3](https://unsplash.com/photos/group-of-penguins-standing-on-white-snow-covered-ground-near-body-of-water-during-daytime-12R_znWtJHQ).
+- **Bob Brewer**: [barcos-1](https://unsplash.com/photos/a-group-of-penguins-and-a-boat-in-a-body-of-water-qVwJjZwMo2I).
+- **Tetiana GRY**: [barcos-2](https://unsplash.com/photos/a-boat-in-the-water-by-an-iceberg-PdFEi2-RQqk).
+- **Rod Long**: [barcos-3](https://unsplash.com/photos/white-and-black-ship-on-sea-under-blue-sky-during-daytime-lh3OwVU5AuM).
+- **Torsten Dederichs**: [bases-1](https://unsplash.com/photos/a-red-house-sitting-on-top-of-a-rock-next-to-a-body-of-water-9ON2oVIXDb0), [tratado-2](https://unsplash.com/photos/the-sun-shines-brightly-over-a-snowy-landscape-MKM3wc3Efeo), [semana-1](https://unsplash.com/photos/a-large-body-of-water-surrounded-by-snow-covered-mountains-MC4vKEsIKVY).
+- **NOAA**: [bases-2](https://unsplash.com/photos/atmospheric-research-observatory-NdIbTqTz3Dw), [bases-3](https://unsplash.com/photos/white-airplane-on-runway-during-daytime-w__WXyjFzMs), [noche-1](https://unsplash.com/photos/white-multi-storey-building-under-starry-night-and-northern-lights-WWVD4wXRX38), [noche-3](https://unsplash.com/photos/aerial-photo-of-building-on-snow-field-3REXd_cRwns).
+- **Jerome Maas**: [noche-2](https://unsplash.com/photos/starry-night-with-aurora-australis-over-the-geographic-south-pole-QKfeWS2Q27w).
+- **Sachin Amjhad**: [fondo-1](https://unsplash.com/photos/underwater-view-of-a-rocky-seabed-with-sunlight-filtering-through-NKqzAVKphP4).
+- **henrique setim**: [fondo-2](https://unsplash.com/photos/mountain-with-snow-near-body-of-water-XuD9vHw6yeY).
+- **Flavia Carpio**: [colombia-1](https://unsplash.com/photos/yellow-blue-and-red-flag-P3PFi8THbUs).
+- **Ricardo Gomez Angel**: [colombia-2](https://unsplash.com/photos/colonial-street-and-church-in-cartagena-GcHar4P8V_Q).
+- **DD Wido**: [colombia-3](https://unsplash.com/photos/snow-covered-mountains-rise-above-icy-waters-8Llgp2Vni1o).
+- **rishi**: [tratado-1](https://unsplash.com/photos/many-international-flags-flying-on-poles-M-6OUXyiBNo).
+- **Hal Cooks**: [tratado-3](https://unsplash.com/photos/a-snowy-mountain-with-a-body-of-water-below-at_77QJ91Is).
+- **Dominik Van Opdenbosch**: [clima-1](https://unsplash.com/photos/snow-blocks-breaks-during-daytime-PtthxYbhYao).
+- **Patrick Adlam**: [clima-2](https://unsplash.com/photos/an-iceberg-floating-in-the-ocean-with-a-bird-perched-on-top-of-it-VsAoybV4bJg).
+- **James Eades**: [clima-3](https://unsplash.com/photos/snow-covered-mountain-near-body-of-water-OaE3fEUzGIc).
+- **Jay Ruzesky**: [semana-2](https://unsplash.com/photos/white-iceberg-near-white-mountains-nvBfwtaUBnI).
+
+El tema del fondo marino usa además el relieve propio (IBCSO v2 y BedMachine) y las fotos de Purser et al. (2021), PANGAEA, CC BY 4.0.
+
+- **Chatterbox Multilingual** (MIT, Resemble AI): voz sintética de Sebastian Huertas en `public/studio/voz`, hecha con su permiso y con marca de agua Perth. https://github.com/resemble-ai/chatterbox
+
+- **adsb.fi**: posiciones de aviones en vivo, por la función `services/edge/aviones-en-vivo`. Uso personal no comercial, con cita y enlace. https://github.com/adsbfi/opendata
+- **NASA Blue Marble** (GIBS): suelo de la vista de cabina. Dominio público. https://visibleearth.nasa.gov/collection/1484/blue-marble
+- **God's Eye View** (MIT): de su lista de funciones salieron las ideas de cabina, cercanos, recuadros, miradas y enlaces. El código de esas funciones es propio. https://github.com/bilawalsidhu/gods-eye-view

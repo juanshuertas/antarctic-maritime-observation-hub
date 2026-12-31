@@ -15,6 +15,7 @@ import {
 import { polarResearchTreeItems } from './polar-research-layers';
 import { visualCoverageTreeItem } from './olea-visual-coverage';
 import { seaLevelAnomalyTreeItem } from './sea-level-anomaly-layer';
+import { quantumKernelTreeItem } from './quantum-kernel-layer';
 import { peoplePhotosTreeItem } from './people-photos-layer';
 import { radarCoverageTreeItem } from './radar-coverage-layer';
 
@@ -464,6 +465,7 @@ const EXTRA_LAYERS: LeafLayerItem[] = [
   ...OLEA_SAR_TREE_ITEMS,
   ...polarResearchTreeItems,
   seaLevelAnomalyTreeItem,
+  quantumKernelTreeItem,
   visualCoverageTreeItem,
   peoplePhotosTreeItem,
   radarCoverageTreeItem,
@@ -691,6 +693,12 @@ for (const layer of polarResearchTreeItems) {
 CANONICAL_LAYER_META[seaLevelAnomalyTreeItem.id] = {
   domain: seaLevelAnomalyTreeItem.domain,
   group: seaLevelAnomalyTreeItem.subdomain,
+  role: 'ENVIRONMENT_STATE',
+};
+
+CANONICAL_LAYER_META[quantumKernelTreeItem.id] = {
+  domain: quantumKernelTreeItem.domain,
+  group: quantumKernelTreeItem.subdomain,
   role: 'ENVIRONMENT_STATE',
 };
 

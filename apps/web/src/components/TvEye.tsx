@@ -4,7 +4,7 @@
 // En una cámara de 360° espera la vuelta completa: junta las vistas mientras gira y las lee al final, ya quietas.
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
-import { countLabels, loadPolarEye, type Box } from '../lib/detect';
+import { countLabels, loadPolarEye, trustNote, type Box } from '../lib/detect';
 import { SpinTracker, joinLap, printOf } from '../lib/panorama';
 import { LapView, coverPerson, simpleNote, type Lap } from './LapView';
 
@@ -59,7 +59,7 @@ export default function TvEye({ screen, channel, english, hold, round = false }:
     let look; try { look = await loading; } finally { clearInterval(wait); }
     for (const [i, v] of views.entries()) { if (stream.current !== media) return; setSay(`${t('Leyendo la vista', 'Reading view')} ${i + 1} ${t('de', 'of')} ${views.length}`); setTurn(Math.round(i / views.length * 100)); read.push({ at: v.at, width: v.width, boxes: await look(v.image, { closed: false, cover: b => people.push([v.at, b, v.width]) }) }); }
     if (stream.current !== media) return; for (const [at, b, w] of people) { let x = (at - w / 2 + b.x * w - from) / span; if (closed) x = ((x % 1) + 1) % 1; const wpx = b.w * w * sw, h = b.h * TALL; for (const q of x * out.width + wpx > out.width ? [x, x - 1] : [x]) coverPerson(g, Math.max(0, q * out.width), b.y * TALL, wpx, h); }
-    const found = joinLap(read, from, span, closed); stop(); if (now.current !== id) return; setArea(r); setLap({ image: out.toDataURL('image/jpeg', .85), ratio: out.width / TALL, boxes: found, title: closed ? t('La vuelta entera', 'The whole lap') : t('Lo que alcanzó a mostrar', 'What it managed to show'), note: (closed ? t('Candidatos sin confirmar. Nada se guardó ni se envió.', 'Unconfirmed candidates. Nothing was stored or sent.') : how === 'rebote' ? t('Esta cámara no da la vuelta: va y vuelve. Candidatos sin confirmar.', 'This camera does not go all the way round: it swings back. Unconfirmed candidates.') : t('No llegó a dar la vuelta. Candidatos sin confirmar.', 'It did not complete the lap. Unconfirmed candidates.')) + (look.small ? simpleNote(english) : '') });
+    const found = joinLap(read, from, span, closed); stop(); if (now.current !== id) return; setArea(r); setLap({ image: out.toDataURL('image/jpeg', .85), ratio: out.width / TALL, boxes: found, title: closed ? t('La vuelta entera', 'The whole lap') : t('Lo que alcanzó a mostrar', 'What it managed to show'), note: (closed ? t('Candidatos sin confirmar. Nada se guardó ni se envió.', 'Unconfirmed candidates. Nothing was stored or sent.') : how === 'rebote' ? t('Esta cámara no da la vuelta: va y vuelve. Candidatos sin confirmar.', 'This camera does not go all the way round: it swings back. Unconfirmed candidates.') : t('No llegó a dar la vuelta. Candidatos sin confirmar.', 'It did not complete the lap. Unconfirmed candidates.')) + (look.small ? simpleNote(english) : trustNote(found.map(b => b.label), english)) });
   };
 
   const start = async () => {

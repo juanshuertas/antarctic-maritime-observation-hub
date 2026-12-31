@@ -11,6 +11,7 @@ import {
 import { describeSarFeature } from '../lib/olea-sar-layers';
 import { describePolarResearchFeature, polarScalarLayerIds } from '../lib/polar-research-layers';
 import { describeSeaLevelAnomalyFeature } from '../lib/sea-level-anomaly-layer';
+import { describeQuantumKernelFeature } from '../lib/quantum-kernel-layer';
 import { PEOPLE_PHOTOS_LAYER_ID, describePeoplePhoto } from '../lib/people-photos-layer';
 import { describeRadarCoverage } from '../lib/radar-coverage-layer';
 import { registerAmohIcons, getIconForLayer } from '../lib/map-icon-atlas';
@@ -485,6 +486,7 @@ export function useMapLayers({ map, activeLayers, layerOpacities = {} }: UseMapL
 
         const polarInfo = describePolarResearchFeature(rawLayerId, props)
           ?? describeSeaLevelAnomalyFeature(rawLayerId, props)
+          ?? describeQuantumKernelFeature(rawLayerId, props)
           ?? describePeoplePhoto(rawLayerId, props)
           ?? describeRadarCoverage(rawLayerId, props);
         const payload = {

@@ -1,0 +1,2718 @@
+{
+ "title": "Calibración del ojo polar con fotos abiertas",
+ "generated": "2026-12-30",
+ "model": "OWLv2 base patch16 ensemble, ONNX q4 (Apache-2.0)",
+ "source": "iNaturalist por GBIF, science/people_photos.geojson. La especie la identificó gente, no un modelo",
+ "method": "La muestra se parte por fotógrafo. Se ajusta con una mitad y se comprueba con la otra. «Acierto»: de las fotos marcadas, cuántas eran. «Encuentra»: de las que eran, cuántas marcó.",
+ "limits": "Son fotos cercanas de animales, no cuadros de cámara fija. A lo lejos encuentra menos. Se mide si la foto tiene el animal, no cuántos hay. Los cormoranes son lo que más confunde con pingüinos.",
+ "photos": 330,
+ "check_photos": 187,
+ "thresholds": {
+  "pingüino": 0.3,
+  "foca": 0.34,
+  "ballena": 0.22,
+  "ave": 0.26
+ },
+ "before": {
+  "pingüino": {
+   "fotos": 36,
+   "vistas": 33,
+   "falsas": 9,
+   "acierto": 0.79,
+   "encuentra": 0.92
+  },
+  "foca": {
+   "fotos": 39,
+   "vistas": 29,
+   "falsas": 2,
+   "acierto": 0.94,
+   "encuentra": 0.74
+  },
+  "ballena": {
+   "fotos": 39,
+   "vistas": 22,
+   "falsas": 2,
+   "acierto": 0.92,
+   "encuentra": 0.56
+  },
+  "ave": {
+   "fotos": 39,
+   "vistas": 14,
+   "falsas": 0,
+   "acierto": 1.0,
+   "encuentra": 0.36
+  }
+ },
+ "after": {
+  "pingüino": {
+   "fotos": 36,
+   "vistas": 33,
+   "falsas": 9,
+   "acierto": 0.79,
+   "encuentra": 0.92
+  },
+  "foca": {
+   "fotos": 39,
+   "vistas": 29,
+   "falsas": 2,
+   "acierto": 0.94,
+   "encuentra": 0.74
+  },
+  "ballena": {
+   "fotos": 39,
+   "vistas": 29,
+   "falsas": 3,
+   "acierto": 0.91,
+   "encuentra": 0.74
+  },
+  "ave": {
+   "fotos": 39,
+   "vistas": 20,
+   "falsas": 0,
+   "acierto": 1.0,
+   "encuentra": 0.51
+  }
+ },
+ "sample": [
+  {
+   "id": "gbif:5063370429:0",
+   "especie": "Pygoscelis antarcticus",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/465702037",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4512345041:0",
+   "especie": "Pygoscelis adeliae",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/346301961",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5007182990:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/457151663",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:6954089411:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/771693794",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4062749963:0",
+   "especie": "Pygoscelis antarcticus",
+   "clase": "pingüino",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/260184679",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:6552901588:0",
+   "especie": "Pygoscelis antarcticus",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/732190259",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4974142939:0",
+   "especie": "Aptenodytes forsteri",
+   "clase": "pingüino",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/442155504",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4976572450:0",
+   "especie": "Aptenodytes forsteri",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/446349820",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4597616467:0",
+   "especie": "Aptenodytes forsteri",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/358659548",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4953167964:0",
+   "especie": "Aptenodytes forsteri",
+   "clase": "pingüino",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/436872855",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:6943390731:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/769153447",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5216472389:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/530198027",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5008278802:0",
+   "especie": "Pygoscelis antarcticus",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/456866149",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4853087380:0",
+   "especie": "Pygoscelis antarcticus",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/370437517",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5036944121:0",
+   "especie": "Aptenodytes forsteri",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/462873821",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5036995901:0",
+   "especie": "Pygoscelis adeliae",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/463652944",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5908609705:0",
+   "especie": "Pygoscelis antarcticus",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/596257849",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6553087438:0",
+   "especie": "Pygoscelis adeliae",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/732122006",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4852911050:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/370424224",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4980691377:0",
+   "especie": "Pygoscelis adeliae",
+   "clase": "pingüino",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/448782279",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4987704476:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/452580450",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5008228960:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/457777317",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5008382928:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/459845920",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5007460745:0",
+   "especie": "Aptenodytes forsteri",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/458643628",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4853072442:0",
+   "especie": "Pygoscelis adeliae",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/371458450",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6870901265:0",
+   "especie": "Pygoscelis antarcticus",
+   "clase": "pingüino",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/347873200",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:3903061455:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/229769772",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:3005120839:0",
+   "especie": "Pygoscelis adeliae",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/107295631",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5216432162:0",
+   "especie": "Pygoscelis antarcticus",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/529696977",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2611119417:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/68871728",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5908610777:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/596987604",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6147357664:0",
+   "especie": "Pygoscelis adeliae",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/614225305",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5063780058:0",
+   "especie": "Pygoscelis antarcticus",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/467750543",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5938511187:0",
+   "especie": "Pygoscelis adeliae",
+   "clase": "pingüino",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/603969293",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4994281234:0",
+   "especie": "Pygoscelis antarcticus",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/456353605",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6550890565:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/732122007",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:1453242821:0",
+   "especie": "Pygoscelis adeliae",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/5613135",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:6869146307:0",
+   "especie": "Pygoscelis adeliae",
+   "clase": "pingüino",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/347870622",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5216185284:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/530182013",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5063819410:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/467755821",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4018230997:0",
+   "especie": "Aptenodytes forsteri",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/251767944",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4116098192:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/278661617",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4021952850:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/253043052",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4022065650:0",
+   "especie": "Pygoscelis adeliae",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/253043038",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:1265893235:0",
+   "especie": "Pygoscelis antarcticus",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/2739343",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:1038318359:0",
+   "especie": "Pygoscelis adeliae",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/1248260",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4599834988:0",
+   "especie": "Pygoscelis antarcticus",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/359143460",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4014976230:0",
+   "especie": "Pygoscelis adeliae",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/251176219",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5077195735:0",
+   "especie": "Pygoscelis antarcticus",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/472238198",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4597608424:0",
+   "especie": "Aptenodytes forsteri",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/358636488",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2576247178:0",
+   "especie": "Pygoscelis adeliae",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/34879544",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4978517738:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/446911026",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5007155321:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/457801820",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:1802787794:0",
+   "especie": "Pygoscelis adeliae",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/12773672",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4021999891:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/253044037",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4116367518:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/278661361",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4458545590:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/339246142",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4597432215:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/357047787",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4018466476:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/252436398",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4116270186:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/278664148",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5908677167:0",
+   "especie": "Pygoscelis antarcticus",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/596418306",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:1227742093:0",
+   "especie": "Pygoscelis papua",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/2739312",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5007895299:0",
+   "especie": "Pygoscelis adeliae",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/456891146",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6885604625:0",
+   "especie": "Pygoscelis adeliae",
+   "clase": "pingüino",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/184632172",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:891122840:0",
+   "especie": "Pygoscelis antarcticus",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/248703",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2006094813:0",
+   "especie": "Pygoscelis antarcticus",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/32117328",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2603399279:0",
+   "especie": "Pygoscelis antarcticus",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/67125901",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4014867276:0",
+   "especie": "Pygoscelis adeliae",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/251175543",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:1914242596:0",
+   "especie": "Pygoscelis antarcticus",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/25625437",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6170923069:0",
+   "especie": "Pygoscelis antarcticus",
+   "clase": "pingüino",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/620443945",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5063376988:0",
+   "especie": "Hydrurga leptonyx",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/465892822",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5087174557:0",
+   "especie": "Lobodon carcinophaga",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/472432506",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6870701151:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/347871071",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2882958015:0",
+   "especie": "Lobodon carcinophaga",
+   "clase": "foca",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/98642741",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:2423261366:0",
+   "especie": "Hydrurga leptonyx",
+   "clase": "foca",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/12564620",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:2603495483:0",
+   "especie": "Mirounga leonina",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/67126899",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5063044551:0",
+   "especie": "Hydrurga leptonyx",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/464055119",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5063283366:0",
+   "especie": "Mirounga leonina",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/465012265",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4528105921:0",
+   "especie": "Hydrurga leptonyx",
+   "clase": "foca",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/353679891",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5215810213:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/529716891",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4978161557:0",
+   "especie": "Arctocephalus gazella",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/448115306",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:891122952:0",
+   "especie": "Arctocephalus gazella",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/248705",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2423261363:0",
+   "especie": "Lobodon carcinophaga",
+   "clase": "foca",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/12564273",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:2576280628:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/62408340",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5008195856:0",
+   "especie": "Lobodon carcinophaga",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/456930658",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5938391312:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/605744934",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6934839903:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/765793146",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4458764573:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/339252439",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2423261379:0",
+   "especie": "Lobodon carcinophaga",
+   "clase": "foca",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/12564596",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6919163489:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/763696910",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4994577821:0",
+   "especie": "Mirounga leonina",
+   "clase": "foca",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/454449927",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4852786255:0",
+   "especie": "Hydrurga leptonyx",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/368394282",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5063256404:0",
+   "especie": "Lobodon carcinophaga",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/465073604",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:2576425466:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/62408266",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4853138265:0",
+   "especie": "Mirounga leonina",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/372265042",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5008303493:0",
+   "especie": "Lobodon carcinophaga",
+   "clase": "foca",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/443521288",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4980336064:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/448718972",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4597589512:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/358661090",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5140448229:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/491796157",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4919095609:0",
+   "especie": "Arctocephalus gazella",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/73412901",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2603397236:0",
+   "especie": "Lobodon carcinophaga",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/67123864",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:3903576987:0",
+   "especie": "Hydrurga leptonyx",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/229770833",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:3705768705:0",
+   "especie": "Arctocephalus gazella",
+   "clase": "foca",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/181332588",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5828203862:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/567623682",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5008047381:0",
+   "especie": "Arctocephalus gazella",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/457317821",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:3070340705:0",
+   "especie": "Hydrurga leptonyx",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/51456186",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4852843917:0",
+   "especie": "Lobodon carcinophaga",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/368758890",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5086975366:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/200206899",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4599840015:0",
+   "especie": "Lobodon carcinophaga",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/359138004",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:6552800300:0",
+   "especie": "Hydrurga leptonyx",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/732124397",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:2576309770:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/62408385",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6885902960:0",
+   "especie": "Hydrurga leptonyx",
+   "clase": "foca",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/184632180",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5007198998:0",
+   "especie": "Mirounga leonina",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/456952723",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:3005201829:0",
+   "especie": "Arctocephalus gazella",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/107295724",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5216934939:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/529179814",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:1978844283:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/29477013",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4597590469:0",
+   "especie": "Ommatophoca rossii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/358665266",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5237977830:0",
+   "especie": "Hydrurga leptonyx",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/544484366",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4854935248:0",
+   "especie": "Hydrurga leptonyx",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/376643398",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2850989454:0",
+   "especie": "Arctocephalus gazella",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/59637106",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:1914242582:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/25625365",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4018430517:0",
+   "especie": "Hydrurga leptonyx",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/252435243",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2882952988:0",
+   "especie": "Lobodon carcinophaga",
+   "clase": "foca",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/98641133",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4076248827:0",
+   "especie": "Lobodon carcinophaga",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/251765868",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4994363809:0",
+   "especie": "Mirounga leonina",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/32562396",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4919740737:0",
+   "especie": "Arctocephalus gazella",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/73415394",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:6885996783:0",
+   "especie": "Mirounga leonina",
+   "clase": "foca",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/185023908",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5217146309:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/530204700",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4953174714:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/436874067",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:1978844367:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/29477112",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2901539536:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/98641672",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:3912082965:0",
+   "especie": "Arctocephalus gazella",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/229770492",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4597153345:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/358500004",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:1978844364:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/29477121",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:6133045057:0",
+   "especie": "Lobodon carcinophaga",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/612586356",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4022250545:0",
+   "especie": "Lobodon carcinophaga",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/253152417",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4018098119:0",
+   "especie": "Leptonychotes weddellii",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/251896359",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2242754864:0",
+   "especie": "Lobodon carcinophaga",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/34859248",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4600125844:0",
+   "especie": "Hydrurga leptonyx",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/360367040",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:3903528933:0",
+   "especie": "Hydrurga leptonyx",
+   "clase": "foca",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/229797157",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5904057910:0",
+   "especie": "Balaenoptera physalus",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/593863917",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5904002978:0",
+   "especie": "Orcinus orca",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/593431789",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4522767758:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/350917457",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4525110685:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/351664539",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:6130250841:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/605932506",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4535933923:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/354554704",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:3005144896:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/107295676",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6147284819:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/614226048",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5007487920:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/458699731",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5063757173:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/467754142",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4982124419:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/451313144",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:6952481125:0",
+   "especie": "Orcinus orca",
+   "clase": "ballena",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/772308471",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5063718157:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/467754438",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5063806391:0",
+   "especie": "Orcinus orca",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/467756159",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:2576247173:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/34857072",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5216014237:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/532887713",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4607575443:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/362383510",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4978475566:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/447198957",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5007715802:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/461617064",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4599755973:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/359137801",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5007200268:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/457743180",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:3070341813:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/60536829",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4936705015:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/250660770",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4852911015:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/370396551",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5217165405:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/527594554",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4978184837:0",
+   "especie": "Balaenoptera musculus",
+   "clase": "ballena",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/447002186",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4028891318:0",
+   "especie": "Balaenoptera physalus",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/253759847",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4978496179:0",
+   "especie": "Balaenoptera physalus",
+   "clase": "ballena",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/447001351",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4852907405:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/368687918",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6133571201:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/612586818",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:3070479765:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/60536490",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:6171229980:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/620442985",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5216954402:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/527597302",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4852813632:0",
+   "especie": "Orcinus orca",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/368687951",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:2423260906:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/12109059",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:2012959091:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/32155369",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2882928717:0",
+   "especie": "Balaenoptera physalus",
+   "clase": "ballena",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/98408010",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:2883152693:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/98404682",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4597164463:0",
+   "especie": "Orcinus orca",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/358637222",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5062926053:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/457335408",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4597126488:0",
+   "especie": "Orcinus orca",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/358636899",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5007532535:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/457745415",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2557799199:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/59636241",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4018571028:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/251830143",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5037170991:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/463736208",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4014946961:0",
+   "especie": "Orcinus orca",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/250733794",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5932613734:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/599375136",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:2236892533:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/34923314",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:6334286759:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/664413694",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2423260909:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/12109125",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5909283335:0",
+   "especie": "Balaenoptera physalus",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/595951891",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4949926937:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/432349064",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4919349339:0",
+   "especie": "Orcinus orca",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/46761871",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2883056598:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/98404091",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6133037240:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/612586705",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5908716859:0",
+   "especie": "Balaenoptera bonaerensis",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/596420519",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4980324360:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/448714903",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:1453520307:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/6612716",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2423260896:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/12109084",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4022166800:0",
+   "especie": "Orcinus orca",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/252705525",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2576435540:0",
+   "especie": "Orcinus orca",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/62408196",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5909170006:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/596807604",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6133311680:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/612586686",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4022207969:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/253012546",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:1847648039:0",
+   "especie": "Balaenoptera physalus",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/13387795",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4022297434:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/252859262",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4018095056:0",
+   "especie": "Balaenoptera musculus",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/251895282",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4022048884:0",
+   "especie": "Balaenoptera bonaerensis",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/252553318",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:3070306838:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/60442228",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5063253400:0",
+   "especie": "Megaptera novaeangliae",
+   "clase": "ballena",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/465434561",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4075745910:0",
+   "especie": "Sterna vittata",
+   "clase": "ave",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/260180234",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4875191217:0",
+   "especie": "Stercorarius antarcticus",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/371525167",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6130859602:0",
+   "especie": "Chionis albus",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/607715621",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:3705397159:0",
+   "especie": "Pagodroma nivea",
+   "clase": "ave",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/181355967",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5007740832:0",
+   "especie": "Oceanites oceanicus",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/461523079",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6130199398:0",
+   "especie": "Pagodroma nivea",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/605998770",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4516474319:0",
+   "especie": "Stercorarius maccormicki",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/346302235",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4980429006:0",
+   "especie": "Daption capense",
+   "clase": "ave",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/448782183",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5176748679:0",
+   "especie": "Phoebetria palpebrata",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/514648525",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2864604328:0",
+   "especie": "Stercorarius maccormicki",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/29477008",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5063732118:0",
+   "especie": "Fulmarus glacialoides",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/467754441",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5008295782:0",
+   "especie": "Stercorarius maccormicki",
+   "clase": "ave",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/454449084",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5063750251:0",
+   "especie": "Leucocarbo atriceps",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/467753796",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5063798326:0",
+   "especie": "Fulmarus glacialoides",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/467750743",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4974325152:0",
+   "especie": "Thalassoica antarctica",
+   "clase": "ave",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/442781511",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5007523441:0",
+   "especie": "Macronectes giganteus",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/457521951",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5908930512:0",
+   "especie": "Stercorarius maccormicki",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/596257829",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5007393997:0",
+   "especie": "Macronectes giganteus",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/456402185",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4891738265:0",
+   "especie": "Thalassarche chrysostoma",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/372514050",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4096492864:0",
+   "especie": "Larus dominicanus",
+   "clase": "ave",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/269121200",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6147492247:0",
+   "especie": "Macronectes giganteus",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/614231745",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5215747048:0",
+   "especie": "Oceanites oceanicus",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/526566284",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4980549446:0",
+   "especie": "Thalassoica antarctica",
+   "clase": "ave",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/448577986",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4853075102:0",
+   "especie": "Leucocarbo atriceps",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/372277436",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6498785900:0",
+   "especie": "Stercorarius maccormicki",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/529716445",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5828259824:0",
+   "especie": "Pagodroma nivea",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/567622983",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6170992099:0",
+   "especie": "Larus dominicanus",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/620444247",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:3988531981:0",
+   "especie": "Pagodroma nivea",
+   "clase": "ave",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/246167625",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5909307132:0",
+   "especie": "Chionis albus",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/596418292",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:1227742214:0",
+   "especie": "Stercorarius maccormicki",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/2739441",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4597626420:0",
+   "especie": "Stercorarius maccormicki",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/358636515",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5006725691:0",
+   "especie": "Thalassarche chrysostoma",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/252975511",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4022055922:0",
+   "especie": "Leucocarbo atriceps",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/252696565",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5063188350:0",
+   "especie": "Stercorarius maccormicki",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/465080580",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5008336336:0",
+   "especie": "Fregetta tropica",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/458266083",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:1227742106:0",
+   "especie": "Leucocarbo atriceps",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/2739349",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4936304656:0",
+   "especie": "Stercorarius antarcticus",
+   "clase": "ave",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/250594370",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6470633321:0",
+   "especie": "Stercorarius maccormicki",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/251766134",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4028732877:0",
+   "especie": "Halobaena caerulea",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/253288641",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5908763151:0",
+   "especie": "Puffinus tenuirostris",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/358633315",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4075935197:0",
+   "especie": "Chionis albus",
+   "clase": "ave",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/263985615",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:3070334713:0",
+   "especie": "Chionis albus",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/51457232",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4597559207:0",
+   "especie": "Phoebetria palpebrata",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/358382168",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5909302583:0",
+   "especie": "Stercorarius maccormicki",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/596418262",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4936304657:0",
+   "especie": "Leucocarbo atriceps",
+   "clase": "ave",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/250661167",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4028933029:0",
+   "especie": "Daption capense",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/253288230",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4011674126:0",
+   "especie": "Leucocarbo atriceps",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/250152451",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4855156974:0",
+   "especie": "Stercorarius antarcticus",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/376635552",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5008257117:0",
+   "especie": "Macronectes giganteus",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/456884784",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:2447982045:0",
+   "especie": "Chionis albus",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/55247351",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:1273856744:0",
+   "especie": "Stercorarius maccormicki",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/4079814",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4018102107:0",
+   "especie": "Stercorarius maccormicki",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/251894649",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2999080374:0",
+   "especie": "Stercorarius maccormicki",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/62408515",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6919306427:0",
+   "especie": "Oceanites oceanicus",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/763691788",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4022113636:0",
+   "especie": "Thalassarche melanophris",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/253157482",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5007335621:0",
+   "especie": "Leucocarbo atriceps",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/457525532",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4978370385:0",
+   "especie": "Sterna vittata",
+   "clase": "ave",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/448603417",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6398693765:0",
+   "especie": "Leucocarbo atriceps",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/624917634",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4067155694:0",
+   "especie": "Stercorarius maccormicki",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/251829788",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4028749883:0",
+   "especie": "Chionis albus",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/253043419",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4096868714:0",
+   "especie": "Stercorarius maccormicki",
+   "clase": "ave",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/268877461",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6552439355:0",
+   "especie": "Leucocarbo atriceps",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/732115043",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:2603515447:0",
+   "especie": "Larus dominicanus",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/67123558",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:6133380949:0",
+   "especie": "Fulmarus glacialoides",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/612586906",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:6943252851:0",
+   "especie": "Leucocarbo atriceps",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/768878556",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:891122926:0",
+   "especie": "Sterna vittata",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/248702",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:3070516859:0",
+   "especie": "Sterna vittata",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/60536340",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:899939073:0",
+   "especie": "Stercorarius maccormicki",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/248672",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2992815428:0",
+   "especie": "Stercorarius maccormicki",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/62408663",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:6133478376:0",
+   "especie": "Thalassoica antarctica",
+   "clase": "ave",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/612585839",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5217027953:0",
+   "especie": "Cystosphaera Skottsberg, 1907",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/529182104",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5077094488:0",
+   "especie": "Salpa thompsoni",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/472105709",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5087265247:0",
+   "especie": "Euphausia superba",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/472790032",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5759628307:0",
+   "especie": "Nacella concinna",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/463765149",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:3772721173:0",
+   "especie": "Deschampsia antarctica",
+   "clase": "nada",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/192580990",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:3705424809:0",
+   "especie": "Deschampsia antarctica",
+   "clase": "nada",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/181386971",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:6518531584:0",
+   "especie": "Salpa thompsoni",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/622928968",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4011653545:0",
+   "especie": "Odontaster validus",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/229771878",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5007962506:0",
+   "especie": "Odontaster validus",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/229771670",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4075693914:0",
+   "especie": "Deschampsia antarctica",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/257589667",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5063169232:0",
+   "especie": "Salpa thompsoni",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/464941580",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5761179079:0",
+   "especie": "Euphausia superba",
+   "clase": "nada",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/436884596",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5216835452:0",
+   "especie": "Nacella concinna",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/527590477",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5897254307:0",
+   "especie": "Adenocystis utricularis",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/464639653",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:4892207393:0",
+   "especie": "Deschampsia antarctica",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/372265079",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5062913271:0",
+   "especie": "Deschampsia antarctica",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/460444957",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5062927910:0",
+   "especie": "Deschampsia antarctica",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/455933179",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5063764252:0",
+   "especie": "Deschampsia antarctica",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/467755687",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5007279494:0",
+   "especie": "Ophionotus victoriae",
+   "clase": "nada",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/453380475",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5217265820:0",
+   "especie": "Nacella concinna",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/531768721",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4973833762:0",
+   "especie": "Odontaster validus",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/359130777",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:6943926888:0",
+   "especie": "Euphausia superba",
+   "clase": "nada",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/769468130",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:3902031012:0",
+   "especie": "Cystosphaera Skottsberg, 1907",
+   "clase": "nada",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/192572056",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5889573656:0",
+   "especie": "Odontaster validus",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/585273703",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5889791869:0",
+   "especie": "Odontaster validus",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/585273718",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2422827490:0",
+   "especie": "Nacella concinna",
+   "clase": "nada",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/33657978",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5936089010:0",
+   "especie": "Nacella concinna",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/601516065",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4600015942:0",
+   "especie": "Nacella concinna",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/359130831",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4600116966:0",
+   "especie": "Nacella concinna",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/359131061",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:1978844334:0",
+   "especie": "Chlamydomonas nivalis",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/29477012",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5760170077:0",
+   "especie": "Nacella concinna",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/467753998",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5007401352:0",
+   "especie": "Euphausia superba",
+   "clase": "nada",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/446995033",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5036797929:0",
+   "especie": "Ophionotus victoriae",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/462809066",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:3118370386:0",
+   "especie": "Nacella concinna",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/88108715",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4875131701:0",
+   "especie": "Deschampsia antarctica",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/371507407",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5938329602:0",
+   "especie": "Chlamydomonas nivalis",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/461002718",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:4891850607:0",
+   "especie": "Deschampsia antarctica",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/369548854",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:3912016723:0",
+   "especie": "Deschampsia antarctica",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/226170875",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:6906658759:0",
+   "especie": "Salpa thompsoni",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/618862433",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:3466043390:0",
+   "especie": "Deschampsia antarctica",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/59636488",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2005344335:0",
+   "especie": "Nacella concinna",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/31445482",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:2634360635:0",
+   "especie": "Deschampsia antarctica",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/71127237",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5063814400:0",
+   "especie": "Deschampsia antarctica",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/467755928",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:2013024637:0",
+   "especie": "Nacella concinna",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/2747735",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5828655245:0",
+   "especie": "Nacella concinna",
+   "clase": "nada",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/467150359",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5827626858:0",
+   "especie": "Deschampsia antarctica",
+   "clase": "nada",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/466854966",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5007395570:0",
+   "especie": "Euphausia superba",
+   "clase": "nada",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/445010218",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:5828546024:0",
+   "especie": "Colobanthus quitensis",
+   "clase": "nada",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/466855061",
+   "parte": "comprobar"
+  },
+  {
+   "id": "gbif:3985640510:0",
+   "especie": "Nacella concinna",
+   "clase": "nada",
+   "licencia": "CC0 1.0",
+   "enlace": "https://www.inaturalist.org/photos/174958076",
+   "parte": "ajustar"
+  },
+  {
+   "id": "gbif:5007190525:0",
+   "especie": "Adenocystis utricularis",
+   "clase": "nada",
+   "licencia": "CC BY 4.0",
+   "enlace": "https://www.inaturalist.org/photos/457802563",
+   "parte": "comprobar"
+  }
+ ]
+}

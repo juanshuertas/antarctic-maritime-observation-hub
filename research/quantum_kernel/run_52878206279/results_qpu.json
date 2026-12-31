@@ -1,0 +1,94 @@
+{
+ "product": "olea_quantum_kernel",
+ "generated_utc": "2026-12-31T01:28:11Z",
+ "feature_map": "ZZFeatureMap(reps=2, linear), one qubit per feature",
+ "run": {
+  "backend": "qpu",
+  "kernel_circuits": 1770,
+  "datasets": {
+   "gfw_ais_gaps": {
+    "points": 60,
+    "qubits": 5,
+    "circuits": 1770
+   }
+  },
+  "instance_remaining_seconds_before": 193.0,
+  "qpu_seconds_budget": 148.0,
+  "shots": 253,
+  "estimated_qpu_seconds": 147.9,
+  "device": "ibm_fez",
+  "max_execution_time": 148,
+  "two_qubit_depth": {
+   "5": 22
+  },
+  "job_id": "dcqqtjfqvvas73aqfkn0",
+  "job_quantum_seconds": 123,
+  "instance_remaining_seconds_after": 70.0,
+  "wall_seconds": 230.1
+ },
+ "results": {
+  "gfw_ais_gaps": {
+   "task": "classification",
+   "source": "/tmp/olea/gfw_events.geojson",
+   "features": [
+    "latitude",
+    "longitude",
+    "start_days_since_2000",
+    "log10_duration_h",
+    "utc_hour"
+   ],
+   "points": 60,
+   "tuning": {
+    "bandwidth": 0.5,
+    "rbf_gamma": 1.7650302210464917,
+    "bandwidth_scores": {
+     "0.05": 0.7167,
+     "0.1": 0.7333,
+     "0.15": 0.7167,
+     "0.2": 0.7167,
+     "0.3": 0.7667,
+     "0.5": 0.8167,
+     "0.75": 0.7167,
+     "1.0": 0.5667
+    },
+    "rbf_gamma_factor": 10.0,
+    "rbf_scores": {
+     "0.03": 0.7,
+     "0.1": 0.7333,
+     "0.3": 0.75,
+     "1.0": 0.75,
+     "3.0": 0.7667,
+     "10.0": 0.7833
+    }
+   },
+   "kernel_offdiag_mean": 0.0436,
+   "kernel_offdiag_std": 0.0727,
+   "cv": "StratifiedKFold",
+   "baseline_keep_all": {
+    "kept": 60,
+    "true_kept": 30,
+    "true_dropped": 0,
+    "false_kept": 30,
+    "false_dropped": 0,
+    "balanced_accuracy": 0.5
+   },
+   "classical_rbf": {
+    "kept": 31,
+    "true_kept": 24,
+    "true_dropped": 6,
+    "false_kept": 7,
+    "false_dropped": 23,
+    "balanced_accuracy": 0.7833
+   },
+   "quantum_kernel": {
+    "kept": 30,
+    "true_kept": 24,
+    "true_dropped": 6,
+    "false_kept": 6,
+    "false_dropped": 24,
+    "balanced_accuracy": 0.8
+   }
+  }
+ },
+ "note": "Experiment: the map keeps its classical path. Compare quantum_kernel with classical_rbf."
+}
