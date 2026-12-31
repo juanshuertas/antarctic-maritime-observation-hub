@@ -502,6 +502,45 @@
    "depth": "20261231T065416Z_d.webp",
    "objects": [],
    "vocabulary": 4
+  },
+  {
+   "t": "2026-12-31T17:23:35Z",
+   "sha256": "53b8f5ea3e190a50d12e0379fbb03dc4034ca1162d7868f38a7b9b98d7350e62",
+   "image": "20261231T172335Z.webp",
+   "depth": "20261231T172335Z_d.webp",
+   "objects": [
+    {
+     "label": "contenedor",
+     "score": 0.354,
+     "box_rel": [
+      0.6042,
+      0.816,
+      0.6667,
+      0.9473
+     ]
+    },
+    {
+     "label": "contenedor",
+     "score": 0.348,
+     "box_rel": [
+      0.0037,
+      0.7253,
+      0.1616,
+      0.8586
+     ]
+    },
+    {
+     "label": "contenedor",
+     "score": 0.323,
+     "box_rel": [
+      0.8974,
+      0.8072,
+      0.9974,
+      0.9455
+     ]
+    }
+   ],
+   "vocabulary": 4
   }
  ]
 }

@@ -129,6 +129,25 @@
     }
    ],
    "vocabulary": 4
+  },
+  {
+   "t": "2026-12-31T17:23:35Z",
+   "sha256": "04b99785055f641011ceac43a0fcf0b7e9c89e7eb2925e24b816175aae1c08ec",
+   "image": "20261231T172335Z.webp",
+   "depth": "20261231T172335Z_d.webp",
+   "objects": [
+    {
+     "label": "montaña nevada",
+     "score": 0.536,
+     "box_rel": [
+      0.3126,
+      0.7054,
+      0.9938,
+      0.9867
+     ]
+    }
+   ],
+   "vocabulary": 4
   }
  ]
 }
