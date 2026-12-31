@@ -439,7 +439,8 @@ def evaluate_classification(K: np.ndarray, A: np.ndarray, y: np.ndarray,
                 "balanced_accuracy": round(float(balanced_accuracy_score(y, pred)), 4)}
 
     return {"cv": cv, "baseline_keep_all": summary(keep_all),
-            "classical_rbf": summary(pred_c), "quantum_kernel": summary(pred_q)}
+            "classical_rbf": summary(pred_c), "quantum_kernel": summary(pred_q),
+            "_predictions": {"quantum": pred_q.tolist(), "classical": pred_c.tolist()}}
 
 
 def evaluate_regression(K: np.ndarray, A: np.ndarray, y: np.ndarray,
@@ -467,7 +468,9 @@ def evaluate_regression(K: np.ndarray, A: np.ndarray, y: np.ndarray,
 
     return {"cv": "LeaveOneOut (points are few and spatially correlated: read as indicative)",
             "baseline_mean": summary(pred_m), "classical_rbf": summary(pred_c),
-            "quantum_kernel": summary(pred_q)}
+            "quantum_kernel": summary(pred_q),
+            "_predictions": {"quantum": [round(float(v), 4) for v in pred_q],
+                             "classical": [round(float(v), 4) for v in pred_c]}}
 
 
 # --------------------------------------------------------------------------- tuning
@@ -513,7 +516,7 @@ def tune(ds: Dataset, idx: np.ndarray) -> dict[str, Any]:
 def run(datasets: list[Dataset], backend: str = "statevector", shots: int | None = None,
         qpu_seconds_budget: float | None = None, qpu_name: str | None = None, dry_run: bool = False,
         log: Callable[[str], None] = print, service_factory: Callable[[], Any] = ibm_service,
-        tune_first: bool = True) -> dict[str, Any]:
+        tune_first: bool = True, retrieve_job: str | None = None) -> dict[str, Any]:
     if backend not in ("statevector", "fake", "qpu"):
         raise ValueError(f"unknown backend {backend!r}")
 
@@ -541,6 +544,8 @@ def run(datasets: list[Dataset], backend: str = "statevector", shots: int | None
         device = AerSimulator.from_backend(FakeFez(), seed_simulator=SEED)
         info.update(device="FakeFez noise model on Aer", shots=shots)
         kernels = _sample(prepared, SamplerV2(mode=device), device, shots, None, info, log)
+    elif retrieve_job:
+        kernels = retrieve_qpu(prepared, retrieve_job, info, service_factory)
     else:
         kernels = _run_qpu(prepared, n_circuits, shots, qpu_seconds_budget, qpu_name, dry_run, info,
                            log, service_factory)
@@ -549,12 +554,21 @@ def run(datasets: list[Dataset], backend: str = "statevector", shots: int | None
 
     info["wall_seconds"] = round(time.time() - started, 1)
     log(json.dumps(info, default=str))
-    results = {}
+    results, points, kernel_store = {}, [], {}
     for p, K in zip(prepared, kernels):
         ds, idx, A = p["ds"], p["idx"], p["A"]
         y = ds.y[idx]
         groups = None if ds.groups is None else ds.groups[idx]
         ev = _evaluate(ds, K, p["A0"], y, groups, p["tuned"]["rbf_gamma"])
+        preds = ev.pop("_predictions")
+        kernel_store[ds.name] = {"kernel": K, "angles": A, "y": y, "raw": ds.X[idx]}
+        if "latitude" in ds.feature_names and "longitude" in ds.feature_names:
+            ilat, ilon = ds.feature_names.index("latitude"), ds.feature_names.index("longitude")
+            for k, row in enumerate(ds.X[idx]):
+                points.append({"dataset": ds.name, "task": ds.task, "lat": float(row[ilat]), "lon": float(row[ilon]),
+                               "features": {n: round(float(v), 5) for n, v in zip(ds.feature_names, row)},
+                               "observed": float(y[k]), "quantum": preds["quantum"][k],
+                               "classical": preds["classical"][k]})
         # the RBF model sees the unscaled angles with its own tuned gamma; the quantum model sees K
         off = K[~np.eye(len(K), dtype=bool)]
         results[ds.name] = {"task": ds.task, "source": ds.source, "features": ds.feature_names,
@@ -562,7 +576,7 @@ def run(datasets: list[Dataset], backend: str = "statevector", shots: int | None
                             "kernel_offdiag_std": round(float(off.std()), 4), **ev}
     return {"product": "olea_quantum_kernel", "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "feature_map": f"ZZFeatureMap(reps={FEATURE_MAP_REPS}, linear), one qubit per feature",
-            "run": info, "results": results,
+            "run": info, "results": results, "points": points, "_kernels": kernel_store,
             "note": "Experiment: the map keeps its classical path. Compare quantum_kernel with classical_rbf."}
 
 
@@ -581,6 +595,22 @@ def _sample(prepared, sampler, device, shots, budget, info, log, submit_hook=Non
     if submit_hook:
         submit_hook(job)
     result = job.result()
+    return [nearest_psd(kernel_from_counts(len(p["A"]), zero_counts_from_pub(result[k], len(p["params"])), shots))
+            for k, p in enumerate(prepared)]
+
+
+def retrieve_qpu(prepared, job_id: str, info, service_factory=None) -> list[np.ndarray]:
+    """Rebuild the kernels from a finished QPU job (same datasets, same order, same seed), so a
+    run whose workflow timed out while queued is not paid twice."""
+    service = (service_factory or ibm_service)()
+    job = service.job(job_id)
+    result = job.result()
+    shots = int(result[0].data.meas.num_shots) if hasattr(result[0].data, "meas") else None
+    info.update(job_id=job_id, shots=shots, retrieved=True)
+    try:
+        info["job_quantum_seconds"] = job.usage()
+    except Exception as exc:  # noqa: BLE001
+        info["job_quantum_seconds"] = f"unavailable: {type(exc).__name__}"
     return [nearest_psd(kernel_from_counts(len(p["A"]), zero_counts_from_pub(result[k], len(p["params"])), shots))
             for k, p in enumerate(prepared)]
 
@@ -648,7 +678,7 @@ def _run_qpu(prepared, n_circuits, shots, budget, qpu_name, dry_run, info, log, 
     job = holder.get("job")
     if job is not None:
         info["job_id"] = job.job_id()
-        log(f"Submitted job {job.job_id()} to {device.name}: {n_circuits} circuits x {shots} shots")
+        log(f"::notice title=IBM Quantum job::{job.job_id()} en {device.name}: {n_circuits} circuitos x {shots} disparos")
         for _ in range(60):
             if not worker.is_alive():
                 break

@@ -1,9 +1,13 @@
-name: IBM Quantum kernel (manual)
-# Runs OLEA's quantum-kernel processing (scripts/run_quantum_kernel.py). Manual only.
-# The real QPU is used only when "use_real_qpu" is ticked; otherwise it runs on the exact
-# simulator or on IBM's FakeFez noise model, which cost nothing.
-# Needs, only for the real QPU: secret IBM_QUANTUM_TOKEN or IBM_QUANTUM_API_KEY (the API key) and the
-# instance CRN as variable or secret IBM_QUANTUM_INSTANCE, or secret OPEN_INSTANCE (optional).
+name: IBM Quantum kernel
+# Runs OLEA's quantum-kernel processing (scripts/run_quantum_kernel.py).
+# Two ways to start it, both deliberate:
+#   * manual (Actions > Run workflow), with the inputs below;
+#   * adding the label "ibm-quantum-run" to a pull request: one real QPU run with the defaults,
+#     whose results are committed back to that pull request's branch under research/quantum_kernel/.
+# The real QPU is used only for the label or when "use_real_qpu" is ticked; otherwise it runs on
+# the exact simulator or on IBM's FakeFez noise model, which cost nothing.
+# Needs, only for the real QPU: secret IBM_QUANTUM_TOKEN or IBM_QUANTUM_API_KEY (the API key) and,
+# optionally, the instance CRN as variable or secret IBM_QUANTUM_INSTANCE, or secret OPEN_INSTANCE.
 on:
   workflow_dispatch:
     inputs:
@@ -36,6 +40,11 @@ on:
         description: 'Add maritime-security events (Global Fishing Watch, published on Pages): AIS gaps vs others'
         type: boolean
         default: true
+      retrieve_job:
+        description: 'With the QPU: rebuild results from this finished job id (no new QPU time)'
+        default: ''
+  pull_request:
+    types: [labeled]
 permissions:
   contents: read
 concurrency:
@@ -43,10 +52,26 @@ concurrency:
   cancel-in-progress: false
 jobs:
   run:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.label.name == 'ibm-quantum-run' && github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 350
+    permissions:
+      contents: write
+    env:
+      FROM_LABEL: ${{ github.event_name == 'pull_request' }}
+      USE_QPU: ${{ github.event_name == 'pull_request' || inputs.use_real_qpu }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      SIMULATOR: ${{ inputs.simulator || 'fake' }}
+      BUDGET: ${{ inputs.qpu_seconds_budget || '540' }}
+      SHOTS: ${{ inputs.shots }}
+      QPU: ${{ inputs.qpu_backend }}
+      DATASETS: ${{ inputs.datasets || 'telemanom,field4d,field5d,seaice,krill,fauna' }}
+      INCLUDE_GFW: ${{ github.event_name == 'pull_request' || inputs.include_gfw }}
+      RETRIEVE: ${{ inputs.retrieve_job }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.ref || github.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -55,43 +80,49 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r services/backend/requirements-quantum.txt
       - name: Get the published GFW events (maritime security dataset)
-        if: ${{ inputs.include_gfw }}
+        if: ${{ env.INCLUDE_GFW == 'true' }}
         run: |
           mkdir -p /tmp/olea
           curl -fsSL -o /tmp/olea/gfw_events.geojson \
             https://juanshuertas.github.io/antarctic-maritime-observation-hub/olea/data/live/gfw_events.geojson \
             || echo "::warning::GFW events not available on Pages; the run continues without them"
       - name: Run on a simulator (free)
-        if: ${{ !inputs.use_real_qpu }}
-        env:
-          SIMULATOR: ${{ inputs.simulator }}
-          SHOTS: ${{ inputs.shots }}
-          DATASETS: ${{ inputs.datasets }}
+        if: ${{ env.USE_QPU != 'true' }}
         run: |
           args=(--backend "$SIMULATOR" --datasets "$DATASETS" --out research/quantum_kernel)
           [ -f /tmp/olea/gfw_events.geojson ] && args+=(--gfw /tmp/olea/gfw_events.geojson)
           [ -n "$SHOTS" ] && args+=(--shots "$SHOTS")
           python scripts/run_quantum_kernel.py "${args[@]}"
       - name: Run on IBM Quantum
-        if: ${{ inputs.use_real_qpu }}
+        if: ${{ env.USE_QPU == 'true' }}
         env:
           IBM_QUANTUM_TOKEN: ${{ secrets.IBM_QUANTUM_TOKEN || secrets.IBM_QUANTUM_API_KEY }}
           IBM_QUANTUM_INSTANCE: ${{ vars.IBM_QUANTUM_INSTANCE || secrets.IBM_QUANTUM_INSTANCE || secrets.OPEN_INSTANCE }}
-          BUDGET: ${{ inputs.qpu_seconds_budget }}
-          SHOTS: ${{ inputs.shots }}
-          QPU: ${{ inputs.qpu_backend }}
-          DATASETS: ${{ inputs.datasets }}
-          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           args=(--backend qpu --datasets "$DATASETS" --qpu-seconds-budget "$BUDGET" --out research/quantum_kernel)
           [ -f /tmp/olea/gfw_events.geojson ] && args+=(--gfw /tmp/olea/gfw_events.geojson)
           [ -n "$SHOTS" ] && args+=(--shots "$SHOTS")
           [ -n "$QPU" ] && args+=(--qpu-backend "$QPU")
+          [ -n "$RETRIEVE" ] && args+=(--retrieve "$RETRIEVE")
           [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
           python scripts/run_quantum_kernel.py "${args[@]}"
+      - name: Summary
+        if: ${{ always() }}
+        run: cat research/quantum_kernel/SUMMARY_*.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
       - uses: actions/upload-artifact@v4
         if: ${{ always() }}
         with:
           name: quantum-kernel-${{ github.run_id }}
           path: research/quantum_kernel
           if-no-files-found: ignore
+      - name: Commit the results to the pull request branch
+        if: ${{ success() && env.FROM_LABEL == 'true' }}
+        env:
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add -f research/quantum_kernel
+          git diff --cached --quiet && exit 0
+          git commit -m "research(quantum): resultados de la corrida en IBM Quantum (run ${{ github.run_id }})"
+          git push origin "HEAD:$BRANCH"

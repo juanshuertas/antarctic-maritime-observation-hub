@@ -95,7 +95,13 @@ python scripts/run_quantum_kernel.py --backend fake          # ruido de IBM, gra
 python scripts/run_quantum_kernel.py --backend qpu --dry-run # plan, no envía nada
 ```
 
-En GitHub: Actions › «IBM Quantum kernel (manual)» › Run workflow. Para la QPU real marcar
+Salidas de cada corrida en `research/quantum_kernel/`: `results_<backend>.json` (métricas), `layers_<backend>.geojson`
+(un punto por muestra con valor observado y predicciones cuántica y clásica fuera de pliegue, listo para los mapas
+polar, One Ocean y 3D/4D/5D), `kernels_<backend>.npz` (las matrices de núcleo para reutilizarlas sin gastar QPU) y
+`SUMMARY_<backend>.md`. Con `--retrieve JOB_ID` se reconstruyen los resultados de un trabajo ya terminado sin volver a pagarlo.
+
+En GitHub: Actions › «IBM Quantum kernel» › Run workflow, o la etiqueta `ibm-quantum-run` en un PR (una corrida real con
+los valores por defecto, cuyos resultados se suben a la rama del PR). Para la QPU real marcar
 `use_real_qpu` y desmarcar `dry_run`. Además del presupuesto propio, el trabajo lleva
 `max_execution_time` igual al presupuesto: IBM lo detiene si se pasa. Requiere la API key en el secreto `IBM_QUANTUM_API_KEY` (o `IBM_QUANTUM_TOKEN`); el CRN de la instancia
 va opcionalmente en `OPEN_INSTANCE` (o `IBM_QUANTUM_INSTANCE`).
