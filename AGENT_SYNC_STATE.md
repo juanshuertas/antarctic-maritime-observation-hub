@@ -14,6 +14,29 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 - `sync_quantarctica_online.py --check` falla con «coastline» solo si no se importaron antes los archivos de Pages:
   correr `git fetch origin pb124-pages && pnpm assets:web` y pasa (18 activos).
 
+## Núcleo cuántico en IBM Quantum (31 dic 2026, rama `feat/ibm-quantum-kernel`)
+
+- Código: `services/backend/app/ocean/quantum_kernel.py`, `scripts/run_quantum_kernel.py`, `requirements-quantum.txt`,
+  `.github/workflows/ibm-quantum.yml` (solo manual; QPU real solo con `use_real_qpu`, y `dry_run` marcado por defecto) y
+  `.github/workflows/quantum-tests.yml` (18 pruebas en simulador, sin secretos). Detalle en `docs/OLEA_QUANTUM_KERNEL.md`.
+- Conjuntos reales: 106 alertas LSTM de Telemanom (4 qubits, 5.565 circuitos), estaciones WAP 2024 como puntos 4D y 5D
+  (26 con densidad; 325 circuitos cada uno). Un solo trabajo Sampler V2 con los tres PUB: 6.215 circuitos × 237 disparos,
+  estimado 538 s de QPU (presupuesto 540 s o lo que quede en la ventana de 28 días menos 45 s).
+- Simulador: Telemanom exactitud balanceada RBF 0,791 / cuántico exacto 0,818 / FakeFez 0,84; field5d RMSE log10 0,370 /
+  0,374 / ~0,35. Indicativo (n pequeño). El mapa sigue con su camino clásico.
+- Sectores (31 dic): `seaice` (ERA5, navegación, 5 qubits, 60 pts), `krill` (KRILLBASE, pesca, 50), `fauna` (OBIS/GBIF,
+  conservación, 50). Con todo y GFW: 12.205 circuitos × ~118 disparos. Conexión con IBM comprobada en CI (ibm_kingston,
+  600 s). Secretos reales: `IBM_QUANTUM_API_KEY` y `OPEN_INSTANCE`; el ciclo de IBM cerraba el 31 dic 2026 UTC.
+- Seguridad marítima: `--gfw` añade hasta 60 eventos GFW publicados en Pages (pausas AIS vs resto, 5D; 1.770 circuitos). Descriptivo, sin identidad en pausas; GFW es CC BY-NC (revisar antes de un informe pagado).
+  El trabajo lleva `max_execution_time` = presupuesto.
+- QPU real (31 dic 01:13–01:20 UTC): ibm_kingston, job dcqqobh8s8ec73d8ukcg, 12.205 circ × 118 disp, 407 s; quedan 193 s
+  del ciclo que cierra el 31 dic UTC. Cuántico vs RBF: hielo 0,967/0,950, AIS 0,783/0,783, fauna 0,78/0,80, alertas
+  0,696/0,791, field4d/5d y krill peor. Resultados en `research/quantum_kernel/*_qpu.*`. Modelo de tiempo recalibrado a 0,30 ms/disparo.
+  Segunda corrida (etiqueta `ibm-quantum-run-ais`): ibm_fez, job dcqqtjfqvvas73aqfkn0, solo GFW, 1.770 × 253, 123 s;
+  cuántico 0,800 vs RBF 0,783. Quedan 70 s. Resultados en `research/quantum_kernel/run_52878206279/`.
+- Secretos: `IBM_QUANTUM_TOKEN` (lo guarda Sebastian) y variable `IBM_QUANTUM_INSTANCE` (CRN). Ningún agente los lee ni los
+  escribe. La corrida en QPU real espera el sí de Sebastian.
+
 ## Anomalías LSTM de nivel del mar (9 dic 2026)
 
 - Código: `services/backend/app/ocean/anomaly.py` (LSTM 2×80, dropout 0,3, EWMA, umbral no paramétrico, poda p=0,13),
@@ -479,4 +502,9 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 [CLAUDE | 2026-12-30 16:42 UTC | feat/mapa-unido | hub.ts, MapBar, SceneHud, layers3d, presets, LivingMap, LivingGlobe, PhotoAntarctica, Observatory, edition-more, ReportCenter | Fusionar y comprobar 4D arriba, barra igual en los cuatro mapas y PDF del SCAR]
 [CLAUDE | 2026-12-30 18:05 UTC | feat/ojo-calibrado | detect.ts, vision.py, calibrate_polar_eye.py, ojo_polar_calibracion.json | Fusionar; repetir con cuadros de cámara fija etiquetados a mano]
 [CLAUDE | 2026-12-30 18:40 UTC | feat/tienda-codex | Tienda: 102 imágenes de ChatGPT/Codex en apps/web/src/assets/tienda y el visor con varias vistas (tienda.patch de Codex). Sin -base ni colab-*. | Esperar el sí de Sebastian para unir y publicar.]
-[CLAUDE | 2026-12-31 03:40 UTC | perf/mapas-fluidos | lib/polar-smoc-field.ts (fromPolar en forma cerrada), lib/living/frame.ts (índice de nodos Spilhaus, inversa sin asignaciones, Frame.inside), components/LivingMap.tsx (relieve por partes con margen, paso mínimo 1,5 km, calidad por tiempo), lib/living/resolution.ts + LivingGlobe/PhotoAntarctica (resolución adaptativa), scripts/test-proyecciones.mjs | Fusionar y probar en vivo los cuatro mapas en un equipo con tarjeta gráfica y en un celular. Medición en Chromium sin GPU: trabajo del hilo principal polar 347→51 ms/s, Un océano 541→38 ms/s; forward Spilhaus 12,7× y fromPolar 3× con el mismo resultado. No hay mapa 5D en el sitio (el 5D vive en el PR 131).]
+[CLAUDE | 2026-12-31 01:10 UTC | feat/ibm-quantum-kernel | quantum_kernel.py, run_quantum_kernel.py, requirements-quantum.txt, test_quantum_kernel.py, ibm-quantum.yml, quantum-tests.yml, docs/OLEA_QUANTUM_KERNEL.md | Sebastian guarda IBM_QUANTUM_TOKEN y IBM_QUANTUM_INSTANCE; correr ibm-quantum.yml en dry_run y luego en QPU real con su sí]
+[CLAUDE | 2026-12-31 01:25 UTC | feat/ibm-quantum-kernel | quantum_kernel.py (predicciones por punto, --retrieve), run_quantum_kernel.py (capas GeoJSON, núcleos .npz, resumen), ibm-quantum.yml (etiqueta ibm-quantum-run, sube resultados al PR) | Sebastian pidió correr en la QPU real: etiqueta ibm-quantum-run en el PR 131; si el workflow vence en cola, reconstruir con retrieve_job]
+[CLAUDE | 2026-12-31 01:50 UTC | feat/ibm-quantum-kernel | build_quantum_map_layers.py, science/quantum_kernel_layers.geojson (+scientific_products.json), lib/quantum-kernel-layer.ts, lib/living/quantum.ts, hub.ts, olea-canonical-layer-tree.ts, olea-research-layer-registry.ts, useMapLayers.ts | Sebastian revisa el PR 131 y lo une; comprobar las capas cuánticas en vivo en el observatorio y en /living]
+[CLAUDE | 2026-12-31 02:05 UTC | fix/publicar-capas-cuanticas | build_living_catalog.py (capas cuánticas declaradas), living_catalog.json (+SHA), hub.ts, quitado lib/living/quantum.ts | La publicación falló tras #131 porque el catálogo vivo no declaraba quantum_kernel_layers.geojson; fusionar este arreglo y comprobar Pages]
+[CLAUDE | 2026-12-29 02:10 UTC | claude/olea-360-vistas | apps/web/src/lib/{panorama,detect,photo-check}.ts, apps/web/scripts/test-panorama.mjs, apps/web/package.json (test:engine), services/backend/app/ocean/vision.py, services/backend/tests/test_ocean.py, research/olea_360_benchmark/ | Fotos 360 en vistas derechas: el servidor mandaba la 2:1 entera (corte 2,2) y a 1280 px, la web no leía bajo ~40°. Ahora 8 vistas en el horizonte + 12 a 45° abajo, igual en web y servidor (paridad exacta comprobada). Medido con CenterNet (OWLv2 no descargable en la sesión): 149/204 contra 96 (web) y 0 (servidor). 82 pruebas backend, test:engine, typecheck y build pasan. SIGUIENTE: repetir la medición con OWLv2 y fotos 360 reales etiquetadas; fusionar si Sebastian dice sí]
+[CLAUDE | 2026-12-31 03:40 UTC | perf/mapas-fluidos | lib/polar-smoc-field.ts (fromPolar en forma cerrada), lib/living/frame.ts (índice de nodos Spilhaus, inversa sin asignaciones, Frame.inside), components/LivingMap.tsx (relieve por partes con margen, paso mínimo 1,5 km, calidad por tiempo), lib/living/resolution.ts + LivingGlobe/PhotoAntarctica (resolución adaptativa), scripts/test-proyecciones.mjs | Fusionar y probar en vivo los cuatro mapas en un equipo con tarjeta gráfica y en un celular. Medición en Chromium sin GPU: trabajo del hilo principal polar 347→51 ms/s, Un océano 541→38 ms/s; forward Spilhaus 12,7× y fromPolar 3× con el mismo resultado. No hay mapa 5D en el sitio (el 5D vive en el PR 131). Cesium no entra al 3D en este PR: el globo es three.js con capas propias y Cesium sumaría ~1,35 MB comprimidos; el token de Cesium que Sebastian guardó queda para una prueba aparte.]

@@ -6,6 +6,7 @@ machinery can be checked without network access.
 from __future__ import annotations
 
 import json
+import math
 from urllib.error import HTTPError
 from datetime import date, datetime, timedelta, timezone
 
@@ -294,8 +295,12 @@ from app.ocean import vision  # noqa: E402
 def test_panorama_windows_cover_the_circle_and_wrap():
     assert vision.windows(1280, 720) == [(0, 1280)]
     parts = vision.windows(4000, 800)
-    covered = {(x + i) % 4000 for x, width in parts for i in range(0, width, 10)}
-    assert len(covered) == 400 and any(x + width > 4000 for x, width in parts)
+    covered = {(x + i) % 4000 for x, width in parts for i in range(width)}
+    assert len(covered) == 4000 and any(x + width > 4000 for x, width in parts)
+    # A 2:1 picture is a panorama too (until 28 Dec 2026 it was read whole), and one that does not go round stays inside.
+    assert len(vision.windows(4096, 2048)) > 1
+    open_parts = vision.windows(4000, 800, closed=False)
+    assert open_parts[0][0] == 0 and open_parts[-1][0] + open_parts[-1][1] == 4000
 
 
 def test_window_boxes_return_to_the_whole_picture():
@@ -303,3 +308,69 @@ def test_window_boxes_return_to_the_whole_picture():
     cut = {"label": "témpano", "score": 0.8, "box_rel": [0.9, 0.2, 1.0, 0.4]}
     out = vision.merge_windows([(3600, 1280, [whole, cut])], 4000)
     assert len(out) == 1 and out[0]["box_rel"] == [0.06, 0.2, 0.092, 0.4]
+
+
+# ----------------------------------------------------------------------------- 360-degree pictures
+# Constructed pictures, test-only: a grey world with bright squares where the "objects" are.
+
+def _sphere_with_marks(w=1440, h=720, marks=()):
+    """Equirectangular picture with a bright patch of ``size`` degrees at each (lon, lat) in degrees."""
+    rgb = np.full((h, w, 3), 90, np.uint8)
+    lon = (np.arange(w) + 0.5) / w * 360 - 180
+    lat = 90 - (np.arange(h) + 0.5) / h * 180
+    for mlon, mlat, size in marks:
+        d_lon = (lon[None, :] - mlon + 180) % 360 - 180
+        inside = (np.abs(d_lon) * np.cos(np.radians(mlat)) < size / 2) & (np.abs(lat[:, None] - mlat) < size / 2)
+        rgb[inside] = 250
+    return rgb
+
+
+def _bright_finder(image):
+    """Stand-in for the model: one box around each bright blob in the view (4-connected)."""
+    from scipy import ndimage
+
+    a = np.asarray(image)[..., 0] > 200
+    lab, n = ndimage.label(a)
+    h, w = a.shape
+    out = []
+    for sl in ndimage.find_objects(lab):
+        y, x = sl
+        out.append({"label": "témpano", "score": 0.9, "box_rel": [x.start / w, y.start / h, x.stop / w, y.stop / h]})
+    return out
+
+
+def test_sphere_views_cover_horizon_and_below_and_skip_narrow_strips():
+    assert len(vision.eyes_for(4096, 2048)) == 20
+    assert {e["ring"] for e in vision.eyes_for(4096, 2048)} == {0, 1}
+    assert vision.eyes_for(6000, 1000) == []                      # reaches 30 degrees: windows are enough
+    assert len(vision.eyes_for(4096, 1300)) == 8                  # reaches 57 degrees: horizon ring only
+    u, v = vision.to_sphere(0.5, 0.5, 0.0, 0.0)
+    assert abs(u - 0.5) < 1e-9 and abs(v - 0.5) < 1e-9
+    assert abs(vision.to_sphere(1.0, 0.5, 0.0, 0.0)[0] - (0.5 + 40 / 360)) < 1e-9
+
+
+def test_view_puts_the_mark_in_the_middle():
+    rgb = _sphere_with_marks(marks=[(90, 0, 6)])
+    view = vision.view_of(rgb, math.pi / 2, 0.0, 101)   # yaw 0 looks at the middle of the picture (lon 0)
+    assert view[50, 50, 0] > 200 and view[50, 5, 0] < 120
+
+
+def test_read_sphere_finds_marks_on_the_seam_and_far_below_once_each():
+    # One on the seam (lon 180), one at the horizon, one 62 degrees down: the old reading never looked there.
+    rgb = _sphere_with_marks(w=2048, h=1024, marks=[(180, 0, 8), (40, -3, 6), (-100, -62, 8)])
+    from PIL import Image
+
+    found = vision.read_sphere(Image.fromarray(rgb), find=_bright_finder)
+    assert len(found) == 3
+    centres = [((b[0] + b[2]) / 2, (b[1] + b[3]) / 2) for b in (q["box_rel"] for q in found)]
+    for lon, lat, _ in [(180, 0, 8), (40, -3, 6), (-100, -62, 8)]:
+        ex, ey = (lon + 180) / 360 % 1, (90 - lat) / 180
+        assert any(min(abs(cx - ex), 1 - abs(cx - ex)) < 0.03 and abs(cy - ey) < 0.03 for cx, cy in centres), (lon, lat)
+
+
+def test_join_sphere_counts_a_seam_box_once():
+    a = {"label": "barco", "score": 0.9, "xywh": (0.99, 0.5, 0.02, 0.05)}
+    b = {"label": "barco", "score": 0.8, "xywh": (-0.0105 + 1, 0.5, 0.02, 0.05)}
+    c = {"label": "barco", "score": 0.7, "xywh": (0.0, 0.5, 0.01, 0.05)}
+    out = vision.join_sphere([a, b, c])
+    assert len(out) == 1 and out[0]["box_rel"][2] <= 1.0
