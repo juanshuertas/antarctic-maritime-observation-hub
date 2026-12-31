@@ -19,3 +19,22 @@ export function flocks<T extends { at: [number, number] }>(items: T[], wide: num
   }
   return out;
 }
+
+export interface RimMark<T> { angle: number; lead: T; all: T[] }
+
+/**
+ * Lo que queda fuera del disco polar (al norte de 50° S), por rumbo desde el polo: una marca por sector en el
+ * borde, con cuántos aviones hay en esa dirección. Ningún avión se dibuja fuera del disco ni se mueve su posición:
+ * la marca solo dice hacia dónde están. El orden de entrada decide quién encabeza cada sector.
+ */
+export function rimMarks<T extends { at: [number, number] }>(items: T[], radius: number, sectors = 36): RimMark<T>[] {
+  const bins = new Map<number, RimMark<T>>(), step = (2 * Math.PI) / sectors;
+  for (const item of items) {
+    const [x, y] = item.at;
+    if (Math.hypot(x, y) <= radius) continue;
+    const k = Math.floor((Math.atan2(y, x) + Math.PI) / step) % sectors;
+    const bin = bins.get(k);
+    if (bin) bin.all.push(item); else bins.set(k, { angle: (k + 0.5) * step - Math.PI, lead: item, all: [item] });
+  }
+  return [...bins.values()];
+}

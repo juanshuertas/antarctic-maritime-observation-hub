@@ -42,3 +42,12 @@ const { flocks } = await import('../src/lib/living/planes.ts');
 const packs = flocks([[0, 0], [5, 3], [-6, -2], [100, 0], [0, 100]].map(at => ({ at })), 40, 24);
 assert.deepEqual(packs.map(p => p.all.length), [3, 1, 1]);
 assert.deepEqual(packs[0].lead.at, [0, 0]);
+
+// Aviones al norte de 50° S: una marca en el borde por dirección, con todos ellos; los de dentro no cuentan.
+const { rimMarks } = await import('../src/lib/living/planes.ts');
+const rim = rimMarks([[0, 50], [200, 0], [210, 5], [0, 300], [-250, 1]].map(at => ({ at })), 100, 36);
+assert.equal(rim.length, 3);
+assert.equal(rim.reduce((n, m) => n + m.all.length, 0), 4);
+const east = rim.find(m => m.all.length === 2);
+assert.ok(Math.abs(east.angle) < 2 * Math.PI / 36);
+console.log('rim-marks: ok');
