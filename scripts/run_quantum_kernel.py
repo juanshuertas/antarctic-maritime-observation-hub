@@ -31,7 +31,7 @@ from app.ocean import quantum_kernel as qk  # noqa: E402
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--backend", choices=["statevector", "fake", "qpu"], default="statevector")
-    ap.add_argument("--datasets", default="telemanom,field4d,field5d",
+    ap.add_argument("--datasets", default=",".join(qk.DATASETS),
                     help="comma list of %s, or 'none'" % ",".join(qk.DATASETS))
     ap.add_argument("--gfw", type=Path, help="gfw_events.geojson from collect_gfw_events.py: AIS gaps vs other events (5D)")
     ap.add_argument("--csv", type=Path, help="extra dataset: a CSV exported from the map")

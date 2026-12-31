@@ -30,8 +30,8 @@ on:
         description: 'QPU name, e.g. ibm_fez (empty = least busy)'
         default: ''
       datasets:
-        description: 'telemanom,field4d,field5d'
-        default: 'telemanom,field4d,field5d'
+        description: 'telemanom,field4d,field5d,seaice,krill,fauna'
+        default: 'telemanom,field4d,field5d,seaice,krill,fauna'
       include_gfw:
         description: 'Add maritime-security events (Global Fishing Watch, published on Pages): AIS gaps vs others'
         type: boolean

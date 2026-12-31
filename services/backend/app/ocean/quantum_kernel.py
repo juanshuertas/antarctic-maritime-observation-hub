@@ -17,6 +17,9 @@ Datasets (all real, committed in the repository; nothing is made up):
 * ``field5d``: the same stations plus water temperature as a fifth dimension (5 qubits).
 * ``gfw_ais_gaps`` (``load_gfw``): maritime-security events south of 50 S from Global Fishing Watch
   as published by ``collect_gfw_events.py``; tells AIS signal gaps from other events (5 qubits).
+* ``seaice_navigation``: sea ice or open water from the atmosphere (ERA5, 5 qubits): navigation safety.
+* ``krill_fisheries``: krill density in high-density hauls (KRILLBASE, 4 qubits): fisheries.
+* ``fauna_conservation``: penguins vs other fauna records (OBIS/GBIF layer, 4 qubits): conservation.
 * ``csv``: any table exported from the 4D/5D map, choosing 2 to 8 columns and a target.
 
 Backends: ``statevector`` (exact, classical, default and what CI runs), ``fake`` (shots on Aer
@@ -49,6 +52,11 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[4]
 TELEMANOM_FILE = REPO / "research" / "telemanom_benchmark" / "channels.jsonl"
 FIELD_FILE = REPO / "research" / "olea_catalog" / "field_ground_truth" / "wap_2024_stations_verified_v3_1.csv"
+PUBLIC_DATA = REPO / "apps" / "web" / "public" / "data"
+ERA5_DIR = PUBLIC_DATA / "science"
+KRILL_FILE = PUBLIC_DATA / "verified_layers" / "fauna_krill_swarms.geojson"
+FAUNA_FILE = PUBLIC_DATA / "verified_layers" / "antarctic_marine_monitoring.csv"
+SECTOR_MAX_POINTS = 50  # 1,225 circuits per sector dataset; keeps ~90 shots per circuit in 540 s
 
 SEED = 20261230
 FEATURE_MAP_REPS = 2
@@ -163,7 +171,80 @@ def load_csv(path: Path, columns: list[str], target: str, task: str,
                    np.asarray(groups) if group else None, str(path))
 
 
-GFW_MAX_POINTS = 100   # 4,950 circuits: leaves shots for the other datasets in one 540 s run
+# --------------------------------------------------------------------------- sector datasets
+def _day_of_year_and_year(text: str) -> tuple[float, float] | None:
+    """'15/01/2008' or ISO '2008-01-15[T..]' -> (day of year, year)."""
+    from datetime import datetime
+    text = (text or "").strip()
+    for fmt in ("%d/%m/%Y", "%Y-%m-%d"):
+        try:
+            dt = datetime.strptime(text[:10], fmt)
+            return float(dt.timetuple().tm_yday), float(dt.year)
+        except ValueError:
+            continue
+    return None
+
+
+def load_seaice(era5_dir: Path = ERA5_DIR) -> Dataset:
+    """Navigation and maritime safety: is there sea ice (ERA5 concentration > 0.15) at a point,
+    from the atmosphere alone (latitude, longitude, 2 m air temperature, 10 m wind, sea-level
+    pressure)? ERA5 snapshot published by OLEA (ARCO-ERA5, 2026-06-21 12 UTC); SST is left out
+    on purpose because it nearly gives the answer away."""
+    fields = {}
+    for v in ("sic", "t2m", "wind10m", "msl"):
+        doc = json.loads((Path(era5_dir) / f"polar_era5_{v}.geojson").read_text(encoding="utf-8"))
+        fields[v] = {tuple(f["geometry"]["coordinates"]): f["properties"].get("value") for f in doc["features"]}
+    X, y = [], []
+    for (lon, lat), sic in sorted(fields["sic"].items()):
+        vals = [fields[v].get((lon, lat)) for v in ("t2m", "wind10m", "msl")]
+        if sic is None or any(v is None for v in vals):
+            continue
+        X.append([float(lat), float(lon), *map(float, vals)])
+        y.append(int(float(sic) > 0.15))
+    return Dataset("seaice_navigation", "classification", np.asarray(X, float), np.asarray(y, int),
+                   ["latitude", "longitude", "t2m_c", "wind10m_m_s", "msl_hpa"], None,
+                   _rel(Path(era5_dir) / "polar_era5_sic.geojson"), max_points=60)
+
+
+def load_krill(path: Path = KRILL_FILE) -> Dataset:
+    """Fisheries: log10 density of Antarctic krill in high-density net hauls (KRILLBASE,
+    Atkinson et al. 2017) from latitude, longitude, year and day of year (4D)."""
+    doc = json.loads(Path(path).read_text(encoding="utf-8"))
+    X, y = [], []
+    for f in doc["features"]:
+        props, coords = f.get("properties") or {}, (f.get("geometry") or {}).get("coordinates") or []
+        when = _day_of_year_and_year(props.get("date", ""))
+        dens = props.get("density_ind_m2")
+        if len(coords) < 2 or when is None or dens is None or float(dens) <= 0:
+            continue
+        X.append([float(coords[1]), float(coords[0]), when[1], when[0]])
+        y.append(math.log10(float(dens)))
+    return Dataset("krill_fisheries", "regression", np.asarray(X, float), np.asarray(y, float),
+                   ["latitude", "longitude", "year", "day_of_year"], None, _rel(path),
+                   max_points=SECTOR_MAX_POINTS)
+
+
+def load_fauna(path: Path = FAUNA_FILE) -> Dataset:
+    """Conservation: are OBIS/GBIF records in OLEA's marine monitoring layer penguins or other
+    fauna, by latitude, longitude, year and day of year (4D)? Rows without a date are skipped."""
+    X, y = [], []
+    with open(path, encoding="utf-8-sig", newline="") as fh:
+        for row in csv.DictReader(fh):
+            when = _day_of_year_and_year(row.get("event_date", ""))
+            try:
+                lat, lon = float(row["latitude"]), float(row["longitude"])
+            except (KeyError, ValueError):
+                continue
+            if when is None or not row.get("category"):
+                continue
+            X.append([lat, lon, when[1], when[0]])
+            y.append(int(row["category"] == "penguins"))
+    return Dataset("fauna_conservation", "classification", np.asarray(X, float), np.asarray(y, int),
+                   ["latitude", "longitude", "year", "day_of_year"], None, _rel(path),
+                   max_points=SECTOR_MAX_POINTS)
+
+
+GFW_MAX_POINTS = 60    # 1,770 circuits: keeps ~118 shots per circuit for all sectors in one 540 s run
 
 
 def _iso_days(ts: str) -> float:
@@ -600,4 +681,7 @@ DATASETS: dict[str, Callable[[], Dataset]] = {
     "telemanom": load_telemanom,
     "field4d": lambda: load_field(4),
     "field5d": lambda: load_field(5),
+    "seaice": load_seaice,
+    "krill": load_krill,
+    "fauna": load_fauna,
 }

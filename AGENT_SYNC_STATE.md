@@ -24,8 +24,10 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
   estimado 538 s de QPU (presupuesto 540 s o lo que quede en la ventana de 28 días menos 45 s).
 - Simulador: Telemanom exactitud balanceada RBF 0,791 / cuántico exacto 0,818 / FakeFez 0,84; field5d RMSE log10 0,370 /
   0,374 / ~0,35. Indicativo (n pequeño). El mapa sigue con su camino clásico.
-- Seguridad marítima: `--gfw` añade hasta 100 eventos GFW publicados en Pages (pausas AIS vs resto, 5D; 4.950 circuitos;
-  con ellos ~130 disparos). Descriptivo, sin identidad en pausas; GFW es CC BY-NC (revisar antes de un informe pagado).
+- Sectores (31 dic): `seaice` (ERA5, navegación, 5 qubits, 60 pts), `krill` (KRILLBASE, pesca, 50), `fauna` (OBIS/GBIF,
+  conservación, 50). Con todo y GFW: 12.205 circuitos × ~118 disparos. Conexión con IBM comprobada en CI (ibm_kingston,
+  600 s). Secretos reales: `IBM_QUANTUM_API_KEY` y `OPEN_INSTANCE`; el ciclo de IBM cerraba el 31 dic 2026 UTC.
+- Seguridad marítima: `--gfw` añade hasta 60 eventos GFW publicados en Pages (pausas AIS vs resto, 5D; 1.770 circuitos). Descriptivo, sin identidad en pausas; GFW es CC BY-NC (revisar antes de un informe pagado).
   El trabajo lleva `max_execution_time` = presupuesto.
 - Secretos: `IBM_QUANTUM_TOKEN` (lo guarda Sebastian) y variable `IBM_QUANTUM_INSTANCE` (CRN). Ningún agente los lee ni los
   escribe. La corrida en QPU real espera el sí de Sebastian.

@@ -16,7 +16,10 @@ gastar los minutos del mes de una vez.
 | `telemanom` | 106 alertas del LSTM sobre los 82 canales SMAP/MSL de la NASA (91 verdaderas, 15 falsas) | 4 | 5.565 | ¿Filtra falsas alarmas del detector? |
 | `field4d` | 26 estaciones WAP 2024 con densidad medida: latitud, longitud, profundidad, tiempo | 4 | 325 | ¿Predice log10 de densidad de microfitoplancton? |
 | `field5d` | Las mismas + temperatura del agua | 5 | 325 | Igual, con una quinta dimensión |
-| `gfw_ais_gaps` (`--gfw`) | Hasta 100 eventos marítimos al sur de 50° S de Global Fishing Watch publicados en Pages: latitud, longitud, inicio, duración, hora UTC | 5 | 4.950 | Seguridad marítima: ¿se distinguen las pausas de señal AIS (barcos que dejan de transmitir) de los demás eventos por dónde, cuándo y cuánto duran? |
+| `seaice_navigation` | 60 puntos ERA5 (21 jun 2026) al sur de 50° S: latitud, longitud, temperatura del aire, viento, presión | 5 | 1.770 | Navegación y seguridad: ¿hay hielo marino (concentración > 0,15) solo con datos de la atmósfera? |
+| `krill_fisheries` | 50 lances de alta densidad de KRILLBASE: latitud, longitud, año, día del año | 4 | 1.225 | Pesca: ¿se predice la densidad de krill? |
+| `fauna_conservation` | 50 registros OBIS/GBIF de la capa de monitoreo marino: latitud, longitud, año, día del año | 4 | 1.225 | Conservación: ¿pingüinos u otra fauna? |
+| `gfw_ais_gaps` (`--gfw`) | Hasta 60 eventos marítimos al sur de 50° S de Global Fishing Watch publicados en Pages: latitud, longitud, inicio, duración, hora UTC | 5 | 1.770 | Seguridad marítima: ¿se distinguen las pausas de señal AIS (barcos que dejan de transmitir) de los demás eventos por dónde, cuándo y cuánto duran? |
 | `--csv` | Cualquier exportación del mapa 4D/5D (2 a 8 columnas) | 2–8 | n(n−1)/2 | La que se elija |
 
 Sin datos inventados: todo sale de archivos del repositorio (`research/telemanom_benchmark/channels.jsonl`,
@@ -31,7 +34,7 @@ ningún indicador de riesgo ni de intención y las pausas van sin nombre ni núm
 CC BY-NC 4.0 (no comercial): un informe pagado por un gobierno necesita revisar esa licencia o usar otra
 fuente. Para Colombia, el mismo código corre sobre cualquier exportación del mapa con `--csv`.
 
-Con GFW incluido, la corrida tiene 11.165 circuitos y unos 130 disparos por circuito dentro de 540 s.
+Con los siete conjuntos (seis del repositorio + GFW) la corrida tiene 12.205 circuitos y unos 118 disparos por circuito dentro de 540 s. Sin GFW: 10.435 circuitos y 139 disparos.
 
 ## Pasos de una corrida
 
@@ -68,6 +71,15 @@ cancela, volver a correr con menos disparos (`shots`).
 En `telemanom` ambos filtros quitan 14 de 15 falsas alarmas, pero el clásico también quita 32 de 91 alertas
 verdaderas y el cuántico 22–27. Con 26 estaciones espacialmente correlacionadas las cifras son indicativas.
 El ruido puede actuar como regularización; solo la corrida en QPU real dice si la ventaja se sostiene.
+
+### Todos los sectores, ruido FakeFez (31 dic 2026)
+
+| Sector | Clásico RBF | Cuántico, FakeFez |
+|---|---|---|
+| Hielo marino, navegación (exactitud balanceada) | 0,95 | 0,95–0,97 |
+| Krill, pesca (RMSE log10 / Spearman) | 0,42 / −0,10 | 0,42 / 0,20 (ninguno supera la media: sin señal útil) |
+| Fauna, conservación (exactitud balanceada) | 0,80 | 0,78 |
+| Alertas LSTM con 92–139 disparos | 0,79 | 0,64–0,81 (con pocos disparos el ruido pesa) |
 
 ## Alcance honesto
 

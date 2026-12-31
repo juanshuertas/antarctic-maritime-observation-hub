@@ -183,7 +183,7 @@ def test_dry_run_plans_the_full_run_without_a_token(monkeypatch):
     datasets = [f() for f in qk.DATASETS.values()]
     out = qk.run(datasets, backend="qpu", dry_run=True, tune_first=False, log=lambda m: None)
     run = out["run"]
-    assert out["dry_run"] and run["kernel_circuits"] == 5565 + 325 + 325
+    assert out["dry_run"] and run["kernel_circuits"] == 5565 + 325 + 325 + 1770 + 1225 + 1225
     assert run["estimated_qpu_seconds"] <= qk.QPU_SECONDS_BUDGET_MAX
     assert run["shots"] >= qk.SHOTS_MIN
 
@@ -191,7 +191,8 @@ def test_dry_run_plans_the_full_run_without_a_token(monkeypatch):
 # ----------------------------------------------------------------- end to end
 def test_exact_run_compares_quantum_and_classical_on_every_dataset():
     out = qk.run([f() for f in qk.DATASETS.values()], backend="statevector", log=lambda m: None)
-    assert set(out["results"]) == {"telemanom", "field4d", "field5d"}
+    assert set(out["results"]) == {"telemanom", "field4d", "field5d", "seaice_navigation",
+                                   "krill_fisheries", "fauna_conservation"}
     tel = out["results"]["telemanom"]
     assert tel["baseline_keep_all"]["false_kept"] == 15
     for block in ("classical_rbf", "quantum_kernel"):
@@ -247,7 +248,7 @@ def test_gfw_is_capped_so_the_month_fits_one_run(tmp_path):
     assert len(idx) == qk.GFW_MAX_POINTS and int(ds.y[idx].sum()) == 30
     datasets = [f() for f in qk.DATASETS.values()] + [ds]
     out = qk.run(datasets, backend="qpu", dry_run=True, tune_first=False, log=lambda m: None)
-    assert out["run"]["kernel_circuits"] == 6215 + 4950
+    assert out["run"]["kernel_circuits"] == 6215 + 4220 + 1770
     assert out["run"]["shots"] >= qk.SHOTS_MIN and out["run"]["estimated_qpu_seconds"] <= 540
 
 
@@ -269,3 +270,28 @@ def test_dry_run_with_a_key_checks_the_connection_but_sends_no_job(monkeypatch):
     assert out["run"]["instance_remaining_seconds_before"] == 600
     assert any("Conexion OK" in line for line in lines)
     assert not any("not-a-real-key" in line for line in lines)
+
+
+
+# ----------------------------------------------------------------- sector datasets (published layers)
+def test_seaice_points_join_the_four_era5_fields():
+    ds = qk.load_seaice()
+    assert ds.X.shape == (2625, 5) and set(np.unique(ds.y)) == {0, 1}
+    assert int(ds.y.sum()) == 976                      # ERA5 concentration > 0.15
+    assert (ds.X[:, 0] <= -50).all()                   # every point south of 50 S
+    idx = qk.subsample(ds)
+    assert len(idx) == 60 and int(ds.y[idx].sum()) == 30
+
+
+def test_krill_hauls_read_dates_and_densities():
+    ds = qk.load_krill()
+    assert ds.X.shape == (544, 4)
+    first = ds.X[0]
+    assert first[2] == 2008 and first[3] == 15           # 15/01/2008
+    assert ds.y[0] == pytest.approx(np.log10(305.411))
+
+
+def test_fauna_records_without_a_date_are_skipped():
+    ds = qk.load_fauna()
+    assert ds.X.shape[0] < 1688 and ds.X.shape[1] == 4
+    assert 0 < ds.y.mean() < 1
