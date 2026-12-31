@@ -64,7 +64,7 @@ export const trustNote = (labels: Iterable<string>, english: boolean) => { const
 export interface LookHow { closed?: boolean; step?: (done: number, all: number) => void; cover?: (person: Box) => void }
 export type Look = ((c: HTMLCanvasElement, how?: LookHow) => Promise<Box[]>) & { /** Modelo chico: solo aves, barcos, aviones y vehículos. */ small: boolean };
 let polar: Promise<Look> | null = null;
-/** Lee por ventanas lo que sea más ancho que alto. Una foto 360 equirectangular se corta antes en vistas derechas.
+/** Lee por ventanas lo que sea más ancho que alto. Una foto que da la vuelta (2:1, o una franja que sube y baja más de 50°) se corta antes en vistas derechas.
  * `closed: false` es para una vista de pantalla. `cover` avisa dónde hay una persona solo para taparla: nunca se cuenta. */
 export const loadPolarEye = (progress?: (percent: number) => void) => polar ??= (async () => {
   const { pipeline, env } = await import('@huggingface/transformers'); env.allowLocalModels = false; const sizes = new Map<string, [number, number]>();
@@ -86,8 +86,9 @@ export const loadPolarEye = (progress?: (percent: number) => void) => polar ??= 
   const look: Look = Object.assign(async (c: HTMLCanvasElement, { closed = true, step, cover }: LookHow = {}) => {
     const { width: w, height: h } = c, parts: { window: Window; boxes: Box[] }[] = [];
     if (closed && isPanorama(w, h)) {
-      const { EYES, boxToSphere, joinSphere, viewOf, wraps } = await import('./panorama'), px = c.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, w, h).data; closed = wraps(px, w, h);
-      if (closed && w / h < 2.1) { const side = Math.min(960, Math.round(w * .3)), seen: Box[][] = []; for (const [i, e] of EYES.entries()) { step?.(i, EYES.length); const k = document.createElement('canvas'); k.width = k.height = side; k.getContext('2d')!.putImageData(new ImageData(viewOf(px, w, h, e.yaw, e.pitch, side), side, side), 0, 0); seen.push((await read(k, side, side, cover && (b => cover(boxToSphere(b, e.yaw, e.pitch))))).filter(b => b.w >= .3 || b.x > .004 && b.x + b.w < .996).map(b => boxToSphere(b, e.yaw, e.pitch))); } return joinSphere(seen.flat()); }
+      const { boxToSphere, isRound, reachOf, readSphere } = await import('./panorama'), px = c.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, w, h).data, reach = reachOf(w, h); closed = isRound(px, w, h);
+      // Una foto 360 se corta en vistas derechas (horizonte y 45° hacia abajo): así no se deforma lo que mira el modelo.
+      const round = closed ? await readSphere(px, w, h, async (view, side, e) => { const k = document.createElement('canvas'); k.width = k.height = side; k.getContext('2d')!.putImageData(new ImageData(view, side, side), 0, 0); return read(k, side, side, cover && (b => cover(boxToSphere(b, e.yaw, e.pitch, e.fov, reach)))); }, step) : null; if (round) return round;
     }
     const windows = windowsOf(w, h, closed);
     for (const [i, v] of windows.entries()) {
