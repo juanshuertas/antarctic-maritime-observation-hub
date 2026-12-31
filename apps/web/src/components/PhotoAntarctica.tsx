@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { fromPolar, loadPolarSmoc, samplePolarSmoc, toPolar } from '../lib/polar-smoc-field';
 import { buildFluidCorridor, streakAlpha, streakAt, streakTailDays, type FluidCorridor, type MultispeciesDoc } from '../lib/fluid-migration-engine';
 import { advect, planeField, samplePlane, type PlaneField } from '../lib/living/flow';
+import { Resolution } from '../lib/living/resolution';
 import { GLYPHS, type GlyphName } from '../lib/living/catalog';
 import { DATA, KINDS, M, RIM, RISE, SPAN, gather, stateOf, underground, type Floor, type Ink, type Item, type Kind } from '../lib/living/antarctica4d';
 import { GRAIN_F, GRAIN_V, LINE_F, LINE_V, MARK_F, MARK_V, SKIN_F, SKIN_V, SPLAT_F, SPLAT_V, TYPE_F, TYPE_V } from '../lib/living/shaders4d';
@@ -57,7 +58,9 @@ export default function PhotoAntarctica({ english, camera, go }: { english: bool
     const show = new Array(12).fill(1) as number[], lift = new THREE.Vector3(), u = { time: { value: 0 }, dense: { value: 0 }, px: { value: 1 }, tall: { value: 1 }, lift: { value: lift }, day: { value: 0 }, near: { value: 1 }, show: { value: show }, deep: { value: 0 } };
     const type = { scene: { value: target.texture }, depth: { value: target.depthTexture }, font: { value: keep(letters()) }, size: { value: new THREE.Vector2() }, cell: { value: new THREE.Vector2() }, mode: { value: 2 }, count: { value: CHARS.length }, time: u.time };
     page.add(new THREE.Mesh(keep(new THREE.PlaneGeometry(2, 2)), keep(new THREE.ShaderMaterial({ uniforms: type, vertexShader: TYPE_V, fragmentShader: TYPE_F, depthTest: true, depthFunc: THREE.AlwaysDepth }))));
-    let W = 2, H = 2; const fit = () => { W = el.clientWidth || 2; H = el.clientHeight || 2; const d = Math.min(SMALL ? 1.5 : 1.75, devicePixelRatio); renderer.setPixelRatio(d); renderer.setSize(W, H); target.setSize(Math.round(W * d), Math.round(H * d)); type.size.value.set(target.width, target.height); type.cell.value.set(6 * d, 9 * d).round(); u.px.value = d; eye.aspect = W / H; if (SMALL) eye.updateProjectionMatrix(); else eye.setViewOffset(W, H, -Math.min(130, W * .08), 0, W, H); // deja sitio a la lista
+    // Nitidez: hasta la de la pantalla (2 en escritorio) si el equipo da abasto; baja sola si los cuadros se atrasan.
+    const sharpness = new Resolution(Math.min(SMALL ? 1.5 : 2, devicePixelRatio), Math.min(1, devicePixelRatio) * .75);
+    let W = 2, H = 2; const fit = () => { W = el.clientWidth || 2; H = el.clientHeight || 2; const d = sharpness.value; renderer.setPixelRatio(d); renderer.setSize(W, H); target.setSize(Math.round(W * d), Math.round(H * d)); type.size.value.set(target.width, target.height); type.cell.value.set(6 * d, 9 * d).round(); u.px.value = d; eye.aspect = W / H; if (SMALL) eye.updateProjectionMatrix(); else eye.setViewOffset(W, H, -Math.min(130, W * .08), 0, W, H); // deja sitio a la lista
       u.tall.value = target.height / (2 * Math.tan(eye.fov * Math.PI / 360)); }; fit(); const seen = new ResizeObserver(fit); seen.observe(el);
     let undo = () => {};
     const picture = (p: string) => fetch(DATA + p, { signal: abort.signal }).then(r => { if (!r.ok) throw new Error(p); return r.blob(); }).then(b => createImageBitmap(b, SMALL ? { resizeWidth: 1536, resizeHeight: 1536, imageOrientation: 'flipY' } : { imageOrientation: 'flipY' })).then(b => { const x = keep(new THREE.Texture(b)); x.flipY = false; x.anisotropy = 8; x.needsUpdate = true; return x; });
@@ -188,7 +191,8 @@ export default function PhotoAntarctica({ english, camera, go }: { english: bool
 
       let last = performance.now(), tick = 0; const ease = (x: number) => x * x * (3 - 2 * x);
       const draw = (at: number) => {
-        frame = requestAnimationFrame(draw); const ms = Math.max(0, Math.min(60, at - last)); last = at; if (document.hidden || rest.current) return; tick++;
+        frame = requestAnimationFrame(draw); const gap = at - last, ms = Math.max(0, Math.min(60, gap)); last = at; if (document.hidden || rest.current) return; tick++;
+        if (intro >= 1 && sharpness.tick(gap)) fit(); // al armarse la escena no se mide: todavía carga datos
         intro = Math.min(1, intro + ms / INTRO); u.time.value = Math.min(1, intro / .72) * 1.15; u.dense.value = ease(Math.max(0, Math.min(1, (intro - .68) / .3)));
         // Al armarse, todo es texto; al cerrarse la nube, queda el estilo elegido.
         const aimMode = intro < .86 ? 2 : wish; type.mode.value += (aimMode - type.mode.value) * (1 - Math.exp(-ms / 420));

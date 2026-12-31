@@ -12,6 +12,8 @@ export interface Frame {
   forward: (lon: number, lat: number) => XY;
   inverse: (x: number, y: number) => XY;
   has: (x: number, y: number) => boolean;
+  /** [lon, lat] del punto, o null fuera del mundo: `has` e `inverse` en una sola cuenta, para recorrer píxeles. */
+  inside: (x: number, y: number) => XY | null;
   /** Pasa del plano EPSG:3031 (en el que vienen las celdas cuadradas en km) a este plano. */
   warp: (x: number, y: number) => XY;
   /** Ángulo del norte en el plano, en radianes a la derecha del eje vertical. */
@@ -31,6 +33,7 @@ const line = (points: XY[]) => Float64Array.from(points.flat());
 export const POLAR: Frame = {
   id: 'polar', crs: 'EPSG:3031', half: POLAR_EDGE, home: [0, 0], forward: toPolar, inverse: fromPolar, warp: (x, y) => [x, y], names: [],
   has: (x, y) => Math.hypot(x, y) <= POLAR_EDGE,
+  inside: (x, y) => Math.hypot(x, y) <= POLAR_EDGE ? fromPolar(x, y) : null,
   turn: lon => lon * RAD, stretch: () => 1,
   random: () => { const r = POLAR_EDGE * Math.sqrt(Math.random()), a = Math.random() * 2 * Math.PI; return [r * Math.sin(a), r * Math.cos(a)]; },
   graticule: [
@@ -47,10 +50,48 @@ export function spilhausInverse(nav: Int16Array, x: number, y: number): XY | nul
   const u = (x / HALF + 1) * (NODES - 1) / 2, v = (y / HALF + 1) * (NODES - 1) / 2, i = Math.floor(u), j = Math.floor(v);
   if (!(i >= 0 && j >= 0 && i < NODES - 1 && j < NODES - 1)) return null;
   const a = u - i, b = v - j, k = 3 * (j * NODES + i), r = k + 3 * NODES;
-  const at = (d: number) => (nav[k + d] * (1 - a) + nav[k + 3 + d] * a) * (1 - b) + (nav[r + d] * (1 - a) + nav[r + 3 + d] * a) * b;
-  if (![k, k + 3, r, r + 3].every(c => nav[c] || nav[c + 1] || nav[c + 2])) return null; // esquina fuera del mundo
-  const p = at(0), q = at(1), s = at(2);
+  // Esquina fuera del mundo. Sin arreglos ni cierres: se llama por cada píxel del relieve.
+  if (!(nav[k] || nav[k + 1] || nav[k + 2]) || !(nav[k + 3] || nav[k + 4] || nav[k + 5]) || !(nav[r] || nav[r + 1] || nav[r + 2]) || !(nav[r + 3] || nav[r + 4] || nav[r + 5])) return null;
+  const a1 = 1 - a, b1 = 1 - b;
+  const p = (nav[k] * a1 + nav[k + 3] * a) * b1 + (nav[r] * a1 + nav[r + 3] * a) * b;
+  const q = (nav[k + 1] * a1 + nav[k + 4] * a) * b1 + (nav[r + 1] * a1 + nav[r + 4] * a) * b;
+  const s = (nav[k + 2] * a1 + nav[k + 5] * a) * b1 + (nav[r + 2] * a1 + nav[r + 5] * a) * b;
   return [Math.atan2(q, p) / RAD, Math.atan2(s, Math.hypot(p, q)) / RAD];
+}
+
+/**
+ * Índice de los nodos de la malla por dirección: celdas cúbicas sobre la esfera unidad. Encuentra el nodo
+ * más cercano a una dirección mirando solo las celdas vecinas, en vez de recorrer los 72.361 nodos.
+ * Devuelve el mismo nodo que el recorrido completo (máximo producto escalar).
+ */
+export function nodeIndex(nav: Int16Array) {
+  const G = 40, cell = 2 / G, count = NODES * NODES, unit = new Float32Array(3 * count), slot = new Int32Array(G * G * G + 1), list = new Int32Array(count);
+  const voxel = (c: number) => Math.min(G - 1, Math.max(0, Math.floor((c + 1) / cell)));
+  const keyOf = new Int32Array(count).fill(-1);
+  for (let n = 0; n < count; n++) {
+    const x = nav[3 * n], y = nav[3 * n + 1], z = nav[3 * n + 2], m = Math.hypot(x, y, z); if (!m) continue;
+    unit[3 * n] = x / m; unit[3 * n + 1] = y / m; unit[3 * n + 2] = z / m;
+    keyOf[n] = (voxel(x / m) * G + voxel(y / m)) * G + voxel(z / m); slot[keyOf[n] + 1]++;
+  }
+  for (let c = 0; c < G * G * G; c++) slot[c + 1] += slot[c];
+  const fill = slot.slice(0, -1); for (let n = 0; n < count; n++) if (keyOf[n] >= 0) list[fill[keyOf[n]]++] = n;
+  /** Nodo de mayor producto escalar con t (unitario), sin contar los que `skip` descarta. */
+  return (t: number[], skip?: (i: number, j: number) => boolean): number => {
+    const ci = voxel(t[0]), cj = voxel(t[1]), ck = voxel(t[2]); let best = -1, near = Infinity;
+    for (let shell = 0; shell < G; shell++) {
+      // Todo nodo en una capa más lejana queda al menos a (capa - 1) celdas: si ya hay uno más cerca, se para.
+      if (best >= 0 && near <= ((shell - 1) * cell) ** 2) break;
+      for (let a = ci - shell; a <= ci + shell; a++) for (let b = cj - shell; b <= cj + shell; b++) for (let c = ck - shell; c <= ck + shell; c++) {
+        if (Math.max(Math.abs(a - ci), Math.abs(b - cj), Math.abs(c - ck)) !== shell || a < 0 || b < 0 || c < 0 || a >= G || b >= G || c >= G) continue;
+        const key = (a * G + b) * G + c;
+        for (let q = slot[key]; q < slot[key + 1]; q++) {
+          const n = list[q], dx = unit[3 * n] - t[0], dy = unit[3 * n + 1] - t[1], dz = unit[3 * n + 2] - t[2], d = dx * dx + dy * dy + dz * dz;
+          if (d < near && !(skip && skip(n % NODES, Math.floor(n / NODES)))) { near = d; best = n; }
+        }
+      }
+    }
+    return best;
+  };
 }
 
 /** Corta una línea donde salta de un borde del cuadrado al otro. */
@@ -62,7 +103,7 @@ export function splitJumps(points: XY[]): XY[][] {
 
 export function buildSpilhaus(nav: Int16Array): Frame {
   if (nav.length !== 3 * NODES * NODES) throw new Error('spilhaus_full_nav: tamaño inesperado');
-  const inv = (x: number, y: number) => spilhausInverse(nav, x, y);
+  const inv = (x: number, y: number) => spilhausInverse(nav, x, y), closest = nodeIndex(nav);
   /** Fuera del mundo devuelve el punto válido más próximo hacia el centro. */
   const near = (x: number, y: number): XY => { let k = 1, p = inv(x, y); while (!p) { k *= .995; p = inv(x * k, y * k); } return p; };
   const step_ = 2 * HALF / (NODES - 1), top = HALF * .99999, clamp = (v: number) => Math.max(-top, Math.min(top, v));
@@ -75,9 +116,8 @@ export function buildSpilhaus(nav: Int16Array): Frame {
     // converge, se busca otra vez lejos de los intentos anteriores.
     const tried: XY[] = []; let result: XY = [0, 0], gap = Infinity;
     for (let turn = 0; turn < 2 && gap > 3e-4; turn++) {
-    let best = -Infinity, bi = 0, bj = 0;
-    const seek = (i0: number, i1: number, j0: number, j1: number, by: number) => { for (let j = Math.max(0, j0); j <= Math.min(NODES - 1, j1); j += by) for (let i = Math.max(0, i0); i <= Math.min(NODES - 1, i1); i += by) { if (tried.some(q => Math.hypot(q[0] - i, q[1] - j) < 14)) continue; const k = 3 * (j * NODES + i), s = t[0] * nav[k] + t[1] * nav[k + 1] + t[2] * nav[k + 2]; if (s > best) { best = s; bi = i; bj = j; } } };
-    if (!hint || turn) { seek(0, NODES - 1, 0, NODES - 1, 4); seek(bi - 4, bi + 4, bj - 4, bj + 4, 1); tried.push([bi, bj]); }
+    let bi = 0, bj = 0;
+    if (!hint || turn) { const n = closest(t, tried.length ? (i, j) => tried.some(q => Math.hypot(q[0] - i, q[1] - j) < 14) : undefined); if (n >= 0) { bi = n % NODES; bj = Math.floor(n / NODES); } tried.push([bi, bj]); }
     let x = hint && !turn ? hint[0] : clamp(bi * step_ - HALF), y = hint && !turn ? hint[1] : clamp(bj * step_ - HALF);
     for (let n = 0; n < 6; n++) {
       const d = 4000, sx = x > 0 ? -d : d, sy = y > 0 ? -d : d, p = direction(x, y), u = direction(x + sx, y).map((v, i) => (v - p[i]) / sx), v = direction(x, y + sy).map((q, i) => (q - p[i]) / sy), e = t.map((q, i) => q - p[i]);
@@ -113,7 +153,7 @@ export function buildSpilhaus(nav: Int16Array): Frame {
   return {
     id: 'spilhaus', crs: 'ESRI:54099', half: HALF, home: forward(0, -90), forward, warp, graticule, names: NAMES.map(([es, en, lon, lat]) => ({ es, en, at: forward(lon, lat) })),
     inverse: near,
-    has: (x, y) => inv(x, y) !== null,
+    has: (x, y) => inv(x, y) !== null, inside: inv,
     turn: (lon, lat) => Math.atan2(...north(lon, lat)),
     stretch: (lon, lat) => lat < -47 ? Math.hypot(...north(lon, lat)) / 20_000 * (1 + Math.sin(71 * RAD)) / (1 - Math.sin(lat * RAD)) : Math.hypot(...north(lon, lat)) / (.2 * 111_195),
     random: () => [(Math.random() * 2 - 1) * HALF, (Math.random() * 2 - 1) * HALF],

@@ -20,15 +20,18 @@ export function toPolar(lon: number, lat: number): [number, number] {
   return [rho * Math.sin(lon * RAD), rho * Math.cos(lon * RAD)];
 }
 
+// Latitud conforme → geodésica en forma cerrada (Snyder 1987, ec. 3-5). Con cuatro términos el error
+// es menor que 1e-9 rad (milímetros): igual que la iteración anterior, con un tercio de las funciones
+// trascendentes. Se llama por cada píxel del relieve y por cada punto que se mueve en el mapa.
+const E2 = E * E, E4 = E2 * E2, E6 = E4 * E2, E8 = E4 * E4;
+const C2 = E2 / 2 + 5 * E4 / 24 + E6 / 12 + 13 * E8 / 360, C4 = 7 * E4 / 48 + 29 * E6 / 240 + 811 * E8 / 11520;
+const C6 = 7 * E6 / 120 + 81 * E8 / 1120, C8 = 4279 * E8 / 161280;
+
 /** Inversa de toPolar: [lon, lat] en grados. */
 export function fromPolar(x: number, y: number): [number, number] {
-  const t = Math.hypot(x, y) / SCALE;
-  let phi = Math.PI / 2 - 2 * Math.atan(t);
-  for (let i = 0; i < 3; i++) {
-    const s = E * Math.sin(phi);
-    phi = Math.PI / 2 - 2 * Math.atan(t * ((1 - s) / (1 + s)) ** (E / 2));
-  }
-  return [Math.atan2(x, y) / RAD, -phi / RAD];
+  const chi = Math.PI / 2 - 2 * Math.atan(Math.hypot(x, y) / SCALE), s2 = Math.sin(2 * chi), c2 = Math.cos(2 * chi);
+  const s4 = 2 * s2 * c2, c4 = 1 - 2 * s2 * s2, s6 = s4 * c2 + c4 * s2, s8 = 2 * s4 * c4;
+  return [Math.atan2(x, y) / RAD, -(chi + C2 * s2 + C4 * s4 + C6 * s6 + C8 * s8) / RAD];
 }
 
 export function parsePolarSmoc(doc: Omit<PolarSmoc, 'values'> & { data: string }): PolarSmoc {

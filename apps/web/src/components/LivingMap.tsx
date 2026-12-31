@@ -65,33 +65,47 @@ function ramp(table: number[][], z: number, out: number[]) {
   for (let k = 0; k < 3; k++) out[k] = a[k + 1] + (b[k + 1] - a[k + 1]) * t;
 }
 
-/** Relieve sombreado para un rectángulo del plano polar (x0,y0 = esquina noroeste, en metros). */
-function paintRelief(frame: Frame, elevation: (lon: number, lat: number) => number, w: number, h: number, x0: number, y0: number, step: number) {
+/** Relieve sombreado para un rectángulo del plano (x0,y0 = esquina noroeste, en metros). Se hace por filas y
+ * cede el paso cada pocas filas: quien lo pide decide cuánto tiempo darle por cuadro, así el mapa no se traba. */
+function* reliefRows(frame: Frame, elevation: (lon: number, lat: number) => number, w: number, h: number, x0: number, y0: number, step: number): Generator<void, HTMLCanvasElement> {
   const canvas = document.createElement('canvas');
   canvas.width = w; canvas.height = h;
   const ctx = canvas.getContext('2d')!;
   const image = ctx.createImageData(w, h), z = new Float32Array(w * h).fill(NaN), rgb = [0, 0, 0], land = new Uint8Array(w * h);
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const x = x0 + i * step, y = y0 - j * step;
-    if (!frame.has(x, y)) continue;
-    const [lon, lat] = frame.inverse(x, y);
-    z[j * w + i] = elevation(lon, lat); if (lat > -60) land[j * w + i] = 1;
+  for (let j = 0; j < h; j++) {
+    for (let i = 0; i < w; i++) {
+      const at = frame.inside(x0 + i * step, y0 - j * step);
+      if (!at) continue;
+      z[j * w + i] = elevation(at[0], at[1]); if (at[1] > -60) land[j * w + i] = 1;
+    }
+    if ((j & 7) === 7) yield;
   }
   // La pendiente se mide a lo largo de una celda de IBCSO (~5 km): más fino solo se ven escalones.
-  const reach = Math.max(1, Math.ceil(5000 / step));
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const k = j * w + i, here = z[k];
-    if (Number.isNaN(here)) continue;
-    const east = z[j * w + Math.min(w - 1, i + reach)], south = z[Math.min(h - 1, j + reach) * w + i];
-    const slope = ((Number.isNaN(east) ? 0 : here - east) + (Number.isNaN(south) ? 0 : here - south)) / (step * reach);
-    const light = Math.max(0.6, Math.min(1.4, 1 - slope * 9 * Math.max(1, Math.min(4, step / 6000))));
-    ramp(here < 0 ? SEA : land[k] ? LAND : ICE, here, rgb);
-    for (let c = 0; c < 3; c++) image.data[k * 4 + c] = rgb[c] * light;
-    image.data[k * 4 + 3] = 255;
+  const reach = Math.max(1, Math.ceil(5000 / step)), data = image.data;
+  for (let j = 0; j < h; j++) {
+    for (let i = 0; i < w; i++) {
+      const k = j * w + i, here = z[k];
+      if (Number.isNaN(here)) continue;
+      const east = z[j * w + Math.min(w - 1, i + reach)], south = z[Math.min(h - 1, j + reach) * w + i];
+      const slope = ((Number.isNaN(east) ? 0 : here - east) + (Number.isNaN(south) ? 0 : here - south)) / (step * reach);
+      const light = Math.max(0.6, Math.min(1.4, 1 - slope * 9 * Math.max(1, Math.min(4, step / 6000))));
+      ramp(here < 0 ? SEA : land[k] ? LAND : ICE, here, rgb);
+      data[k * 4] = rgb[0] * light; data[k * 4 + 1] = rgb[1] * light; data[k * 4 + 2] = rgb[2] * light; data[k * 4 + 3] = 255;
+    }
+    if ((j & 31) === 31) yield;
   }
   ctx.putImageData(image, 0, 0);
   return canvas;
 }
+/** El mismo relieve de una vez (para los reportes, que esperan la imagen completa). */
+function paintRelief(...args: Parameters<typeof reliefRows>) {
+  const job = reliefRows(...args); let r = job.next(); while (!r.done) r = job.next(); return r.value;
+}
+/** Metros de plano por píxel de relieve, como mínimo. IBCSO tiene celdas de ~5 km y ETOPO de ~18 km: más
+ * fino solo repite el mismo dato interpolado y cuesta hasta 25 veces más al acercarse. */
+const RELIEF_STEP = 1500;
+/** Píxeles de margen a cada lado: un arrastre corto no obliga a repintar el relieve. */
+const RELIEF_PAD = 96;
 
 const greatCircle = (a: XY, b: XY) => {
   const r = Math.PI / 180, h = Math.sin((b[1] - a[1]) * r / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin((b[0] - a[0]) * r / 2) ** 2;
@@ -167,6 +181,23 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     let elevation: ((lon: number, lat: number) => number) | null = null;
     let world: HTMLCanvasElement | null = null;
     let sharp: { canvas: HTMLCanvasElement; x0: number; y0: number; size: number } | null = null;
+    /** Relieves que se están pintando por partes (el del mundo entero primero), con lo que harán al terminar. */
+    type ReliefJob = { rows: Generator<void, HTMLCanvasElement>; done: (c: HTMLCanvasElement) => void };
+    let worldJob: ReliefJob | null = null, reliefJob: ReliefJob | null = null, reliefTimer: ReturnType<typeof setTimeout> | undefined;
+    /** Trabaja un rato y suelta el hilo para que entre un cuadro; sigue enseguida. El rato es tan largo como
+     * un cuadro (entre 8 y 40 ms): en un equipo lento el relieve no se queda esperando detrás de cada cuadro. */
+    const runRelief = () => {
+      reliefTimer = undefined; if (abort.signal.aborted) return;
+      const end = performance.now() + Math.max(8, Math.min(40, pace));
+      for (const which of ['world', 'view'] as const) {
+        const job = which === 'world' ? worldJob : reliefJob; if (!job) continue;
+        for (let r = job.rows.next(); ; r = job.rows.next()) {
+          if (r.done) { if (which === 'world') worldJob = null; else reliefJob = null; job.done(r.value); break; }
+          if (performance.now() > end) { reliefTimer = setTimeout(runRelief, 0); return; }
+        }
+      }
+    };
+    const startRelief = () => { if (reliefTimer === undefined) reliefTimer = setTimeout(runRelief, 0); };
     let settle: ReturnType<typeof setTimeout> | undefined, tick = 0, last = performance.now(), shownDay = -1, shownMonth = -1, quality = 1, pace = 17;
     let smoc: PolarSmoc | null = null, global: CurrentField | null = null, currentField: PlaneField | null = null, fluid: Fluid | null = null, fluidView: FluidView | null = null, fluidOn = false, windField: PlaneField | null = null;
     let corridors: FluidCorridor[] = [], species: MultispeciesDoc['species'] | null = null;
@@ -237,6 +268,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     const drawBase = () => {
       bc.setTransform(dpr, 0, 0, dpr, 0, 0);
       bc.fillStyle = '#02070f'; bc.fillRect(0, 0, w, h);
+      bc.imageSmoothingQuality = 'high'; // el relieve se estira al acercarse: suavizado de mejor calidad
       if (world) bc.drawImage(world, sx(-frame.half), sy(frame.half), 2 * frame.half * scale, 2 * frame.half * scale);
       if (sharp) bc.drawImage(sharp.canvas, sx(sharp.x0), sy(sharp.y0), sharp.canvas.width * sharp.size * scale, sharp.canvas.height * sharp.size * scale);
       // En su propio lienzo, encima del fluido: debajo de él los campos, el calor y los nombres no se leían.
@@ -480,8 +512,13 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       settle = setTimeout(() => {
         if (abort.signal.aborted) return;
         if (elevation) {
-          const size = 1 / scale / Math.min(dpr, 1.5), [x0, y0] = toWorld(0, 0);
-          sharp = { canvas: paintRelief(frame, elevation, Math.ceil(w / scale / size), Math.ceil(h / scale / size), x0, y0, size), x0, y0, size };
+          // Si lo que se ve ya está dentro del relieve pintado, a la misma escala, no se repinta.
+          const size = Math.max(RELIEF_STEP, 1 / scale / Math.min(dpr, 1.5)), [vx0, vy0] = toWorld(0, 0), [vx1, vy1] = toWorld(w, h);
+          const fits = sharp && Math.abs(sharp.size / size - 1) < 1e-6 && vx0 >= sharp.x0 && vy0 <= sharp.y0 && vx1 <= sharp.x0 + sharp.canvas.width * size && vy1 >= sharp.y0 - sharp.canvas.height * size;
+          if (!fits) {
+            const pad = RELIEF_PAD / scale, x0 = vx0 - pad, y0 = vy0 + pad;
+            reliefJob = { rows: reliefRows(frame, elevation, Math.ceil((vx1 - vx0 + 2 * pad) / size), Math.ceil((vy0 - vy1 + 2 * pad) / size), x0, y0, size), done: canvas => { sharp = { canvas, x0, y0, size }; drawBase(); } }; startRelief();
+          }
         }
         repaint(); loadSpace();
       }, 180);
@@ -495,7 +532,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       fit = frame.id === 'polar' ? Math.min(w, h) / (2 * frame.half) * (w < 768 ? 1 : 0.94) : Math.max(w, h) / (2 * frame.half);
       scale = first ? fit : fit * zoom;
       if (first) { cx = frame.home[0]; cy = frame.home[1] - Math.min(45, h * 0.05) / scale; } // deja libre la barra de abajo
-      sharp = null; repaint(); moved();
+      sharp = null; reliefJob = null; repaint(); moved();
     };
 
     // --- Trazadores ---
@@ -721,7 +758,8 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       if (document.hidden || live.current.covered || document.body.dataset.covered) return; // con otra pantalla encima, el mapa descansa
       // Si el equipo no da más de ~40 fps, menos partículas; nunca menos datos.
       pace += (ms - pace) * .03;
-      quality = Math.max(.3, Math.min(1, quality * (pace > 25 ? .995 : pace < 19 ? 1.004 : 1)));
+      // Por tiempo y no por cuadro: en un equipo que da 3 fps, bajar por cuadro tardaba más de un minuto.
+      quality = Math.max(.3, Math.min(1, quality * (pace > 25 ? .995 : pace < 19 ? 1.004 : 1) ** (ms / 16.7)));
       drawFluid(live.current.playing ? ms : 0);
       if (live.current.playing) { clock.current = advanceAnnualClock(clock.current, ms, 4); drawFlow(ms / 16.7); }
       if (Math.floor(clock.current) !== shownDay) setDay(shownDay = Math.floor(clock.current));
@@ -1031,7 +1069,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     relief_.then(sample => {
       if (abort.signal.aborted) return;
       const size = frame.id === 'polar' ? 900 : 1500;
-      elevation = sample; world = paintRelief(frame, sample, size, size, -frame.half, frame.half, 2 * frame.half / size); moved();
+      elevation = sample; worldJob = { rows: reliefRows(frame, sample, size, size, -frame.half, frame.half, 2 * frame.half / size), done: canvas => { world = canvas; moved(); } }; startRelief();
     }).catch(() => { if (!abort.signal.aborted) setFailed(true); });
     const vesselTimer = setInterval(() => { for (const id of ['vessels', 'aircraft']) if (shown(id)) special[id]().then(s => { say(id, s); tell(); }).catch(() => {}); }, 60_000);
     const liveTimer = setInterval(() => void lookLive(), 1000);
@@ -1039,7 +1077,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     const freshTimer = setInterval(() => { if (!document.hidden) again([...byId.values()].filter(l => l.live && !special[l.id] && shown(l.id)).map(l => l.id)); }, 5 * 60_000);
     const orbitTimer = setInterval(() => { orbits?.getActiveSatellitePositions().catch(() => {}); }, 25 * 60_000);
     return () => {
-      abort.abort(); fluidView?.dispose(); cancelAnimationFrame(tick); clearTimeout(settle); clearTimeout(refresh); clearTimeout(telling); clearInterval(vesselTimer); clearInterval(liveTimer); clearInterval(freshTimer); clearInterval(orbitTimer); observer.disconnect();
+      abort.abort(); fluidView?.dispose(); cancelAnimationFrame(tick); clearTimeout(settle); clearTimeout(reliefTimer); clearTimeout(refresh); clearTimeout(telling); clearInterval(vesselTimer); clearInterval(liveTimer); clearInterval(freshTimer); clearInterval(orbitTimer); observer.disconnect();
       top.removeEventListener('pointerdown', down); top.removeEventListener('pointermove', move); top.removeEventListener('pointerleave', hide);
       top.removeEventListener('pointerup', up); top.removeEventListener('pointercancel', up);
       top.removeEventListener('wheel', wheel); top.removeEventListener('keydown', key);
