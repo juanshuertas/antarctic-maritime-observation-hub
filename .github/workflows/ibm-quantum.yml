@@ -2,8 +2,8 @@ name: IBM Quantum kernel (manual)
 # Runs OLEA's quantum-kernel processing (scripts/run_quantum_kernel.py). Manual only.
 # The real QPU is used only when "use_real_qpu" is ticked; otherwise it runs on the exact
 # simulator or on IBM's FakeFez noise model, which cost nothing.
-# Needs, only for the real QPU: secret IBM_QUANTUM_TOKEN (the IBM Quantum API key) and the
-# instance CRN as variable IBM_QUANTUM_INSTANCE (or as a secret of the same name).
+# Needs, only for the real QPU: secret IBM_QUANTUM_TOKEN or IBM_QUANTUM_API_KEY (the API key) and the
+# instance CRN as variable or secret IBM_QUANTUM_INSTANCE, or secret OPEN_INSTANCE (optional).
 on:
   workflow_dispatch:
     inputs:
@@ -75,8 +75,8 @@ jobs:
       - name: Run on IBM Quantum
         if: ${{ inputs.use_real_qpu }}
         env:
-          IBM_QUANTUM_TOKEN: ${{ secrets.IBM_QUANTUM_TOKEN }}
-          IBM_QUANTUM_INSTANCE: ${{ vars.IBM_QUANTUM_INSTANCE || secrets.IBM_QUANTUM_INSTANCE }}
+          IBM_QUANTUM_TOKEN: ${{ secrets.IBM_QUANTUM_TOKEN || secrets.IBM_QUANTUM_API_KEY }}
+          IBM_QUANTUM_INSTANCE: ${{ vars.IBM_QUANTUM_INSTANCE || secrets.IBM_QUANTUM_INSTANCE || secrets.OPEN_INSTANCE }}
           BUDGET: ${{ inputs.qpu_seconds_budget }}
           SHOTS: ${{ inputs.shots }}
           QPU: ${{ inputs.qpu_backend }}

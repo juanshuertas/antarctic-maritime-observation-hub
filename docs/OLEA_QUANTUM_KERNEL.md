@@ -85,5 +85,5 @@ python scripts/run_quantum_kernel.py --backend qpu --dry-run # plan, no envía n
 
 En GitHub: Actions › «IBM Quantum kernel (manual)» › Run workflow. Para la QPU real marcar
 `use_real_qpu` y desmarcar `dry_run`. Además del presupuesto propio, el trabajo lleva
-`max_execution_time` igual al presupuesto: IBM lo detiene si se pasa. Requiere el secreto `IBM_QUANTUM_TOKEN` y la variable
-`IBM_QUANTUM_INSTANCE` (CRN de la instancia).
+`max_execution_time` igual al presupuesto: IBM lo detiene si se pasa. Requiere la API key en el secreto `IBM_QUANTUM_API_KEY` (o `IBM_QUANTUM_TOKEN`); el CRN de la instancia
+va opcionalmente en `OPEN_INSTANCE` (o `IBM_QUANTUM_INSTANCE`).

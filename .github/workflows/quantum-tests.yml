@@ -38,8 +38,8 @@ jobs:
       - name: Check the IBM Quantum connection (reads usage and QPU list only; no job, no QPU time)
         if: ${{ github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository }}
         env:
-          IBM_QUANTUM_TOKEN: ${{ secrets.IBM_QUANTUM_TOKEN }}
-          IBM_QUANTUM_INSTANCE: ${{ vars.IBM_QUANTUM_INSTANCE || secrets.IBM_QUANTUM_INSTANCE }}
+          IBM_QUANTUM_TOKEN: ${{ secrets.IBM_QUANTUM_TOKEN || secrets.IBM_QUANTUM_API_KEY }}
+          IBM_QUANTUM_INSTANCE: ${{ vars.IBM_QUANTUM_INSTANCE || secrets.IBM_QUANTUM_INSTANCE || secrets.OPEN_INSTANCE }}
         run: |
-          if [ -z "$IBM_QUANTUM_TOKEN" ]; then echo "::notice title=IBM Quantum::IBM_QUANTUM_TOKEN no esta guardado: se omite la comprobacion"; exit 0; fi
+          if [ -z "$IBM_QUANTUM_TOKEN" ]; then echo "::notice title=IBM Quantum::No hay secreto IBM_QUANTUM_TOKEN ni IBM_QUANTUM_API_KEY: se omite la comprobacion"; exit 0; fi
           python ../../scripts/run_quantum_kernel.py --backend qpu --dry-run --no-tune --out /tmp/qk-ibm
