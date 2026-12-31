@@ -3,7 +3,9 @@ name: IBM Quantum kernel
 # Two ways to start it, both deliberate:
 #   * manual (Actions > Run workflow), with the inputs below;
 #   * adding the label "ibm-quantum-run" to a pull request: one real QPU run with the defaults,
-#     whose results are committed back to that pull request's branch under research/quantum_kernel/.
+#     whose results are committed back to that pull request's branch under research/quantum_kernel/;
+#   * the label "ibm-quantum-run-ais": the same, only the maritime-security dataset (GFW AIS gaps),
+#     which leaves more shots per circuit when little allocation is left.
 # The real QPU is used only for the label or when "use_real_qpu" is ticked; otherwise it runs on
 # the exact simulator or on IBM's FakeFez noise model, which cost nothing.
 # Needs, only for the real QPU: secret IBM_QUANTUM_TOKEN or IBM_QUANTUM_API_KEY (the API key) and,
@@ -52,7 +54,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   run:
-    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.label.name == 'ibm-quantum-run' && github.event.pull_request.head.repo.full_name == github.repository) }}
+    if: ${{ github.event_name == 'workflow_dispatch' || ((github.event.label.name == 'ibm-quantum-run' || github.event.label.name == 'ibm-quantum-run-ais') && github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     permissions:
@@ -65,7 +67,7 @@ jobs:
       BUDGET: ${{ inputs.qpu_seconds_budget || '540' }}
       SHOTS: ${{ inputs.shots }}
       QPU: ${{ inputs.qpu_backend }}
-      DATASETS: ${{ inputs.datasets || 'telemanom,field4d,field5d,seaice,krill,fauna' }}
+      DATASETS: ${{ github.event.label.name == 'ibm-quantum-run-ais' && 'none' || inputs.datasets || 'telemanom,field4d,field5d,seaice,krill,fauna' }}
       INCLUDE_GFW: ${{ github.event_name == 'pull_request' || inputs.include_gfw }}
       RETRIEVE: ${{ inputs.retrieve_job }}
     steps:
