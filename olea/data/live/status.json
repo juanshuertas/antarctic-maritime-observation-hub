@@ -1,5 +1,5 @@
 {
- "run_utc": "2026-12-30T23:38:11Z",
+ "run_utc": "2026-12-31T06:20:05Z",
  "north_limit": -50.0,
  "north_limit_aircraft": -25.0,
  "providers": [
@@ -8,14 +8,14 @@
    "kind": "aircraft",
    "status": "sin_detecciones",
    "count": 0,
-   "detail": "11 zonas respondieron"
+   "detail": "12 zonas respondieron"
   },
   {
    "provider": "open-waters",
    "kind": "vessel",
    "status": "ok",
    "count": 2,
-   "detail": "8 de 8 teselas respondieron; 19 posiciones descartadas por imposibles"
+   "detail": "8 de 8 teselas respondieron; 17 posiciones descartadas por imposibles"
   }
  ],
  "coverage_note": "Hay muy pocos receptores ADS-B y AIS terrestres al sur de 60° S. Que no aparezca un avión o un barco no significa que no esté.",
@@ -37,7 +37,7 @@
   }
  ],
  "data_status": "fresh",
- "data_generated_utc": "2026-12-30T23:38:11Z",
+ "data_generated_utc": "2026-12-31T06:20:05Z",
  "counts": {
   "aircraft_approach_25_50S": 0,
   "aircraft_gateway_50_60S": 0,
@@ -47,7 +47,7 @@
   "vessel_antarctic_lt_60S": 2
  },
  "sha256": {
-  "tracks.geojson": "bc20714333553f8dadda8101767839598638da083ad179a79933bd5be21eb43c",
-  "history.json": "d6a2bdc3de9b95259eb343e9fc7ee96ddc4478ad7c185d86c7dc9dc87adbdea4"
+  "tracks.geojson": "ce0459ef854d366c2566c3038c5c9bd3a40bf50969663a02ef877b177d186ad2",
+  "history.json": "b1887d90e89c066da005be607a0f94abadc0a83985927fd73f8bf6241fdf54e6"
  }
 }
