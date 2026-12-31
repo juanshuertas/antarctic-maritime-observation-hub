@@ -8,6 +8,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { fromPolar, loadPolarSmoc, samplePolarSmoc, toPolar } from '../lib/polar-smoc-field';
 import { buildFluidCorridor, streakAlpha, streakAt, streakTailDays, type FluidCorridor, type MultispeciesDoc } from '../lib/fluid-migration-engine';
 import { advect, planeField, samplePlane, type PlaneField } from '../lib/living/flow';
+import { Resolution } from '../lib/living/resolution';
 import { loadEtopo } from '../lib/living/frame';
 import { GROUPS_LIVE, placeSatellites, useHub, type Group } from '../lib/living/hub';
 import { Layers3D } from '../lib/living/layers3d';
@@ -41,7 +42,7 @@ export default function LivingGlobe({ english, onModels, go }: { english: boolea
     const box = host.current!, over = labels.current!, abort = new AbortController(); let gone = false, frame = 0, eager = 0;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch { setNote(t('Este equipo no puede mostrar gráficos 3D.', 'This device cannot show 3D graphics.')); return; }
-    renderer.setPixelRatio(Math.min(2, devicePixelRatio)); box.appendChild(renderer.domElement);
+    const sharpness = new Resolution(Math.min(2, devicePixelRatio), Math.min(1, devicePixelRatio) * .75); renderer.setPixelRatio(sharpness.value); box.appendChild(renderer.domElement);
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(38, 1, .01, 60), controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true; controls.enablePan = false; controls.minDistance = 1.12; controls.maxDistance = 9; controls.rotateSpeed = .5;
     const home = () => { camera.position.copy(place(-40, -69, R_KM * (box.clientWidth < box.clientHeight ? 2.6 : 1.75))); controls.target.set(0, 0, 0); }; const spot = sent.current.at ?? useHub.getState().spot, fly = (lon: number, lat: number, far = Math.min(1.7, camera.position.length())) => { flight = { to: place(lon, Math.max(-89.5, Math.min(89.5, lat))), far }; };
@@ -137,7 +138,8 @@ export default function LivingGlobe({ english, onModels, go }: { english: boolea
     el.addEventListener('pointerdown', press); el.addEventListener('pointerup', lift);
     const size = new ResizeObserver(() => { const { clientWidth: w, clientHeight: h } = box; if (!w || !h) return; renderer.setSize(w, h); camera.aspect = w / h; camera.fov = w < h ? 58 : 38; camera.updateProjectionMatrix(); }); size.observe(box);
     const lens = new Lens(true), goal = new THREE.Vector3(); let turn_ = 0, last = performance.now(); const draw = (now = performance.now()) => {
-      frame = requestAnimationFrame(draw); const ms = Math.min(60, now - last); last = now; if (document.hidden || rest.current) return; const o = live.current, on = useHub.getState().on; turn_++;
+      frame = requestAnimationFrame(draw); const gap = now - last, ms = Math.min(60, gap); last = now; if (document.hidden || rest.current) return; const o = live.current, on = useHub.getState().on; turn_++;
+      if (sharpness.tick(gap)) { renderer.setPixelRatio(sharpness.value); renderer.setSize(box.clientWidth, box.clientHeight); } // menos píxeles si el equipo no da abasto
       if (flight) { const far = camera.position.length(), k = 1 - Math.exp(-ms / 260); goal.copy(camera.position).normalize().lerp(flight.to, k); if (goal.lengthSq() < .01) goal.copy(flight.to); goal.normalize().multiplyScalar(far + (flight.far - far) * k); camera.position.copy(goal); if (goal.clone().normalize().distanceTo(flight.to) < .002 && Math.abs(far - flight.far) < .004) flight = null; }
       controls.rotateSpeed = Math.min(.6, (camera.position.length() - 1) * .45); controls.update(); orbits.visible = o.rings && on.includes('satellites');
       water.visible = on.includes('currents'); swim.visible = on.includes('migrations'); if (o.playing) day = (day + ms / 1000 * 4) % 365; if (water.visible) flow(); if (swim.visible && turn_ % 2 === 0) migrate(); if (Math.floor(day) !== told && turn_ % 6 === 0) { told = Math.floor(day); useHub.setState({ day: told }); }
