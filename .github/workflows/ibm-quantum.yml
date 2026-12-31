@@ -32,6 +32,10 @@ on:
       datasets:
         description: 'telemanom,field4d,field5d'
         default: 'telemanom,field4d,field5d'
+      include_gfw:
+        description: 'Add maritime-security events (Global Fishing Watch, published on Pages): AIS gaps vs others'
+        type: boolean
+        default: true
 permissions:
   contents: read
 concurrency:
@@ -50,6 +54,13 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r services/backend/requirements-quantum.txt
+      - name: Get the published GFW events (maritime security dataset)
+        if: ${{ inputs.include_gfw }}
+        run: |
+          mkdir -p /tmp/olea
+          curl -fsSL -o /tmp/olea/gfw_events.geojson \
+            https://juanshuertas.github.io/antarctic-maritime-observation-hub/olea/data/live/gfw_events.geojson \
+            || echo "::warning::GFW events not available on Pages; the run continues without them"
       - name: Run on a simulator (free)
         if: ${{ !inputs.use_real_qpu }}
         env:
@@ -58,6 +69,7 @@ jobs:
           DATASETS: ${{ inputs.datasets }}
         run: |
           args=(--backend "$SIMULATOR" --datasets "$DATASETS" --out research/quantum_kernel)
+          [ -f /tmp/olea/gfw_events.geojson ] && args+=(--gfw /tmp/olea/gfw_events.geojson)
           [ -n "$SHOTS" ] && args+=(--shots "$SHOTS")
           python scripts/run_quantum_kernel.py "${args[@]}"
       - name: Run on IBM Quantum
@@ -72,6 +84,7 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           args=(--backend qpu --datasets "$DATASETS" --qpu-seconds-budget "$BUDGET" --out research/quantum_kernel)
+          [ -f /tmp/olea/gfw_events.geojson ] && args+=(--gfw /tmp/olea/gfw_events.geojson)
           [ -n "$SHOTS" ] && args+=(--shots "$SHOTS")
           [ -n "$QPU" ] && args+=(--qpu-backend "$QPU")
           [ "$DRY_RUN" = "true" ] && args+=(--dry-run)

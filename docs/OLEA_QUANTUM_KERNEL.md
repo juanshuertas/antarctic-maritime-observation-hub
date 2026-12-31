@@ -16,10 +16,22 @@ gastar los minutos del mes de una vez.
 | `telemanom` | 106 alertas del LSTM sobre los 82 canales SMAP/MSL de la NASA (91 verdaderas, 15 falsas) | 4 | 5.565 | ¿Filtra falsas alarmas del detector? |
 | `field4d` | 26 estaciones WAP 2024 con densidad medida: latitud, longitud, profundidad, tiempo | 4 | 325 | ¿Predice log10 de densidad de microfitoplancton? |
 | `field5d` | Las mismas + temperatura del agua | 5 | 325 | Igual, con una quinta dimensión |
+| `gfw_ais_gaps` (`--gfw`) | Hasta 100 eventos marítimos al sur de 50° S de Global Fishing Watch publicados en Pages: latitud, longitud, inicio, duración, hora UTC | 5 | 4.950 | Seguridad marítima: ¿se distinguen las pausas de señal AIS (barcos que dejan de transmitir) de los demás eventos por dónde, cuándo y cuánto duran? |
 | `--csv` | Cualquier exportación del mapa 4D/5D (2 a 8 columnas) | 2–8 | n(n−1)/2 | La que se elija |
 
 Sin datos inventados: todo sale de archivos del repositorio (`research/telemanom_benchmark/channels.jsonl`,
 `research/olea_catalog/field_ground_truth/`). Filas con valores vacíos se omiten, nunca se rellenan.
+
+### Seguridad y defensa
+
+El conjunto `gfw_ais_gaps` apunta a conciencia del dominio marítimo: dónde y cuándo aparecen pausas de AIS
+cerca de la Antártida y la península. Siguiendo las reglas del repositorio, son métricas descriptivas: un
+evento GFW es una estimación de un modelo sobre AIS, una pausa puede ser solo mala recepción, no se publica
+ningún indicador de riesgo ni de intención y las pausas van sin nombre ni número de barco. Los datos GFW son
+CC BY-NC 4.0 (no comercial): un informe pagado por un gobierno necesita revisar esa licencia o usar otra
+fuente. Para Colombia, el mismo código corre sobre cualquier exportación del mapa con `--csv`.
+
+Con GFW incluido, la corrida tiene 11.165 circuitos y unos 130 disparos por circuito dentro de 540 s.
 
 ## Pasos de una corrida
 
@@ -72,5 +84,6 @@ python scripts/run_quantum_kernel.py --backend qpu --dry-run # plan, no envía n
 ```
 
 En GitHub: Actions › «IBM Quantum kernel (manual)» › Run workflow. Para la QPU real marcar
-`use_real_qpu` y desmarcar `dry_run`. Requiere el secreto `IBM_QUANTUM_TOKEN` y la variable
+`use_real_qpu` y desmarcar `dry_run`. Además del presupuesto propio, el trabajo lleva
+`max_execution_time` igual al presupuesto: IBM lo detiene si se pasa. Requiere el secreto `IBM_QUANTUM_TOKEN` y la variable
 `IBM_QUANTUM_INSTANCE` (CRN de la instancia).

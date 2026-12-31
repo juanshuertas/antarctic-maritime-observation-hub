@@ -33,6 +33,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--backend", choices=["statevector", "fake", "qpu"], default="statevector")
     ap.add_argument("--datasets", default="telemanom,field4d,field5d",
                     help="comma list of %s, or 'none'" % ",".join(qk.DATASETS))
+    ap.add_argument("--gfw", type=Path, help="gfw_events.geojson from collect_gfw_events.py: AIS gaps vs other events (5D)")
     ap.add_argument("--csv", type=Path, help="extra dataset: a CSV exported from the map")
     ap.add_argument("--columns", help="feature columns of --csv (2-8, one qubit each)")
     ap.add_argument("--target", help="target column of --csv")
@@ -51,6 +52,14 @@ def main(argv: list[str] | None = None) -> int:
     if unknown:
         ap.error(f"unknown datasets: {unknown}")
     datasets = [qk.DATASETS[n]() for n in names]
+    if args.gfw:
+        if args.gfw.is_file():
+            try:
+                datasets.append(qk.load_gfw(args.gfw))
+            except ValueError as exc:
+                print(f"Skipping GFW events: {exc}")
+        else:
+            print(f"Skipping GFW events: {args.gfw} not found")
     if args.csv:
         if not args.columns or not args.target:
             ap.error("--csv needs --columns and --target")

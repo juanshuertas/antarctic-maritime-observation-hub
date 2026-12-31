@@ -209,3 +209,43 @@ def test_cli_writes_results_and_never_mentions_a_token(tmp_path):
     data = json.loads((tmp_path / "results_statevector.json").read_text())
     assert "field4d" in data["results"]
     assert "token" not in (proc.stdout + json.dumps(data)).lower()
+
+
+# ----------------------------------------------------------------- maritime security: GFW events
+def _gfw_file(tmp_path, n_gap, n_other):
+    """Test-only events in the exact format collect_gfw_events.py writes (never published)."""
+    feats = []
+    for k in range(n_gap + n_other):
+        kind = "gap" if k < n_gap else ("encounter", "loitering", "fishing")[k % 3]
+        day = 1 + k % 27
+        feats.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [-60.0 + k * 0.1, -62.0 - k * 0.05]},
+                      "properties": {"tipo": kind, "inicio_utc": f"2026-11-{day:02d}T0{k % 10}:00:00Z",
+                                     "fin_utc": f"2026-11-{day:02d}T{10 + k % 10}:30:00Z"}})
+    feats.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [-60, -62]},
+                  "properties": {"tipo": "gap", "inicio_utc": "2026-11-02T00:00:00Z"}})   # no end: skipped
+    path = tmp_path / "gfw_events.geojson"
+    path.write_text(json.dumps({"type": "FeatureCollection", "features": feats}))
+    return path
+
+
+def test_gfw_events_become_5d_points(tmp_path):
+    ds = qk.load_gfw(_gfw_file(tmp_path, 6, 12))
+    assert ds.X.shape == (18, 5) and int(ds.y.sum()) == 6
+    lat, lon, t, logdur, hour = ds.X[0]
+    assert (lat, lon) == pytest.approx((-62.0, -60.0))
+    assert 10 ** logdur == pytest.approx(10.5) and hour == pytest.approx(0.0)
+
+
+def test_gfw_needs_both_kinds(tmp_path):
+    with pytest.raises(ValueError):
+        qk.load_gfw(_gfw_file(tmp_path, 0, 12))
+
+
+def test_gfw_is_capped_so_the_month_fits_one_run(tmp_path):
+    ds = qk.load_gfw(_gfw_file(tmp_path, 30, 150))
+    idx = qk.subsample(ds)
+    assert len(idx) == qk.GFW_MAX_POINTS and int(ds.y[idx].sum()) == 30
+    datasets = [f() for f in qk.DATASETS.values()] + [ds]
+    out = qk.run(datasets, backend="qpu", dry_run=True, tune_first=False, log=lambda m: None)
+    assert out["run"]["kernel_circuits"] == 6215 + 4950
+    assert out["run"]["shots"] >= qk.SHOTS_MIN and out["run"]["estimated_qpu_seconds"] <= 540

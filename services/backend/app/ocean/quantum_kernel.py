@@ -15,6 +15,8 @@ Datasets (all real, committed in the repository; nothing is made up):
   (``research/olea_catalog/field_ground_truth``), as map points (latitude, longitude,
   depth of chlorophyll maximum, sampling time). Task: regress log10 density (4 qubits).
 * ``field5d``: the same stations plus water temperature as a fifth dimension (5 qubits).
+* ``gfw_ais_gaps`` (``load_gfw``): maritime-security events south of 50 S from Global Fishing Watch
+  as published by ``collect_gfw_events.py``; tells AIS signal gaps from other events (5 qubits).
 * ``csv``: any table exported from the 4D/5D map, choosing 2 to 8 columns and a target.
 
 Backends: ``statevector`` (exact, classical, default and what CI runs), ``fake`` (shots on Aer
@@ -73,6 +75,7 @@ class Dataset:
     groups: np.ndarray | None = None
     source: str = ""
     meta: list[dict[str, Any]] = field(default_factory=list)
+    max_points: int = 0             # 0 = MAX_POINTS_PER_DATASET
 
     @property
     def dims(self) -> int:
@@ -160,6 +163,48 @@ def load_csv(path: Path, columns: list[str], target: str, task: str,
                    np.asarray(groups) if group else None, str(path))
 
 
+GFW_MAX_POINTS = 100   # 4,950 circuits: leaves shots for the other datasets in one 540 s run
+
+
+def _iso_days(ts: str) -> float:
+    from datetime import datetime
+    dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
+    return (dt - datetime(2000, 1, 1, tzinfo=dt.tzinfo)).total_seconds() / 86400.0
+
+
+def load_gfw(path: Path) -> Dataset:
+    """Maritime events south of 50 S from Global Fishing Watch, as written by
+    ``scripts/collect_gfw_events.py`` (``gfw_events.geojson``). Each event is a 5D point:
+    latitude, longitude, start time, log10 duration in hours and UTC hour of day. Task: tell AIS
+    signal gaps (vessels that stop transmitting) from the other events (fishing, encounter,
+    loitering, port visit) by where, when and for how long they happen. GFW events are model
+    estimates over AIS: they describe behaviour, not intent, and gaps carry no vessel identity.
+    Licence CC BY-NC 4.0 (non-commercial)."""
+    doc = json.loads(Path(path).read_text(encoding="utf-8"))
+    X, y, meta = [], [], []
+    for feat in doc.get("features") or []:
+        props = feat.get("properties") or {}
+        coords = (feat.get("geometry") or {}).get("coordinates") or []
+        start, end = props.get("inicio_utc"), props.get("fin_utc")
+        if len(coords) < 2 or not start or not end or not props.get("tipo"):
+            continue
+        try:
+            t0, t1 = _iso_days(start), _iso_days(end)
+        except ValueError:
+            continue
+        hours = (t1 - t0) * 24.0
+        if hours <= 0:
+            continue
+        X.append([float(coords[1]), float(coords[0]), t0, math.log10(hours), (t0 % 1.0) * 24.0])
+        y.append(int(props["tipo"] == "gap"))
+        meta.append({"tipo": props["tipo"]})
+    if len(X) < 10 or len(set(y)) < 2:
+        raise ValueError(f"{path}: needs at least 10 events of both kinds (gaps and others)")
+    return Dataset("gfw_ais_gaps", "classification", np.asarray(X, float), np.asarray(y, int),
+                   ["latitude", "longitude", "start_days_since_2000", "log10_duration_h", "utc_hour"],
+                   None, _rel(path), meta, max_points=GFW_MAX_POINTS)
+
+
 def _rel(path: Path) -> str:
     try:
         return str(Path(path).resolve().relative_to(REPO))
@@ -167,9 +212,10 @@ def _rel(path: Path) -> str:
         return str(path)
 
 
-def subsample(ds: Dataset, n_max: int = MAX_POINTS_PER_DATASET, seed: int = SEED) -> np.ndarray:
+def subsample(ds: Dataset, n_max: int | None = None, seed: int = SEED) -> np.ndarray:
     """At most n_max points. Classification keeps the rarer class whole (up to half), then
     fills at random; regression picks at random. Fixed seed, sorted indices."""
+    n_max = n_max or ds.max_points or MAX_POINTS_PER_DATASET
     n = len(ds.y)
     if n <= n_max:
         return np.arange(n)
@@ -489,9 +535,15 @@ def _run_qpu(prepared, n_circuits, shots, budget, qpu_name, dry_run, info, log, 
     holder: dict[str, Any] = {}
     out: dict[str, Any] = {}
 
+    sampler = SamplerV2(mode=device)
+    # IBM stops the job on its side if it runs longer than this on the QPU: a hard cap on top of
+    # our estimate and the cancel-while-queued check below.
+    sampler.options.max_execution_time = int(budget)
+    info["max_execution_time"] = int(budget)
+
     def work():
         try:
-            out["kernels"] = _sample(prepared, SamplerV2(mode=device), device, shots, budget, info, log,
+            out["kernels"] = _sample(prepared, sampler, device, shots, budget, info, log,
                                      submit_hook=lambda job: holder.setdefault("job", job))
         except BaseException as exc:  # noqa: BLE001  re-raised in the main thread
             out["error"] = exc
