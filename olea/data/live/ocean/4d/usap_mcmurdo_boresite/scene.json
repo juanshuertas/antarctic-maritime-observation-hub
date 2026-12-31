@@ -352,6 +352,25 @@
     }
    ],
    "vocabulary": 4
+  },
+  {
+   "t": "2026-12-31T23:45:30Z",
+   "sha256": "97911c118f582cc9707c277fe94de907676019e61bce71b957fe5d709065adea",
+   "image": "20261231T234530Z.webp",
+   "depth": "20261231T234530Z_d.webp",
+   "objects": [
+    {
+     "label": "tanque o domo",
+     "score": 0.329,
+     "box_rel": [
+      0.6671,
+      0.7301,
+      0.9088,
+      0.9113
+     ]
+    }
+   ],
+   "vocabulary": 4
   }
  ]
 }

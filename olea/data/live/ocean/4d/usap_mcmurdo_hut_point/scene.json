@@ -148,6 +148,25 @@
     }
    ],
    "vocabulary": 4
+  },
+  {
+   "t": "2026-12-31T23:45:30Z",
+   "sha256": "a01af45cbe1fefc5c3d42955f69e55343c979af9f64e0a64e0c5e51c2ae2be3d",
+   "image": "20261231T234530Z.webp",
+   "depth": "20261231T234530Z_d.webp",
+   "objects": [
+    {
+     "label": "colina",
+     "score": 0.588,
+     "box_rel": [
+      0.3181,
+      0.7091,
+      0.994,
+      0.9906
+     ]
+    }
+   ],
+   "vocabulary": 4
   }
  ]
 }

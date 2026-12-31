@@ -138,6 +138,35 @@
     }
    ],
    "vocabulary": 4
+  },
+  {
+   "t": "2026-12-31T23:45:30Z",
+   "sha256": "3c79b0fdae3d5fbcdb71688f6c1c7b51e64db45571736ae34a36164e8786547f",
+   "image": "20261231T234530Z.webp",
+   "depth": "20261231T234530Z_d.webp",
+   "objects": [
+    {
+     "label": "colina",
+     "score": 0.412,
+     "box_rel": [
+      0.0022,
+      0.0,
+      0.622,
+      0.3897
+     ]
+    },
+    {
+     "label": "edificio",
+     "score": 0.307,
+     "box_rel": [
+      0.7499,
+      0.5125,
+      0.9364,
+      0.6479
+     ]
+    }
+   ],
+   "vocabulary": 4
   }
  ]
 }
