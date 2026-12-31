@@ -116,7 +116,7 @@ Cada punto lleva lo observado, la predicción cuántica, la clásica y quién ac
 - Observatorio polar (MapLibre): capa «Núcleo cuántico IBM · quién acierta (experimento)», color por `acierta` y ficha
   con la pregunta, los tres valores y la QPU (`apps/web/src/lib/quantum-kernel-layer.ts`).
 - Plano One Ocean, globo 3D, Antártida 4D y reportes: cuatro capas del catálogo en «Ciencia publicada»
-  (`apps/web/src/lib/living/quantum.ts`): acierta solo el cuántico (estrella verde), solo el clásico (triángulo naranja),
+  (declaradas en `scripts/build_living_catalog.py`, que regenera `science/living_catalog.json`): acierta solo el cuántico (estrella verde), solo el clásico (triángulo naranja),
   los dos (círculo azul), ninguno (cruz gris).
 
 ## Alcance honesto
