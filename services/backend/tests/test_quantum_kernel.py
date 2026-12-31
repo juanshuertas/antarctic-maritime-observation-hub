@@ -295,3 +295,20 @@ def test_fauna_records_without_a_date_are_skipped():
     ds = qk.load_fauna()
     assert ds.X.shape[0] < 1688 and ds.X.shape[1] == 4
     assert 0 < ds.y.mean() < 1
+
+
+# ----------------------------------------------------------------- map layer from the real QPU runs
+def test_published_quantum_map_layer_rebuilds_from_the_qpu_runs(tmp_path):
+    runs = [REPO / "research/quantum_kernel", REPO / "research/quantum_kernel/run_52878206279"]
+    if not all((r / "results_qpu.json").is_file() for r in runs):
+        pytest.skip("QPU run files not in this checkout")
+    out = tmp_path / "layer.geojson"
+    proc = subprocess.run([sys.executable, str(REPO / "scripts/build_quantum_map_layers.py"), "--no-register",
+                           "--out", str(out), *sum((["--run", str(r)] for r in runs), [])],
+                          capture_output=True, text=True, timeout=120)
+    assert proc.returncode == 0, proc.stderr
+    published = REPO / "apps/web/public/data/science/quantum_kernel_layers.geojson"
+    assert out.read_bytes() == published.read_bytes()
+    doc = json.loads(out.read_text())
+    assert {f["properties"]["acierta"] for f in doc["features"]} <= {"ambos", "solo_cuantico", "solo_clasico", "ninguno"}
+    assert doc["metadata"]["runs"]["gfw_ais_gaps"]["shots"] == 253      # the AIS-only run wins for AIS

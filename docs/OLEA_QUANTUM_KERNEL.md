@@ -106,6 +106,19 @@ pausas AIS y fauna, y pierde donde el núcleo necesita distinguir valores muy pa
 porque el ruido y los pocos disparos borran esas diferencias. El mapa sigue con el camino clásico. Para la próxima
 ventana: menos conjuntos y más disparos en hielo marino y pausas AIS, que es donde el cuántico compite.
 
+## En los mapas
+
+`scripts/build_quantum_map_layers.py` junta las dos corridas reales (para cada conjunto, la de más disparos) en
+`apps/web/public/data/science/quantum_kernel_layers.geojson` (272 puntos, SHA-256 en `scientific_products.json`).
+Cada punto lleva lo observado, la predicción cuántica, la clásica y quién acertó (`acierta`: `solo_cuantico`,
+`solo_clasico`, `ambos`, `ninguno`), más sus variables 4D/5D (`x_*`).
+
+- Observatorio polar (MapLibre): capa «Núcleo cuántico IBM · quién acierta (experimento)», color por `acierta` y ficha
+  con la pregunta, los tres valores y la QPU (`apps/web/src/lib/quantum-kernel-layer.ts`).
+- Plano One Ocean, globo 3D, Antártida 4D y reportes: cuatro capas del catálogo en «Ciencia publicada»
+  (`apps/web/src/lib/living/quantum.ts`): acierta solo el cuántico (estrella verde), solo el clásico (triángulo naranja),
+  los dos (círculo azul), ninguno (cruz gris).
+
 ## Alcance honesto
 
 Esto no acelera el mapa: con 10 minutos al mes y QPU ruidosas, es un experimento que mide si un núcleo

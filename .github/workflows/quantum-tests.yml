@@ -11,6 +11,8 @@ on:
       - scripts/run_quantum_kernel.py
       - research/telemanom_benchmark/channels.jsonl
       - research/olea_catalog/field_ground_truth/**
+      - research/quantum_kernel/**
+      - scripts/build_quantum_map_layers.py
       - .github/workflows/quantum-tests.yml
       - .github/workflows/ibm-quantum.yml
 permissions:

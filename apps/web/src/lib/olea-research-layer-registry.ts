@@ -3,12 +3,14 @@ import type { LayerDefinition } from './layer-registry';
 import { polarResearchRegistry } from './polar-research-layers';
 import { visualCoverageRegistry } from './olea-visual-coverage';
 import { seaLevelAnomalyRegistry } from './sea-level-anomaly-layer';
+import { quantumKernelRegistry } from './quantum-kernel-layer';
 import { peoplePhotosRegistry } from './people-photos-layer';
 import { radarCoverageRegistry } from './radar-coverage-layer';
 
 export const OLEA_RESEARCH_LAYER_REGISTRY: Record<string, LayerDefinition> = {
   ...polarResearchRegistry,
   ...seaLevelAnomalyRegistry,
+  ...quantumKernelRegistry,
   ...visualCoverageRegistry,
   ...peoplePhotosRegistry,
   ...radarCoverageRegistry,
