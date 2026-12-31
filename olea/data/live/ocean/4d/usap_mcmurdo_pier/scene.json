@@ -494,6 +494,14 @@
     }
    ],
    "vocabulary": 4
+  },
+  {
+   "t": "2026-12-31T06:54:16Z",
+   "sha256": "85d70e1d8aa7a0e66666ab9c24b7b03490a36a390cd0f328806c0dad875a4d12",
+   "image": "20261231T065416Z.webp",
+   "depth": "20261231T065416Z_d.webp",
+   "objects": [],
+   "vocabulary": 4
   }
  ]
 }

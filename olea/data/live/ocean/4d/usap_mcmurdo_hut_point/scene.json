@@ -110,6 +110,25 @@
     }
    ],
    "vocabulary": 4
+  },
+  {
+   "t": "2026-12-31T06:54:16Z",
+   "sha256": "d62ba27ac4a327015c85f6f0eac75fa48fb5782494b465b29f3b98d72b58197e",
+   "image": "20261231T065416Z.webp",
+   "depth": "20261231T065416Z_d.webp",
+   "objects": [
+    {
+     "label": "ballena",
+     "score": 0.894,
+     "box_rel": [
+      0.3168,
+      0.7177,
+      0.9965,
+      1.0
+     ]
+    }
+   ],
+   "vocabulary": 4
   }
  ]
 }
