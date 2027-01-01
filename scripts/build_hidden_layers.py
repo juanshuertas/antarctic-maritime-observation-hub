@@ -306,6 +306,74 @@ def candidates_layer(meta, bm, lakes, reg) -> dict:
     return metrics
 
 
+# --------------------------------------------------------------------------- 3. figuras parecidas a una pirámide
+DIRS = [(0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1)]
+
+
+def sample(Z, y: float, x: float) -> float:
+    """Valor bilineal en una fila y columna fraccionarias."""
+    r0, c0 = int(math.floor(y)), int(math.floor(x))
+    fy, fx = y - r0, x - c0
+    q = Z[r0:r0 + 2, c0:c0 + 2]
+    return float(q[0, 0] * (1 - fy) * (1 - fx) + q[0, 1] * (1 - fy) * fx + q[1, 0] * fy * (1 - fx) + q[1, 1] * fy * fx)
+
+
+def pyramid_like_layer(meta, bm, reg) -> None:
+    """Cimas aisladas que bajan parecido en las ocho direcciones y con caras casi rectas: la forma de una pirámide.
+
+    Se mira la superficie (hielo o roca, lo que se ve desde arriba) y el lecho donde hay más de 300 m de hielo encima
+    (lo enterrado). Con celdas de 5 km solo se ven montañas enteras: todo lo que sale son volcanes y macizos naturales."""
+    x0, y0, dx, R, C = grid_xy(meta)
+    m, H = bm["mask"], bm["thickness_m"]
+    land = (m == 1) | (m == 2) | (m == 4)
+    unit = [(a / math.hypot(a, b), b / math.hypot(a, b)) for a, b in DIRS]  # pasos de una celda (5 km) en cada dirección
+
+    def scan(Z, keep):
+        found = []
+        for r in range(4, R - 4):
+            for c in range(4, C - 4):
+                if not keep[r, c]:
+                    continue
+                z, win = Z[r, c], Z[r - 2:r + 3, c - 2:c + 3]
+                if np.isnan(win).any() or z < win.max():
+                    continue
+                near = np.array([z - sample(Z, r + a, c + b) for a, b in unit])          # a 5 km
+                far = np.array([z - sample(Z, r + 2 * a, c + 2 * b) for a, b in unit])  # a 10 km, también en diagonal
+                if np.isnan(far).any() or far.min() <= 0 or far.mean() < 400:
+                    continue
+                even = 1 - min(1.0, far.std() / far.mean())               # 1: baja igual hacia todos lados
+                flat = 1 - min(1.0, float(np.abs(near / far - .5).mean()))  # 1: caras rectas, como un cono
+                found.append((r, c, float(z), float(far.mean()), far.mean() / 1000 * even * flat))
+        return found
+
+    def kind(what: str, ice: int) -> str:
+        if what == "lecho":
+            return "relieve natural de la roca bajo el hielo"
+        return "montaña o volcán natural, en roca" if ice == 0 else "forma natural de la superficie del hielo; no dice qué hay debajo"
+
+    groups = (("se ve en la superficie", scan(np.where(land, bm["surface_m"].astype(float), np.nan), land), "superficie"),
+              ("enterrada bajo el hielo", scan(np.where(land, bm["bed_m"].astype(float), np.nan), land & (H > 300)), "lecho"))
+    top = max(q[4] for _, found, _ in groups for q in found)
+    feats = []
+    for where, found, what in groups:
+        for r, c, z, drop, score in sorted(found, key=lambda q: -q[4]):
+            if score < 0.5:
+                break
+            lon, lat = inverse(x0 + c * dx, y0 - r * dx)
+            feats.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [round(lon, 3), round(lat, 3)]},
+                          "properties": {"donde": where, "value": round(score / top * 100), "altura_m": int(z), "medida": what,
+                                         "baja_en_10_km_m": int(drop), "hielo_m": int(H[r, c]), "que_es": kind(what, int(H[r, c]))}})
+    write("pyramid_like_peaks.geojson", {
+        "type": "FeatureCollection", "source": "OLEA · búsqueda de formas sobre BedMachine Antarctica v4.1 (rejilla de 5 km)",
+        "license": "CC BY 4.0 (OLEA); BedMachine sin restricciones (NSIDC)", "reference": BM_REF,
+        "method": ("Cimas que son el punto más alto en un cuadro de 25 por 25 km, bajan al menos 400 m a 10 km en las ocho direcciones (las diagonales, interpoladas), "
+                   "lo hacen parecido hacia todos lados y con caras casi rectas. Puntaje = caída en km × parejo × recto; se publica "
+                   "el que pasa de 0,5, en la superficie y en el lecho con más de 300 m de hielo encima. «value» es ese puntaje sobre el mayor, de 0 a 100."),
+        "note": ("Formas parecidas a una pirámide, no pirámides. A 5 km por celda solo se ven montañas enteras: volcanes y macizos "
+                 "naturales. En la superficie, solo las que no tienen hielo encima son roca; las demás son formas del hielo, que no dicen qué hay debajo. Las del lecho son roca enterrada, medida con radar."),
+        "features": feats}, reg)
+
+
 # --------------------------------------------------------------------------- 2. patrimonio que se halló sin verlo
 HERITAGE = [
     # (id, nombre, lon, lat, sensor, qué se vio, cita, enlace)
@@ -391,6 +459,7 @@ def main() -> None:
     lake_layer(lakes, reg)
     bed_layer(meta, bm, reg)
     metrics = candidates_layer(meta, bm, lakes, reg)
+    pyramid_like_layer(meta, bm, reg)
     heritage_layer(reg)
     wrecks_layer(reg)
     products = json.loads(PRODUCTS.read_text(encoding="utf-8"))
