@@ -3889,8 +3889,8 @@
   {
    "id": "pyramid_like",
    "group": "hidden",
-   "es": "Figuras parecidas a una pirámide (montañas naturales)",
-   "en": "Pyramid-like shapes (natural mountains)",
+   "es": "Figuras parecidas a una pirámide (naturales)",
+   "en": "Pyramid-like shapes (natural)",
    "file": "science/pyramid_like_peaks.geojson",
    "kind": "cálculo",
    "how": "glyph",
