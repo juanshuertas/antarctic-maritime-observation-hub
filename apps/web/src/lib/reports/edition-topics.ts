@@ -355,7 +355,7 @@ const clima: Topic = {
 
 /* ---------- hallazgos ---------- */
 const hallazgos: Topic = {
-  id: 'hallazgos', name: 'Hallazgos', note: 'Lo que el ojo no ve', kicker: 'Hallazgos', words: /hallazgo|ciudad(es)? perdida|lidar|piramide|maya|subglacial|bajo el hielo|naufragio|pecio|arqueolog|muon/, nacre: 2, covers: ['disco', 'suelo'],
+  id: 'hallazgos', name: 'Hallazgos', note: 'Lo que el ojo no ve', kicker: 'Hallazgos', words: /hallazgo|hallad|ciudad(es)? perdida|lidar|piramide|maya|subglacial|bajo el hielo|naufragio|pecio|arqueolog|muon/, nacre: 2, covers: ['disco', 'suelo'],
   tone: { bg: '#04121a', ink: '#ffffff', a: '#ff3d7f', b: '#2bd4e0', c: '#ffc30c' }, titles: ['Lo que el ojo no ve', 'Debajo de todo', 'Ciudades que nadie miró'], end: 'Cierra la revista con cuidado. Puede haber algo debajo.', zone: ['Lo escondido de tu zona', 'Lagos, relieve y candidatos bajo el hielo donde señalaste.'], layers: ['subglacial_lakes', 'under_ice_bed', 'lake_candidates', 'hidden_heritage', 'wrecks'],
   load: async io => ({ L: await io.json(S + 'subglacial_active_lakes.geojson'), C: await io.json(S + 'subglacial_lake_candidates_ml.geojson'), H: await io.json(S + 'hidden_heritage_remote_sensing.geojson'), W: await io.json(S + 'antarctic_wrecks_hsm.geojson'), B: await io.json(S + 'under_ice_bed.geojson') }),
   build: (d, k) => {
@@ -380,7 +380,7 @@ const hallazgos: Topic = {
         info('¿Acierta la máquina?', 'Puntaje en zonas que el modelo nunca vio. 1 es perfecto; 0,5 es lanzar una moneda.', bars([['Modelo completo', M.modelo.auc_roc], ['Solo el hoyo del agua', M.solo_hoyo_hidraulico.auc_roc], ['Solo la pendiente', M.solo_pendiente_superficie.auc_roc]], { d: 2 }), [[`${n(k5 * 100)} %`, 'de los lagos reales cae en su 5 % más alto'], [n(cand.length), 'candidatos sin confirmar'], [`${n(M.modelo.vostok_en_el_5pct_superior * 100)} %`, 'de Vostok marca: casi no ve lagos quietos']], MS, mu),
         linea('Hallados sin mirar', 'Cada uno se encontró con algo que el ojo no tiene: láser, radar, muones o sonar.', finds.slice(-6).map((q: Any) => [String(q.year), `${short(q.nombre)}: ${q.sensor}`]), 'Artículos revisados por pares, enlazados en el mapa', finds[finds.length - 1]?.url, Math.floor(r() * 2)),
         lista('Los lagos más grandes', lakes.slice(0, 6).map(q => [q.nombre, `${n(q.area_km2)} km². ${tidy(q.detectado_por).split(',')[0]}`] as [string, string]), LS, lu),
-        retrato(null, 'Endurance', 'El barco que el hielo se tragó', [['Protegido como', `Sitio histórico ${wreck.hsm} del Tratado`], ['Posición anotada', `${lat(wp[1])}, ${lon(wp[0])}`], ['Estado', wreck.estado], ['Lo hallaron', 'en 2022, a 3.008 m'], ['Más alto bajo el hielo', `${n(high.v)} m, en nuestra muestra`], ['Hielo más grueso', `${n(thick.h)} m`]], 'Lo encontraron con vehículos submarinos y escaneo 3D, a unas cinco millas náuticas de donde lo anotó su capitán.', 'Tratado Antártico, HSM 93, vía Quantarctica', '', ship)] };
+        retrato(null, 'Endurance', 'El barco que el hielo se tragó', [['Protegido como', `Sitio histórico ${wreck.hsm} del Tratado`], ['Posición anotada', `${lat(wp[1])}, ${lon(wp[0])}`], ['Estado', wreck.estado], ['Más alto bajo el hielo', `${n(high.v)} m, en nuestra muestra`], ['Hielo más grueso', `${n(thick.h)} m`]], tidy(wreck.que_se_vio), 'Tratado Antártico, HSM 93, vía Quantarctica', '', ship)] };
   } };
 
 /** Costa con islas, para los mapas de cerca. */
