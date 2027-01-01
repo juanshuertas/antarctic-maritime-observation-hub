@@ -306,6 +306,60 @@ def candidates_layer(meta, bm, lakes, reg) -> dict:
     return metrics
 
 
+# --------------------------------------------------------------------------- 3. figuras parecidas a una pirámide
+DIRS = [(0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1)]
+
+
+def pyramid_like_layer(meta, bm, reg) -> None:
+    """Cimas aisladas que bajan parecido en las ocho direcciones y con caras casi rectas: la forma de una pirámide.
+
+    Se mira la superficie (lo que asoma del hielo) y el lecho donde hay más de 300 m de hielo encima (lo enterrado).
+    Con celdas de 5 km solo se ven montañas enteras: todo lo que sale son volcanes y macizos naturales."""
+    x0, y0, dx, R, C = grid_xy(meta)
+    m, H = bm["mask"], bm["thickness_m"]
+    land = (m == 1) | (m == 2) | (m == 4)
+
+    def scan(Z, keep):
+        found = []
+        for r in range(4, R - 4):
+            for c in range(4, C - 4):
+                if not keep[r, c]:
+                    continue
+                z, win = Z[r, c], Z[r - 2:r + 3, c - 2:c + 3]
+                if np.isnan(win).any() or z < win.max():
+                    continue
+                near = np.array([z - Z[r + a, c + b] for a, b in DIRS])
+                far = np.array([z - Z[r + 2 * a, c + 2 * b] for a, b in DIRS])
+                if far.min() <= 0 or far.mean() < 400:
+                    continue
+                even = 1 - min(1.0, far.std() / far.mean())               # 1: baja igual hacia todos lados
+                flat = 1 - min(1.0, float(np.abs(near / far - .5).mean()))  # 1: caras rectas, como un cono
+                found.append((r, c, float(z), float(far.mean()), far.mean() / 1000 * even * flat))
+        return found
+
+    groups = (("asoma del hielo", scan(np.where(land, bm["surface_m"].astype(float), np.nan), land), "superficie"),
+              ("enterrada bajo el hielo", scan(np.where(land, bm["bed_m"].astype(float), np.nan), land & (H > 300)), "lecho"))
+    top = max(q[4] for _, found, _ in groups for q in found)
+    feats = []
+    for where, found, what in groups:
+        for r, c, z, drop, score in sorted(found, key=lambda q: -q[4]):
+            if score < 0.5:
+                break
+            lon, lat = inverse(x0 + c * dx, y0 - r * dx)
+            feats.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [round(lon, 3), round(lat, 3)]},
+                          "properties": {"donde": where, "value": round(score / top * 100), "altura_m": int(z), "medida": what,
+                                         "baja_en_10_km_m": int(drop), "hielo_m": int(H[r, c]), "que_es": "montaña o volcán natural"}})
+    write("pyramid_like_peaks.geojson", {
+        "type": "FeatureCollection", "source": "OLEA · búsqueda de formas sobre BedMachine Antarctica v4.1 (rejilla de 5 km)",
+        "license": "CC BY 4.0 (OLEA); BedMachine sin restricciones (NSIDC)", "reference": BM_REF,
+        "method": ("Cimas que son el punto más alto en 25 km², bajan al menos 400 m en 10 km hacia las ocho direcciones, "
+                   "lo hacen parecido hacia todos lados y con caras casi rectas. Puntaje = caída en km × parejo × recto; se publica "
+                   "el que pasa de 0,5, en la superficie y en el lecho con más de 300 m de hielo encima. «value» es ese puntaje sobre el mayor, de 0 a 100."),
+        "note": ("Formas parecidas a una pirámide, no pirámides. A 5 km por celda solo se ven montañas enteras: volcanes y macizos "
+                 "naturales que asoman del hielo o que quedaron enterrados bajo él."),
+        "features": feats}, reg)
+
+
 # --------------------------------------------------------------------------- 2. patrimonio que se halló sin verlo
 HERITAGE = [
     # (id, nombre, lon, lat, sensor, qué se vio, cita, enlace)
@@ -391,6 +445,7 @@ def main() -> None:
     lake_layer(lakes, reg)
     bed_layer(meta, bm, reg)
     metrics = candidates_layer(meta, bm, lakes, reg)
+    pyramid_like_layer(meta, bm, reg)
     heritage_layer(reg)
     wrecks_layer(reg)
     products = json.loads(PRODUCTS.read_text(encoding="utf-8"))
