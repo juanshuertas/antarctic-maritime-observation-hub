@@ -41,7 +41,7 @@ export default function LibraryPage() {
   const card = (v: Vision) => { const a = bank?.[angleOf(v.id).asks[0]]; return <li key={v.id}><Link to={`/observatory?ver=reportes&tema=${v.id}`}><EditionCover id={v.id} week={week} /><h4>{v.name}</h4><p>{a ? a.q : v.note}</p></Link></li>; };
   const frame = useMemo(() => open?.html.replace(/<button class="go"[^>]*>[^<]*<\/button>/, '') ?? '', [open?.html]);
   return <div className="plain library kiosk"><nav><Link to="/observatory">Volver al mapa</Link><Link to="/observatory?ver=reportes">Hacer la mía con mi zona</Link><Link to="/verificar">Verificar</Link></nav>
-    <header><h1>El quiosco</h1><p>Doce temas, cada uno con sus datos. Toca una portada y se arma ahora.</p>
+    <header><h1>El quiosco</h1><p>Trece temas, cada uno con sus datos. Toca una portada y se arma ahora.</p>
       <div className="kiosk-do"><button type="button" className="main" onClick={surprise}>Sorpréndeme</button><button type="button" onClick={() => setSeed(s => s + 1)}>Cambiar portadas</button><label>Idioma<select value={lang} onChange={e => setLang(e.target.value as Lang)}>{(Object.keys(LANGS) as Lang[]).map(l => <option key={l} value={l}>{LANGS[l].name}</option>)}</select></label></div>
       <input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Busca: hielo, turismo, ballenas…" aria-label="Buscar un tema" />{note && !open && <p role="status">{note}</p>}</header>
     <ul className="covers racks">{topics.map(t => <li key={t.id}><button type="button" onClick={() => void make(t.id, seed, lang)} aria-label={`Abrir la revista de ${t.name}`}><EditionCover id={t.id} seed={seed} week={week} /><b>{t.name}</b></button></li>)}
