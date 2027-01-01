@@ -6,7 +6,9 @@ import { LICENCES, VISIONS, dataTable, setReportLocale, type Vision } from '../l
 import { understand } from '../lib/reports/idea';
 import { LANGS, langIn, translateHtml, withoutLang, type Lang } from '../lib/reports/language';
 import { ALIAS, TOPICS12, topicById, topicOf, weekOf } from '../lib/reports/edition';
-import { makeDossier, makeEdition, makeVision, makeWeekly } from '../lib/reports/edition-web';
+import { makeAnalysis, makeDossier, makeEdition, makeVision, makeWeekly } from '../lib/reports/edition-web';
+import AnalysisShelf from './AnalysisShelf';
+import { analysisById } from '../lib/reports/analisis';
 import EditionCover from './EditionCover';
 import { skyShots } from '../lib/reports/sky';
 import { htmlPdf, printHtml } from '../lib/page-pdf';
@@ -87,6 +89,8 @@ export default function ReportCenter({ base, view, drawn, english, conditionsAt,
   // Abre la revista en otra pestaña, con el nácar que se mueve al inclinar el teléfono o pasar el dedo.
   const alive = async (make = html) => { const tab = window.open('', '_blank'); setBusy(t('Componiendo…', 'Composing…')); try { const page = await make(); if (looksSecret(page)) throw new Error('clave'); const u = URL.createObjectURL(new Blob([page], { type: 'text/html' })); if (tab) tab.location.href = u; else location.href = u; setTimeout(() => URL.revokeObjectURL(u), 600_000); } catch (e) { console.warn('OLEA, reporte:', e); tab?.close(); setNote(t('No se pudo componer. Intenta de nuevo.', 'It could not be composed. Try again.')); } finally { setBusy(''); } };
   const print = () => toPdf(html, file('pdf'), title.trim() || look?.title || 'OLEA');
+  // Las revistas de análisis no dependen de la zona: se abren tal cual, en el idioma elegido.
+  const fixedHtml = (id: string) => inLang(async () => (await makeAnalysis(id, LANGS[lang].locale)).html), fixedPdf = (id: string) => toPdf(() => fixedHtml(id), `OLEA_${id}${lang === 'es' ? '' : `_${lang}`}.pdf`, analysisById(id)?.title ?? 'OLEA');
   const weekHtml = async (week: string) => { const page = (await makeWeekly(week, LANGS[lang].locale)).html; return translateHtml(page, lang, known(), s => setBusy(`${LANGS[lang].name} ${s}`)); };
   const weekPdf = (week: string) => toPdf(() => weekHtml(week), `OLEA_semanal_${week}${lang === 'es' ? '' : `_${lang}`}.pdf`, `Semana ${week.slice(-2)}`);
   // El chat: entiende la idea aquí mismo y arma el reporte. No escribe datos: elige entre los que existen.
@@ -116,6 +120,8 @@ export default function ReportCenter({ base, view, drawn, english, conditionsAt,
       <button type="button" className="reports-do" disabled={!!busy} onClick={() => void weekPdf(w.week)}>{busy || t('Descargar PDF', 'Download PDF')}</button><p>{w.vessels} {t('barcos', 'vessels')}, {w.aircraft} {t('aviones', 'aircraft')}. <a href={`${REPORTS}${w.week}/data.geojson`} download>GeoJSON</a>, <a href={`${REPORTS}${w.week}/summary.csv`} download>CSV</a>, <a href={`${REPORTS}${w.week}/audit.json`} download>JSON</a></p></li>)}</ul>}</div>
     : <><div className="reports-in">
       {chatBox}</div>
+      <div className="reports-in" id="r-analisis"><h2>{t('Revistas de análisis', 'Analysis magazines')}</h2><p>{t('Escritas a mano, con fuente en cada cifra. Cada nota dice si es hecho, análisis u opinión. No dependen de la zona.', 'Hand-written, with a source for every figure. Each piece says whether it is fact, analysis or opinion. They do not depend on the area.')}</p>{note && <p role="status">{note}</p>}</div>
+      <AnalysisShelf className="reports-shelf" busy={!!busy} open={id => void alive(() => fixedHtml(id))} pdf={id => void fixedPdf(id)} />
       <div className="reports-in" id="r-tema"><h2>{t('¿De qué hablamos?', 'What is it about?')}</h2><div className="reports-kind" role="radiogroup" aria-label={t('Tipo', 'Type')}>{kinds.map(([k, name, detail]) => <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)}><b>{name}</b><span>{detail}</span></button>)}<button type="button" role="radio" aria-checked={false} onClick={() => setTab('weekly')}><b>{t('Semanal', 'Weekly')}</b><span>{t('Puras gráficas', 'All charts')}</span></button></div></div>
       {look && <ul className="reports-shelf" aria-label={t('Temas', 'Topics')}>{SHELF.map(v => <li key={v.id}><button type="button" aria-pressed={v.id === vision} aria-label={v.name} onClick={e => { setMade(null); setVision(v.id); e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); }}><EditionCover id={v.id} seed={v.id === vision ? seed : 1} title={v.id === vision ? title.trim() : ''} /></button></li>)}</ul>}
       {kind === 'data' && <div className="reports-in reports-fields"><label>{t('Capa', 'Layer')}<select value={layerId} onChange={e => { setLayerId(e.target.value); if (!base.loaded.has(e.target.value)) activate(e.target.value); }}>{tables.map(l => <option key={l.id} value={l.id}>{english ? l.en : l.es}</option>)}</select></label><label>{t('Filtrar', 'Filter')}<input type="search" value={query} onChange={e => setQuery(e.target.value)} /></label></div>}
