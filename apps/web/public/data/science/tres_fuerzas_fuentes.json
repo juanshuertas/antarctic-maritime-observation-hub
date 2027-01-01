@@ -1,7 +1,7 @@
 {
  "title": "Ejército, Armada y Fuerza Aeroespacial de Colombia en la Antártida: hechos publicados",
  "retrieved": "2027-01-01",
- "note": "Solo hechos publicados por fuentes oficiales o por prensa con firma. Nada operativo: ni capacidades, ni armamento, ni despliegues. Cada bloque lleva su fuente.",
+ "note": "Solo hechos publicados por fuentes oficiales o por prensa con firma, y a nivel general. Nada operativo: ni matrículas, ni tripulaciones, ni fechas o rutas de misión, ni capacidades, ni armamento, ni despliegues. Cada bloque lleva su fuente.",
  "tratado": {
   "firmado": "1959-12-01",
   "articulo_1": "La Antártida se utilizará exclusivamente para fines pacíficos. Se prohíbe, entre otras, toda medida de carácter militar, como bases y fortificaciones militares, maniobras militares y ensayos de toda clase de armas. El Tratado no impide emplear personal o equipo militar para la investigación científica o para cualquier otro fin pacífico.",
@@ -58,18 +58,15 @@
   },
   "campana_2023": {
    "numero": "V",
-   "avion": "C-130 Hércules FAC 1005",
+   "avion": "C-130 Hércules",
    "ruta": [
     "Bogotá",
-    "Cali",
-    "Santiago de Chile",
     "Punta Arenas",
     "isla Rey Jorge"
    ],
    "millas_nauticas": 4349,
    "km": 8953,
    "horas": 19,
-   "tripulacion": 21,
    "pista_m": 1200,
    "pista": "de piedra, sin pavimento",
    "trajo": 11,
@@ -83,10 +80,6 @@
    "numero": "VIII",
    "expedicion": "XII",
    "avion": "C-130 Hércules",
-   "sale": "Comando Aéreo de Transporte Militar, Bogotá",
-   "inicio": "2026-01-27",
-   "fin": "2026-02-12",
-   "cruces": 5,
    "destino": "isla Rey Jorge",
    "extra": "Marambio",
    "proyectos": [
@@ -108,7 +101,8 @@
     ]
    ],
    "source": "Comando General de las Fuerzas Militares, «Nueva misión de la Fuerza Aeroespacial Colombiana en la Antártida», 24 de enero de 2026",
-   "url": "https://www.cgfm.mil.co/en/multimedia/noticias/new-mission-colombian-aerospace-force-antarctica"
+   "url": "https://www.cgfm.mil.co/en/multimedia/noticias/new-mission-colombian-aerospace-force-antarctica",
+   "anio": 2026
   }
  },
  "ejercito": {
