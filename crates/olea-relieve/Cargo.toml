@@ -1,0 +1,12 @@
+[package]
+name = "olea-relieve"
+version = "0.1.0"
+description = "OLEA: relieve sombreado del Ojo Polar (IBCSO v2 + ETOPO 2022) en planos polar y Spilhaus; gemelo en Rust del núcleo de Blood"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]

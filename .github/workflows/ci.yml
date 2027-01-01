@@ -92,3 +92,26 @@ jobs:
         run: |
           bash scripts/build_olea_cobertura_wasm.sh
           git diff --exit-code -- apps/web/src/wasm/olea-cobertura/olea_cobertura.js apps/web/src/wasm/olea-cobertura/olea_cobertura.d.ts apps/web/src/wasm/olea-cobertura/olea_cobertura_bg.wasm.d.ts
+
+  blood:
+    name: Blood (check, wasm y paridad con Rust y TypeScript)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Rust toolchain (rust-toolchain.toml)
+        run: rustup toolchain install
+      - name: Install clang and wasm-ld for Blood
+        run: sudo apt-get update && sudo apt-get install -y clang lld
+      - name: Build the relief in Blood (pinned 0.0.29, SHA-256 checked) and Rust
+        run: bash scripts/build_olea_relieve_wasm.sh --instalar-blood
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - name: Blood, Rust and TypeScript paint the same relief on the published grids
+        run: node --experimental-strip-types apps/web/scripts/test-relieve.mjs

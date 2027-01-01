@@ -161,21 +161,36 @@ export function buildSpilhaus(nav: Int16Array): Frame {
 }
 
 let pending: Promise<Frame> | null = null;
-export function loadSpilhaus(): Promise<Frame> {
-  pending ??= fetch(`${import.meta.env.BASE_URL}data/science/spilhaus_full_nav.bin`)
+let navPending: Promise<Int16Array> | null = null;
+/** La malla de direcciones Spilhaus (269 × 269 × 3), la misma que arma el plano. */
+export function loadSpilhausNav(): Promise<Int16Array> {
+  navPending ??= fetch(`${import.meta.env.BASE_URL}data/science/spilhaus_full_nav.bin`)
     .then(r => { if (!r.ok) throw new Error(`spilhaus_full_nav HTTP ${r.status}`); return r.arrayBuffer(); })
-    .then(b => buildSpilhaus(new Int16Array(b))).catch(e => { pending = null; throw e; });
+    .then(b => new Int16Array(b)).catch(e => { navPending = null; throw e; });
+  return navPending;
+}
+export function loadSpilhaus(): Promise<Frame> {
+  pending ??= loadSpilhausNav().then(buildSpilhaus).catch(e => { pending = null; throw e; });
   return pending;
 }
 
 /** ETOPO 2022 (NOAA, dominio público) a 10': metros en longitud y latitud, bilineal. */
+let etopoPending: Promise<{ z: Int16Array; w: number; h: number }> | null = null;
+/** ETOPO 2022 a 10' en metros (fila 0 = 90° N), leído una sola vez. */
+export function loadEtopoGrid() {
+  etopoPending ??= (async () => {
+    const blob = await fetch(`${import.meta.env.BASE_URL}data/science/etopo2022_10min.png`).then(r => { if (!r.ok) throw new Error(`etopo HTTP ${r.status}`); return r.blob(); });
+    const image = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), { width: w, height: h } = image;
+    const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+    const g = canvas.getContext('2d', { willReadFrequently: true })!; g.drawImage(image, 0, 0);
+    const px = g.getImageData(0, 0, w, h).data, z = new Int16Array(w * h);
+    for (let i = 0; i < z.length; i++) z[i] = px[4 * i] * 256 + px[4 * i + 1] - 12000;
+    return { z, w, h };
+  })().catch(e => { etopoPending = null; throw e; });
+  return etopoPending;
+}
 export async function loadEtopo(): Promise<(lon: number, lat: number) => number> {
-  const blob = await fetch(`${import.meta.env.BASE_URL}data/science/etopo2022_10min.png`).then(r => { if (!r.ok) throw new Error(`etopo HTTP ${r.status}`); return r.blob(); });
-  const image = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), { width: w, height: h } = image;
-  const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
-  const g = canvas.getContext('2d', { willReadFrequently: true })!; g.drawImage(image, 0, 0);
-  const px = g.getImageData(0, 0, w, h).data, z = new Int16Array(w * h);
-  for (let i = 0; i < z.length; i++) z[i] = px[4 * i] * 256 + px[4 * i + 1] - 12000;
+  const { z, w, h } = await loadEtopoGrid();
   return (lon, lat) => {
     const u = (lon + 180) * w / 360, v = Math.max(0, Math.min(h - 1.001, (90 - lat) * h / 180 - 1)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
     const at = (x: number, y: number) => z[y * w + (x % w + w) % w];
