@@ -12,8 +12,6 @@ import { MORE, dossierEdition, lookOf, nowPlate, themeOf, visionEdition, type Do
 import { LIVING, setReportLocale, type Rights, type Vision } from './magazine';
 import type { Report, Scene } from './build';
 import { weeklyHtml, type WeekData } from './weekly';
-import { analysisById } from './analisis';
-import { analysisHtml } from './analisis-kit';
 
 const BASE = import.meta.env.BASE_URL, json = async (path: string) => { const r = await fetch(path); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); }, soft = async (p: Promise<unknown>) => p.catch(() => null);
 const keep = new Map<string, Promise<string>>();
@@ -53,9 +51,3 @@ export async function makeWeekly(week: string, locale = 'es-CO') {
   setEditionLocale(locale); try { return weeklyHtml(w, own, kit); } finally { setEditionLocale('es-CO'); }
 }
 export const freshWeekly = () => json(BASE + 'reports/index.json').then(d => (d.reports ?? []) as { week: string; period: [string, string] }[]).catch(() => []);
-/** Una revista de análisis: texto fijo, con sus fotos, su letra y su nácar metidos en el documento. */
-export async function makeAnalysis(id: string, locale = 'es-CO') {
-  const a = analysisById(id); if (!a) throw new Error(id);
-  const all = await photos(), own = await Promise.all(all.filter(p => a.photos.some(f => p.archivo.endsWith(`/${f}.webp`))).map(async p => ({ ...p, src: await inlined(p.archivo).catch(() => '') }))), kit = await kitFor(a.nacre, '');
-  setEditionLocale(locale); try { return { ...analysisHtml(a, own, kit), id: a.id }; } finally { setEditionLocale('es-CO'); }
-}
