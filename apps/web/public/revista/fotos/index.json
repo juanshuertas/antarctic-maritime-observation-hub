@@ -262,6 +262,27 @@
    "autor": "Jay Ruzesky",
    "enlace": "https://unsplash.com/photos/white-iceberg-near-white-mountains-nvBfwtaUBnI",
    "leyenda": "Un témpano blanco frente a montañas blancas"
+  },
+  {
+   "archivo": "bases-3.webp",
+   "tema": "fuerzas",
+   "autor": "NOAA",
+   "enlace": "https://unsplash.com/photos/white-airplane-on-runway-during-daytime-w__WXyjFzMs",
+   "leyenda": "Un avión en una pista de nieve. No es el Hércules colombiano: la foto es de la NOAA"
+  },
+  {
+   "archivo": "colombia-1.webp",
+   "tema": "fuerzas",
+   "autor": "Flavia Carpio",
+   "enlace": "https://unsplash.com/photos/yellow-blue-and-red-flag-P3PFi8THbUs",
+   "leyenda": "La bandera de Colombia, lejos del hielo"
+  },
+  {
+   "archivo": "barcos-3.webp",
+   "tema": "fuerzas",
+   "autor": "Rod Long",
+   "enlace": "https://unsplash.com/photos/white-and-black-ship-on-sea-under-blue-sky-during-daytime-lh3OwVU5AuM",
+   "leyenda": "Un buque en mar abierto. No es el Simón Bolívar, y la foto no dice en qué mar"
   }
  ]
 }

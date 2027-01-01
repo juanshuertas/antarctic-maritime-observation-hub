@@ -1,0 +1,186 @@
+{
+ "title": "Ejército, Armada y Fuerza Aeroespacial de Colombia en la Antártida: hechos publicados",
+ "retrieved": "2027-01-01",
+ "note": "Solo hechos publicados por fuentes oficiales o por prensa con firma. Nada operativo: ni capacidades, ni armamento, ni despliegues. Cada bloque lleva su fuente.",
+ "tratado": {
+  "firmado": "1959-12-01",
+  "articulo_1": "La Antártida se utilizará exclusivamente para fines pacíficos. Se prohíbe, entre otras, toda medida de carácter militar, como bases y fortificaciones militares, maniobras militares y ensayos de toda clase de armas. El Tratado no impide emplear personal o equipo militar para la investigación científica o para cualquier otro fin pacífico.",
+  "articulo_5": "Se prohíbe toda explosión nuclear en la Antártida y la eliminación allí de desechos radiactivos.",
+  "partes": 58,
+  "consultivas": 29,
+  "colombia_adhesion": "1989-01-31",
+  "colombia_estado": "Parte no consultiva: asiste a las reuniones, pero no vota",
+  "source": "Tratado Antártico, Naciones Unidas, Treaty Series, vol. 402; Secretaría del Tratado Antártico, lista de Partes",
+  "url": "https://treaties.un.org/doc/Publication/UNTS/volume%20402/volume-402-I-5778-English.pdf",
+  "url_partes": "https://www.ats.aq/devAS/Parties?lang=e"
+ },
+ "armada": {
+  "buque": "ARC Simón Bolívar",
+  "tipo": "buque de investigación oceanográfica de la Dirección General Marítima, con casco de clase polar",
+  "astillero": "COTECMAR",
+  "eslora_m": 83,
+  "manga_m": 16,
+  "puntal_m": 7.2,
+  "calado_m": 4.2,
+  "hielo_cm": 40,
+  "mas_grande": "el buque más grande construido hasta ahora en Colombia",
+  "zarpe": "2023-12-15",
+  "puerto": "Buenaventura",
+  "expedicion": "X",
+  "dias": 74,
+  "millas_nauticas": 12571,
+  "proyectos": 18,
+  "escalas": [
+   "Valparaíso",
+   "Punta Arenas",
+   "Callao",
+   "Guayaquil"
+  ],
+  "temas": [
+   "nivel del mar y variables oceanográficas",
+   "datos hidrográficos para cartas náuticas antárticas",
+   "microplásticos en el estrecho de Gerlache",
+   "ballenas jorobadas y otros mamíferos marinos",
+   "ruido en el océano"
+  ],
+  "source": "DIMAR, «Con el zarpe del buque ARC Simón Bolívar inicia oficialmente la décima expedición antártica colombiana», 15 de diciembre de 2023",
+  "url": "https://www.dimar.mil.co/con-el-zarpe-del-buque-arc-simon-bolivar-inicia-oficialmente-la-decima-expedicion-antartica"
+ },
+ "aire": {
+  "nombre": {
+   "de": "Fuerza Aérea Colombiana",
+   "a": "Fuerza Aeroespacial Colombiana",
+   "norma": "Acto Legislativo 02 de 2024",
+   "fecha": "2024-11-08",
+   "por_que": "La Corte Constitucional tumbó el cambio hecho por ley ordinaria, porque el nombre está en la Constitución. Hizo falta una reforma constitucional.",
+   "source": "El Tiempo, «¿Por qué la Fuerza Aérea ahora se llama Fuerza Aeroespacial?», 10 de noviembre de 2024",
+   "url": "https://www.eltiempo.com/justicia/investigacion/por-que-la-fuerza-aerea-ahora-se-llama-fuerza-aeroespacial-3398399"
+  },
+  "campana_2023": {
+   "numero": "V",
+   "avion": "C-130 Hércules FAC 1005",
+   "ruta": [
+    "Bogotá",
+    "Cali",
+    "Santiago de Chile",
+    "Punta Arenas",
+    "isla Rey Jorge"
+   ],
+   "millas_nauticas": 4349,
+   "km": 8953,
+   "horas": 19,
+   "tripulacion": 21,
+   "pista_m": 1200,
+   "pista": "de piedra, sin pavimento",
+   "trajo": 11,
+   "llevo": 5,
+   "entrena_desde": 2014,
+   "entrena_con": "la Fuerza Aérea de Chile",
+   "source": "El Tiempo, «FAC: pilotos se entrenan en condiciones extremas en la Antártida», 26 de enero de 2023",
+   "url": "https://www.eltiempo.com/justicia/servicios/fac-pilotos-se-entrenan-en-condiciones-extremas-en-la-antartida-737160"
+  },
+  "campana_2026": {
+   "numero": "VIII",
+   "expedicion": "XII",
+   "avion": "C-130 Hércules",
+   "sale": "Comando Aéreo de Transporte Militar, Bogotá",
+   "inicio": "2026-01-27",
+   "fin": "2026-02-12",
+   "cruces": 5,
+   "destino": "isla Rey Jorge",
+   "extra": "Marambio",
+   "proyectos": [
+    [
+     "Estación Científica Antártica Hércules",
+     "una estación científica colombiana"
+    ],
+    [
+     "HACAE",
+     "un hábitat científico análogo espacial para la Antártida"
+    ],
+    [
+     "Hidrógeno del Sur",
+     "energía sostenible para operar en el frío"
+    ],
+    [
+     "Viento del Sur",
+     "modelos de viento para volar con más seguridad"
+    ]
+   ],
+   "source": "Comando General de las Fuerzas Militares, «Nueva misión de la Fuerza Aeroespacial Colombiana en la Antártida», 24 de enero de 2026",
+   "url": "https://www.cgfm.mil.co/en/multimedia/noticias/new-mission-colombian-aerospace-force-antarctica"
+  }
+ },
+ "ejercito": {
+  "socios": [
+   "Chile",
+   "Argentina"
+  ],
+  "proposito": "contribuir en la protección, conservación y mantenimiento de la paz en esa zona del planeta",
+  "hitos": [
+   {
+    "anio": 2016,
+    "titulo": "Rescate en el hielo",
+    "texto": "En la II Expedición «Almirante Lemaitre» llevó un proyecto de telecomunicaciones y escribió los protocolos para una Unidad de Búsqueda y Rescate Antártico."
+   },
+   {
+    "anio": 2019,
+    "titulo": "Curso con Argentina",
+    "texto": "En la V Conferencia Bilateral de Estados Mayores, en Bogotá, acordó con el Ejército Argentino un curso antártico básico conjunto."
+   }
+  ],
+  "curso": [
+   "supervivencia",
+   "esquí",
+   "navegación polar",
+   "botes",
+   "buceo",
+   "aeronaves",
+   "vehículos en terreno polar"
+  ],
+  "temas": [
+   "cambio climático",
+   "adaptación a ambientes extremos",
+   "logística para estaciones científicas permanentes"
+  ],
+  "agenda": "Agenda Científica Antártica de Colombia 2014-2035",
+  "source": "Agencia de Noticias del Ejército, en el portal del Comando General de las Fuerzas Militares, «Con cooperación internacional, Ejército de Colombia llega a la Antártida»",
+  "url": "https://www.cgfm.mil.co/fr/node/25570"
+ },
+ "dih": {
+  "source": "Comité Internacional de la Cruz Roja, «La guerra aérea y la guerra naval» y base de datos de tratados de DIH",
+  "url": "https://www.icrc.org/es/derecho-y-politicas/la-guerra-aerea-y-la-guerra-naval",
+  "reglas": [
+   {
+    "fuerza": "Ejército",
+    "norma": "I Convenio de Ginebra, 1949",
+    "protege": "Heridos y enfermos de las fuerzas armadas en campaña",
+    "url": "https://ihl-databases.icrc.org/es/ihl-treaties/gci-1949"
+   },
+   {
+    "fuerza": "Armada",
+    "norma": "II Convenio de Ginebra, 1949",
+    "protege": "Heridos, enfermos y náufragos de las fuerzas armadas en el mar",
+    "url": "https://ihl-databases.icrc.org/es/ihl-treaties/gcii-1949"
+   },
+   {
+    "fuerza": "Armada",
+    "norma": "Manual de San Remo, 1994",
+    "protege": "No se atacan buques hospital, botes de salvamento costero, pesqueros costeros pequeños ni botes salvavidas",
+    "url": "https://www.icrc.org/es/derecho-y-politicas/la-guerra-aerea-y-la-guerra-naval"
+   },
+   {
+    "fuerza": "Fuerza Aeroespacial",
+    "norma": "Distinción y proporcionalidad",
+    "protege": "Todo ataque aéreo separa lo militar de lo civil, y el daño civil no puede ser excesivo frente a la ventaja militar esperada",
+    "url": "https://www.icrc.org/es/derecho-y-politicas/la-guerra-aerea-y-la-guerra-naval"
+   },
+   {
+    "fuerza": "Fuerza Aeroespacial",
+    "norma": "Tratados sobre armas químicas y biológicas",
+    "protege": "Se aplican igual en el aire",
+    "url": "https://www.icrc.org/es/derecho-y-politicas/la-guerra-aerea-y-la-guerra-naval"
+   }
+  ]
+ }
+}
