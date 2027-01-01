@@ -400,6 +400,25 @@
     }
    ],
    "vocabulary": 4
+  },
+  {
+   "t": "2027-01-01T17:37:50Z",
+   "sha256": "fa044e6782c4a1cae3150ef34164b581af1f7c57bebd772357cb3ae7404c8c35",
+   "image": "20270101T173750Z.webp",
+   "depth": "20270101T173750Z_d.webp",
+   "objects": [
+    {
+     "label": "colina",
+     "score": 0.411,
+     "box_rel": [
+      0.0038,
+      0.1981,
+      0.9875,
+      0.4776
+     ]
+    }
+   ],
+   "vocabulary": 4
   }
  ]
 }
