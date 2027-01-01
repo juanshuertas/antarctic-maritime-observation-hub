@@ -12,7 +12,29 @@
   "colombia_estado": "Parte no consultiva: asiste a las reuniones, pero no vota",
   "source": "Tratado Antártico, Naciones Unidas, Treaty Series, vol. 402; Secretaría del Tratado Antártico, lista de Partes",
   "url": "https://treaties.un.org/doc/Publication/UNTS/volume%20402/volume-402-I-5778-English.pdf",
-  "url_partes": "https://www.ats.aq/devAS/Parties?lang=e"
+  "url_partes": "https://www.ats.aq/devAS/Parties?lang=e",
+  "lista": [
+   [
+    "Bases y fortificaciones militares",
+    "Prohibidas por el artículo I."
+   ],
+   [
+    "Maniobras militares",
+    "Prohibidas por el artículo I."
+   ],
+   [
+    "Ensayos de armas",
+    "Prohibidos por el artículo I."
+   ],
+   [
+    "Explosiones nucleares y desechos radiactivos",
+    "Prohibidos por el artículo V."
+   ],
+   [
+    "Personal y equipo militar para la ciencia",
+    "Permitidos por el artículo I."
+   ]
+  ]
  },
  "armada": {
   "buque": "ARC Simón Bolívar",
@@ -74,7 +96,8 @@
    "entrena_desde": 2014,
    "entrena_con": "la Fuerza Aérea de Chile",
    "source": "El Tiempo, «FAC: pilotos se entrenan en condiciones extremas en la Antártida», 26 de enero de 2023",
-   "url": "https://www.eltiempo.com/justicia/servicios/fac-pilotos-se-entrenan-en-condiciones-extremas-en-la-antartida-737160"
+   "url": "https://www.eltiempo.com/justicia/servicios/fac-pilotos-se-entrenan-en-condiciones-extremas-en-la-antartida-737160",
+   "anio": 2023
   },
   "campana_2026": {
    "numero": "VIII",
@@ -152,6 +175,24 @@
     "url": "https://ihl-databases.icrc.org/es/ihl-treaties/gci-1949"
    },
    {
+    "fuerza": "Ejército",
+    "norma": "III Convenio de Ginebra, 1949",
+    "protege": "Prisioneros de guerra",
+    "url": "https://ihl-databases.icrc.org/es/ihl-treaties/gciii-1949"
+   },
+   {
+    "fuerza": "Ejército",
+    "norma": "IV Convenio de Ginebra, 1949",
+    "protege": "Personas civiles en tiempo de guerra",
+    "url": "https://ihl-databases.icrc.org/es/ihl-treaties/gciv-1949"
+   },
+   {
+    "fuerza": "Ejército",
+    "norma": "Distinción",
+    "protege": "Solo se ataca lo militar; la población civil queda por fuera",
+    "url": "https://www.icrc.org/es/derecho-y-politicas/la-guerra-aerea-y-la-guerra-naval"
+   },
+   {
     "fuerza": "Armada",
     "norma": "II Convenio de Ginebra, 1949",
     "protege": "Heridos, enfermos y náufragos de las fuerzas armadas en el mar",
@@ -161,6 +202,12 @@
     "fuerza": "Armada",
     "norma": "Manual de San Remo, 1994",
     "protege": "No se atacan buques hospital, botes de salvamento costero, pesqueros costeros pequeños ni botes salvavidas",
+    "url": "https://www.icrc.org/es/derecho-y-politicas/la-guerra-aerea-y-la-guerra-naval"
+   },
+   {
+    "fuerza": "Armada",
+    "norma": "El ambiente marino",
+    "protege": "Se evita el daño innecesario al mar y no se priva a los civiles de lo que necesitan para sobrevivir",
     "url": "https://www.icrc.org/es/derecho-y-politicas/la-guerra-aerea-y-la-guerra-naval"
    },
    {
