@@ -32,7 +32,7 @@ const STATE = (v: string) => /snapshot congelado/.test(v) ? 'copia con fecha' : 
 const FEED: Record<string, string> = { 'global-fishing-watch': 'Global Fishing Watch', 'open-waters': 'Open Waters (AIS)', 'adsb.lol': 'adsb.lol (aviones)', gfw_encounters: 'Global Fishing Watch: encuentros', gfw_fishing_effort: 'Global Fishing Watch: esfuerzo de pesca', gfw_sar_detections: 'Global Fishing Watch: radar', gfw_vessel_presence: 'Global Fishing Watch: presencia' };
 const REPORTS = import.meta.env.BASE_URL + 'reports/';
 
-/** Los doce temas, con la forma que usa el resto del centro. Los del SCAR siguen aparte. */
+/** Los trece temas, con la forma que usa el resto del centro. Los del SCAR siguen aparte. */
 const EDITIONS: Vision[] = TOPICS12.map(t => ({ id: t.id, name: t.name, note: t.note, kicker: t.kicker, title: t.titles[0], layers: t.layers, parts: [{ title: t.zone[0], lead: t.zone[1], layers: t.layers }] })), SHELF: Vision[] = [...EDITIONS, ...VISIONS.filter(v => v.group)], OLD = Object.fromEntries(Object.entries(ALIAS).map(([a, b]) => [b, a]));
 
 export default function ReportCenter({ base, view, drawn, english, conditionsAt, capture, close, draw, activate }: {
