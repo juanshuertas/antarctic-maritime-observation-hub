@@ -346,6 +346,11 @@ def pyramid_like_layer(meta, bm, reg) -> None:
                 found.append((r, c, float(z), float(far.mean()), far.mean() / 1000 * even * flat))
         return found
 
+    def kind(what: str, ice: int) -> str:
+        if what == "lecho":
+            return "relieve natural de la roca bajo el hielo"
+        return "montaña o volcán natural, en roca" if ice == 0 else "forma natural de la superficie del hielo; no dice qué hay debajo"
+
     groups = (("se ve en la superficie", scan(np.where(land, bm["surface_m"].astype(float), np.nan), land), "superficie"),
               ("enterrada bajo el hielo", scan(np.where(land, bm["bed_m"].astype(float), np.nan), land & (H > 300)), "lecho"))
     top = max(q[4] for _, found, _ in groups for q in found)
@@ -357,7 +362,7 @@ def pyramid_like_layer(meta, bm, reg) -> None:
             lon, lat = inverse(x0 + c * dx, y0 - r * dx)
             feats.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [round(lon, 3), round(lat, 3)]},
                           "properties": {"donde": where, "value": round(score / top * 100), "altura_m": int(z), "medida": what,
-                                         "baja_en_10_km_m": int(drop), "hielo_m": int(H[r, c]), "que_es": "montaña o volcán natural"}})
+                                         "baja_en_10_km_m": int(drop), "hielo_m": int(H[r, c]), "que_es": kind(what, int(H[r, c]))}})
     write("pyramid_like_peaks.geojson", {
         "type": "FeatureCollection", "source": "OLEA · búsqueda de formas sobre BedMachine Antarctica v4.1 (rejilla de 5 km)",
         "license": "CC BY 4.0 (OLEA); BedMachine sin restricciones (NSIDC)", "reference": BM_REF,
@@ -365,7 +370,7 @@ def pyramid_like_layer(meta, bm, reg) -> None:
                    "lo hacen parecido hacia todos lados y con caras casi rectas. Puntaje = caída en km × parejo × recto; se publica "
                    "el que pasa de 0,5, en la superficie y en el lecho con más de 300 m de hielo encima. «value» es ese puntaje sobre el mayor, de 0 a 100."),
         "note": ("Formas parecidas a una pirámide, no pirámides. A 5 km por celda solo se ven montañas enteras: volcanes y macizos "
-                 "naturales: unos se ven en la superficie, con o sin hielo encima (hielo_m), y otros quedaron enterrados bajo él."),
+                 "naturales. En la superficie, solo las que no tienen hielo encima son roca; las demás son formas del hielo, que no dicen qué hay debajo. Las del lecho son roca enterrada, medida con radar."),
         "features": feats}, reg)
 
 
