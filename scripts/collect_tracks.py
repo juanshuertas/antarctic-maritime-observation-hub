@@ -14,12 +14,12 @@ Entorno (todo opcional; las claves nunca se imprimen):
                           adsb.lol publica con ODbL 1.0. adsb.fi y airplanes.live son de uso no comercial.
   OLEA_ADSB_POINTS        "lat,lon,millas;…"  centros de consulta (radio máximo 250 millas náuticas)
   OPENSKY_CLIENT_ID / OPENSKY_CLIENT_SECRET   OpenSky exige OAuth2; sin ellas usa el cupo anónimo
-  TOKEN_GFW               Global Fishing Watch: presencia por celda con días de retraso (CC BY-NC 4.0)
-  ADSB_LOL_URL, ADSB_FI_URL, AIRPLANES_LIVE_URL, OPENSKY_URL, OPENSKY_TOKEN_URL, OPEN_WATERS_URL, GFW_URL
+  ADSB_LOL_URL, ADSB_FI_URL, AIRPLANES_LIVE_URL, OPENSKY_URL, OPENSKY_TOKEN_URL, OPEN_WATERS_URL
 
+Global Fishing Watch va aparte (collect_gfw_events.py): su API no entrega la posición diaria de cada barco.
 AISstream no se incluye: su propio sitio anuncia el cierre del servicio el 31 de diciembre de 2026.
 """
-import argparse, csv, hashlib, io, json, math, os, struct, time, urllib.error, urllib.parse, urllib.request, zipfile
+import argparse, hashlib, json, math, os, struct, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -191,29 +191,18 @@ def open_waters():
     return found, f"{answered} de 8 teselas respondieron" + (f"; {len(doubtful)} posiciones descartadas por imposibles" if doubtful else "")
 
 
-def fishing_watch():
-    token = os.environ.get("TOKEN_GFW") or os.environ.get("GFW_TOKEN")
-    if not token:
-        return None, "Falta TOKEN_GFW en el entorno"
-    end = (NOW - timedelta(days=4)).date(); start = end - timedelta(days=1)
-    ring = [[lon, -50] for lon in range(-180, 181, 10)] + [[lon, -78] for lon in range(180, -181, -10)]
-    query = urllib.parse.urlencode({"spatial-resolution": "LOW", "temporal-resolution": "DAILY", "group-by": "VESSEL_ID", "datasets[0]": "public-global-presence:latest", "date-range": f"{start},{end}", "format": "CSV"})
-    body = json.dumps({"geojson": {"type": "FeatureCollection", "features": [{"type": "Feature", "properties": {}, "geometry": {"type": "Polygon", "coordinates": [ring + [ring[0]]]}}]}}).encode()
-    raw = fetch((os.environ.get("GFW_URL") or "https://gateway.api.globalfishingwatch.org/v3/4wings/report") + "?" + query, body, {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}, 240)
-    texts = [raw.decode("utf8")]
-    if raw[:2] == b"PK":
-        with zipfile.ZipFile(io.BytesIO(raw)) as z:
-            texts = [z.read(n).decode("utf8") for n in z.namelist() if n.lower().endswith(".csv")]
-    out = []
-    for text in texts:
-        for row in csv.DictReader(io.StringIO(text)):
-            r = {k.strip().lower().replace(" ", "_"): v for k, v in row.items() if k}
-            try:
-                lat, lon, day = float(r["lat"]), float(r["lon"]), datetime.fromisoformat((r.get("time_range") or r.get("date") or str(start))[:10]).replace(tzinfo=timezone.utc)
-            except (KeyError, ValueError):
-                continue
-            out.append(record("vessel", r.get("mmsi") or r.get("vessel_id"), r.get("vessel_name") or r.get("shipname"), lat, lon, day, "Global Fishing Watch", "CC BY-NC 4.0", delayed=True, flag=r.get("flag"), position="centro de celda de 0,1°, un día"))
-    return out, f"Presencia del {start}; retraso real de unos 4 días"
+def count_days(past, daily, keep=60, south=-50):
+    """Barcos y aviones distintos por día al sur de 50° S. El historial dura 48 h; esta cuenta, 60 días. Un día sin corrida no aparece: no es un cero."""
+    seen = {}
+    for key, line in past.items():
+        for t, _, lat in line:
+            if lat <= south:
+                seen.setdefault(t[:10], {}).setdefault(key.split(":")[0], set()).add(key)
+    out = {d: dict(v) for d, v in daily.items()}
+    for day, kinds in seen.items():
+        for kind, ids in kinds.items():
+            row = out.setdefault(day, {}); row[kind] = max(row.get(kind, 0), len(ids))
+    return dict(sorted(out.items())[-keep:])
 
 
 def main():
@@ -223,7 +212,7 @@ def main():
     tracks, history, status = (a.out / n for n in ("tracks.geojson", "history.json", "status.json"))
     wanted = [f.strip() for f in (os.environ.get("OLEA_ADSB_FEEDS") or "adsb.lol").split(",") if f.strip()]
     jobs = [(n, "aircraft", (lambda n=n: aircraft_feed(n)) if n in FEEDS else opensky) for n in wanted if n in FEEDS or n == "opensky"]
-    jobs += [("open-waters", "vessel", open_waters), ("global-fishing-watch", "vessel", fishing_watch)]
+    jobs += [("open-waters", "vessel", open_waters)]
     best, providers = {}, []
     for name, kind, job in jobs:
         entry = {"provider": name, "kind": kind, "status": "error", "count": 0}
@@ -255,15 +244,15 @@ def main():
         tracks.write_text(json.dumps({"type": "FeatureCollection", "metadata": {"generated_utc": iso(NOW), "north_limit": NORTH}, "features": rows}, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf8")
         doc.update(data_status="fresh", data_generated_utc=iso(NOW))
         try:
-            past = json.loads(history.read_text(encoding="utf8"))["tracks"]
+            kept = json.loads(history.read_text(encoding="utf8")); past, daily = kept["tracks"], kept.get("daily", {})
         except (OSError, ValueError, KeyError):
-            past = {}
+            past, daily = {}, {}
         for r in rows:
             p = r["properties"]; line = past.setdefault(f"{p['kind']}:{p['id']}", [])
             if not line or line[-1][0] < p["timestamp_utc"]:
                 line.append([p["timestamp_utc"], p["lon"], p["lat"]])
         limit = iso(NOW - timedelta(hours=a.history_hours)); past = {k: v for k, v in ((k, [q for q in v if q[0] >= limit][-200:]) for k, v in past.items()) if v}
-        history.write_text(json.dumps({"hours": a.history_hours, "generated_utc": iso(NOW), "tracks": past}, separators=(",", ":")), encoding="utf8")
+        history.write_text(json.dumps({"hours": a.history_hours, "generated_utc": iso(NOW), "tracks": past, "daily": count_days(past, daily)}, separators=(",", ":")), encoding="utf8")
     else:
         old = json.loads(tracks.read_text(encoding="utf8")) if tracks.exists() else None
         doc.update(data_status="stale" if old and old["features"] else "empty", data_generated_utc=(old or {}).get("metadata", {}).get("generated_utc"))

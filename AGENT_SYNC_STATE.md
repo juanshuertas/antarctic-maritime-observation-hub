@@ -14,6 +14,39 @@ Léelo **antes** de editar y actualízalo **al terminar** cada bloque (ver proto
 - `sync_quantarctica_online.py --check` falla con «coastline» solo si no se importaron antes los archivos de Pages:
   correr `git fetch origin pb124-pages && pnpm assets:web` y pasa (18 activos).
 
+## Núcleo cuántico en IBM Quantum (31 dic 2026, rama `feat/ibm-quantum-kernel`)
+
+- Código: `services/backend/app/ocean/quantum_kernel.py`, `scripts/run_quantum_kernel.py`, `requirements-quantum.txt`,
+  `.github/workflows/ibm-quantum.yml` (solo manual; QPU real solo con `use_real_qpu`, y `dry_run` marcado por defecto) y
+  `.github/workflows/quantum-tests.yml` (18 pruebas en simulador, sin secretos). Detalle en `docs/OLEA_QUANTUM_KERNEL.md`.
+- Conjuntos reales: 106 alertas LSTM de Telemanom (4 qubits, 5.565 circuitos), estaciones WAP 2024 como puntos 4D y 5D
+  (26 con densidad; 325 circuitos cada uno). Un solo trabajo Sampler V2 con los tres PUB: 6.215 circuitos × 237 disparos,
+  estimado 538 s de QPU (presupuesto 540 s o lo que quede en la ventana de 28 días menos 45 s).
+- Simulador: Telemanom exactitud balanceada RBF 0,791 / cuántico exacto 0,818 / FakeFez 0,84; field5d RMSE log10 0,370 /
+  0,374 / ~0,35. Indicativo (n pequeño). El mapa sigue con su camino clásico.
+- Sectores (31 dic): `seaice` (ERA5, navegación, 5 qubits, 60 pts), `krill` (KRILLBASE, pesca, 50), `fauna` (OBIS/GBIF,
+  conservación, 50). Con todo y GFW: 12.205 circuitos × ~118 disparos. Conexión con IBM comprobada en CI (ibm_kingston,
+  600 s). Secretos reales: `IBM_QUANTUM_API_KEY` y `OPEN_INSTANCE`; el ciclo de IBM cerraba el 31 dic 2026 UTC.
+- Seguridad marítima: `--gfw` añade hasta 60 eventos GFW publicados en Pages (pausas AIS vs resto, 5D; 1.770 circuitos). Descriptivo, sin identidad en pausas; GFW es CC BY-NC (revisar antes de un informe pagado).
+  El trabajo lleva `max_execution_time` = presupuesto.
+- QPU real (31 dic 01:13–01:20 UTC): ibm_kingston, job dcqqobh8s8ec73d8ukcg, 12.205 circ × 118 disp, 407 s; quedan 193 s
+  del ciclo que cierra el 31 dic UTC. Cuántico vs RBF: hielo 0,967/0,950, AIS 0,783/0,783, fauna 0,78/0,80, alertas
+  0,696/0,791, field4d/5d y krill peor. Resultados en `research/quantum_kernel/*_qpu.*`. Modelo de tiempo recalibrado a 0,30 ms/disparo.
+  Segunda corrida (etiqueta `ibm-quantum-run-ais`): ibm_fez, job dcqqtjfqvvas73aqfkn0, solo GFW, 1.770 × 253, 123 s;
+  cuántico 0,800 vs RBF 0,783. Quedan 70 s. Resultados en `research/quantum_kernel/run_52878206279/`.
+- Secretos: `IBM_QUANTUM_TOKEN` (lo guarda Sebastian) y variable `IBM_QUANTUM_INSTANCE` (CRN). Ningún agente los lee ni los
+  escribe. La corrida en QPU real espera el sí de Sebastian.
+
+## Lo que el ojo no ve (31 dic 2026, rama `feat/lo-que-el-ojo-no-ve`)
+
+- `scripts/build_hidden_layers.py --lakes-kml <KML de Siegfried2021-GRL>` publica en `science/`: lagos subglaciales activos
+  (131, Siegfried y Fricker 2018), lecho bajo el hielo (BedMachine v4.1, cada 40 km), candidatos de lagos por ML (4.140 celdas,
+  percentil ≥ 99, AUC 0,878 por bloques de 250 km; sin velocidad del hielo, casi no marca Vostok), 10 sitios de patrimonio
+  hallados con lidar/muones/radar/sonar (nivel de sitio, 0,01°) y naufragios HSM 93 y 95. Grupo nuevo `hidden` en
+  `lib/living/catalog.ts`. Detalle y límites: `research/hidden_structures/README.md`.
+- Pendiente: inventario de lagos por radar (figshare y npolar bloqueados en el entorno), pecios mundiales y el modelo global
+  de «patrones de vida humana previa» (paso aparte).
+
 ## Anomalías LSTM de nivel del mar (9 dic 2026)
 
 - Código: `services/backend/app/ocean/anomaly.py` (LSTM 2×80, dropout 0,3, EWMA, umbral no paramétrico, poda p=0,13),
@@ -460,5 +493,31 @@ Formato: `[AGENTE | FECHA/HORA UTC | RAMA | ARCHIVOS MODIFICADOS | SIGUIENTE PAS
 - [Claude Code | 2026-12-28 09:37 UTC | feat/tarjeta-reportes-vivo | art/splats4d (paleta noche), components/{NightWalk,SplatPainting,LivingSatellite,LivingCameras}.tsx, lib/{night,detect}.ts, lib/living/{satellites,more-cameras}.ts, pages/{ArtPage,GivingPage,ShopPage}.tsx, brand/merch.py, ocean/{vision,cameras,camera_4d}.py, docs/carta-permiso-camaras-360.md | Fusionar PR #99; comprobar /tienda /laminas /viva /aportes y ?ver=satelital en vivo; correr el flujo de cámaras para releer con el vocabulario 2 ]
 
 [CLAUDE | 2026-12-28 17:10 UTC | feat/obra-hielo-reportes | apps/web/src/lib/living/fluid.ts, apps/web/src/lib/reports/*, apps/web/src/components/{PhotoAntarctica,DigitBlock,TvEye,ReportCenter,IceDive,OilPainting}.tsx, apps/web/src/pages/TendersPage.tsx, art/noche/*, brand/merch.py, scripts/build_polar_fluid.py, .github/workflows/olea-traffic.yml | Tras fusionar: lanzar olea-traffic.yml (queda corriendo 4 h) y ocean-forecasts.yml con jobs=cameras y jobs=sea_level]
+[CLAUDE | 2026-12-28 18:59 UTC | feat/escaner-nacar-pasaporte | FieldScan, Passport*, TitlePage, GivingPage, shop, LivingMap, reports, brand/merch.py | Fusionar; siguen aviones, radio, reels y precios de la tienda]
 [CLAUDE | 2026-12-28 17:41 UTC | fix/mapa-blanco | apps/web/src/lib/living/fluid.ts, LivingMap.tsx | Fusionar y comprobar en vivo que el mapa no queda blanco; sigue feat/escaner-nacar-pasaporte]
+[CLAUDE | 2026-12-28 21:14 UTC | fix/aviones-legibles | apps/web/src/components/LivingMap.tsx, apps/web/src/lib/living/{planes,catalog}.ts, apps/web/scripts/test-living-map.mjs | Fusionar y comprobar en vivo que ningún avión sale del disco polar]
+[CLAUDE | 2026-12-28 21:45 UTC | feat/antartida-4d-capas | apps/web/src/components/{PhotoAntarctica.tsx,photo-antarctica.css}, apps/web/src/lib/living/{antarctica4d,shaders4d}.ts, apps/web/src/lib/world-polar-twin.ts | Incluye el PR #107. Fusionar y mirar ?ver=fotos4d en un equipo con tarjeta gráfica real]
+[CLAUDE | 2026-12-28 21:32 UTC | feat/lote-5 | OjoMenu, Nacar, shine, GivingPage, ReelStudio, ActionsPage, TvRadio, aviones, brand/* | Fusionar; siguen revistas por tema y OLEA Cable]
+[CLAUDE | 2026-12-29 02:07 UTC | feat/lote-6 | revistas por tema, /cable, reels con voz y cierre, App, OjoMenu | Fusionar; la tienda espera las imágenes de Sebastian (rama agente/tienda2)]
+[CLAUDE | 2026-12-29 04:44 UTC | feat/estudio-presentadores | lib/reels/host.ts, voices.ts, ReelStudio, public/studio/voz | Fusionar y comprobar /reels en vivo; la tienda sigue esperando imágenes]
+[CLAUDE | 2026-12-29 05:29 UTC | feat/estudio-mi-rostro | lib/reels/face.ts, director.ts, export.ts, ReelStudio | Fusionar y comprobar «Mi rostro» en vivo; la tienda sigue esperando imágenes]
+[CLAUDE | 2026-12-29 07:04 UTC | fix/voz-de-entrada | ReelStudio, stories.ts, public/studio/voz | Fusionar y comprobar que /reels abre con la voz puesta]
+[CLAUDE | 2026-12-29 17:37 UTC | fix/enlaces-directos | deploy-pages.yml, scripts/listar_rutas.mjs, Credits.tsx, dos audios | Publicar desde el computador de Sebastian (bundle pr119), fusionar y abrir /rov, /sala, /forecast y /reports]
+[CLAUDE | 2026-12-30 12:28 UTC | fix/centro-de-reportes | lib/reports/trends.ts, ExpeditionsLayout.tsx, test-reports.mjs | Fusionar y abrir /reports en vivo con cada tema]
+[CLAUDE | 2026-12-30 13:03 UTC | feat/aviationstack | collect_flight_board.py, collect-tracks.yml, LivingFeed.tsx | Sebastian guarda AVIATIONSTACK_KEY en Secrets de Actions; lanzar collect-tracks y comprobar flight_board.json]
+[CLAUDE | 2026-12-30 13:23 UTC | fix/tablero-honesto | LivingFeed.tsx | Fusionar; Aviationstack ya trae datos]
+[CLAUDE | 2026-12-30 14:12 UTC | feat/ojo-en-vivo | live-planes.ts, LivingMap, LivingView, LivingAround, CockpitView, services/edge/aviones-en-vivo (Supabase), olea-traffic.yml | Fusionar y comprobar aviones en vivo, cabina y enlaces compartidos]
+[CLAUDE | 2026-12-30 14:54 UTC | feat/flota-3d | fleet.ts, track.ts, TrackView, FeedTag, passes, sensor-looks, frame-gate, stations, LivingMap, LivingGlobe, PhotoAntarctica, collect_open_polar_data.py | Fusionar, lanzar update-open-data y comprobar Sentinel/NOAA, vista cercana y ?ver=fotos4d]
+[CLAUDE | 2026-12-30 15:48 UTC | fix/equipos-reales | device.ts, depth.ts, PhoneCheck, DeviceTestPage, shine, FieldScan, ReelStudio, face.ts, detect, LapView, magazine | Sebastian abre /field/device-test en su celular y pega el resultado]
+[CLAUDE | 2026-12-30 16:42 UTC | feat/mapa-unido | hub.ts, MapBar, SceneHud, layers3d, presets, LivingMap, LivingGlobe, PhotoAntarctica, Observatory, edition-more, ReportCenter | Fusionar y comprobar 4D arriba, barra igual en los cuatro mapas y PDF del SCAR]
+[CLAUDE | 2026-12-30 18:05 UTC | feat/ojo-calibrado | detect.ts, vision.py, calibrate_polar_eye.py, ojo_polar_calibracion.json | Fusionar; repetir con cuadros de cámara fija etiquetados a mano]
+[CLAUDE | 2026-12-30 18:40 UTC | feat/tienda-codex | Tienda: 102 imágenes de ChatGPT/Codex en apps/web/src/assets/tienda y el visor con varias vistas (tienda.patch de Codex). Sin -base ni colab-*. | Esperar el sí de Sebastian para unir y publicar.]
+[CLAUDE | 2026-12-31 01:10 UTC | feat/ibm-quantum-kernel | quantum_kernel.py, run_quantum_kernel.py, requirements-quantum.txt, test_quantum_kernel.py, ibm-quantum.yml, quantum-tests.yml, docs/OLEA_QUANTUM_KERNEL.md | Sebastian guarda IBM_QUANTUM_TOKEN y IBM_QUANTUM_INSTANCE; correr ibm-quantum.yml en dry_run y luego en QPU real con su sí]
+[CLAUDE | 2026-12-31 01:25 UTC | feat/ibm-quantum-kernel | quantum_kernel.py (predicciones por punto, --retrieve), run_quantum_kernel.py (capas GeoJSON, núcleos .npz, resumen), ibm-quantum.yml (etiqueta ibm-quantum-run, sube resultados al PR) | Sebastian pidió correr en la QPU real: etiqueta ibm-quantum-run en el PR 131; si el workflow vence en cola, reconstruir con retrieve_job]
+[CLAUDE | 2026-12-31 01:50 UTC | feat/ibm-quantum-kernel | build_quantum_map_layers.py, science/quantum_kernel_layers.geojson (+scientific_products.json), lib/quantum-kernel-layer.ts, lib/living/quantum.ts, hub.ts, olea-canonical-layer-tree.ts, olea-research-layer-registry.ts, useMapLayers.ts | Sebastian revisa el PR 131 y lo une; comprobar las capas cuánticas en vivo en el observatorio y en /living]
+[CLAUDE | 2026-12-31 02:05 UTC | fix/publicar-capas-cuanticas | build_living_catalog.py (capas cuánticas declaradas), living_catalog.json (+SHA), hub.ts, quitado lib/living/quantum.ts | La publicación falló tras #131 porque el catálogo vivo no declaraba quantum_kernel_layers.geojson; fusionar este arreglo y comprobar Pages]
+[CLAUDE | 2026-12-29 02:10 UTC | claude/olea-360-vistas | apps/web/src/lib/{panorama,detect,photo-check}.ts, apps/web/scripts/test-panorama.mjs, apps/web/package.json (test:engine), services/backend/app/ocean/vision.py, services/backend/tests/test_ocean.py, research/olea_360_benchmark/ | Fotos 360 en vistas derechas: el servidor mandaba la 2:1 entera (corte 2,2) y a 1280 px, la web no leía bajo ~40°. Ahora 8 vistas en el horizonte + 12 a 45° abajo, igual en web y servidor (paridad exacta comprobada). Medido con CenterNet (OWLv2 no descargable en la sesión): 149/204 contra 96 (web) y 0 (servidor). 82 pruebas backend, test:engine, typecheck y build pasan. SIGUIENTE: repetir la medición con OWLv2 y fotos 360 reales etiquetadas; fusionar si Sebastian dice sí]
+[CLAUDE | 2026-12-31 03:40 UTC | perf/mapas-fluidos | lib/polar-smoc-field.ts (fromPolar en forma cerrada), lib/living/frame.ts (índice de nodos Spilhaus, inversa sin asignaciones, Frame.inside), components/LivingMap.tsx (relieve por partes con margen, paso mínimo 1,5 km, calidad por tiempo), lib/living/resolution.ts + LivingGlobe/PhotoAntarctica (resolución adaptativa), scripts/test-proyecciones.mjs | Fusionar y probar en vivo los cuatro mapas en un equipo con tarjeta gráfica y en un celular. Medición en Chromium sin GPU: trabajo del hilo principal polar 347→51 ms/s, Un océano 541→38 ms/s; forward Spilhaus 12,7× y fromPolar 3× con el mismo resultado. No hay mapa 5D en el sitio (el 5D vive en el PR 131). Cesium no entra al 3D en este PR: el globo es three.js con capas propias y Cesium sumaría ~1,35 MB comprimidos; el token de Cesium que Sebastian guardó queda para una prueba aparte.]
+[CLAUDE | 2026-12-31 03:40 UTC | feat/lo-que-el-ojo-no-ve | scripts/build_hidden_layers.py, build_living_catalog.py, lib/living/catalog.ts, science/{subglacial_active_lakes,under_ice_bed,subglacial_lake_candidates_ml,hidden_heritage_remote_sensing,antarctic_wrecks_hsm}.geojson, living_catalog.json, scientific_products.json, research/hidden_structures/ | Sebastian revisa el PR; tras su sí, fusionar y comprobar el grupo «Lo que el ojo no ve» en /living y ?ver=fotos4d]
+[CLAUDE | 2027-01-01 00:40 UTC | feat/revista-hallazgos | lib/reports/{edition-topics,edition-jokes,edition-photos,trends}.ts | Revista «Hallazgos» (tema 13) con las capas de #134; Sebastian revisa y une, y se comprueba en la biblioteca de revistas]
 [CLAUDE | 2026-12-28 18:40 UTC | feat/olea-validador-rust | Cargo.toml, Cargo.lock, crates/olea-datos/**, .github/workflows/ci.yml, docs/OLEA_MIGRACION_RUST.md, AGENT_SYNC_STATE.md | Paso 2 del plan Rust: validador de datos públicos olea-validar con la misma salida y el mismo registro byte a byte que scripts/validate_public_data.py (9 pruebas de paridad con datos sintéticos de prueba; CI compara los dos sobre los datos reales). ≈2,4× más rápido en main @ 43991fd. Python sigue siendo el que usa deploy-pages. Siguiente: fusionar; tras unas semanas con CI igual, cambiar deploy-pages a olea-validar y retirar el script.]

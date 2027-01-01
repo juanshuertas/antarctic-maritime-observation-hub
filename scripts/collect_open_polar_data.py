@@ -17,14 +17,21 @@ WEATHER_URL = (
 )
 TLE_URL = "https://celestrak.org/NORAD/elements/gp.php?GROUP=resource&FORMAT=tle"
 ACTIVE_TLE_URL = "https://celestrak.org/NORAD/elements/gp.php?GROUP=active&FORMAT=tle"
+WEATHER_TLE_URL = "https://celestrak.org/NORAD/elements/gp.php?GROUP=weather&FORMAT=tle"
 SATNOGS_URL = "https://db.satnogs.org/api/tle/?format=json"
 STATIONS = ("Rothera", "McMurdo", "Carlini")
 EO_NAMES = (
-    "NISAR", "LANDSAT 8", "LANDSAT 9", "ALOS 2", "ALOS-4",
-    "CRYOSAT 2", "ICESAT-2", "RADARSAT 2", "TERRA", "AQUA",
-    "METOP-C", "NOAA 20", "NOAA 21", "RESOURCESAT 2A",
-    "CARTOSAT 3", "PLEIADES 1B", "KOMPSAT 5",
+    "SENTINEL-1A", "SENTINEL-1C", "SENTINEL-1D", "SENTINEL-2A", "SENTINEL-2B", "SENTINEL-2C",
+    "SENTINEL-3A", "SENTINEL-3B", "SENTINEL-6A", "NISAR", "LANDSAT 8", "LANDSAT 9", "ALOS 2", "ALOS-4",
+    "CRYOSAT 2", "ICESAT-2", "RADARSAT 2", "TERRA", "AQUA", "METOP-B", "METOP-C", "METOP-SGA1",
+    "NOAA 20", "NOAA 21", "RESOURCESAT 2A", "CARTOSAT 3", "PLEIADES 1B", "KOMPSAT 5",
 )
+MAX_SATELLITES = 40
+
+
+def plain(name: str) -> str:
+    """«NOAA 20 (JPSS-1)», «CRYOSAT-2» and «CRYOSAT 2» are the same spacecraft."""
+    return " ".join(name.upper().split("(")[0].replace("-", " ").split())
 MAX_TLE_AGE = timedelta(days=14)
 
 
@@ -81,16 +88,15 @@ def parse_tle(text: str, now: datetime) -> list[dict]:
 
 def select_eo(rows: list[dict]) -> list[dict]:
     # Named missions first, then polar SAR spacecraft. No guessed satellite IDs.
-    by_name = {row["name"].upper(): row for row in rows}
-    selected = [by_name[name] for name in EO_NAMES if name in by_name]
-    selected.extend(row for name, row in sorted(by_name.items())
-                    if name.startswith("ICEYE-X") and row not in selected)
-    return selected[:25]
+    by_name = {plain(row["name"]): row for row in rows}
+    selected = [{**by_name[plain(name)], "name": name} for name in EO_NAMES if plain(name) in by_name]
+    selected.extend(row for name, row in sorted(by_name.items()) if name.startswith("ICEYE X"))
+    return selected[:MAX_SATELLITES]
 
 
 def collect_satellites(now: datetime) -> tuple[list[dict], str]:
     errors = []
-    for url in (TLE_URL, ACTIVE_TLE_URL, SATNOGS_URL):
+    for url in (ACTIVE_TLE_URL, TLE_URL, SATNOGS_URL):
         try:
             if url == SATNOGS_URL:
                 raw = json.loads(get(url))
@@ -106,6 +112,8 @@ def collect_satellites(now: datetime) -> tuple[list[dict], str]:
                          if item.get("norad_cat_id") == row["norad_id"]), "SatNOGS")
             else:
                 rows = parse_tle(get(url).decode("ascii"), now)
+                if url == TLE_URL:  # the resource group has no NOAA or MetOp
+                    rows += parse_tle(get(WEATHER_TLE_URL).decode("ascii"), now)
             selected = select_eo(rows)
             if len(selected) < 10:
                 raise ValueError(f"Only {len(selected)} recent named Earth-observation TLEs")

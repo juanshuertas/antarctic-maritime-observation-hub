@@ -1,0 +1,97 @@
+/* OLEA · Catálogo con distintas vistas de una misma pieza. */
+.shop .shop-tabs { flex-wrap: wrap; overflow: visible; }
+.shop .shelf li { min-width: 0; }
+.shop .shelf img { object-fit: contain; }
+html:has(.shop-inspector[open]) { overflow: hidden; }
+.shop-inspector {
+  margin: auto;
+  width: min(1140px, 94vw);
+  max-width: 94vw;
+  max-height: 94dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  color: var(--navy);
+  background: #fff;
+  border: 0;
+  border-radius: 26px;
+  font: inherit;
+}
+.shop-inspector::backdrop { background: #01031fa6; backdrop-filter: blur(12px); }
+.shop-inspector button { color: var(--navy); }
+.shop-tools, .shop-links, .shop-shots { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.shop-tools { position: sticky; top: 0; background: white; z-index: 1; padding: 10px 20px; font-variant-numeric: tabular-nums; }
+.shop-tools button, .shop-links button, .shop-shots button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 14px;
+  background: #edf0fb;
+  font-size: 16px;
+  font-weight: 500;
+  border-radius: 24px;
+}
+.shop-tools button:hover, .shop-links button:hover, .shop-shots button:hover { background: #d7dff7; }
+.shop-tools .shop-close { margin-left: auto; }
+.shop-details {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px 20px;
+}
+.shop-picture { min-width: 0; }
+.shop-zoom { display: block; position: relative; width: 100%; cursor: zoom-in; }
+.shop-zoom img {
+  display: block;
+  margin: 0 auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(93dvh - 160px);
+  border-radius: 18px;
+}
+.shop-details[data-zoom] { display: block; }
+.shop-details[data-zoom] .shop-zoom { cursor: zoom-out; overflow: auto; max-height: calc(93dvh - 154px); }
+.shop-details[data-zoom] .shop-zoom img { width: max(125%, 950px); max-width: none; max-height: none; }
+.shop-links { justify-content: space-between; padding-top: 10px; }
+.shop-links a { line-height: 44px; padding: 0 8px; text-underline-offset: 4px; }
+.shop-shots { margin-top: 12px; }
+.shop-shots button { display: flex; gap: 8px; align-items: center; border-radius: 16px; padding: 4px 12px 4px 4px; }
+.shop-shots button[aria-pressed=true] { background: var(--navy); color: #fff; }
+.shop-shots img { border-radius: 12px; object-fit: contain; }
+.shop-description { padding: 20px clamp(0px, 2vw, 42px); }
+.shop-description h2 { margin: 16px 0 8px; font-size: clamp(32px,4vw,54px); line-height: 1.02; }
+.shop-description p { font-size: 21px; line-height: 1.35; }
+.shop-description p + p { font-size: 17px; }
+.shop-description small { display: block; font-size: 16px; color: #50509c; margin: 0 0 16px; }
+.shop-description .plain-main { margin: 4px 10px 4px 0; }
+.shop-description .check-note { margin: 24px 0 0; border-top: 1px solid #d3d8ef; padding-top: 12px; font-size: 14px; }
+@media (max-width: 760px) {
+  .shop-details { display: block; padding: 0 12px 12px; }
+  .shop-description { padding: 18px 6px 4px; }
+  .shop-tools { padding: 8px 12px; gap: 5px; }
+  .shop-zoom img { max-height: 49dvh; }
+  .shop .shop-tabs button { font-size: 16px; padding-inline: 12px; }
+  .shop-inspector { border-radius: 20px; }
+  .shop-links { gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shop .shelf img { transition: none; }
+  .shop .shelf button:hover img { scale: 1; }
+}
+
+/* Vista por secciones, como la revisión local. */
+.shop{position:relative}
+.shop::before{content:'';position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#ffc30c,#e4154c 30%,#9a166f 52%,#0071bb 76%,#71b03c)}
+.shop-top{display:flex;align-items:center;gap:16px;margin:18px 0 clamp(28px,3vw,40px)}
+.shop-top img{margin-right:auto;max-width:34vw;height:auto}
+.plain.shop .shop-top>nav{position:static;margin:0;box-shadow:none;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+.plain.shop .shop-top>nav a{font-size:16px;color:var(--navy);padding:0 12px}
+.shop .shop-tabs{margin-bottom:10px}
+.shop .shop-count{margin:0 2px 18px;color:#50509c;font-size:16px;font-variant-numeric:tabular-nums}
+.shop-section+.shop-section{margin-top:clamp(48px,5.6vw,80px)}
+.shop-section h2{margin:0 0 18px;font-size:clamp(30px,3.2vw,48px)}
+.shop-section .shelf{grid-template-columns:repeat(4,minmax(0,1fr))}
+.shop-section[data-section="Frases del sur"] .shelf{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:900px){.shop-section .shelf,.shop-section[data-section="Frases del sur"] .shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.shop-section .shelf img{border-radius:18px}}
+@media (max-width:560px){.shop-top img{max-width:26vw}.plain.shop .shop-top>nav a{padding:0 6px;font-size:14px}}

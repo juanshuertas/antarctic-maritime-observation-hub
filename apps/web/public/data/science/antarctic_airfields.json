@@ -1,0 +1,745 @@
+{
+ "type": "FeatureCollection",
+ "name": "Pistas antárticas",
+ "consultado": "2026-12-28",
+ "source": "OurAirports (dominio público) y Wikipedia (CC BY-SA 4.0)",
+ "license": "Dominio público y CC BY-SA 4.0",
+ "reference": "https://ourairports.com/data/",
+ "sin_ubicar": [
+  {
+   "codigo": "QAU",
+   "motivo": "Ninguna fuente abierta consultada dice a qué pista antártica corresponde.",
+   "fr24_url": "https://www.flightradar24.com/data/airports/qau"
+  },
+  {
+   "codigo": "QAZ",
+   "motivo": "Ninguna fuente abierta consultada dice a qué pista antártica corresponde.",
+   "fr24_url": "https://www.flightradar24.com/data/airports/qaz"
+  },
+  {
+   "codigo": "QAK",
+   "motivo": "Ninguna fuente abierta consultada dice a qué pista antártica corresponde.",
+   "fr24_url": "https://www.flightradar24.com/data/airports/qak"
+  },
+  {
+   "codigo": "QAF",
+   "motivo": "Ninguna fuente abierta consultada dice a qué pista antártica corresponde.",
+   "fr24_url": "https://www.flightradar24.com/data/airports/qaf"
+  }
+ ],
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -1.0,
+     -90.0
+    ]
+   },
+   "properties": {
+    "nombre": "Amundsen–Scott South Pole Station Airport",
+    "identificador": "NZSP",
+    "largo_m": 3662,
+    "superficie": "SNOW",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/NZSP/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -34.62616,
+     -77.874055
+    ]
+   },
+   "properties": {
+    "nombre": "Base Belgrano II Airport",
+    "identificador": "SAYB",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/SAYB/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     164.03539,
+     -74.739373
+    ]
+   },
+   "properties": {
+    "nombre": "Boulder Clay Runway",
+    "identificador": "AQBC",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/AQBC/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -119.5656,
+     -80.0147
+    ]
+   },
+   "properties": {
+    "nombre": "Byrd Station",
+    "identificador": "AQ-0015",
+    "estado": "cerrada",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/AQ-0015/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     110.7575,
+     -66.288056
+    ]
+   },
+   "properties": {
+    "nombre": "Casey Station Skiway",
+    "identificador": "YCSK",
+    "largo_m": 1998,
+    "superficie": "Snow/Ice",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/YCSK/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     123.35825,
+     -75.103278
+    ]
+   },
+   "properties": {
+    "nombre": "Concordia Skyway",
+    "identificador": "AT03",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/AT03/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     78.790889,
+     -68.469639
+    ]
+   },
+   "properties": {
+    "nombre": "Davis Plateau Skiway",
+    "codigo": "QAD",
+    "codigo_certeza": "por confirmar",
+    "codigo_nota": "Figuraba en una versión anterior de la lista de Wikipedia; la versión actual ya no lo trae.",
+    "codigo_fuente": "https://wiki.riteme.site/wiki/Airports_in_Antarctica",
+    "posicion_fuente": "Wikipedia, CC BY-SA 4.0",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_airports_in_Antarctica"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -41.0333,
+     -77.650008
+    ]
+   },
+   "properties": {
+    "nombre": "Ellsworth Station",
+    "identificador": "AQ-0004",
+    "estado": "cerrada",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/AQ-0004/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     164.03408,
+     -74.71637
+    ]
+   },
+   "properties": {
+    "nombre": "Enigma Lake Skiway",
+    "identificador": "AT04",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/AQ-0007/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -56.983299,
+     -63.400002
+    ]
+   },
+   "properties": {
+    "nombre": "Esperanza Base",
+    "identificador": "SAYE",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/SAYE/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -57.842,
+     -63.344
+    ]
+   },
+   "properties": {
+    "nombre": "General Bernardo O'Higgins Base Skyway",
+    "identificador": "SCBO",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/SCBO/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -62.857,
+     -64.824
+    ]
+   },
+   "properties": {
+    "nombre": "González Videla Antarctic Base",
+    "identificador": "AQ-0003",
+    "estado": "cerrada",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/AQ-0003/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -31.827393,
+     -77.530242
+    ]
+   },
+   "properties": {
+    "nombre": "Grandfather Skiway",
+    "identificador": "AQ-0016",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/AQ-0016/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -56.630798,
+     -64.238297
+    ]
+   },
+   "properties": {
+    "nombre": "Gustavo Marambio Airport",
+    "codigo": "QAB",
+    "codigo_certeza": "por confirmar",
+    "codigo_nota": "Figuraba en una versión anterior de la lista de Wikipedia; la versión actual ya no lo trae.",
+    "codigo_fuente": "https://wiki.riteme.site/wiki/Airports_in_Antarctica",
+    "identificador": "SAWB",
+    "largo_m": 1260,
+    "superficie": "GRE",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/SAWB/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -25.516435,
+     -75.567406
+    ]
+   },
+   "properties": {
+    "nombre": "Halley Research Station",
+    "identificador": "EGAH",
+    "largo_m": 1000,
+    "superficie": "Snow",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/EGAH/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -58.666599,
+     -62.2383
+    ]
+   },
+   "properties": {
+    "nombre": "Jubany Airbase",
+    "identificador": "SAYJ",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/SAYJ/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -60.108992,
+     -64.976998
+    ]
+   },
+   "properties": {
+    "nombre": "Matienzo Airfield",
+    "identificador": "SAWZ",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/SAWZ/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     166.464387,
+     -77.854391
+    ]
+   },
+   "properties": {
+    "nombre": "McMurdo Station Ice Runway",
+    "codigo": "QAI",
+    "codigo_certeza": "por confirmar",
+    "codigo_nota": "Figuraba en una versión anterior de la lista de Wikipedia; la versión actual ya no lo trae.",
+    "codigo_fuente": "https://wiki.riteme.site/wiki/Airports_in_Antarctica",
+    "identificador": "AQ-0013",
+    "estado": "cerrada",
+    "largo_m": 3048,
+    "superficie": "ICE",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/AQ-0013/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     166.524994,
+     -77.963402
+    ]
+   },
+   "properties": {
+    "nombre": "McMurdo Station Pegasus Field",
+    "identificador": "AQ-0014",
+    "estado": "cerrada",
+    "largo_m": 3048,
+    "superficie": "ICE",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/AQ-0014/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -8.263539,
+     -70.635205
+    ]
+   },
+   "properties": {
+    "nombre": "Neumayer III Skiway",
+    "codigo": "QAN",
+    "codigo_certeza": "por confirmar",
+    "codigo_nota": "Figuraba en una versión anterior de la lista de Wikipedia; la versión actual ya no lo trae.",
+    "codigo_fuente": "https://wiki.riteme.site/wiki/Airports_in_Antarctica",
+    "posicion_fuente": "Wikipedia, CC BY-SA 4.0",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_airports_in_Antarctica"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     11.8472,
+     -70.8461
+    ]
+   },
+   "properties": {
+    "nombre": "Novolazarevskaya Station",
+    "codigo": "QAO",
+    "codigo_certeza": "por confirmar",
+    "codigo_nota": "Figuraba en una versión anterior de la lista de Wikipedia; la versión actual ya no lo trae.",
+    "codigo_fuente": "https://wiki.riteme.site/wiki/Airports_in_Antarctica",
+    "identificador": "AT17",
+    "largo_m": 3299,
+    "superficie": "Blue Ice",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/AQ-0001/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -64.035907,
+     -64.774582
+    ]
+   },
+   "properties": {
+    "nombre": "Palmer Station Airport",
+    "identificador": "NZ0B",
+    "largo_m": 762,
+    "superficie": "SNO",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/NZ12/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -81.308128,
+     -80.318307
+    ]
+   },
+   "properties": {
+    "nombre": "Patriot Hills Airport",
+    "identificador": "SCPZ",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/SCPZ/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -56.2313,
+     -63.479
+    ]
+   },
+   "properties": {
+    "nombre": "Petrel Airport",
+    "identificador": "PET",
+    "largo_m": 1067,
+    "superficie": "SNO",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/SA47/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     166.766667,
+     -77.956389
+    ]
+   },
+   "properties": {
+    "nombre": "Phoenix Airfield",
+    "codigo": "QAX",
+    "codigo_certeza": "por confirmar",
+    "codigo_nota": "Figuraba en una versión anterior de la lista de Wikipedia; la versión actual ya no lo trae.",
+    "codigo_fuente": "https://wiki.riteme.site/wiki/Airports_in_Antarctica",
+    "identificador": "NZFX",
+    "largo_m": 3048,
+    "superficie": "SNOW",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/NZFX/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     23.220126,
+     -71.957375
+    ]
+   },
+   "properties": {
+    "nombre": "Princess Elisabeth Skiway",
+    "codigo": "QAP",
+    "codigo_certeza": "por confirmar",
+    "codigo_nota": "Figuraba en una versión anterior de la lista de Wikipedia; la versión actual ya no lo trae.",
+    "codigo_fuente": "https://wiki.riteme.site/wiki/Airports_in_Antarctica",
+    "posicion_fuente": "Wikipedia, CC BY-SA 4.0",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_airports_in_Antarctica"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -68.127403,
+     -67.5675
+    ]
+   },
+   "properties": {
+    "nombre": "Rothera Research Station",
+    "codigo": "QAR",
+    "codigo_certeza": "por confirmar",
+    "codigo_nota": "Figuraba en una versión anterior de la lista de Wikipedia; la versión actual ya no lo trae.",
+    "codigo_fuente": "https://wiki.riteme.site/wiki/Airports_in_Antarctica",
+    "identificador": "EGAR",
+    "largo_m": 876,
+    "superficie": "GRAVEL",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/EGAR/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -2.824855,
+     -71.672384
+    ]
+   },
+   "properties": {
+    "nombre": "SANAE IV Skiway",
+    "codigo": "QAS",
+    "codigo_certeza": "por confirmar",
+    "codigo_nota": "Figuraba en una versión anterior de la lista de Wikipedia; la versión actual ya no lo trae.",
+    "codigo_fuente": "https://wiki.riteme.site/wiki/Airports_in_Antarctica",
+    "posicion_fuente": "Wikipedia, CC BY-SA 4.0",
+    "source_url": "https://en.wikipedia.org/wiki/List_of_airports_in_Antarctica"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -67.099998,
+     -68.116699
+    ]
+   },
+   "properties": {
+    "nombre": "San Martín Base Airfield",
+    "identificador": "SAYS",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/SAYS/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     39.59,
+     -69.006167
+    ]
+   },
+   "properties": {
+    "nombre": "Showa Station Skiway",
+    "identificador": "AT25",
+    "largo_m": 998,
+    "superficie": "Snow",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/AT25/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -71.566666,
+     -74.849722
+    ]
+   },
+   "properties": {
+    "nombre": "Sky Blu Airstrip",
+    "identificador": "EGAT",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/EGAT/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -58.98669,
+     -62.191026
+    ]
+   },
+   "properties": {
+    "nombre": "Teniente Rodolfo Marsh Martin Airport",
+    "codigo": "TNM",
+    "codigo_certeza": "confirmado",
+    "codigo_fuente": "https://www.iata.org/en/publications/directories/code-search/?airport.search=tnm",
+    "identificador": "SCRM",
+    "largo_m": 1292,
+    "superficie": "GRE",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/SCRM/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     2.45257,
+     -71.95714
+    ]
+   },
+   "properties": {
+    "nombre": "Troll Airfield",
+    "codigo": "QAT",
+    "codigo_certeza": "publicado en fuente abierta",
+    "codigo_fuente": "https://en.wikipedia.org/wiki/Troll_Airfield",
+    "identificador": "ENOE",
+    "largo_m": 3026,
+    "superficie": "Blue Ice",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/AQ-0002/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -83.320833,
+     -79.777778
+    ]
+   },
+   "properties": {
+    "nombre": "Union Glacier Blue-Ice Runway",
+    "codigo": "UGL",
+    "codigo_certeza": "confirmado",
+    "codigo_fuente": "https://www.iata.org/en/publications/directories/code-search/?airport.search=ugl",
+    "identificador": "SCGC",
+    "largo_m": 3000,
+    "superficie": "Ice",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/SCGC/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     106.84825,
+     -78.466139
+    ]
+   },
+   "properties": {
+    "nombre": "Vostok Skiway",
+    "identificador": "AT28",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/AT28/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     111.523611,
+     -66.690833
+    ]
+   },
+   "properties": {
+    "nombre": "Wilkins Runway",
+    "identificador": "YWKS",
+    "largo_m": 3200,
+    "superficie": "ice",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/YWKS/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     167.057007,
+     -77.867401
+    ]
+   },
+   "properties": {
+    "nombre": "Williams Field Skiway",
+    "codigo": "QAW",
+    "codigo_certeza": "por confirmar",
+    "codigo_nota": "Figuraba en una versión anterior de la lista de Wikipedia; la versión actual ya no lo trae.",
+    "codigo_fuente": "https://wiki.riteme.site/wiki/Airports_in_Antarctica",
+    "identificador": "NZWD",
+    "largo_m": 3048,
+    "superficie": "SNO",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/NZWD/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     8.798389,
+     -71.545026
+    ]
+   },
+   "properties": {
+    "nombre": "Wolfs Fang Runway",
+    "codigo": "WFR",
+    "codigo_certeza": "publicado en fuente abierta",
+    "codigo_fuente": "https://en.wikipedia.org/wiki/Wolf%27s_Fang_Runway",
+    "identificador": "AQ-0011",
+    "largo_m": 3000,
+    "superficie": "Blue Ice",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/AQ-0011/"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     164.12756,
+     -74.68109
+    ]
+   },
+   "properties": {
+    "nombre": "Zucchelli Ice Runway",
+    "identificador": "AT13",
+    "posicion_fuente": "OurAirports, dominio público",
+    "source_url": "https://ourairports.com/airports/AT13/"
+   }
+  }
+ ]
+}

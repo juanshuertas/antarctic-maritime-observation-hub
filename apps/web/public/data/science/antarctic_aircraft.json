@@ -1,0 +1,322 @@
+{
+ "consultado": "2026-12-28",
+ "nota": "«solo_antartida» en falso: el avión también vuela a otros lugares. Verlo aquí no dice a dónde va.",
+ "hex_fuente": "https://github.com/wiedehopf/tar1090-db",
+ "aeronaves": [
+  {
+   "matricula": "VP-FAZ",
+   "hex": "4241f6",
+   "modelo": "Twin Otter",
+   "programa": "British Antarctic Survey",
+   "solo_antartida": true,
+   "fuente": "https://data.europeanpolarboard.org/aircraft/bas-fleet"
+  },
+  {
+   "matricula": "VP-FBB",
+   "hex": "4241f4",
+   "modelo": "Twin Otter",
+   "programa": "British Antarctic Survey",
+   "solo_antartida": true,
+   "fuente": "https://data.europeanpolarboard.org/aircraft/bas-fleet"
+  },
+  {
+   "matricula": "VP-FBC",
+   "hex": "4241f7",
+   "modelo": "Twin Otter",
+   "programa": "British Antarctic Survey",
+   "solo_antartida": true,
+   "fuente": "https://data.europeanpolarboard.org/aircraft/bas-fleet"
+  },
+  {
+   "matricula": "VP-FBL",
+   "hex": "4241f5",
+   "modelo": "Twin Otter",
+   "programa": "British Antarctic Survey",
+   "solo_antartida": true,
+   "fuente": "https://data.europeanpolarboard.org/aircraft/bas-fleet"
+  },
+  {
+   "matricula": "VP-FBQ",
+   "hex": "43be5b",
+   "modelo": "Dash 7",
+   "programa": "British Antarctic Survey",
+   "solo_antartida": true,
+   "fuente": "https://data.europeanpolarboard.org/aircraft/bas-fleet"
+  },
+  {
+   "matricula": "VH-VHD",
+   "hex": "7c6b4f",
+   "modelo": "Airbus A319",
+   "programa": "Programa Antártico Australiano",
+   "solo_antartida": true,
+   "fuente": "https://www.antarctica.gov.au/site/assets/files/67745/operations_manual_volume_5_aviation_-_sop_-_2025-2026_approved.pdf"
+  },
+  {
+   "matricula": "C-GKCS",
+   "hex": "c05f57",
+   "modelo": "Twin Otter",
+   "programa": "Kenn Borek Air, Programa Antártico Australiano",
+   "solo_antartida": true,
+   "fuente": "https://www.antarctica.gov.au/site/assets/files/67745/operations_manual_volume_5_aviation_-_sop_-_2025-2026_approved.pdf"
+  },
+  {
+   "matricula": "C-GJKB",
+   "hex": "c05d72",
+   "modelo": "Basler BT-67",
+   "programa": "Kenn Borek Air, Programa Antártico Australiano",
+   "solo_antartida": true,
+   "fuente": "https://www.antarctica.gov.au/site/assets/files/67745/operations_manual_volume_5_aviation_-_sop_-_2025-2026_approved.pdf"
+  },
+  {
+   "matricula": "C-GEAI",
+   "hex": "c04f41",
+   "modelo": "Basler BT-67",
+   "programa": "Kenn Borek Air",
+   "solo_antartida": true,
+   "fuente": "https://www.antarctica.gov.au/site/assets/files/67745/operations_manual_volume_5_aviation_-_sop_-_2025-2026_approved.pdf"
+  },
+  {
+   "matricula": "C-GAWI",
+   "hex": "c046ed",
+   "modelo": "Basler BT-67",
+   "programa": "Polar 5, Instituto Alfred Wegener",
+   "solo_antartida": true,
+   "fuente": "https://www.antarctica.gov.au/site/assets/files/67745/operations_manual_volume_5_aviation_-_sop_-_2025-2026_approved.pdf"
+  },
+  {
+   "matricula": "C-GHGF",
+   "hex": "c057c6",
+   "modelo": "Basler BT-67",
+   "programa": "Polar 6, Instituto Alfred Wegener",
+   "solo_antartida": true,
+   "fuente": "https://www.antarctica.gov.au/site/assets/files/67745/operations_manual_volume_5_aviation_-_sop_-_2025-2026_approved.pdf"
+  },
+  {
+   "matricula": "VH-FPX",
+   "hex": "7c1b83",
+   "modelo": "Helicóptero BK117",
+   "programa": "Helicopter Resources, Programa Antártico Australiano",
+   "solo_antartida": false,
+   "fuente": "https://www.antarctica.gov.au/site/assets/files/67745/operations_manual_volume_5_aviation_-_sop_-_2025-2026_approved.pdf"
+  },
+  {
+   "matricula": "VH-FPZ",
+   "hex": "7c1b85",
+   "modelo": "Helicóptero BK117",
+   "programa": "Helicopter Resources, Programa Antártico Australiano",
+   "solo_antartida": false,
+   "fuente": "https://www.antarctica.gov.au/site/assets/files/67745/operations_manual_volume_5_aviation_-_sop_-_2025-2026_approved.pdf"
+  },
+  {
+   "matricula": "A41-206",
+   "hex": "7cf869",
+   "modelo": "C-17A",
+   "programa": "Fuerza Aérea de Australia",
+   "solo_antartida": false,
+   "fuente": "https://www.antarctica.gov.au/site/assets/files/67745/operations_manual_volume_5_aviation_-_sop_-_2025-2026_approved.pdf"
+  },
+  {
+   "matricula": "A41-207",
+   "hex": "7cf86a",
+   "modelo": "C-17A",
+   "programa": "Fuerza Aérea de Australia",
+   "solo_antartida": false,
+   "fuente": "https://www.antarctica.gov.au/site/assets/files/67745/operations_manual_volume_5_aviation_-_sop_-_2025-2026_approved.pdf"
+  },
+  {
+   "matricula": "A41-208",
+   "hex": "7cf86b",
+   "modelo": "C-17A",
+   "programa": "Fuerza Aérea de Australia",
+   "solo_antartida": false,
+   "fuente": "https://www.antarctica.gov.au/site/assets/files/67745/operations_manual_volume_5_aviation_-_sop_-_2025-2026_approved.pdf"
+  },
+  {
+   "matricula": "A41-209",
+   "hex": "7cf86c",
+   "modelo": "C-17A",
+   "programa": "Fuerza Aérea de Australia",
+   "solo_antartida": false,
+   "fuente": "https://www.antarctica.gov.au/site/assets/files/67745/operations_manual_volume_5_aviation_-_sop_-_2025-2026_approved.pdf"
+  },
+  {
+   "matricula": "A41-210",
+   "hex": "7cf922",
+   "modelo": "C-17A",
+   "programa": "Fuerza Aérea de Australia",
+   "solo_antartida": false,
+   "fuente": "https://www.antarctica.gov.au/site/assets/files/67745/operations_manual_volume_5_aviation_-_sop_-_2025-2026_approved.pdf"
+  },
+  {
+   "matricula": "A41-211",
+   "hex": "7cf925",
+   "modelo": "C-17A",
+   "programa": "Fuerza Aérea de Australia",
+   "solo_antartida": false,
+   "fuente": "https://www.antarctica.gov.au/site/assets/files/67745/operations_manual_volume_5_aviation_-_sop_-_2025-2026_approved.pdf"
+  },
+  {
+   "matricula": "A41-212",
+   "hex": "7cf9c4",
+   "modelo": "C-17A",
+   "programa": "Fuerza Aérea de Australia",
+   "solo_antartida": false,
+   "fuente": "https://www.antarctica.gov.au/site/assets/files/67745/operations_manual_volume_5_aviation_-_sop_-_2025-2026_approved.pdf"
+  },
+  {
+   "matricula": "A41-213",
+   "hex": "7cf9c5",
+   "modelo": "C-17A",
+   "programa": "Fuerza Aérea de Australia",
+   "solo_antartida": false,
+   "fuente": "https://www.antarctica.gov.au/site/assets/files/67745/operations_manual_volume_5_aviation_-_sop_-_2025-2026_approved.pdf"
+  },
+  {
+   "matricula": "NZ7011",
+   "hex": "c87f3e",
+   "modelo": "C-130J",
+   "programa": "Fuerza Aérea de Nueva Zelanda",
+   "solo_antartida": false,
+   "fuente": "https://www.nzdf.mil.nz/media-centre/news/first-flight-to-ice-for-air-forces-new-c-130j-hercules/"
+  },
+  {
+   "matricula": "83-0491",
+   "hex": "ae060e",
+   "modelo": "LC-130H con esquís",
+   "programa": "109th Airlift Wing, Programa Antártico de EE. UU.",
+   "solo_antartida": false,
+   "fuente": "https://flightaware.com/photos/view/10039395-b95b146680accb8de1a5493fa77e9830d6c369b3"
+  },
+  {
+   "matricula": "83-0492",
+   "hex": "ae060f",
+   "modelo": "LC-130H con esquís",
+   "programa": "109th Airlift Wing, Programa Antártico de EE. UU.",
+   "solo_antartida": false,
+   "fuente": "https://uk.flightaware.com/photos/view/6922846-1783e9e9178459065a4d3fed039c57aaffd46afd"
+  },
+  {
+   "matricula": "93-1096",
+   "hex": "adfdee",
+   "modelo": "LC-130H con esquís",
+   "programa": "109th Airlift Wing, Programa Antártico de EE. UU.",
+   "solo_antartida": false,
+   "fuente": "https://github.com/wiedehopf/tar1090-db"
+  },
+  {
+   "matricula": "CC-ACO",
+   "hex": "e803c2",
+   "modelo": "BAe 146-200",
+   "programa": "Aerovías DAP",
+   "solo_antartida": false,
+   "fuente": "https://aviationrainbows.com/2021/12/20/operaciones-de-aerovias-dap-con-los-british-aerospace-bae-146-y-avro-rj85-rj100-aerovias-dap-operations-with-the-british-aerospace-bae-146-and-avro-rj85-rj100"
+  },
+  {
+   "matricula": "CC-ARN",
+   "hex": "e803c6",
+   "modelo": "Avro RJ100",
+   "programa": "Aerovías DAP",
+   "solo_antartida": false,
+   "fuente": "https://aviationrainbows.com/2021/12/20/operaciones-de-aerovias-dap-con-los-british-aerospace-bae-146-y-avro-rj85-rj100-aerovias-dap-operations-with-the-british-aerospace-bae-146-and-avro-rj85-rj100"
+  },
+  {
+   "matricula": "TC-61",
+   "hex": "e20007",
+   "modelo": "C-130 Hercules",
+   "programa": "Fuerza Aérea Argentina",
+   "solo_antartida": false,
+   "fuente": "https://aviacionline.com/fotogaleria-los-hercules-de-la-fuerza-aerea-argentina"
+  },
+  {
+   "matricula": "TC-64",
+   "hex": "e20008",
+   "modelo": "C-130 Hercules",
+   "programa": "Fuerza Aérea Argentina",
+   "solo_antartida": false,
+   "fuente": "https://aviacionline.com/fotogaleria-los-hercules-de-la-fuerza-aerea-argentina"
+  },
+  {
+   "matricula": "TC-66",
+   "hex": "e20094",
+   "modelo": "C-130 Hercules",
+   "programa": "Fuerza Aérea Argentina",
+   "solo_antartida": false,
+   "fuente": "https://aviacionline.com/fotogaleria-los-hercules-de-la-fuerza-aerea-argentina"
+  },
+  {
+   "matricula": "9H-SOL",
+   "hex": "4d218b",
+   "modelo": "Airbus A340",
+   "programa": "Hi Fly",
+   "solo_antartida": false,
+   "fuente": "https://samchui.com/2021/11/22/hi-fly-lands-first-airbus-a340-in-antarctica/"
+  }
+ ],
+ "vuelos": [
+  {
+   "callsign": "LAN800",
+   "ruta": "Auckland a Santiago",
+   "fuente": "https://www.trip.com/flights/status-la800/"
+  },
+  {
+   "callsign": "LAN801",
+   "ruta": "Santiago a Auckland",
+   "fuente": "https://www.airportia.com/flights/la801/santiago/auckland/"
+  },
+  {
+   "callsign": "LAN804",
+   "ruta": "Melbourne y Santiago",
+   "fuente": "https://in.trip.com/flights/status-la804/"
+  },
+  {
+   "callsign": "LAN805",
+   "ruta": "Melbourne y Santiago",
+   "fuente": "https://uk.trip.com/flights/status-la805"
+  },
+  {
+   "callsign": "LAN809",
+   "ruta": "Sídney y Santiago",
+   "fuente": "https://planefinder.net/data/flight/LA809"
+  },
+  {
+   "callsign": "LAN810",
+   "ruta": "Sídney y Santiago",
+   "fuente": "https://planefinder.net/data/flight/LA810"
+  },
+  {
+   "callsign": "QFA27",
+   "ruta": "Sídney a Santiago",
+   "fuente": "https://www.flightstats.com/v2/flight-tracker/QF/027"
+  },
+  {
+   "callsign": "QFA28",
+   "ruta": "Santiago a Sídney",
+   "fuente": "https://eugene.kaspersky.com/2015/09/09/the-santiago-sydney-antarctic-smile-qf28"
+  },
+  {
+   "callsign": "CES745",
+   "ruta": "Shanghái, Auckland, Buenos Aires",
+   "fuente": "https://www.aeroroutes.com/eng/250905-munw25eze"
+  },
+  {
+   "callsign": "CES746",
+   "ruta": "Buenos Aires, Auckland, Shanghái",
+   "fuente": "https://www.aeroroutes.com/eng/250905-munw25eze"
+  },
+  {
+   "callsign": "XJ5",
+   "ruta": null,
+   "fuente": "Ejemplo de Sebastian; operador sin confirmar"
+  }
+ ],
+ "por_confirmar": [
+  {
+   "que": "C-GGCX",
+   "motivo": "El manual australiano la cita, pero no está en el registro abierto; quizá sea C-FGCX."
+  },
+  {
+   "que": "IL-76 de ALCI, C-130 de la FACh y de la Fuerza Aeroespacial Colombiana, King Air de DAP, Falcon 900 y Twin Otter de Kenn Borek para EE. UU.",
+   "motivo": "Vuelan a la Antártida, pero no encontré una fuente abierta con la matrícula actual."
+  }
+ ]
+}

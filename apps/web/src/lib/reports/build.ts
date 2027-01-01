@@ -140,7 +140,7 @@ ${r.records ? `<h2>Registros (${n(r.records.count)})</h2>${r.records.count > 300
 }
 
 /** Última barrera antes de descargar: si algo parece una clave, no sale. */
-export const looksSecret = (text: string) => /(TOKEN_GFW|AVIATIONSTACK_KEY|API_KEY|CLIENT_SECRET)\s*[=:]\s*["']?[\w.-]{12,}|eyJ[\w-]{20,}\.|AIza[\w-]{30}|gh[pousr]_[A-Za-z0-9]{30}|-----BEGIN [A-Z ]*PRIVATE KEY/.test(text);
+export const looksSecret = (text: string) => /(TOKEN_GFW|AVIATIONSTACK_KEY|API_KEY|CLIENT_SECRET)\s*[=:]\s*["']?[\w.-]{12,}|eyJ[\w-]{20,}\.|AIza[\w-]{30}|gh[pousr]_[A-Za-z0-9]{30}|-----BEGIN [A-Z ]*PRIVATE KEY/.test(text.replace(/;base64,[A-Za-z0-9+/=]+/g, '')); // una foto en base64 puede traer por azar las mismas letras que una clave
 
 /** Cierre con autoría y código, para los reportes técnicos. */
 export const rightsBlock = (k: { author: string; orcid: string; licence: string; qr: string; url: string; font: string }) => { const e = (v: string) => v.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!); return `<style>@font-face{font-family:Jost;src:url(${k.font}) format('woff2');font-weight:100 900}.rights{display:flex;gap:22px;align-items:center;background:#0a1550;color:#fff;padding:18px;margin-top:24px;break-inside:avoid}.rights img{width:150px;background:#fff;padding:5px}.rights a{color:#ffd54a}</style><section class="rights">${k.qr ? `<a href="${e(k.url)}"><img src="${k.qr}" alt="Código para verificar este reporte"></a>` : ''}<div><b>${e(k.author || 'Sin nombre declarado')}</b>${k.orcid ? `<br><a href="https://orcid.org/${k.orcid}">https://orcid.org/${k.orcid}</a>` : ''}<br>${e(k.licence)}. Los datos conservan la licencia de cada fuente.<br>El código lleva la huella, la fecha y la firma del autor.</div></section>`; };

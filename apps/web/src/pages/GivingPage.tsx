@@ -3,6 +3,9 @@
 // entender y decidir: no hay cuentas, billeteras, llaves ni dinero en esta página.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { MARK } from '../lib/brand';
+import TokenLab from '../components/TokenLab';
+import Nacar from '../components/Nacar';
 import './plain.css';
 import './giving.css';
 
@@ -20,11 +23,13 @@ export default function GivingPage() {
   useEffect(() => { document.title = 'OLEA · Aportes'; }, []);
   const year = spend * 12 * RATES[rate][1], total = year * people, sum = share.reduce((a, b) => a + b, 0) || 1, pot = 20_000_000;
   return <div className="plain giving"><nav><Link to="/observatory">Volver al mapa</Link><Link to="/tienda">Tienda</Link><Link to="/passport">Pasaporte</Link></nav>
-    <header><div><h1>Pagas el tinto. Crece un coral.</h1><p>Así podría funcionar. Es una maqueta: todavía no hay banco, cuenta ni moneda detrás.</p></div><img src={`${B}marca/merch/tarjetas_dos.webp`} alt="Dos tarjetas de muestra: débito y crédito" width="1200" height="1200" /></header>
-    <Account />
+    <header className="bank"><Nacar kind="marea" size={1400} /><div><h1>Pagas el tinto. Crece un coral.</h1><p>Tres tarjetas, sin filas y sin letra pequeña. Es una maqueta: todavía no hay banco, cuenta ni moneda detrás.</p><nav aria-label="En esta página">{[['#tarjetas', 'Las tarjetas'], ['#cuenta', 'Cómo se abre'], ['#kril', 'La ficha Kril'], ['#calcula', 'Haz la cuenta']].map(([to, name]) => <a key={to} href={to} onClick={e => { e.preventDefault(); document.querySelector(to)?.scrollIntoView({ behavior: 'smooth' }); }}>{name}</a>)}</nav></div></header>
+    <section className="trio" id="tarjetas" aria-label="Las tres tarjetas">{TRIO.map(c => <article key={c.name}><BankCard {...c} /><h2>{c.name}</h2><p>{c.say}</p></article>)}</section>
+    <div id="cuenta" /><Account />
     <TwoCards />
-    <Token />
-    <h2>Haz la cuenta</h2><div className="sum"><div className="sum-in">
+    <div id="kril" /><Token />
+    <TokenLab />
+    <h2 id="calcula">Haz la cuenta</h2><div className="sum"><div className="sum-in">
       <label>Gasto al mes con la tarjeta<b>{cop(spend)}</b><input type="range" min="100000" max="6000000" step="100000" value={spend} onChange={e => setSpend(+e.target.value)} /></label>
       <label>Personas con tarjeta<b>{people.toLocaleString('es-CO')}</b><input type="range" min="100" max="40000" step="100" value={people} onChange={e => setPeople(+e.target.value)} /></label>
       <div role="radiogroup" aria-label="Modelo">{RATES.map(([n, , how], i) => <button key={n} type="button" role="radio" aria-checked={rate === i} onClick={() => setRate(i)}><b>{n}</b><span>{how}</span></button>)}</div></div>
@@ -34,7 +39,8 @@ export default function GivingPage() {
     <h2>Muchos pesan más que uno</h2><p>Un fondo puede repartir así: cuenta más cuánta gente apoya un proyecto que cuánta plata pone cada quien. Se llama financiación cuadrática.</p>
     <Quadratic many={many} setMany={setMany} big={big} setBig={setBig} pot={pot} />
     <h2>Tres caminos</h2><div className="paths">{PATHS.map(([n, state, how, need], i) => <article key={n} data-no={i === 2 || undefined}><h3>{n}</h3><b>{state}</b><p>{how}</p><p>{need}</p></article>)}</div>
-    <h2>La de acero</h2><div className="steel"><img src={`${B}marca/merch/acero.webp`} alt="Tarjeta de muestra en acero negro con un arrecife de nácar en relieve" loading="lazy" width="1200" height="1200" /><div><p>No se gana gastando más. Se gana cuidando.</p><ol>{STEEL.map(([a, b]) => <li key={a}><b>{a}</b><span>{b}</span></li>)}</ol></div></div>
+    <h2>La de acero</h2><div className="steel"><img src={`${B}marca/merch/acero.webp`} alt="Tarjeta de muestra en acero negro con la Antártida recortada en nácar" loading="lazy" width="1200" height="1200" /><div><p>No se gana gastando más. Se gana cuidando.</p><ol>{STEEL.map(([a, b]) => <li key={a}><b>{a}</b><span>{b}</span></li>)}</ol></div></div>
+    <h2>Aliados</h2><div className="allies"><img src={`${B}marca/merch/reverso.webp`} alt="Respaldo de las dos tarjetas de muestra, con un espacio para millas y otro para cripto" loading="lazy" width="1080" height="1080" /><div><p>El respaldo ya guarda dos espacios: una aerolínea para las millas y un aliado para la cripto.</p><p>Las primeras puertas por tocar son LATAM y Binance. Sus logos se ponen el día que firmen; antes, sería decir que ya son socios.</p></div></div>
     <h2>Millas que limpian</h2><p>LATAM ya sacó más de 6.000 kilos de residuos reciclables de San Andrés en sus aviones, dentro de su programa Avión Solidario. La idea: que tus compras sumen millas y que puedas entregarlas para mover plástico de las islas al taller, o a un científico hasta Punta Arenas.</p><p className="giving-src">Es una propuesta: OLEA no tiene acuerdo con LATAM. Dato de octubre de 2025, en un <a href="https://www.elespectador.com/turismo/avion-solidario-de-latam-vuelos-que-transforman-vidas-y-cuidan-el-pais/" target="_blank" rel="noreferrer">contenido patrocinado de El Espectador</a>.</p>
     <h2>¿Y un banco cripto?</h2><p>Se puede llegar, pero por escalones. Abrir la puerta sin permiso sería captar plata del público.</p><ol className="stairs">{STAIRS.map(([a, b], i) => <li key={a}><b>{i + 1}. {a}</b><span>{b}</span></li>)}</ol>
     <p className="giving-src">Las tarjetas cripto ya funcionan en Colombia: hay ocho confirmadas, entre ellas la de Binance (<a href="https://criptoinforme.com/tarjetas-cripto-por-pais/colombia/" target="_blank" rel="noreferrer">Criptoinforme, diciembre de 2026</a>). El proyecto de ley 545, «Cripto Ya», pediría registro y separar la plata de los clientes; <a href="https://criptoinforme.com/legal/colombia-proyecto-cripto-ya-545-superfinanciera-separar-activos/" target="_blank" rel="noreferrer">todavía no es ley</a>.</p>
@@ -48,7 +54,14 @@ function Quadratic({ many, setMany, big, setBig, pot }: { many: number; setMany:
     <div style={{ background: 'var(--aurora)' }}><b>Proyecto con tres padrinos</b><span>3 personas, {cop(big)} entre todas</span><strong>{cop(C + big)}</strong><input type="range" min="100000" max="30000000" step="100000" value={big} aria-label="Dinero de los tres padrinos" onChange={e => setBig(+e.target.value)} /></div><p>Ejemplo inventado para mostrar la fórmula, con una bolsa de {cop(pot)}. Mueve las barras.</p></div>;
 }
 
-const STEPS = ['Elige qué cuidas', 'Elige tu tarjeta', 'Llega la caja', 'Paga y mira el recibo'], CARDS: [string, string, string][] = [['De color', 'tarjetas', 'Una por cada causa. Para todos los días.'], ['De acero', 'acero', 'Con chip y arrecife de nácar. Se gana cuidando.']], BUY: [string, number][] = [['Un tinto', 5_000], ['Mercado', 180_000], ['Un vuelo', 640_000]];
+type Plastic = { name: string; say: string; kind: 'marea' | 'escama' | 'trenza'; base: string; tag: string };
+const TRIO: Plastic[] = [{ name: 'Débito', say: 'Tu plata. Lo que hay, es lo que hay.', kind: 'marea', base: '#f26a1b', tag: 'Débito' }, { name: 'Crédito', say: 'Plata prestada. A una cuota duele menos.', kind: 'escama', base: '#0a1a9c', tag: 'Crédito' }, { name: 'Black', say: 'Acero y nácar. No se pide: se gana cuidando.', kind: 'trenza', base: '#0b0b10', tag: 'Custodio' }];
+/** Tarjeta de muestra dibujada en la página: el nácar cambia con la inclinación del teléfono. */
+const HOLE = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100"><path fill-rule="evenodd" d="${MARK}"/></svg>`)}")`;
+function BankCard({ kind, base, tag }: Plastic) {
+  return <div className="plastic" style={{ background: base }} role="img" aria-label={`Tarjeta de muestra ${tag}, con la Antártida recortada en nácar`}><div className="plastic-o" style={{ maskImage: HOLE, WebkitMaskImage: HOLE }}><Nacar kind={kind} size={300} /></div><b>OLEA</b><span>{tag}</span><i /><small>TU NOMBRE<em>MUESTRA</em></small></div>;
+}
+const STEPS = ['Elige qué cuidas', 'Elige tu tarjeta', 'Llega la caja', 'Paga y mira el recibo'], CARDS: [string, string, string][] = [['Débito y crédito', 'tarjetas_dos', 'Naranja, tu plata. Azul, plata prestada. Las dos sin números al frente.'], ['De acero', 'acero', 'Negra, con nácar incrustado. Se gana cuidando.']], BUY: [string, number][] = [['Un tinto', 5_000], ['Mercado', 180_000], ['Un vuelo', 640_000]];
 /** Recorrido de muestra: enseña los pasos, no pide datos ni abre nada. */
 function Account() {
   const [step, setStep] = useState(0), [cause, setCause] = useState(0), [card, setCard] = useState(1), [buy, setBuy] = useState(0), [name, price] = BUY[buy];
@@ -74,5 +87,5 @@ function TwoCards() {
 }
 /** El Kril: constancia de un aporte, no moneda. */
 function Token() {
-  return <section className="token"><img src={`${B}marca/merch/moneda.webp`} alt="Fichas doradas con un arrecife en relieve y la frase «No es dinero, es un recibo»" loading="lazy" width="1080" height="1080" /><div><h2>El Kril no es dinero. Es un recibo.</h2><p>Cada aporte dejaría una ficha digital con cuatro datos: cuánto, para qué, quién lo recibió y la factura.</p><ul><li><b>No se vende</b>Queda atada a quien aportó.</li><li><b>No tiene precio</b>Nadie gana ni pierde con ella.</li><li><b>Se puede revisar</b>Cualquiera abre el recibo y lo compara con la factura.</li></ul><p className="giving-src">Todavía no existe: no hay contrato publicado, billetera ni venta. Si alguien te vende «Kril de OLEA», es una estafa.</p></div></section>;
+  return <section className="token"><img src={`${B}marca/merch/moneda.webp`} alt="Fichas doradas con un arrecife en relieve y la frase «No es dinero, es un recibo»" loading="lazy" width="1080" height="1080" /><div><h2>El Kril no es dinero. Es un recibo.</h2><p>La primera ficha viene con tu <Link to="/passport#ficha">pasaporte</Link>.</p><p>Cada aporte dejaría una ficha digital con cuatro datos: cuánto, para qué, quién lo recibió y la factura.</p><ul><li><b>No se vende</b>Queda atada a quien aportó.</li><li><b>No tiene precio</b>Nadie gana ni pierde con ella.</li><li><b>Se puede revisar</b>Cualquiera abre el recibo y lo compara con la factura.</li></ul><p className="giving-src">Todavía no existe: no hay contrato publicado, billetera ni venta. Si alguien te vende «Kril de OLEA», es una estafa.</p></div></section>;
 }

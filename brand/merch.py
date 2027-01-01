@@ -5,7 +5,7 @@
 
 Son bocetos para mostrar cómo se vería cada objeto: todavía no se fabrica ni se vende ninguno.
 """
-import math, re, sys, tempfile
+import math, os, re, sys, tempfile
 from pathlib import Path
 
 import bpy, bmesh, cairosvg
@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1] / "apps/web"; OUT = ROOT / "public/ma
 DRAFT = "--borrador" in sys.argv; T = Path(tempfile.mkdtemp()); src = (ROOT / "src/lib/brand.ts").read_text("utf-8")
 MARK, WORD = (re.search(rf"export const {k} = '([^']+)'", src)[1] for k in ("MARK", "WORD"))
 C = dict(noche="#000078", azul="#0071bb", rojo="#e4154c", amarillo="#ffc30c", verde="#71b03c", violeta="#9a166f", naranja="#f26a1b", turquesa="#12a7a7", rosa="#ef7fae", hielo="#cfe8f5", hueso="#f4efe4", blanco="#ffffff", kril="#ff8a73", aurora="#b9a5ee", esmeralda="#00845c", cafe="#6b3a21")
+REBOTES = 0                                                                        # las gemas piden más rebotes de luz
 LINE = ["amarillo", "rojo", "violeta", "azul", "verde"]
 mark = lambda x, y, r, c: f'<path transform="translate({x} {y}) scale({r / 50})" fill="{c}" fill-rule="evenodd" d="{MARK}"/>'
 logo = lambda x, y, r, c: f'<g transform="translate({x} {y}) scale({r / 50})" fill="{c}"><path fill-rule="evenodd" d="{MARK}"/><path d="{WORD}"/></g>'
@@ -29,7 +30,11 @@ line = lambda x, y, w, h: "".join(f'<rect x="{x + i * w / 5:.2f}" y="{y}" width=
 
 def art(name, w, h, body, px=2400):
     """Dibujo de la marca con fondo transparente."""
-    p = T / f"{name}.png"; cairosvg.svg2png(bytestring=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">{body}</svg>'.encode(), write_to=str(p), output_width=px)
+    if DRAFT: px = min(px, 1800)
+    p = T / f"{name}.png"; v = T / f"{name}.svg"; v.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">{body}</svg>')
+    # Los dibujos grandes se pasan a píxeles en otro proceso: así la memoria vuelve antes de trazar.
+    if px > 2600: import subprocess; subprocess.run([sys.executable, "-c", "import sys, cairosvg; cairosvg.svg2png(url=sys.argv[1], write_to=sys.argv[2], output_width=int(sys.argv[3]), unsafe=True)", str(v), str(p), str(px)], check=True)
+    else: cairosvg.svg2png(url=str(v), write_to=str(p), output_width=px, unsafe=True)
     return bpy.data.images.load(str(p))
 
 
@@ -67,8 +72,46 @@ def material(name, color, rough=.5, metal=0., image=None, uv="UVMap", weave=0, c
     return m
 
 
+def concha(kind, x=0, y=0, w=100, h=None):
+    """Las texturas de nácar de la marca (src/lib/art.ts) dentro de un dibujo."""
+    s = (Path(__file__).parent / f"texturas/{kind}.svg").read_text(); box_ = float(re.search(r'viewBox="0 0 ([\d.]+)', s)[1]); k = max(w, h or w) / box_; return f'<g transform="translate({x} {y}) scale({k})">{s[s.index(">") + 1:s.rindex("</svg>")]}</g>'
+
+
+def marca_nacar(x, y, r, base, kind="marea"):
+    """El símbolo relleno de nácar: disco con textura y el continente del color de la tela."""
+    i = f"c{int(x * 10)}{int(y * 10)}{int(r * 10)}"; return f'<clipPath id="{i}"><circle cx="{x}" cy="{y}" r="{r}"/></clipPath><g clip-path="url(#{i})">{concha(kind, x - r, y - r, 2 * r)}</g><path transform="translate({x} {y}) scale({r / 50})" fill="{C.get(base, base)}" d="{MARK.split("Z")[1]}Z"/>'
+
+
+def nacarado(name, kind="marea", scale=1., dark=1., rough=.16):
+    """Nácar en una superficie: la textura de la marca con una película delgada que cambia de tono con el ángulo."""
+    m = material(name, "blanco", rough, metal=.45, coat=1.); n, l = m.node_tree.nodes, m.node_tree.links; b = n["Principled BSDF"]; p = T / f"tx_{kind}.png"
+    if not p.exists(): cairosvg.svg2png(url=str(Path(__file__).parent / f"texturas/{kind}.svg"), write_to=str(p), output_width=2048)
+    co = n.new("ShaderNodeTexCoord"); mp = n.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (scale,) * 3; mp.inputs["Location"].default_value = (.5, .5, .5); t = n.new("ShaderNodeTexImage"); t.image = bpy.data.images.load(str(p), check_existing=True); t.projection = "BOX"; t.projection_blend = .08
+    l.new(co.outputs["Object"], mp.inputs[0]); l.new(mp.outputs[0], t.inputs[0]); l.new(t.outputs[0], b.inputs["Base Color"]); b.inputs["Thin Film Thickness"].default_value = 420; b.inputs["Thin Film IOR"].default_value = 1.5; return m
+
+
+def piedra(c):
+    """Fondo neutro de la receta: piedra con un recuerdo del color de la marca."""
+    v = [int(C.get(c, c).lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)]; return "#" + "".join(f"{round(a * .13 + g * .87):02x}" for a, g in zip(v, (158, 152, 143)))
+
+
+def grafica(s):
+    """Traza con la tarjeta gráfica si OLEA_GPU=1 y hay una (Colab); si no, con el procesador."""
+    s.cycles.device = "CPU"
+    if os.environ.get("OLEA_GPU") != "1": return
+    p = bpy.context.preferences.addons["cycles"].preferences
+    for kind in ("OPTIX", "CUDA"):
+        try: p.compute_device_type = kind; p.get_devices()
+        except TypeError: continue
+        found = [d for d in p.devices if d.type == kind]
+        if found:
+            for d in p.devices: d.use = d.type == kind
+            s.cycles.device = "GPU"; return
+
+
 def stage(floor, eye, look, lens=70, sweep=True, key=(-3.4, -2.2, 4.6), power=1., size=2.6):
-    bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = "CYCLES"; s.cycles.device = "CPU"; s.cycles.samples = 18 if DRAFT else 64; s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = .04; s.cycles.use_light_tree = False; s.cycles.use_denoising = True; s.cycles.max_bounces = 4; s.cycles.caustics_reflective = s.cycles.caustics_refractive = False
+    if floor in C: floor = piedra(floor)
+    bpy.ops.wm.read_factory_settings(use_empty=True); s = bpy.context.scene; s.render.engine = "CYCLES"; grafica(s); s.cycles.samples = 18 if DRAFT else 64; s.cycles.use_adaptive_sampling = True; s.cycles.adaptive_threshold = .04; s.cycles.use_light_tree = False; s.cycles.use_denoising = True; s.cycles.max_bounces = 4; s.cycles.caustics_reflective = s.cycles.caustics_refractive = False
     s.render.resolution_x = s.render.resolution_y = 480 if DRAFT else 1200; s.view_settings.view_transform = "Standard"; s.view_settings.look = "None"
     w = bpy.data.worlds.new("w"); s.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.82, .88, 1, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .34
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam")); s.collection.objects.link(cam); s.camera = cam; cam.location = eye; cam.data.lens = lens; cam.rotation_euler = (Vector(look) - Vector(eye)).to_track_quat("-Z", "Y").to_euler()
@@ -124,77 +167,6 @@ def box(name, w, d, h, mat, at=(0, 0, 0), turn=0., bevel=.02, face=None, seg=5):
     return o
 
 
-def drape(name, outline, holes, mat, art_box, seed=3, step=.024, lift=.03):
-    """Prenda extendida y peinada a mano: volumen bajo la tela, pliegues desde las axilas y la cintura, y costuras."""
-    import numpy as np; from shapely.geometry import Polygon, Point; from shapely import contains_xy, distance, points, prepare
-    g = np.random.default_rng(seed); whole = Polygon(outline); x0, y0, x1, y1 = whole.bounds; bw = max(x1 - x0, y1 - y0); ax, ay, aw, ah = art_box
-    # Contorno suave: ninguna tela tiene esquinas vivas.
-    soft = lambda q, k=.035: q.buffer(-k, join_style=1).buffer(2 * k, join_style=1).buffer(-k, join_style=1); front = soft(whole).difference(holes[0]) if holes else soft(whole); front = max(front.geoms, key=lambda q: q.area) if hasattr(front, "geoms") else front
-    pit = min((q for q in outline if q[0] > .5 and -.6 < q[1] < .8), key=lambda q: abs(q[0] - 1) + abs(q[1] - .4), default=(1, .3)); folds = []
-    for sx in (-1, 1):
-        for k in range(5): folds.append((sx * (pit[0] - .04), pit[1] - .04 - .07 * k, math.pi / 2 + sx * (math.pi / 2 + (-.62 + .3 * k) + g.normal(0, .09)), g.uniform(.55, 1.05), g.uniform(.028, .05), g.uniform(.022, .042), sx * g.uniform(-.22, .22)))
-        sleeve = [q for q in outline if q[0] * sx > 1.05]; cx, cy = np.mean(sleeve, axis=0) if sleeve else (sx * 1.3, .5)
-        for k in range(4): a = math.atan2(cy - pit[1] - .5, cx - sx * .9) + math.pi / 2; folds.append((cx + g.normal(0, .16) - .22 * math.cos(a), cy + g.normal(0, .2) - .22 * math.sin(a), a + g.normal(0, .35), g.uniform(.3, .55), g.uniform(.025, .045), g.uniform(.014, .03), g.uniform(-.3, .3)))
-    for k in range(9): folds.append((g.uniform(-.8, .5), g.uniform(y0 + .15, y0 + 1.15), g.normal(.15, .42), g.uniform(.45, .95), g.uniform(.03, .06), g.uniform(.012, .03), g.uniform(-.25, .25)))
-    for k in range(5): folds.append((g.uniform(-.85, .85), y0 + .02, math.pi / 2 + g.normal(0, .25), g.uniform(.35, .8), g.uniform(.04, .07), g.uniform(.014, .03), g.uniform(-.2, .2)))
-    def height(P, poly, tall):
-        d = distance(poly.boundary, points(P)); z = tall * (1 - np.exp(-d / .16)) + .02 * np.sin(P[:, 0] * 2.1 + seed) * np.sin(P[:, 1] * 1.7 + 1) * np.minimum(1, d / .3)
-        for x, y, a, L, w, h, bend in folds:
-            u = (P[:, 0] - x) * math.cos(a) + (P[:, 1] - y) * math.sin(a); v = -(P[:, 0] - x) * math.sin(a) + (P[:, 1] - y) * math.cos(a) - bend * u * u; t = np.clip(u / L, 0, 1); env = np.where((u > 0) & (u < L), np.sin(np.pi * t ** .75) ** .8, 0); side = np.where(v > 0, v / w, v / (w * 2.1)); z = z + 1.75 * h * env * (np.exp(-side ** 2) - .38 * np.exp(-((v / w - 1.7) / 1.1) ** 2)) * np.minimum(1, d / .05 + .25)
-        return z + .0022 * np.array([noise.noise(Vector((q[0] * 13, q[1] * 13, seed))) for q in P])
-    def sheet(poly, tall, z0, arts):
-        prepare(poly); rings, links, pts = [poly.exterior, *poly.interiors], [], []
-        for q in rings:
-            n, k0 = max(12, round(q.length / step)), len(pts); pts += [(w.x, w.y) for w in (q.interpolate(i * q.length / n) for i in range(n))]; links += [(k0 + i, k0 + (i + 1) % n) for i in range(n)]
-        X, Y = np.meshgrid(np.arange(x0, x1, step), np.arange(y0, y1, step * .866)); X[1::2] += step / 2; Q = np.c_[X.ravel(), Y.ravel()] + g.uniform(-.1, .1, (X.size, 2)) * step; Q = Q[contains_xy(poly.buffer(-step * .6), Q)]; allp = [Vector(q) for q in pts] + [Vector(q) for q in Q]
-        v, _, f, *_ = delaunay_2d_cdt(allp, links, [], 1, 1e-5); P = np.array([[q.x, q.y] for q in v]); f = [q for q in f if contains_xy(poly, *P[list(q)].mean(axis=0))]; P = P + .011 * np.array([[noise.noise(Vector((q[0] * 1.9, q[1] * 1.9, seed + 4))), noise.noise(Vector((q[0] * 1.9, q[1] * 1.9, seed + 9)))] for q in P]); Z = height(P, poly, tall) + z0; me = bpy.data.meshes.new(name); me.from_pydata([(a, b, c) for (a, b), c in zip(P, Z)], [], f); u1 = me.uv_layers.new(name="UVMap"); u2 = me.uv_layers.new(name="Todo")
-        for q in me.polygons:
-            q.use_smooth = True
-            for li in q.loop_indices: a, b = P[me.loops[li].vertex_index]; u1.data[li].uv = ((a - ax) / aw, (b - ay) / ah) if arts else (-9, -9); u2.data[li].uv = ((a - x0) / bw, (b - y0) / bw)
-        o = link(me, name, mat); m = o.modifiers.new("s", "SOLIDIFY"); m.thickness = .016; m.offset = -1; return o
-    if holes: back = soft(whole.buffer(-.012)).difference(holes[1]); sheet(max(back.geoms, key=lambda q: q.area) if hasattr(back, "geoms") else back, .012, .004, False)
-    o = sheet(front, .072, lift, True); img, _ = stitches(o, outline, holes, mat); n, l = mat.node_tree.nodes, mat.node_tree.links; b = n["Principled BSDF"]; q = n.new("ShaderNodeUVMap"); q.uv_map = "Todo"; t = n.new("ShaderNodeTexImage"); t.image = img; l.new(q.outputs[0], t.inputs[0]); u = n.new("ShaderNodeBump"); u.name = "Costura"; u.inputs["Strength"].default_value = .7; u.inputs["Distance"].default_value = .014; l.new(t.outputs[0], u.inputs["Height"]); l.new(u.outputs[0], b.inputs["Normal"]); return o
-
-
-def cloth(name, outline, holes, step, mat, art_box, frames=(16, 70), puff=2.2, seed=3, stiff=8, lift=.05, folds=.0, open_edges=()):
-    """Dos telas unidas por el borde que se inflan un poco y caen: las arrugas salen de la física."""
-    if name != "bolsa": return drape(name, outline, holes, mat, art_box, seed)
-    import random; from shapely.geometry import Polygon, Point
-    rnd = random.Random(seed); front, back = Polygon(outline).difference(holes[0]) if holes else Polygon(outline), Polygon(outline).difference(holes[1]) if holes else Polygon(outline)
-    def sheet(poly):
-        ring = [poly.exterior.interpolate(d) for d in [i * poly.exterior.length / round(poly.exterior.length / step) for i in range(round(poly.exterior.length / step))]]; pts = [Vector((p.x, p.y)) for p in ring]; k = len(pts)
-        x0, y0, x1, y1 = poly.bounds; inner = poly.buffer(-step * .6); y, row = y0, 0
-        while y < y1:
-            x = x0 + (row % 2) * step / 2
-            while x < x1:
-                q = (x + rnd.uniform(-.12, .12) * step, y + rnd.uniform(-.12, .12) * step)
-                if inner.contains(Point(q)): pts.append(Vector(q))
-                x += step
-            y += step * .866; row += 1
-        out = delaunay_2d_cdt(pts, [(i, (i + 1) % k) for i in range(k)], [], 1, 1e-5); return out[0], out[2]
-    bm = bmesh.new(); lay = bm.loops.layers.uv.new("UVMap"); seam = bm.loops.layers.uv.new("Todo"); ax, ay, aw, ah = art_box; bx0, by0, bx1, by1 = Polygon(outline).bounds; bw = max(bx1 - bx0, by1 - by0)
-    for poly, z, flip in ((front, lift + .05, False), (back, lift, True)):
-        v, f = sheet(poly); vs = [bm.verts.new((*p, z + folds * noise.noise(Vector((p.x * 2.4, p.y * 2.4, seed))))) for p in v]
-        for t in f:
-            try: q = bm.faces.new([vs[i] for i in (reversed(t) if flip else t)])
-            except ValueError: continue
-            q.smooth = True
-            for lp in q.loops: lp[lay].uv = ((lp.vert.co.x - ax) / aw, (lp.vert.co.y - ay) / ah); lp[seam].uv = ((lp.vert.co.x - bx0) / bw, (lp.vert.co.y - by0) / bw)
-    # Se cosen los bordes que comparten las dos piezas.
-    edge = [v for v in bm.verts if v.is_boundary and not any(a <= v.co.x <= c and b <= v.co.y <= d for a, b, c, d in open_edges)]; bmesh.ops.remove_doubles(bm, verts=edge, dist=step * .55)
-    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); o = link(me, name, mat)
-    bpy.context.view_layer.objects.active = o; o.select_set(True); m = o.modifiers.new("tela", "CLOTH"); c = m.settings; c.quality = 8; c.mass = .25; c.tension_stiffness = c.compression_stiffness = 18; c.shear_stiffness = 8; c.bending_stiffness = stiff / 160; c.air_damping = 2; c.use_pressure = True
-    col = m.collision_settings; col.distance_min = .006; col.use_self_collision = True; col.self_distance_min = .004; col.collision_quality = 4
-    s = bpy.context.scene; c.uniform_pressure_force = puff; c.keyframe_insert("uniform_pressure_force", frame=1); c.uniform_pressure_force = puff; c.keyframe_insert("uniform_pressure_force", frame=frames[0]); c.uniform_pressure_force = -.12; c.keyframe_insert("uniform_pressure_force", frame=frames[0] + 8)
-    fl = bpy.data.objects["fondo"]; bpy.context.view_layer.objects.active = fl; fl.modifiers.new("choque", "COLLISION"); fl.collision.cloth_friction = 12; fl.collision.thickness_outer = .008
-    m.point_cache.frame_end = frames[1]; s.frame_end = frames[1]
-    for i in range(1, frames[1] + 1): s.frame_set(i)
-    ev = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); done = bpy.data.meshes.new_from_object(ev); o.modifiers.clear(); o.data = done
-    sd = o.modifiers.new("s", "SOLIDIFY"); sd.thickness = .011
-    img, _ = stitches(o, outline, holes, mat); n, l = mat.node_tree.nodes, mat.node_tree.links; b = n["Principled BSDF"]; q = n.new("ShaderNodeUVMap"); q.uv_map = "Todo"; t = n.new("ShaderNodeTexImage"); t.image = img; l.new(q.outputs[0], t.inputs[0]); u = n.new("ShaderNodeBump"); u.name = "Costura"; u.inputs["Strength"].default_value = .5; u.inputs["Distance"].default_value = .012; l.new(t.outputs[0], u.inputs["Height"]); l.new(u.outputs[0], b.inputs["Normal"])
-    return o
-
-
 def scan(m, name, scale=1., space="Object", normal=1., tint=None, colour=0., rough=None, disp=0.):
     """Pone sobre un material el relieve y la rugosidad de una superficie escaneada (Poly Haven, CC0)."""
     f = assets.surface(name); nt = m.node_tree; n, l = nt.nodes, nt.links; b = n["Principled BSDF"]; co = n.new("ShaderNodeTexCoord"); mp = n.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (scale,) * 3; l.new(co.outputs[space], mp.inputs[0])
@@ -222,7 +194,7 @@ def scan(m, name, scale=1., space="Object", normal=1., tint=None, colour=0., rou
 # Escenario de cada foto: superficie, tamaño de la textura, si conserva el color de la marca, luz y foco.
 WOOD, CONCRETE, PLASTER, OAK, DARK = "wood_table_001", "concrete_floor_worn_001", "white_plaster_02", "oak_veneer_01", "black_oak_veneer"
 SET = {k: (CONCRETE, .22, True) for k in ("camiseta", "frase", "noche", "manga", "sudadera", "bolsa", "tenis", "tablas", "pines", "correa", "reloj90", "gorro", "botella", "paraguas", "tope", "pinguinos", "rov")}
-SET.update({k: (CONCRETE, .22, True) for k in ("anillo", "collar", "buzo")})
+SET.update({k: (CONCRETE, .22, True) for k in ("anillo", "collar", "buzo", "goteo", "pisapapeles", "gafas", "aretes")})
 SET.update({k: (OAK, .3, False) for k in ("libretas", "taza", "bandeja")}, kril=(PLASTER, .2, True), radio=(PLASTER, .2, True), reloj=(PLASTER, .2, True), afiches=(PLASTER, .16, True))
 FABRIC = (("algodon", "cotton_jersey", 1.5), ("felpa", "jogging_melange", 1.2), ("lona", "hessian_380", 1.1), ("asa", "hessian_380", 1.1), ("tapa", "hessian_380", 1.6), ("cara", "hessian_380", 1.6), ("funda", "hessian_380", 1.8))
 
@@ -231,6 +203,7 @@ def shoot(name):
     """La toma: luz de estudio medida, superficies escaneadas, foco con profundidad y revelado de cámara."""
     from PIL import Image; import numpy as np
     s = bpy.context.scene; cam = s.camera; dark = s.world.node_tree.nodes["Background"].inputs[1].default_value < .31; look = cam.matrix_world.to_quaternion() @ Vector((0, 0, -1)); floor = bpy.data.objects.get("fondo")
+    if name in SET and "negro" not in bpy.data.materials: bandera_negra()
     w = s.world.node_tree; bg = w.nodes["Background"]; env = w.nodes.new("ShaderNodeTexEnvironment"); env.image = bpy.data.images.load(assets.light("studio_small_09" if not dark else "studio_small_03")); co = w.nodes.new("ShaderNodeTexCoord"); mp = w.nodes.new("ShaderNodeMapping"); mp.inputs["Rotation"].default_value = (0, 0, math.radians(150)); w.links.new(co.outputs["Generated"], mp.inputs[0]); w.links.new(mp.outputs[0], env.inputs[0]); w.links.new(env.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = .16 if dark else .26 if "Costura" in str([n.name for m in bpy.data.materials if m.use_nodes for n in m.node_tree.nodes]) else .5
     for o in s.objects:
         if o.type == "LIGHT": o.data.energy *= .95 if dark else .72
@@ -258,40 +231,11 @@ def shoot(name):
         near.sort(); cam.data.dof.use_dof = True; cam.data.dof.focus_distance = near[len(near) // 3] if near else (Vector((0, 0, .6)) - cam.location).length; cam.data.dof.aperture_fstop = 1.6 if name in SET or not dark else 1.2; cam.data.dof.aperture_blades = 9
     s.view_settings.view_transform = "AgX"; s.view_settings.look = "AgX - Medium High Contrast"; s.view_settings.exposure = .45 if not dark else .3
     if not DRAFT: s.render.resolution_x = s.render.resolution_x * 9 // 10; s.render.resolution_y = s.render.resolution_y * 9 // 10; s.cycles.samples = 36; s.cycles.adaptive_threshold = .05; s.cycles.max_bounces = 5
-    s.render.filepath = str(T / f"{name}.png"); bpy.ops.render.render(write_still=True); a = np.asarray(Image.open(T / f"{name}.png").convert("RGB")).astype("float32"); g = np.random.default_rng(7).normal(0, 1.7, a.shape[:2])[..., None]; Image.fromarray(np.clip(a + g * (1.15 - a / 255 * .8), 0, 255).astype("uint8")).save(OUT / f"{name}.webp", quality=88, method=6); print("listo", name, flush=True)
-
-
-def stitches(o, outline, holes, mat):
-    """Costuras: cuello acanalado, dobladillos y puntadas, como relieve y sombra sobre toda la prenda."""
-    from shapely.geometry import Polygon
-    p = Polygon(outline); x0, y0, x1, y1 = p.bounds; W = max(x1 - x0, y1 - y0); k = 1000 / W; me = o.data; u = me.uv_layers.get("Todo") or me.uv_layers.new(name="Todo"); path = lambda g: "".join("M" + "L".join(f"{(x - x0) * k:.1f} {1000 - (y - y0) * k:.1f}" for x, y in q.exterior.coords) + "Z" for q in (g.geoms if hasattr(g, "geoms") else [g]) if len(q.exterior.coords) > 3)
-    line = lambda d, w=2.4, dash="7 4", c="#fff": f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-dasharray="{dash}" stroke-linecap="round"/>'
-    body = "".join(line(path(p.buffer(-q))) for q in (.075, .1)); front = p.difference(holes[0]) if holes else p; neck = ""
-    if holes: h = holes[0]; ring = h.buffer(.13); neck = f'<path d="{path(ring)}" fill="#808080"/>' + "".join(f'<path d="M{(h.centroid.x - x0) * k:.1f} {1000 - (h.centroid.y - y0) * k:.1f}l{math.cos(a) * 400:.1f} {math.sin(a) * 400:.1f}" stroke="#fff" stroke-width="1.6"/>' for a in (i / 260 * 2 * math.pi for i in range(260))); neck = f'<clipPath id="c"><path d="{path(ring)}"/></clipPath><g clip-path="url(#c)">{neck}</g>' + line(path(h.buffer(.155)))
-    img = art("costuras" + o.name, 1000, 1000, f'<rect width="1000" height="1000" fill="#808080"/>' + body + neck, px=4000); img.colorspace_settings.name = "Non-Color"
-    return img, (x0, y0, W)
-
-
-def camiseta():
-    from shapely.geometry import Polygon
-    stage("hielo", (0, -1.5, 7.4), (0, .02, 0), 66, sweep=False, key=(-4.4, 2.4, 2.9), power=1.15, size=1.5)
-    half = [(0, -1.42), (.98, -1.42), (.95, -.4), (.96, .42), (1.62, .02), (1.98, .5), (1.32, 1.2), (.92, 1.36), (.42, 1.46), (0, 1.46)]; o = half + [(-x, y) for x, y in reversed(half[1:-1])]
-    ell = lambda ry, y: Polygon([(.43 * math.cos(a), y + ry * math.sin(a)) for a in (i / 60 * 2 * math.pi for i in range(60))])
-    m = material("algodon", "noche", .95, weave=.5, scale=240, image=art("cam", 100, 100, mark(50, 50, 43, C["blanco"])))
-    cloth("camiseta", o, (ell(.62, 1.5), ell(.2, 1.5)), .042, m, (-.53, -.42, 1.06, 1.06), puff=3.4, folds=.05, open_edges=((-.5, .9, .5, 1.6), (-1.02, -1.5, 1.02, -1.39)))
-    shoot("camiseta")
-
-
-def tee(name, floor, cloth_color, body, seed):
-    from shapely.geometry import Polygon
-    stage(floor, (0, -1.5, 7.4), (0, .02, 0), 66, sweep=False, key=(-4.4, 2.4, 2.9), power=1.15, size=1.5)
-    half = [(0, -1.42), (.98, -1.42), (.95, -.4), (.96, .42), (1.62, .02), (1.98, .5), (1.32, 1.2), (.92, 1.36), (.42, 1.46), (0, 1.46)]; o = half + [(-x, y) for x, y in reversed(half[1:-1])]
-    ell = lambda ry, y: Polygon([(.43 * math.cos(a), y + ry * math.sin(a)) for a in (i / 60 * 2 * math.pi for i in range(60))])
-    cloth(name, o, (ell(.62, 1.5), ell(.2, 1.5)), .042, material("algodon", cloth_color, .95, weave=.5, scale=240, image=art(name, 100, 100, body)), (-.72, -.72, 1.44, 1.44), puff=3.4, folds=.05, seed=seed, open_edges=((-.5, .9, .5, 1.6), (-1.02, -1.5, 1.02, -1.39))); shoot(name)
-
-
-def frase():
-    lines = ("Aquí no hay", "osos. Ya", "preguntaron."); tee("frase", "rojo", "hueso", "".join(words(t, 9, 27 + i * 14.4, 13.6, C["noche"]) for i, t in enumerate(lines)) + mark(14, 69, 4.8, C["naranja"]), 9)
+    if REBOTES: s.cycles.max_bounces = s.cycles.transmission_bounces = REBOTES; s.cycles.glossy_bounces = 6; s.cycles.samples = 24 if DRAFT else 90
+    s.render.use_simplify = True; s.cycles.texture_limit_render = '1024' if DRAFT else '4096'
+    if os.environ.get("OLEA_TAM"): k = int(os.environ["OLEA_TAM"]) / max(s.render.resolution_x, s.render.resolution_y); s.render.resolution_x, s.render.resolution_y = round(s.render.resolution_x * k), round(s.render.resolution_y * k)
+    if os.environ.get("OLEA_MUESTRAS"): s.cycles.samples = int(os.environ["OLEA_MUESTRAS"])
+    s.render.filepath = str(T / f"{name}.png"); bpy.ops.render.render(write_still=True); a = np.asarray(Image.open(T / f"{name}.png").convert("RGB")).astype("float32"); g = np.random.default_rng(7).normal(0, 1.7, a.shape[:2])[..., None]; Image.fromarray(np.clip(a + g * (1.15 - a / 255 * .8), 0, 255).astype("uint8")).save(OUT / f"{name}.webp", quality=88, method=6); png = os.environ.get("OLEA_PNG"); png and Image.open(T / f"{name}.png").convert("RGB").save(Path(png) / f"{name}.png"); print("listo", name, flush=True)
 
 
 def taza():
@@ -327,7 +271,7 @@ def gorro():
     for p in me.polygons:
         p.use_smooth = True
         for li in p.loop_indices: k = me.loops[li].vertex_index; u.data[li].uv = (k // (n + 1) / n, k % (n + 1) / n)
-    o = link(me, "parche", material("hilo", "noche", .9, sheen=.3, weave=.7, scale=170, image=art("par", 140, 100, f'<rect x="3.5" y="3.5" width="133" height="93" rx="4" fill="none" stroke="#fff" stroke-width="1.4"/>{logo(33, 46, 15.5, "#fff")}' + line(18, 76, 104, 3.4)))); s = o.modifiers.new("s", "SOLIDIFY"); s.thickness = .022
+    o = link(me, "parche", material("hilo", "noche", .9, sheen=.3, weave=.7, scale=170, image=art("par", 140, 100, f'<g>{concha("tejido", 0, -20, 140)}</g><rect x="12" y="15" width="116" height="70" rx="3" fill="{C["noche"]}"/>{logo(33, 50, 15.5, "#fff")}'))); s = o.modifiers.new("s", "SOLIDIFY"); s.thickness = .022
     # Borla.
     import random; rnd = random.Random(2); pm = bpy.data.meshes.new("borla"); vs, fs = [], []
     for _ in range(5200):
@@ -336,36 +280,15 @@ def gorro():
     shoot("gorro")
 
 
-def bolsa():
-    stage("violeta", (0, -1.1, 7.2), (0, .1, 0), 72, sweep=False, key=(-4.2, 2.6, 3.2), power=1.1, size=1.5)
-    m = material("lona", "hueso", .95, sheen=.2, weave=.9, scale=95, bump=.5, image=art("bol", 100, 100, mark(50, 42, 30, C["noche"]) + line(23, 80, 54, 2)))
-    q = [(-1.02, -1.45), (1.02, -1.45), (1.0, .75), (-1.0, .75)]; d = [(q[i][0] + (q[(i + 1) % 4][0] - q[i][0]) * t / 8, q[i][1] + (q[(i + 1) % 4][1] - q[i][1]) * t / 8) for i in range(4) for t in range(8)]
-    cloth("bolsa", d, None, .044, m, (-.86, -1.22, 1.72, 1.72), puff=2.6, folds=.05, stiff=30, open_edges=((-1.1, .7, 1.1, .8),))
-    strap = material("asa", "hueso", .95, sheen=.2, weave=.9, scale=95, bump=.5)
-    for x, z, k in ((.0, .05, 1.), (.1, .03, .86)):
-        pts = [(-.5 + x * .4, .5, z + .05), (-.52 + x, .95, z), (-.38 + x, 1.45 * k + .1, z), (0 + x, 1.68 * k + .1, z), (.36 + x, 1.42 * k + .1, z), (.5 + x, .95, z), (.5 + x * .4, .5, z + .05)]; c = tube("asa", pts, .001, strap); c.data.bevel_depth = 0; c.data.extrude = .058; c.data.twist_mode = "Z_UP"; [setattr(q, "tilt", math.pi / 2) for q in c.data.splines[0].bezier_points]; s = c.modifiers.new("s", "SOLIDIFY"); s.thickness = .018; c.scale[2] = .3; c.location[2] = .055
-    shoot("bolsa")
-
-
 def libretas():
     stage("amarillo", (1.5, -5.2, 5.6), (.05, .06, .12), 68, sweep=False, key=(-3.6, 1.6, 4.2), size=2)
     paper = material("papel", "#f6f1e6", .9)
     for i, (c, ink, x, y, z, a) in enumerate((("azul", "#fff", .72, .56, 0, -.34), ("rojo", "#fff", -.66, .42, 0, .22), ("noche", "#fff", .02, -.28, .17, .05))):
-        body = f'<rect width="100" height="142" fill="{C[c]}"/>' + (mark(50, 74, 31, ink) if i == 2 else logo(19, 124, 8, ink)) + (line(35, 124, 30, 1.6) if i == 2 else "") + (f'<g opacity=".95">{mark(64, 34, 62, "#ffffff22")}</g>' if i != 2 else "")
+        body = f'<rect width="100" height="142" fill="{C[c]}"/>' + (marca_nacar(50, 70, 34, c, "escama") if i == 2 else f'<clipPath id="l"><rect width="24" height="142"/></clipPath><g clip-path="url(#l)">{concha(("trenza", "marea")[i], 0, 0, 142)}</g>' + logo(38, 124, 8, ink)) + (f'<g opacity=".95">{mark(64, 34, 62, "#ffffff22")}</g>' if i != 2 else "")
         cov = material("tapa" + c, c, .62, weave=.35, scale=260, bump=.08); face = material("cara" + c, c, .62, image=art("lib" + c, 100, 142, body), weave=.35, scale=260, bump=.08); kw = dict(turn=a)
         box("hojas", 1.36, 1.96, .125, paper, (x, y, z + .018), bevel=.012, **kw); box("dorso", 1.42, 2.02, .018, cov, (x, y, z), bevel=.008, **kw); box("frente", 1.42, 2.02, .018, cov, (x, y, z + .143), bevel=.008, face=face, **kw)
         ex = .6; b = box("elastico", .035, 2.035, .172, material("liga" + c, "amarillo" if i != 2 else "naranja", .8), (x + ex * math.cos(a), y + ex * math.sin(a), z - .003), bevel=.01, **kw)
     shoot("libretas")
-
-
-def pines():
-    stage("azul", (0, -2.6, 5.4), (0, .02, 0), 62, sweep=False, key=(-3, 1.8, 3.6), size=1.6)
-    gold = material("oro", "#e9b44c", .2, metal=1); shape = hole(4)
-    for i, c in enumerate(("noche", "naranja", "amarillo", "blanco", "verde", "rosa")):
-        x, y = (i % 3 - 1) * 1.02, (.5 - i // 3) * 1.04; r = .42; g = bpy.data.objects.new("pin", None); a = (i * 37 % 11 - 5) * .06
-        lathe("canto", [(0, 0), (r + .02, 0), (r + .035, .02), (r + .035, .075), (r + .022, .088), (r, .088), (r - .003, .07), (0, .07)], gold, at=(x, y, 0)); lathe("esmalte", [(r - .002, .06), (r - .002, .079), (r - .02, .083), (0, .083)], material("esm" + c, c, .12, coat=1), at=(x, y, 0))
-        k = r / 50 * .97; bm = bmesh.new(); vs = [bm.verts.new((px * k, py * k, 0)) for px, py in shape]; fa = bm.faces.new(vs); e = bmesh.ops.extrude_face_region(bm, geom=[fa]); [setattr(q.co, "z", .096) for q in e["geom"] if isinstance(q, bmesh.types.BMVert)]; bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4]); me = bpy.data.meshes.new("tierra"); bm.to_mesh(me); bm.free(); o = link(me, "tierra", gold); o.location = (x, y, 0); o.rotation_euler[2] = a
-    shoot("pines")
 
 
 def afiches():
@@ -529,14 +452,14 @@ def bandeja():
     from shapely.geometry import Polygon
     stage("hielo", (.6, -4.6, 4.9), (0, 0, .1), 66, sweep=False, key=(-3.6, 1.6, 4.2), size=1.6); land = Polygon([(x * .021, y * .021) for x, y in hole(6)]).buffer(0)
     for i, (r, g) in enumerate(((1.3, .02), (1.33, .1), (1.36, .19), (1.39, .29), (1.42, .4))): slab("piso", circle(r), [list(land.buffer(g).simplify(.004).exterior.coords)[:-1]], .1 + i * .062, .06, terrazzo(f"p{i}", "#eef4f6", MIX, 15), .012)
-    slab("base", circle(1.36), [], 0, .1, terrazzo("fondo_", "turquesa", ("azul", "noche", "hielo", "#ffffff", "verde"), 15), .02); shoot("bandeja")
+    slab("base", circle(1.36), [], 0, .1, nacarado("fondo_", "marea", .55), .02); shoot("bandeja")
 
 
 def reloj():
     """Reloj sin husos: en el polo caben todas las horas."""
     stage("kril", (0, -7.4, 1.7), (0, 1.2, 1.62), 74, sweep=False, key=(-3.4, -2.2, 5), power=1.05); wall = bpy.data.meshes.new("pared"); wall.from_pydata([(-14, 1.3, -1), (14, 1.3, -1), (14, 1.3, 9), (-14, 1.3, 9)], [], [(0, 1, 2, 3)]); link(wall, "pared", material("cal", "kril", .95, weave=.2, scale=14, bump=2)); y = 1.3
     def hang(o, d, x=0., z=1.62): o.rotation_euler = (math.pi / 2, 0, 0); o.location = (x, y - d, z); return o
-    hang(slab("esfera", circle(1.12), [[(x * .0224, y_ * .0224) for x, y_ in hole(6)]], 0, .09, terrazzo("esfera", "noche", ("azul", "turquesa", "naranja", "#ffffff", "rosa"), 15)), .1)
+    hang(slab("mar", circle(1.08), [], 0, .03, nacarado("mar", "marea", .7)), .05); hang(slab("esfera", circle(1.12), [[(x * .0224, y_ * .0224) for x, y_ in hole(6)]], 0, .09, terrazzo("esfera", "noche", ("azul", "turquesa", "naranja", "#ffffff", "rosa"), 15)), .1)
     for i in range(24): a = i * math.pi / 12; big = i % 6 == 0; b = box("hora", .05 if big else .024, .16 if big else .085, .022, material(f"h{i}", "amarillo" if big else "blanco", .5), bevel=.006); b.rotation_euler = (math.pi / 2, 0, 0); b.rotation_euler = (math.pi / 2, a, 0); q = 1.0 if big else 1.03; b.location = (q * math.sin(a), y - .158, 1.62 + q * math.cos(a))
     for L, w, a, c, d in ((.52, .07, -.9, "naranja", .19), (.82, .045, .95, "blanco", .22)): b = box("aguja", w, L, .02, material("ag" + c, c, .4), bevel=.008); b.rotation_euler = (math.pi / 2, a, 0); b.location = (L * .42 * math.sin(a), y - d, 1.62 + L * .42 * math.cos(a))
     hang(lathe("eje", [(0, .05), (.055, .05), (.06, .04), (.06, 0)], material("eje", "naranja", .4)), .2); shoot("reloj")
@@ -626,15 +549,6 @@ def snowboard():
     m = material("nieve", "#f4f9ff", .55, weave=.35, scale=30, bump=2); b = m.node_tree.nodes["Principled BSDF"]; b.inputs["Subsurface Weight"].default_value = .3; b.inputs["Subsurface Radius"].default_value = (.1, .16, .3); link(me, "nieve", m)
     art_ = f'<rect width="100" height="560" fill="{C["kril"]}"/>' + rings(50, 200, 1.05, ("noche", "kril", "hueso", "turquesa", "naranja"), 30, 6.4) + f'<g transform="translate(64 452) rotate(-90)">{words("AL SUR", 0, 0, 40, C["hueso"])}</g>'
     board("tabla", 2.35, .44, material("base", "kril", .18, coat=.8, image=art("snow", 100, 560, art_)), material("canto", "#20222c", .3, metal=.6), (0, 0, 1.14), kick=.07, tip=.24, waist=.16, lean=-.12, turn=.22, camber=.0); shoot("snowboard")
-
-
-def manga():
-    """Camiseta de manga larga: curvas de nivel en la espalda y letra por los brazos."""
-    stage("verde", (0, -1.4, 8.0), (0, -.12, 0), 62, sweep=False, key=(-4.4, 2.4, 2.9), power=1.15, size=1.5); from shapely.geometry import Polygon
-    half = [(0, -1.5), (1.0, -1.5), (.98, -.4), (1.0, .36), (1.82, -1.12), (2.2, -.92), (1.42, 1.02), (.96, 1.36), (.42, 1.48), (0, 1.48)]; o = half + [(-x, y) for x, y in reversed(half[1:-1])]; ell = lambda ry, y: Polygon([(.42 * math.cos(a), y + ry * math.sin(a)) for a in (i / 60 * 2 * math.pi for i in range(60))])
-    W = 4.6; k = 100 / W; X, Y = (lambda x: 50 + x * k), (lambda y: 50 - y * k); arm = lambda sx, t: f'<g transform="translate({X(sx * 1.36):.1f} {Y(.72):.1f}) rotate({64 if sx > 0 else -64})">{words(t, 1 if sx > 0 else -35, 1.7, 4.5, C["amarillo"])}</g>'
-    body = rings(50, Y(.18), .165, ("hueso", "naranja", "noche", "rosa", "turquesa"), 9, 6.6) + words("al sur de todo", 34.4, Y(-.98), 5.3, C["hueso"]) + arm(1, "SIN VECINOS") + arm(-1, "29 PAÍSES VOTAN")
-    cloth("manga", o, (ell(.2, 1.52), ell(.2, 1.52)), .042, material("algodon", "#0c0c18", .95, weave=.5, scale=240, image=art("manga", 100, 100, body, px=3600)), (-W / 2, -W / 2, W, W), puff=3.0, folds=.02, seed=2, lift=.05, open_edges=((-.5, .9, .5, 1.6), (-1.02, -1.6, 1.02, -1.47))); shoot("manga")
 
 
 def reloj90():
@@ -778,7 +692,7 @@ def chip(parent, x=-.86, y=.1, z=.0185):
     """Chip de contacto: una placa de metal con sus contactos, dibujada desde cero."""
     g = 'fill="none" stroke="#2c2618" stroke-width="3"'; plate = f'<rect width="120" height="94" rx="15" fill="#d9c492"/><rect x="42" y="26" width="36" height="42" rx="9" {g}/><path d="M0 26H36Q42 26 42 32M0 47H42M0 68H36Q42 68 42 62M120 26H84Q78 26 78 32M120 47H78M120 68H84Q78 68 78 62M60 0V26M60 68V94" {g}/>'
     i = art("placa", 120, 94, plate, px=960); m = material("placa", "#d9c492", .34, metal=.85, image=i); nt = m.node_tree; b = nt.nodes["Principled BSDF"]; b.inputs["Emission Color"].default_value = (.7, .55, .28, 1); b.inputs["Emission Strength"].default_value = .06
-    bpy.ops.mesh.primitive_plane_add(size=1); q = bpy.context.object; q.scale = (.36, .282, 1); bpy.ops.object.transform_apply(scale=True); q.data.materials.append(m); q.parent = parent; q.location = (x, y, z)
+    y -= .02; bpy.ops.mesh.primitive_plane_add(size=1); q = bpy.context.object; q.scale = (.36, .282, 1); bpy.ops.object.transform_apply(scale=True); q.data.materials.append(m); q.parent = parent; q.location = (x, y, z)
     a = nt.nodes.new("ShaderNodeTexImage"); a.image = i; nt.links.new(a.outputs[1], b.inputs["Alpha"]); return q
 
 
@@ -789,9 +703,28 @@ def arrecife(W, H_, seed=8, tilt=1.36):
     r = np.asarray(Image.fromarray(np.random.default_rng(2).integers(0, 255, (68, 107), dtype="uint8")).resize((W, H_), Image.NEAREST)) / 255.; Image.fromarray((np.dstack([r, r, .4 + .6 * r, maze * reef]) * 255).astype("uint8")).save(T / f"arrecife{seed}.png"); return bpy.data.images.load(str(T / f"arrecife{seed}.png"))
 
 
+def sello(kind, x=655, y=300, r=372):
+    """La O de OLEA, enorme y cortada por el borde, rellena de nácar. El continente queda en el material de la tarjeta."""
+    import numpy as np; from PIL import Image
+    tx = np.asarray(Image.open(tapa_png(kind)).convert("RGB").resize((1712, 1712))).astype(float)[316:1396] / 255.; lum = tx.max(2); hue = tx[..., 0] * .5 + tx[..., 1] * .3 + (1 - tx[..., 2]) * .2; f = T / f"sello_{kind}.png"; cairosvg.svg2png(bytestring=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 856 540">{mark(x, y, r, "#fff")}</svg>'.encode(), write_to=str(f), output_width=1712); a = np.asarray(Image.open(f))[..., 3] / 255.
+    k = np.clip((lum - .16) * 3.2, 0, 1) * a; Image.fromarray((np.dstack([hue, hue, .25 + .55 * lum, k]) * 255).astype("uint8")).save(f); return bpy.data.images.load(str(f))
+
+
+def tapa_png(kind):
+    p = T / f"tx_{kind}.png"
+    if not p.exists(): cairosvg.svg2png(url=str(Path(__file__).parent / f"texturas/{kind}.svg"), write_to=str(p), output_width=2048)
+    return p
+
+
+# Señales dibujadas aquí: pago sin contacto, avión y ficha. No son de ninguna marca.
+ONDA = lambda x, y, c="#fff": f'<g transform="translate({x} {y})" fill="none" stroke="{c}" stroke-width="6" stroke-linecap="round"><path d="M0 -10Q8 0 0 10M13 -20Q29 0 13 20M26 -30Q50 0 26 30"/></g>'
+AVION = lambda x, y, c="#fff": f'<path transform="translate({x} {y})" fill="{c}" d="M0-17Q4-15 4-8V-3L19 7V12L4 7V14L9 18V21L0 18L-9 21V18L-4 14V7L-19 12V7L-4-3V-8Q-4-15 0-17Z"/>'
+FICHA = lambda x, y, c="#fff": f'<g transform="translate({x} {y})" fill="none" stroke="{c}" stroke-width="3.6"><circle r="18"/><circle r="10"/><path d="M0-18V-10M0 18V10M-18 0H-10M18 0H10"/></g>'
+
+
 def placa():
     """La tarjeta de acero, acostada en el origen."""
-    shell = arrecife(1712, 1080); engrave = art("grabado", 856, 540, logo(94, 84, 30, "#fff") + words("Custodio del arrecife", 64, 150, 23, "#fff", 500) + mark(735, 104, 58, "#fff") + words("MUESTRA", 64, 372, 18, "#fff", 600), px=2568)
+    shell = sello("trenza"); engrave = art("grabado", 856, 540, logo(96, 88, 34, "#fff") + ONDA(208, 242) + words("TU NOMBRE", 62, 440, 28, "#fff", 600) + words("Custodio", 62, 476, 21, "#fff", 500) + words("MUESTRA", 62, 506, 15, "#fff", 600) + '<rect x="14" y="14" width="828" height="512" rx="30" fill="none" stroke="#fff" stroke-width="1.6"/>', px=2568)
     m, b, t = lacquer("acero", shell, base=(.012, .012, .014, 1)); n, l = m.node_tree.nodes, m.node_tree.links; [l.remove(k) for k in list(b.inputs["Metallic"].links)]; b.inputs["Metallic"].default_value = .92; b.inputs["Roughness"].default_value = .4; b.inputs["Coat Weight"].default_value = .1; b.inputs["Anisotropic"].default_value = .6
     co = n.new("ShaderNodeTexCoord"); mp = n.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (2, 420, 2); l.new(co.outputs["Object"], mp.inputs[0]); br = n.new("ShaderNodeTexNoise"); br.inputs["Scale"].default_value = 3; br.inputs["Detail"].default_value = 5; l.new(mp.outputs[0], br.inputs["Vector"]); bu = n.new("ShaderNodeBump"); bu.inputs["Strength"].default_value = .1; bu.inputs["Distance"].default_value = .01; l.new(br.outputs[0], bu.inputs["Height"]); b2 = n.new("ShaderNodeBump"); b2.inputs["Strength"].default_value = .8; b2.inputs["Distance"].default_value = .012; l.new(t.outputs[1], b2.inputs["Height"]); l.new(bu.outputs[0], b2.inputs["Normal"]); l.new(b2.outputs[0], b.inputs["Normal"])
     e = n.new("ShaderNodeTexImage"); e.image = engrave; u = n.new("ShaderNodeUVMap"); u.uv_map = "UVMap"; l.new(u.outputs[0], e.inputs[0]); sil = n.new("ShaderNodeBsdfPrincipled"); sil.inputs["Base Color"].default_value = (.72, .73, .76, 1); sil.inputs["Metallic"].default_value = 1; sil.inputs["Roughness"].default_value = .32; mx = n.new("ShaderNodeMixShader"); l.new(e.outputs[1], mx.inputs[0]); l.new(b.outputs[0], mx.inputs[1]); l.new(sil.outputs[0], mx.inputs[2]); l.new(mx.outputs[0], n["Material Output"].inputs[0])
@@ -839,10 +772,9 @@ def plastico(name, mask, base, front, back, raised=""):
 def banco():
     """Las dos tarjetas de muestra. Sin banco ni red de pago: los números son ceros."""
     import numpy as np; from PIL import Image
-    nums = words("0000  0000  0000  0000", 74, 338, 46, "#fff", 600); small = lambda k: words("TU NOMBRE", 74, 470, 27, "#fff", 500) + words("VENCE 00/00", 400, 470, 21, "#fff", 500) + words("MUESTRA", 690, 470, 21, "#fff", 700) + logo(104, 92, 34, "#fff") + words(k, 790 - len(k) * 23, 104, 34, "#fff", 700)
-    back = lambda k, c, how: f'<rect width="856" height="540" fill="{c}"/><rect y="52" width="856" height="104" fill="#0b0a0a"/><rect x="60" y="206" width="500" height="74" fill="#f3efe4"/>' + "".join(f'<path d="M60 {212 + i * 9}H560" stroke="#d9d2bf" stroke-width="2"/>' for i in range(8)) + words("FIRMA AUTORIZADA", 60, 196, 15, "#fff", 500) + '<rect x="574" y="206" width="104" height="74" rx="6" fill="#fff"/>' + words("000", 596, 256, 38, "#111", 600) + words(how[0], 60, 352, 24, "#fff", 700) + words(how[1], 60, 384, 21, "#fff", 500) + words("Tarjeta de muestra. No sirve para pagar.", 60, 470, 19, "#fff", 500) + mark(772, 430, 42, "#fff")
-    rgbmask = arrecife(1712, 1080, 8, 1.42); ice = art("hielo_c", 856, 540, f'<g fill="none">{shards(flow(5200, seed=2, steps=30), lambda q: 700 + q[0] * 400, lambda q: 330 - q[1] * 400, 1.1, 4)}</g>', px=2568)
-    d = plastico("debito", rgbmask, (.36, .018, .014, 1), small("DÉBITO"), back("DÉBITO", "#7c1f16", ("Débito", "Gastas la plata que ya tienes.")), nums); c = plastico("credito", ice, (.004, .005, .034, 1), small("CRÉDITO"), back("CRÉDITO", "#0b0c34", ("Crédito", "Gastas hoy y pagas después.")), nums); return d, c
+    nums = ""; small = lambda k: logo(96, 88, 34, "#fff") + words(k, 62, 150, 24, "#fff", 600) + ONDA(208, 242) + words("TU NOMBRE", 62, 440, 28, "#fff", 600) + words("MUESTRA", 62, 476, 18, "#fff", 600)
+    back = lambda k, c, how: f'<rect width="856" height="540" fill="{c}"/><rect y="52" width="856" height="104" fill="#0b0a0a"/><rect x="60" y="206" width="500" height="74" fill="#f3efe4"/>' + "".join(f'<path d="M60 {212 + i * 9}H560" stroke="#d9d2bf" stroke-width="2"/>' for i in range(8)) + words("FIRMA AUTORIZADA", 60, 196, 15, "#fff", 500) + '<rect x="574" y="206" width="104" height="74" rx="6" fill="#fff"/>' + words("000", 596, 256, 38, "#111", 600) + words(how[0], 60, 364, 24, "#fff", 700) + words(how[1], 60, 392, 21, "#fff", 500) + words("0000 0000 0000 0000   00/00", 60, 318, 24, "#fff", 600) + AVION(80, 440) + words("Millas: aerolínea por acordar", 110, 447, 18, "#fff", 500) + FICHA(400, 440) + words("Cripto: aliado por acordar", 430, 447, 18, "#fff", 500) + words("Tarjeta de muestra. No sirve para pagar.", 60, 492, 19, "#fff", 500) + mark(772, 430, 42, "#fff")
+    d = plastico("debito", sello("marea"), (.52, .045, .012, 1), small("Débito"), back("DÉBITO", "#a5341a", ("Débito", "Gastas la plata que ya tienes."))); c = plastico("credito", sello("escama"), (.004, .008, .10, 1), small("Crédito"), back("CRÉDITO", "#0b0c44", ("Crédito", "Gastas hoy y pagas después."))); return d, c
 
 
 WARM = (((-4.4, 1.2, 3.4), .8, 3.0, 300, (1, .9, .76)), ((3.8, -2.6, 3), 1.2, 3.0, 95, (.8, .88, 1)), ((-1.6, 4.4, 2.4), 3, .4, 90, (1, .93, .84)))
@@ -850,12 +782,12 @@ WARM = (((-4.4, 1.2, 3.4), .8, 3.0, 300, (1, .9, .76)), ((3.8, -2.6, 3), 1.2, 3.
 
 def tarjetas_dos():
     """Débito y crédito, de frente."""
-    night((-.35, -5.6, 5.2), (.02, .06, .14), 80, WARM); d, c = banco(); c.location = (.42, .72, .1); c.rotation_euler = (.055, .02, -.17); d.location = (-.36, -.62, .2); d.rotation_euler = (.03, -.05, .13); box("apoyo", 1.2, .5, .05, material("apoyo", "#1a1712", .7), (.2, .5, 0)); shoot("tarjetas_dos")
+    night((-.35, -5.6, 5.2), (.02, .06, .14), 68, WARM); d, c = banco(); c.location = (.42, .72, .1); c.rotation_euler = (.055, .02, -.17); d.location = (-.36, -.62, .2); d.rotation_euler = (.03, -.05, .13); box("apoyo", 1.2, .5, .05, material("apoyo", "#1a1712", .7), (.2, .5, 0)); shoot("tarjetas_dos")
 
 
 def reverso():
     """El respaldo de las dos tarjetas."""
-    night((-.35, -5.6, 5.2), (.0, .06, .14), 80, WARM); d, c = banco(); d.location = (-.42, .74, .03); d.rotation_euler = (0, math.pi, .15); c.location = (.34, -.66, .11); c.rotation_euler = (.03, math.pi - .02, -.12); shoot("reverso")
+    night((-.35, -5.6, 5.2), (.1, .06, .14), 66, WARM); d, c = banco(); d.location = (-.42, .74, .03); d.rotation_euler = (0, math.pi, .15); c.location = (.34, -.66, .11); c.rotation_euler = (.03, math.pi - .02, -.12); shoot("reverso")
 
 
 def pago():
@@ -918,95 +850,48 @@ def oro(): return material("oro", "#e2ab4a", .16, metal=1.)
 LUCES = (((-4, -1.4, 4.6), .9, 4, 460, (1, .95, .88)), ((4, -2, 2.8), .6, 4, 330, (.78, .87, 1)), ((0, 3.2, 3.8), 6, .7, 320, (1, .86, .72)), ((.2, -3.6, 5.2), 1.2, 1.2, 200, (1, 1, 1)))
 
 
-def anillo():
-    """Anillo Borde: el aro tiene la silueta del borde del continente y sostiene una esmeralda."""
-    vitrina((-1.3, -6.6, 2.6), (0, 0, .95)); g, e = oro(), gema(); P = hole(4); r = [math.hypot(x, y) for x, y in P]; mean = sum(r) / len(r); n = 360; wave = [r[int(i / n * len(r)) % len(r)] / mean for i in range(n)]; wave = [sum(wave[(i + j) % n] for j in range(-5, 6)) / 11 for i in range(n)]
-    v, f, k = [], [], 28
-    for i in range(n):
-        a = i / n * math.tau; out = .80 + .075 * (wave[i] - 1) / .25; top = max(0, math.sin(a)) ** 5; w = .15 + .10 * top
-        for j in range(k): t = j / k * math.tau; R = (.80 + (out - .80) * max(0, math.cos(t))) + .072 * math.cos(t) * (1 + .4 * top); v.append((R * math.cos(a), w * math.sin(t), .86 + R * math.sin(a)))
-    f = [(i * k + j, ((i + 1) % n) * k + j, ((i + 1) % n) * k + (j + 1) % k, i * k + (j + 1) % k) for i in range(n) for j in range(k)]; me = bpy.data.meshes.new("aro"); me.from_pydata(v, [], f); [setattr(p, "use_smooth", True) for p in me.polygons]; link(me, "aro", g)
-    talla(.40, .30, .42, e, (0, 0, 1.98)); tube("bisel", [(.395, -.21, 1.975), (.395, .21, 1.975), (.31, .295, 1.975), (-.31, .295, 1.975), (-.395, .21, 1.975), (-.395, -.21, 1.975), (-.31, -.295, 1.975), (.31, -.295, 1.975)], .022, g, cyclic=True)
-    for x, y in ((.35, .25), (-.35, .25), (.35, -.25), (-.35, -.25)): tube("garra", [(x * .55, y * .5, 1.66), (x * 1.02, y * 1.02, 1.9), (x * 1.0, y * 1.0, 2.06), (x * .86, y * .86, 2.09)], .026, g)
-    shoot("anillo")
+def bandera_negra():
+    """Quita luz de un lado: la sombra le da peso a la pieza."""
+    bpy.ops.mesh.primitive_plane_add(size=5, location=(3.4, -.6, 1.6), rotation=(0, math.pi / 2, .2)); n = bpy.context.object; n.data.materials.append(material("negro", "#030303", 1)); n.visible_camera = False
 
 
-def collar():
-    """Dije La O: el círculo de OLEA en oro, con el vacío del continente y una esmeralda que cuelga."""
+def vidrio(tint=(.97, .99, 1, 1)):
+    m = bpy.data.materials.new("vidrio"); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]; b.inputs["Base Color"].default_value = tint; b.inputs["Roughness"].default_value = .0; b.inputs["IOR"].default_value = 1.47; b.inputs["Transmission Weight"].default_value = 1; n, l = m.node_tree.nodes, m.node_tree.links; lp, tr, mx = n.new("ShaderNodeLightPath"), n.new("ShaderNodeBsdfTransparent"), n.new("ShaderNodeMixShader"); l.new(lp.outputs["Is Shadow Ray"], mx.inputs[0]); l.new(b.outputs[0], mx.inputs[1]); l.new(tr.outputs[0], mx.inputs[2]); l.new(mx.outputs[0], n["Material Output"].inputs[0]); return m
+
+
+def goteo():
+    """Cafetera Deshielo: embudo de cerámica con una franja de nácar sobre una jarra de vidrio."""
+    vitrina((-.7, -7.6, 2.7), (0, 0, 1.02), 84); g = vidrio(); bpy.context.scene.cycles.max_bounces = 10; cer = material("ceramica", "blanco", .2, coat=.6)
+    out = [(0, .02), (.50, .02), (.60, .06), (.64, .16), (.64, .40), (.60, .60), (.46, .84), (.34, .98), (.32, 1.06), (.36, 1.12)]; lathe("jarra", out + [(r - .024, z) for r, z in reversed(out[1:])] + [(0, .05)], g, n=160)
+    lathe("cafe", [(0, .056), (.48, .056), (.574, .09), (.612, .17), (.612, .43), (0, .43)], material("cafe", "#1d0b05", .06, coat=.6), n=128)
+    lathe("plato", [(.20, 1.13), (.56, 1.13), (.60, 1.15), (.60, 1.175), (.56, 1.19), (.24, 1.19)], cer); cone = lambda z: .24 + (z - 1.19) * .60
+    lathe("embudo", [(cone(z), z) for z in (1.19, 1.3, 1.36)] + [(cone(1.365) - .008, 1.366)] + [(cone(1.72) - .008, 1.724)] + [(cone(z), z) for z in (1.73, 1.9, 2.04)] + [(cone(2.04) - .012, 2.065), (cone(2.04) - .05, 2.06)] + [(cone(z) - .055, z) for z in (1.9, 1.7, 1.5, 1.3, 1.2)], cer, wobble=lambda a, z, r, j: r - (.012 * (.5 + .5 * math.cos(a * 22)) if j > 11 else 0), n=440)
+    lathe("concha", [(cone(1.368) + .002, 1.368), (cone(1.72) + .002, 1.72)], nacarado("concha", "marea", .75))
+    lathe("filtro", [(.03, 1.26), (cone(2.2) - .07, 2.2)], material("papel", "#efe3cc", .95), wobble=lambda a, z, r, j: r + (.006 * math.sin(a * 13) if j else 0)); lathe("molido", [(0, 1.80), (cone(1.82) - .072, 1.82)], material("molido", "#2a1208", .95), wobble=None)
+    a = tube("asa", [(.50, 0, 1.92), (.86, 0, 1.93), (.94, 0, 1.68), (.80, 0, 1.44), (.38, 0, 1.40)], .046, cer); a.rotation_euler[2] = -.35
+    tube("collar", [(.348 * math.cos(t), .348 * math.sin(t), 1.02) for t in [i / 24 * math.tau for i in range(24)]], .02, oro(), cyclic=True); shoot("goteo")
+
+
+def pisapapeles():
+    """Pisapapeles 60 Sur: media esfera de vidrio; debajo, el mar de nácar y el continente en oro."""
+    vitrina((-1.0, -5.8, 3.5), (0, 0, .28), 92); bpy.context.scene.cycles.max_bounces = 10; paper = material("papel", "#f4efe4", .9)
+    for i in range(6): box("hoja", 2.1, 1.7, .012, paper, (.02 * (i % 3), .12 + .014 * (i % 2), i * .012), turn=.12 + .02 * ((i * 7) % 5 - 2), bevel=.002)
+    z = .076; slab("mar", circle(.80), [], z, .05, nacarado("mar", "marea", .62), .012); land = [(x * .0135, y * .0135) for x, y in hole(6)]; slab("tierra", land, [], z + .045, .035, oro(), .008)
+    v = [(0, z + .03)] + [(.80 * r, z + .03) for r in (.5, .97)] + [(.82, z + .12)] + [(.82 * math.cos(t), z + .12 + .62 * math.sin(t)) for t in [i / 40 * math.pi / 2 for i in range(1, 40)]] + [(0, z + .74)]; lathe("domo", v, vidrio(), n=256)
+    lathe("base", [(.80, z), (.85, z), (.86, z + .02), (.86, z + .10), (.835, z + .115)], material("laton", "#d9b36a", .22, metal=1)); shoot("pisapapeles")
+
+
+def gafas():
+    """Gafas Blanco: montura gruesa de acetato con patillas de nácar."""
     from shapely.geometry import Polygon
-    vitrina((-.6, -5.6, 5.4), (0, .12, .05)); g, e = oro(), gema(); land = [(x * .0148, y * .0148) for x, y in hole(5)]; o = slab("dije", circle(.78), [land], .05, .10, g, .03); o.location[1] = .34; o.rotation_euler[2] = .1
-    talla(.20, .27, .30, e, (.04, -.78, .22), (.12, 0, .06)); tube("engaste", [(.04 + .205 * math.cos(a) * (1 if abs(math.cos(a)) < .8 else .97), -.78 + .275 * math.sin(a), .21) for a in [i / 40 * math.tau for i in range(40)]], .02, g, cyclic=True); tube("argolla", [(.04 + .05 * math.cos(a), -.475 + .06 * math.sin(a), .12 + .03 * math.sin(a * 2)) for a in [i / 24 * math.tau for i in range(24)]], .014, g, cyclic=True)
-    path = [(math.sin(t * 2.2) * (1.0 + t * 1.6) * sg, 1.16 + t * 1.5 - .5 * t * t, .04 + .012 * math.sin(t * 60)) for sg in (1, -1) for t in ([i / 150 for i in range(151)] if sg == 1 else [])]; both = [[(x * sg, y, z) for x, y, z in path] for sg in (1, -1)]
-    for line in both:
-        for i in range(0, len(line) - 1, 2):
-            a, b = Vector(line[i]), Vector(line[min(len(line) - 1, i + 2)]); c = (a + b) / 2; d = (b - a).normalized(); s_ = Vector((-d.y, d.x, 0)); up = Vector((0, 0, 1)); q = s_ if (i // 2) % 2 else up; tube("eslabon", [tuple(c + d * .034 * math.cos(t) + q * .02 * math.sin(t) + Vector((0, 0, .02))) for t in [k / 14 * math.tau for k in range(14)]], .0065, g, cyclic=True)
-    shoot("collar")
-
-
-def buzo():
-    """Reloj de buceo Nácar: caja de acero, carátula con las corrientes en nácar y bisel verde. Diseño propio."""
-    vitrina((-1.2, -5.4, 4.7), (0, .02, .25)); steel = material("acero", "#c9ced6", .24, metal=1.); green = material("bisel", "#00543c", .18, coat=1.); lume = material("luz", "#e8ffe9", .5); g = oro()
-    lathe("caja", [(0, .02), (.80, .02), (.90, .06), (.94, .14), (.94, .27), (.90, .335), (.80, .35), (.74, .35)], steel, n=256); lathe("bisel", [(.66, .39), (.70, .43), (.86, .415), (.905, .39), (.915, .35), (.80, .335)], green, n=480, wobble=lambda a, z, r_, j: r_ + (.010 * math.cos(a * 60) if r_ > .9 else 0)); lathe("aro", [(.655, .37), (.665, .435), (.69, .438), (.70, .425)], g, n=256)
-    sx, sy = (lambda q: 1000 + q[0] * 980), (lambda q: 1000 - q[1] * 980); m, b, t = lacquer("caratula", art("buzo", 2000, 2000, f'<g fill="none">{shards(flow(5200, steps=30), sx, sy, 3.6)}</g>', px=3000)); d = lathe("caratula", [(0, .36), (.665, .36)], m, n=128); u = d.data.uv_layers.get("UVMap") or d.data.uv_layers.new(name="UVMap")
-    for p in d.data.polygons:
-        for li in p.loop_indices: q = d.data.vertices[d.data.loops[li].vertex_index].co; u.data[li].uv = (q.x / 1.33 + .5, q.y / 1.33 + .5)
-    for h in range(12):
-        a = h / 12 * math.tau; r = .55; long = .15 if h % 3 == 0 else .09; o = box("hora", .05 if h % 3 == 0 else .036, long, .02, g, bevel=.006); o.rotation_euler[2] = -a; o.location = (r * math.sin(a), r * math.cos(a), .368); o = box("lumen", .028 if h % 3 == 0 else .018, long * .78, .006, lume, bevel=.002); o.rotation_euler[2] = -a; o.location = (r * math.sin(a), r * math.cos(a), .388)
-        c = lathe("punto", [(0, .004), (.016 if h else .034, .004), (.018 if h else .036, 0)], lume if h else g, n=24); c.location = (.785 * math.sin(a), .785 * math.cos(a), .424)
-    for L, w, a, z, mt in ((.33, .06, -1.02, .398, g), (.50, .044, .92, .41, g), (.56, .010, 2.7, .422, lume)):
-        o = box("aguja", w, L, .012, mt, bevel=.004); o.rotation_euler[2] = -a; o.location = (L * .42 * math.sin(a), L * .42 * math.cos(a), z)
-        if w > .02: o = box("lum", w * .5, L * .66, .004, lume, bevel=.001); o.rotation_euler[2] = -a; o.location = (L * .48 * math.sin(a), L * .48 * math.cos(a), z + .008)
-    lathe("eje", [(0, .434), (.03, .434), (.036, .425), (.036, .39)], g, n=48); c = lathe("corona", [(0, .17), (.085, .17), (.10, .15), (.10, .02), (.06, 0)], steel, n=240, wobble=lambda a, z, r_, j: r_ + (.006 * math.cos(a * 40) if r_ > .09 else 0)); c.rotation_euler = (0, math.pi / 2, 0); c.location = (.93, 0, .2)
+    vitrina((-3.6, -4.9, 3.2), (0, .55, .36), 78); ink = material("acetato", "noche", .12, coat=1.); lens = material("lente", "#0b0b16", .03, coat=1.); lens.node_tree.nodes["Principled BSDF"].inputs["Metallic"].default_value = .55
+    def eye(k, sg): return [(sg * .60 + sg * (.46 * k) * math.copysign(abs(math.cos(t)) ** .72, math.cos(t)), (.36 * k) * math.copysign(abs(math.sin(t)) ** .78, math.sin(t)) + (.05 * k * math.cos(t) if True else 0)) for t in [i / 96 * math.tau for i in range(96)]]
+    outer = Polygon(eye(1.26, 1)).union(Polygon(eye(1.26, -1))).union(Polygon([(-.26, .06), (.26, .06), (.26, .26), (-.26, .26)])).buffer(-.03).buffer(.06).buffer(-.03); parts = [slab("montura", list(outer.exterior.coords)[:-1], [eye(1, 1), eye(1, -1)], 0, .13, ink, .03)] + [slab("lente", eye(1.03, sg), [], .035, .03, lens, .004) for sg in (1, -1)]
+    for o in parts: o.rotation_euler[0] = math.pi / 2 - .10; o.location = (0, o.location[2] * -1 + .02, .47)
+    shell = nacarado("concha", "tejido", 1.1)
     for sg in (1, -1):
-        for i in range(9):
-            y = sg * (.98 + i * .235); z = .20 - .010 * i * i * .55; wide = .56 - .012 * i
-            for x, w in ((-wide * .36, wide * .27), (0, wide * .42), (wide * .36, wide * .27)): o = box("eslabon", w, .215, .12, steel, bevel=.03); o.location = (x * 1.0, y + (.0 if x else .0), z - .08); o.rotation_euler[0] = -sg * (.02 + i * .02)
-        for x in (.36, -.36): o = box("asa", .17, .34, .20, steel, bevel=.06); o.location = (x * 1.12, sg * .86, .10); o.rotation_euler = (-sg * .22, 0, -sg * x * .3)
-    shoot("buzo")
-
-
-def tenis():
-    """Tenis de patinar: lona, puntera cosida y suela de hojuelas. El costado lleva una corriente, no una marca."""
-    import random
-    stage("naranja", (-.7, -7.6, 3.5), (.03, .06, .34), 68, key=(-3.6, -1.2, 4.6), size=1.8, power=1.05); L0, L1 = -1.42, 1.5
-    def half(x):
-        k = max(0, min(1, (x + .95) / 1.6)); w = .4 + .13 * (k * k * (3 - 2 * k)) - .05 * math.exp(-((x + .15) / .4) ** 2); a = max(0, 1 - max(0, (-1.02 - x) / .4) ** 2); b = max(0, 1 - max(0, (x - .92) / .58) ** 2.3); return w * math.sqrt(a * b)
-    def tall(x): t = max(0, min(1, (x + .3) / 1.45)); return .8 + .13 * math.exp(-((x + 1.35) / .3) ** 2) - .45 * (t * t * (3 - 2 * t)) ** .8 - .16 * max(0, (x - 1.1) / .4) ** 2
-    def lift(x): t = max(0, min(1, (x + .5) / .62)); return .78 + .22 * t ** .7
-    def shoe(name, base, ink, sole, chips, at, turn, side):
-        n, m = 190, 44; v, uv = [], []
-        for sg in (1, -1):
-            for i in range(n + 1):
-                x = L0 + (L1 - L0) * (1 - math.cos(math.pi * i / n)) / 2; w, h, top = half(x), tall(x), lift(x)
-                for j in range(m + 1):
-                    q = j / m * top; th = q * math.pi / 2; y = w * math.cos(th) ** .62 if th < 1.5707 else 0; z = h * math.sin(th) ** .86; lean = -.05 * (z / .9) ** 2 if x < -1 else 0; v.append((x - lean * (1 if x < -1 else 0), sg * y, .2 + z)); uv.append(((x - L0) / (L1 - L0), q))
-        k = (n + 1) * (m + 1); f = [tuple(o + q for q in ((i * (m + 1) + j, (i + 1) * (m + 1) + j, (i + 1) * (m + 1) + j + 1, i * (m + 1) + j + 1)[::1 if o else -1])) for o in (0, k) for i in range(n) for j in range(m)]
-        me = bpy.data.meshes.new(name); me.from_pydata(v, [], f); u = me.uv_layers.new(name="UVMap")
-        for p in me.polygons:
-            p.use_smooth = True
-            for li in p.loop_indices: u.data[li].uv = uv[me.loops[li].vertex_index]
-        st = f'fill="none" stroke="{C["hueso"]}" stroke-width="2.2" stroke-dasharray="7 4.5"'; X = lambda x: (x - L0) / (L1 - L0) * 1000; toe = f'M{X(.72)} 400Q{X(.98)} 250 {X(.66)} 0H1000V400Z'; heel = f'M0 400H{X(-.86)}Q{X(-1.06)} 230 {X(-.98)} 60H0Z'; wave = lambda d: f'M{X(-.98)} {300 - d}C{X(-.7)} {170 - d} {X(-.5)} {190 - d} {X(-.28)} {262 - d}C{X(-.06)} {334 - d} {X(.2)} {344 - d} {X(.52)} {150 - d}'
-        body = f'<rect width="1000" height="400" fill="{C.get(base, base)}"/>' + "".join(f'<path d="{wave(d)}" fill="none" stroke="{C[c]}" stroke-width="{w}" stroke-linecap="round"/>' for d, w, c in ((-26, 7, ink[2]), (0, 21, ink[0]), (22, 7, ink[1]))) + f'<path d="{toe}" fill="{C[ink[3]]}"/><path d="{heel}" fill="{C[ink[3]]}"/><path d="M{X(.7)} 392Q{X(.955)} 250 {X(.64)} 8M{X(.67)} 392Q{X(.925)} 250 {X(.61)} 8" {st}/><path d="M{X(-.84)} 392Q{X(-1.03)} 230 {X(-.95)} 66M{X(-.84)} 96Q{X(-.5)} 112 {X(-.28)} 60L{X(-.02)} 40" {st}/>'
-        cl = material("lona" + name, base, .95, weave=.8, scale=60, bump=.3, image=art("t" + name, 1000, 400, body)); o = link(me, name, cl, material("forro" + name, ink[1], .95, weave=.5, scale=60)); sd = o.modifiers.new("s", "SOLIDIFY"); sd.thickness = .045; sd.offset = -1; sd.material_offset = 1; sd.material_offset_rim = 1; parts = [o]
-        xs = [L0 + (L1 - L0) * (1 - math.cos(math.pi * i / 90)) / 2 for i in range(91)]; ring = [(x + (.05 if x > .9 else -.045 if x < -1.1 else 0) * min(1, abs(x - .0)), half(x) + .035) for x in xs]; ring = ring + [(x, -y) for x, y in reversed(ring[1:-1])]; rub = terrazzo("suela" + name, sole, chips, 9, .55)
-        a = slab("suela", ring, [], 0, .25, rub, .03); g = slab("huella", [(x * 1.004, y * 1.012) for x, y in ring], [], -.002, .055, material("goma" + name, ink[1], .7), .015); parts += [a, g]
-        # Borde acolchado: sigue la boca del zapato.
-        def mouth(x, sg): th = lift(x) * math.pi / 2; return (x, sg * (half(x) * math.cos(th) ** .62 if th < 1.57 else 0), .2 + tall(x) * math.sin(th) ** .86)
-        lip = [mouth(x, 1) for x in (-1.39, -1.3, -1.1, -.8, -.5, -.25, -.06, .06)] ; parts.append(tube("ribete", lip + [mouth(x, -1) for x in (.06, -.06, -.25, -.5, -.8, -1.1, -1.3)], .036, material("rib" + name, ink[3], .9, weave=.4, scale=50), cyclic=True))
-        # Lengüeta y cordones.
-        w_, g_ = 14, 26; tv = [((.52 - .86 * j / g_), (i / w_ - .5) * (.36 + .14 * j / g_), .2 + tall(.52 - .86 * j / g_) * (1 if j < 12 else 1) + .035 + .2 * max(0, (j - 14) / 12) ** 1.2 - .5 * ((i / w_ - .5) ** 2) * (.3 + .1 * j / g_)) for j in range(g_ + 1) for i in range(w_ + 1)]; tm = bpy.data.meshes.new("l"); tm.from_pydata(tv, [], [(j * (w_ + 1) + i, j * (w_ + 1) + i + 1, (j + 1) * (w_ + 1) + i + 1, (j + 1) * (w_ + 1) + i) for j in range(g_) for i in range(w_)]); [setattr(p, "use_smooth", True) for p in tm.polygons]; tg = link(tm, "lengüeta", material("len" + name, ink[1], .95, weave=.6, scale=60)); q = tg.modifiers.new("s", "SOLIDIFY"); q.thickness = .05; q.offset = 0; q = tg.modifiers.new("b", "BEVEL"); q.width = .02; q.segments = 3; parts.append(tg)
-        cord = material("cordon" + name, "hueso", .9, weave=.6, scale=90); eye = material("ojal" + name, "#d9dde2", .25, metal=1); rows = [.5 - .125 * i for i in range(6)]
-        def on(x, y): z = tall(x); w = half(x) or .1; c_ = max(0, 1 - (abs(y) / w) ** (1 / .62 * 1.0)); return .2 + z * (c_ ** .43 if c_ else 0) + .055
-        for i, x in enumerate(rows):
-            r_ = .15 + .012 * i; za, zc = on(x, r_), on(x, 0) + .02 + .012 * i; parts.append(tube("cordon", [(x, -r_ - .03, za - .02), (x + .004, -r_ * .6, (za + zc) / 2 + .02), (x + .006, 0, zc + .012), (x + .004, r_ * .6, (za + zc) / 2 + .02), (x, r_ + .03, za - .02)], .026, cord))
-            if i < 5: x2 = rows[i + 1]; z2 = on(x2, r_); [parts.append(tube("cruce", [(x, -sg * r_, za - .01), ((x + x2) / 2, 0, zc + .004), (x2, sg * r_, z2 - .01)], .022, cord)) for sg in (1, -1)]
-        x = rows[-1]; zc = on(x, 0) + .1
-        for sg in (1, -1): parts.append(tube("lazo", [(x, 0, zc), (x + .1, sg * .2, zc + .05), (x + .2, sg * .42, zc - .13), (x + .3, sg * .36, zc - .2), (x + .16, sg * .16, zc - .02), (x, 0, zc)], .023, cord)); parts.append(tube("punta", [(x, 0, zc), (x + .16, sg * .1, zc + .0), (x + .34, sg * .24, zc - .2), (x + .4, sg * .5, zc - .42)], .021, cord))
-        e = bpy.data.objects.new("par", None); bpy.context.scene.collection.objects.link(e)
-        for o_ in parts: o_.parent = e
-        e.location = at; e.rotation_euler = turn; return e
-    shoe("izq", "noche", ("rosa", "turquesa", "amarillo", "violeta"), "#f4efe4", ("turquesa", "rosa", "noche", "amarillo", "naranja"), (-.42, -.62, 0), (0, 0, .16), 1)
-    shoe("der", "noche", ("rosa", "turquesa", "amarillo", "violeta"), "#f4efe4", ("turquesa", "rosa", "noche", "amarillo", "naranja"), (.5, .82, 0), (0, 0, -.42), -1); shoot("tenis")
+        o = box("patilla", .075, 1.75, .17, shell, bevel=.028); o.location = (sg * 1.10, .90, .60); o.rotation_euler = (-.075, 0, 0); o = box("punta", .075, .62, .13, ink, bevel=.03); o.location = (sg * 1.10, 1.98, .40); o.rotation_euler = (-.52, 0, 0); o = box("bisagra", .1, .16, .20, oro(), bevel=.02); o.location = (sg * 1.085, .06, .64)
+    shoot("gafas")
 
 
 def fantasma():
@@ -1023,29 +908,6 @@ def fantasma():
         r.seed(6); o += f'<g transform="translate({dx} {dy})" fill="{col}" color="{col}"{"" if dx == 0 else " opacity=%s.9%s" % (chr(34), chr(34))}>{g}</g>'
     x_ = lambda x: f'<path d="M{x - 1.5} 24.3l3 3m0-3l-3 3" stroke="#15151c" stroke-width="1" stroke-linecap="round"/>'
     return o + '<path d="M50 34C44.6 34 42.6 41 42.8 50C43 57 45 62 50 66C55 62 57 57 57.2 50C57.4 41 55.4 34 50 34Z" fill="#15151c"/><path d="M50 41c-2.4-3.4-6-.6-4.2 2.6c1 1.8 3 3 4.2 4.6c1.2-1.6 3.2-2.8 4.2-4.6c1.8-3.2-1.8-6-4.2-2.6Z" fill="#e4154c"/>' + x_(46.6) + x_(53.4) + '<path d="M48 28.6h4l-2 3.4Z" fill="#f26a1b"/>'
-
-
-def sudadera():
-    from shapely.geometry import Polygon
-    stage("rosa", (0, -1.5, 8.6), (0, .22, 0), 64, sweep=False, key=(-4.4, 2.4, 2.9), power=1.35, size=1.5)
-    half = [(0, -1.5), (.95, -1.5), (1.0, -1.3), (.99, -.4), (.98, .3), (1.5, -.95), (1.6, -1.12), (1.98, -.96), (1.92, -.78), (1.5, .72), (1.24, 1.16), (.86, 1.34), (.66, 1.42), (.72, 1.75), (.64, 2.1), (.4, 2.36), (.16, 2.45), (0, 2.46)]; o = half + [(-x, y) for x, y in reversed(half[1:-1])]
-    face = Polygon([(.42 * math.cos(a) * (1 - .12 * math.sin(a)), 1.76 + (.5 if math.sin(a) > 0 else .47) * math.sin(a)) for a in (i / 70 * 2 * math.pi for i in range(70))]); none = Polygon([(9, 9), (9.1, 9), (9, 9.1)])
-    ink, st = "#15151c", 'fill="none" stroke="#4a4a58" stroke-width=".32"'; Y = lambda y: (2.6 - y) / 4.2 * 100; X = lambda x: (x + 2.1) / 4.2 * 100; rib = lambda x0, y0, x1, y1, n, dx, dy: "".join(f'<path d="M{x0 + (x1 - x0) * i / n:.2f} {y0 + (y1 - y0) * i / n:.2f}l{dx} {dy}" stroke="#2f2f3b" stroke-width=".42"/>' for i in range(n + 1))
-    body = rib(X(-.98), Y(-1.3), X(.98), Y(-1.3), 58, 0, 5) + "".join(rib(X(s * 1.53), Y(-.9), X(s * 1.95), Y(-.76), 14, s * 1.8, 4.6) for s in (1, -1)) + f'<path d="M{X(-1)} {Y(-1.3)}H{X(1)}M{X(-.52)} {Y(-1.27)}L{X(-.56)} {Y(-.92)}L{X(-.36)} {Y(-.62)}H{X(.36)}L{X(.56)} {Y(-.92)}L{X(.52)} {Y(-1.27)}M{X(.98)} {Y(.3)}Q{X(1.0)} {Y(.9)} {X(.86)} {Y(1.34)}M{X(-.98)} {Y(.3)}Q{X(-1.0)} {Y(.9)} {X(-.86)} {Y(1.34)}" {st}/>'
-    body += f'<g transform="translate({X(-.94)} {Y(1.16)}) scale(.448)">{fantasma()}</g>' + words("MUERTO DE FRÍO", X(-.8), Y(-.43), 4.3, "#f7f4ea", 900) + words("gracias por preguntar", X(-.42), Y(-.55), 2.0, C["rosa"], 600)
-    m = material("felpa", ink, .98, sheen=.35, weave=.5, scale=180, image=art("sud", 100, 100, body, px=4096)); cloth("sudadera", o, (face, none), .042, m, (-2.1, -1.6, 4.2, 4.2), frames=(9, 30), puff=2.4, folds=.04, seed=5, open_edges=((-1.1, -1.6, 1.1, -1.45), (1.4, -1.3, 2.1, -.9), (-2.1, -1.3, -1.4, -.9)))
-    cord = material("cordon", "hueso", .9, weave=.5, scale=90)
-    for sg in (1, -1):
-        q = tube("cordon", [(sg * .2, 1.33, .21), (sg * .215, 1.2, .22), (sg * .23, 1.0, .19), (sg * (.2 + .05 * (sg > 0)), .74, .19), (sg * .24, .56 - .08 * (sg > 0), .185)], .017, cord)
-        lathe("ojal", [(.018, .02), (.04, .02), (.045, 0)], material("ojal", "#cfd3da", .25, metal=1), n=40, at=(sg * .2, 1.335, .2)); y = .56 - .08 * (sg > 0); tube("punta", [(sg * .24, y, .185), (sg * .243, y - .1, .182)], .022, material("herrete", "#cfd3da", .3, metal=1))
-    shoot("sudadera")
-
-
-def noche():
-    """Camiseta con una obra 4D hecha de puntos de luz. La imagen es la de la galería."""
-    import base64, io; from PIL import Image
-    src_ = next(p for p in (Path("/tmp/claude-0/noche.png"), Path("/tmp/claude-0/cov/mar-gerlache.png"), ROOT / "public/studio/galeria/mar-gerlache.webp") if p.exists()); i = Image.open(src_).convert("RGB"); k = min(i.size); i = i.crop((int(i.width * .04), int(i.height * .14), int(i.width * .96), i.height)); i = i.resize((1500, round(1500 * i.height / i.width))); b = io.BytesIO(); i.save(b, "PNG")
-    body = f'<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".16" stop-color="#fff"/></linearGradient></defs><image x="4" y="0" width="92" height="86" xlink:href="data:image/png;base64,{base64.b64encode(b.getvalue()).decode()}" xmlns:xlink="http://www.w3.org/1999/xlink"/>' + words("Seis meses de noche.", 5, 92, 7, "#f1edff", 700) + words("Y tú con sueño.", 5, 98, 4.6, C["aurora"], 500); tee("noche", "aurora", "#07070c", body, 12)
 
 
 def kril():
@@ -1095,5 +957,13 @@ def tope():
 
 
 
+def modulos():
+    """Las piezas nuevas viven aparte: ropa en prendas.py, joyas y reloj en joyas.py, calzado y bloques en calle.py."""
+    import importlib; sys.modules.setdefault("merch", sys.modules[__name__])
+    for q in ("prendas", "joyas", "calle"):
+        if (Path(__file__).parent / f"{q}.py").exists(): m = importlib.import_module(q); globals().update({k: getattr(m, k) for k in m.TODAS})
+
+
 if __name__ == "__main__":
-    for k in [a for a in sys.argv[1:] if a[0] != "-" and not a.endswith(".glb")] or ["camiseta", "taza", "botella", "gorro", "bolsa", "libretas", "pines", "afiches", "frase", "nacar", "carro", "bandeja", "reloj", "tempano", "pinguinos", "rov", "tablas", "snowboard", "manga", "correa", "radio", "paraguas", "vela", "tarjeta", "tarjetas", "acero", "caja", "tenis", "sudadera", "noche", "kril", "tope", "anillo", "collar", "buzo"]: globals()[k]()
+    modulos()
+    for k in [a for a in sys.argv[1:] if a[0] != "-" and not a.endswith(".glb")] or ["camiseta", "taza", "botella", "gorro", "bolsa", "libretas", "pines", "afiches", "frase", "nacar", "carro", "bandeja", "reloj", "tempano", "pinguinos", "rov", "tablas", "snowboard", "manga", "correa", "reloj90", "radio", "paraguas", "vela", "tarjeta", "tarjetas", "tarjetas_dos", "reverso", "pago", "moneda", "acero", "caja", "tenis", "sudadera", "noche", "kril", "tope", "anillo", "collar", "buzo", "goteo", "pisapapeles", "gafas", "aretes", "cifras", "liga", "alto", "brazalete", "broche", "bloques"]: globals()[k]()

@@ -135,6 +135,25 @@ add("pangaea", "science", "Datos publicados en PANGAEA", "PANGAEA datasets", W +
 add("pangaea_n", "science", "Densidad de datos PANGAEA", "PANGAEA data density", W + "pangaea_global_density.geojson", REF, "field", value="c", unit="conjuntos", ramp="algae", log=True, source="PANGAEA", cell_km=156)
 add("eonet", "science", "Témpanos y eventos naturales", "Icebergs and natural events", W + "natural_events.geojson", OBS, "glyph", glyph="triangle", color="#bae6fd", source="NASA EONET", name="title", note="Copia de julio de 2026.")
 
+# --- Ciencia publicada: resultados de IBM Quantum (scripts/build_quantum_map_layers.py, corridas del 31 dic 2026)
+Q = dict(source="IBM Quantum (ibm_kingston, ibm_fez) sobre ERA5, Global Fishing Watch, OBIS/GBIF, KRILLBASE y estaciones WAP 2024",
+         license="Datos de origen con sus licencias; GFW CC BY-NC 4.0", reference="docs/OLEA_QUANTUM_KERNEL.md", time="2026-12-31", name="nombre", world=True,
+         method="SVM y kernel ridge con núcleo cuántico de fidelidad ZZ frente a RBF clásico, validación cruzada",
+         note="Experimento con 118 a 253 disparos por circuito. Empata con el clásico en hielo marino, pausas AIS y fauna; pierde en krill y estaciones 4D/5D.")
+for qid, es, en, glyph, color, who in (
+        ("quantum_only", "Cuántico: acierta solo el cuántico", "Quantum: only the quantum model is right", "star", "#34d399", "solo_cuantico"),
+        ("quantum_classical_only", "Cuántico: acierta solo el clásico", "Quantum: only the classical model is right", "triangle", "#fb923c", "solo_clasico"),
+        ("quantum_both", "Cuántico: aciertan los dos", "Quantum: both models are right", "circle", "#60a5fa", "ambos"),
+        ("quantum_none", "Cuántico: no acierta ninguno", "Quantum: neither model is right", "cross", "#94a3b8", "ninguno")):
+    add(qid, "science", es, en, S + "quantum_kernel_layers.geojson", "modelo", "glyph", glyph=glyph, color=color, only={"acierta": who}, **Q)
+# --- Lo que el ojo no ve: láser, radar, muones y sonar (scripts/build_hidden_layers.py, 31 dic 2026)
+add("subglacial_lakes", "hidden", "Lagos bajo el hielo, vistos desde el espacio", "Lakes under the ice, seen from space", S + "subglacial_active_lakes.geojson", OBS, "area", color="#22d3ee", name="nombre")
+add("under_ice_bed", "hidden", "Relieve escondido bajo el hielo", "Bedrock hidden under the ice", S + "under_ice_bed.geojson", ANA, "field", value="value", unit="m", ramp="diverging", lo=-2000, hi=2000)
+add("lake_candidates", "hidden", "Posibles lagos bajo el hielo · ML, sin confirmar", "Possible lakes under the ice · ML, unconfirmed", S + "subglacial_lake_candidates_ml.geojson", MOD, "field", value="value", unit="percentil", ramp="heat", lo=99, hi=100)
+add("hidden_heritage", "hidden", "Ciudades y pirámides halladas con lidar, muones y radar", "Cities and pyramids found with lidar, muons and radar", S + "hidden_heritage_remote_sensing.geojson", OBS, "glyph", glyph="star", color="#fbbf24", name="nombre", world=True)
+add("wrecks", "hidden", "Naufragios protegidos: Endurance y San Telmo", "Protected wrecks: Endurance and San Telmo", S + "antarctic_wrecks_hsm.geojson", REF, "glyph", glyph="ship", color="#e2e8f0", name="nombre")
+
+
 NOT_DRAWN = {  # archivo: (estado, motivo)
     "antarctic_fauna": ("duplicado", "Unión de las capas de fauna que ya se dibujan por separado."),
     "antarctic_marine_monitoring_all": ("duplicado", "Unión de las capas de fauna que ya se dibujan por separado."),
@@ -185,7 +204,46 @@ def cell(points):
         return {"cell_deg": [round(dx, 4), round(dy, 4)]}
     xy = [(6371 * 2 * math.tan(math.radians(90 + p[1]) / 2) * math.sin(math.radians(p[0])), 6371 * 2 * math.tan(math.radians(90 + p[1]) / 2) * math.cos(math.radians(p[0]))) for p in points]
     probe = xy[:: max(1, len(xy) // 150)]
-    return {"cell_km": round(statistics.median(min(math.dist(a, b) for b in xy if b != a) for a in probe), 1)}
+    near = Nearest(xy)
+    return {"cell_km": round(statistics.median(near.distance(a) for a in probe), 1)}
+
+
+class Nearest:
+    """Distancia al vecino más cercano distinto de a: el mismo min(math.dist(a, b) for b in xy if b != a),
+    pero buscando por anillos en una rejilla en vez de recorrer todos los puntos (antes era la mitad del tiempo
+    del script). El resultado es idéntico: se revisan todos los puntos que podrían estar más cerca."""
+
+    def __init__(self, xy):
+        xs, ys = [p[0] for p in xy], [p[1] for p in xy]
+        self.x0, self.y0 = min(xs), min(ys)
+        span = max(max(xs) - self.x0, max(ys) - self.y0)
+        self.step = span / max(1.0, math.sqrt(len(xy))) or 1.0
+        self.reach = int(span / self.step) + 2
+        self.grid = {}
+        for p in xy:
+            self.grid.setdefault(self.key(p), []).append(p)
+
+    def key(self, p):
+        return math.floor((p[0] - self.x0) / self.step), math.floor((p[1] - self.y0) / self.step)
+
+    def distance(self, a):
+        ia, ja = self.key(a)
+        best = math.inf
+        for k in range(self.reach + 1):
+            ring = [(i, j) for i in range(ia - k, ia + k + 1) for j in (ja - k, ja + k)]
+            ring += [(i, j) for i in (ia - k, ia + k) for j in range(ja - k + 1, ja + k)]
+            for c in set(ring):
+                for b in self.grid.get(c, ()):
+                    if b != a:
+                        d = math.dist(a, b)
+                        if d < best:
+                            best = d
+            # Los puntos de anillos más lejanos están a más de k celdas: no pueden mejorar best.
+            if best < k * self.step * (1 - 1e-9):
+                return best
+        if best == math.inf:
+            raise ValueError("min() iterable argument is empty")
+        return best
 
 
 def fitness(e):
