@@ -7,7 +7,7 @@
       "lifecycle_state": "PROPOSAL",
       "region": "Antarctic Peninsula",
       "method_version": "v1.0",
-      "created_at": "2027-01-01 01:36:16.564000"
+      "created_at": "2027-01-01 01:38:12.195000"
     },
     {
       "expedition_id": "PAC-COL-ANTA",
@@ -16,7 +16,7 @@
       "lifecycle_state": "PLANNING",
       "region": "Southern Ocean & Antarctic Peninsula",
       "method_version": "v1.1",
-      "created_at": "2027-01-01 01:36:16.564000"
+      "created_at": "2027-01-01 01:38:12.195000"
     }
   ]
 }
