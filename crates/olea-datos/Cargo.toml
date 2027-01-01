@@ -1,0 +1,15 @@
+[package]
+name = "olea-datos"
+version = "0.1.0"
+description = "OLEA: valida los datos científicos que publica GitHub Pages (mapas de calor y registro SHA-256 de scientific_products.json), portado de scripts/validate_public_data.py"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "olea-validar"
+path = "src/bin/olea-validar.rs"
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+ring = { version = "0.17", default-features = false }
