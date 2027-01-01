@@ -20,6 +20,7 @@ Capas del grupo «Lo que el ojo no ve» en los cuatro mapas (incluido el 4D). To
 | `under_ice_bed.geojson` | Altura del lecho bajo el hielo apoyado, cada 40 km | BedMachine Antarctica v4.1 (rejilla de 5 km ya publicada en el repo) |
 | `subglacial_lake_candidates_ml.geojson` | 4.140 celdas de 5 km: **candidatos sin confirmar** | Modelo OLEA (abajo) |
 | `hidden_heritage_remote_sensing.geojson` | 10 sitios hallados con lidar, muones, radar o sonar | Un artículo revisado por pares por sitio, con DOI |
+| `pyramid_like_peaks.geojson` | 103 cimas con forma parecida a una pirámide: 51 se ven en la superficie (con o sin hielo encima) y 52 están enterradas bajo el hielo. Son montañas y volcanes naturales | Búsqueda de formas OLEA sobre BedMachine (5 km) |
 | `antarctic_wrecks_hsm.geojson` | Endurance (HSM 93) y San Telmo (HSM 95) | Tratado Antártico vía Quantarctica |
 
 ## Modelo de lagos candidatos

@@ -31,7 +31,7 @@ const withPictures = async (list: Photo[], tema: string) => Promise.all(list.fil
 /** Arma la revista de un tema. La misma semana y la misma semilla dan la misma revista. */
 export async function makeEdition(id: string, o: { week: string; seed: number; sign: Sign; zone?: Zone; locale?: string }): Promise<Made & { topic: Topic }> {
   const t = topicById(id); if (!t) throw new Error(id); if (!data.has(id)) { const p = t.load(io); p.catch(() => data.delete(id)); data.set(id, p); }
-  const [d, own, kit, now] = await Promise.all([data.get(id)!, photos().then(p => withPictures(p, id)), kitFor(t.nacre, id === 'fondo' ? 'data/science/antartida_sin_hielo.webp' : ''), soft(snapshot())]);
+  const [d, own, kit, now] = await Promise.all([data.get(id)!, photos().then(p => withPictures(p, id)), kitFor(t.nacre, id === 'fondo' || id === 'hallazgos' ? 'data/science/antartida_sin_hielo.webp' : ''), soft(snapshot())]);
   setEditionLocale(o.locale ?? 'es-CO'); try { return { ...editionHtml(t, d, { week: o.week, seed: o.seed, day: today(), photos: own, kit, sign: o.sign, zone: o.zone, css: MORE, live: now ? nowPlate(now as Awaited<ReturnType<typeof snapshot>>, kit.outline, id) : '' }), topic: t }; } finally { setEditionLocale('es-CO'); }
 }
 type Moment = Awaited<ReturnType<typeof snapshot>> | null;

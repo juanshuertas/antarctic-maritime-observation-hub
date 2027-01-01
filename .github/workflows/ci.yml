@@ -43,6 +43,40 @@ jobs:
           test -s apps/web/dist/assets/maplibre-gl-worker.mjs
           test -f apps/web/dist/assets/maplibre-gl-shared.mjs
 
+  public-data:
+    # Las mismas comprobaciones de datos que hace deploy-pages.yml antes de publicar.
+    # Sin este job un registro o un catálogo desactualizado pasaba la CI del PR y
+    # solo fallaba al publicar, ya unido a main.
+    name: Public data (same checks as the Pages deploy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Import static public assets from the pinned pb124-pages commit
+        run: |
+          commit="$(sed -n "s/^const publishedCommit = '\([0-9a-f]\{40\}\)'.*/\1/p" apps/web/scripts/import-pages-assets.mjs)"
+          test -n "$commit"
+          git fetch --no-tags --depth=1 origin "$commit"
+          node apps/web/scripts/import-pages-assets.mjs
+      - name: Build reviewed field observations
+        run: python scripts/ingest_field_observations.py
+      - name: Verify Quantarctica web catalog
+        run: python scripts/sync_quantarctica_online.py --check
+      - name: Verify heatmaps and reviewed scientific products
+        run: python scripts/validate_public_data.py
+      - name: Verify that the Polar Eye catalogue matches the published files
+        run: |
+          python scripts/build_living_catalog.py > /dev/null
+          git diff --exit-code -- apps/web/public/data/science/living_catalog.json
+
   backend:
     name: Backend Tests (pytest)
     runs-on: ubuntu-latest
