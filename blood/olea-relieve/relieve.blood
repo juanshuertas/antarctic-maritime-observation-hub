@@ -1,0 +1,211 @@
+/// Relieve sombreado del Ojo Polar de OLEA.
+///
+/// Para cada píxel del rectángulo pedido: el punto del plano (polar EPSG:3031 o Spilhaus ESRI:54099)
+/// pasa a longitud y latitud, se lee la altura (IBCSO v2 al sur; en el Spilhaus, ETOPO 2022 al norte de
+/// 50° S y una fusión entre 52° y 50° S), y se colorea con la rampa de mar, tierra o hielo, aclarada u
+/// oscurecida por la pendiente. Mismo orden de parámetros que `P` en relief-kernel.ts.
+namespace olea.relieve;
+
+// Posiciones dentro del arreglo de parámetros.
+const W: u64 = 0
+const H: u64 = 1
+const X0: u64 = 2
+const Y0: u64 = 3
+const STEP: u64 = 4
+const FRAME: u64 = 5
+const IB_LON: u64 = 6
+const IB_LAT: u64 = 7
+const IB_STEP_LON: u64 = 8
+const IB_STEP_LAT: u64 = 9
+const IB_ROWS: u64 = 10
+const IB_COLS: u64 = 11
+const IB_NODATA: u64 = 12
+const IB_NORTH: u64 = 13
+const IB_SEAM: u64 = 14
+const ET_W: u64 = 15
+const ET_H: u64 = 16
+const POLAR_EDGE: u64 = 17
+const POLAR_SCALE: u64 = 18
+const C2: u64 = 19
+const C4: u64 = 20
+const C6: u64 = 21
+const C8: u64 = 22
+const HALF: u64 = 23
+const NODES: u64 = 24
+const RAMPS: u64 = 25
+const PARAMS: u64 = 77
+
+const RAD: f64 = 0.017_453_292_519_943_295
+
+fn clamp01(v: f64) -> f64 { if v < 0.0 { 0.0 } else if v > 1.0 { 1.0 } else { v } }
+
+/// Resto siempre positivo, como `((c % n) + n) % n` en JavaScript.
+fn wrap(c: i64, n: i64) -> u64 { (((c % n) + n) % n).to_u64() }
+
+fn ramp(p: [f64], first: u64, count: u64, z: f64) -> (f64, f64, f64) {
+    let i: u64 = 1
+    while i < count - 1 && z > p[first + i * 4] { i += 1 }
+    let a: u64 = first + (i - 1) * 4
+    let b: u64 = first + i * 4
+    let t: f64 = clamp01((z - p[a]) / (p[b] - p[a]))
+    (p[a + 1] + (p[b + 1] - p[a + 1]) * t, p[a + 2] + (p[b + 2] - p[a + 2]) * t, p[a + 3] + (p[b + 3] - p[a + 3]) * t)
+}
+
+fn ib_at(grid: [i16], cols: u64, nodata: f64, r: u64, c: u64) -> f64 {
+    let v: f64 = grid[r * cols + c].to_f64()
+    if v == nodata { 0.0 } else { v }
+}
+
+fn ibcso(grid: [i16], p: [f64], lon: f64, lat: f64) -> f64 {
+    if lat > p[IB_NORTH] { return 0.0 }
+    let rows: f64 = p[IB_ROWS]
+    let cols: u64 = p[IB_COLS].to_u64()
+    let nodata: f64 = p[IB_NODATA]
+    let fx: f64 = (lon - p[IB_LON]) / p[IB_STEP_LON] - 0.5
+    let fy0: f64 = (lat - p[IB_LAT]) / p[IB_STEP_LAT] - 0.5
+    let fy: f64 = if fy0 < 0.0 { 0.0 } else if fy0 > rows - 1.0 { rows - 1.0 } else { fy0 }
+    let c0f: f64 = std.f64.floor(fx)
+    let r0f: f64 = std.f64.floor(fy)
+    let c0: i64 = c0f.to_i64()
+    let r0: u64 = r0f.to_u64()
+    let r1: u64 = if r0 + 1 > rows.to_u64() - 1 { rows.to_u64() - 1 } else { r0 + 1 }
+    let tx: f64 = fx - c0f
+    let ty: f64 = fy - r0f
+    let ca: u64 = wrap(c0, cols.to_i64())
+    let cb: u64 = wrap(c0 + 1, cols.to_i64())
+    let top: f64 = ib_at(grid, cols, nodata, r0, ca) * (1.0 - tx) + ib_at(grid, cols, nodata, r0, cb) * tx
+    let bottom: f64 = ib_at(grid, cols, nodata, r1, ca) * (1.0 - tx) + ib_at(grid, cols, nodata, r1, cb) * tx
+    let seam: f64 = (p[IB_NORTH] - lat) / p[IB_SEAM]
+    (top * (1.0 - ty) + bottom * ty) * (if seam < 1.0 { seam } else { 1.0 })
+}
+
+fn etopo_at(etopo: [i16], p: [f64], lon: f64, lat: f64) -> f64 {
+    let w: f64 = p[ET_W]
+    let h: f64 = p[ET_H]
+    let wi: u64 = w.to_u64()
+    let u: f64 = (lon + 180.0) * w / 360.0
+    let v0: f64 = (90.0 - lat) * h / 180.0 - 1.0
+    let v: f64 = if v0 < 0.0 { 0.0 } else if v0 > h - 1.001 { h - 1.001 } else { v0 }
+    let uf: f64 = std.f64.floor(u)
+    let vf: f64 = std.f64.floor(v)
+    let a: f64 = u - uf
+    let b: f64 = v - vf
+    let j: u64 = vf.to_u64()
+    let ia: u64 = wrap(uf.to_i64(), wi.to_i64())
+    let ib: u64 = wrap(uf.to_i64() + 1, wi.to_i64())
+    (etopo[j * wi + ia].to_f64() * (1.0 - a) + etopo[j * wi + ib].to_f64() * a) * (1.0 - b)
+        + (etopo[(j + 1) * wi + ia].to_f64() * (1.0 - a) + etopo[(j + 1) * wi + ib].to_f64() * a) * b
+}
+
+fn nav_nonzero(nav: [i16], k: u64) -> bool { nav[k] != 0 || nav[k + 1] != 0 || nav[k + 2] != 0 }
+
+/// Longitud y latitud del punto del plano; `ok` falso fuera del mundo.
+fn inside(nav: [i16], p: [f64], x: f64, y: f64) -> (bool, f64, f64) {
+    if p[FRAME] == 0.0 {
+        let r: f64 = std.f64.hypot(x, y)
+        if r > p[POLAR_EDGE] { return (false, 0.0, 0.0) }
+        let chi: f64 = std.f64.HALF_PI - 2.0 * std.f64.atan(r / p[POLAR_SCALE])
+        let s2: f64 = std.f64.sin(2.0 * chi)
+        let c2: f64 = std.f64.cos(2.0 * chi)
+        let s4: f64 = 2.0 * s2 * c2
+        let c4: f64 = 1.0 - 2.0 * s2 * s2
+        let s6: f64 = s4 * c2 + c4 * s2
+        let s8: f64 = 2.0 * s4 * c4
+        return (true, std.f64.atan2(x, y) / RAD, 0.0 - (chi + p[C2] * s2 + p[C4] * s4 + p[C6] * s6 + p[C8] * s8) / RAD)
+    }
+    let half: f64 = p[HALF]
+    let nodes: f64 = p[NODES]
+    let n: u64 = nodes.to_u64()
+    let u: f64 = (x / half + 1.0) * (nodes - 1.0) / 2.0
+    let v: f64 = (y / half + 1.0) * (nodes - 1.0) / 2.0
+    let uf: f64 = std.f64.floor(u)
+    let vf: f64 = std.f64.floor(v)
+    if !(uf >= 0.0 && vf >= 0.0 && uf < nodes - 1.0 && vf < nodes - 1.0) { return (false, 0.0, 0.0) }
+    let i: u64 = uf.to_u64()
+    let j: u64 = vf.to_u64()
+    let a: f64 = u - uf
+    let b: f64 = v - vf
+    let k: u64 = 3 * (j * n + i)
+    let r: u64 = k + 3 * n
+    if !nav_nonzero(nav, k) || !nav_nonzero(nav, k + 3) || !nav_nonzero(nav, r) || !nav_nonzero(nav, r + 3) { return (false, 0.0, 0.0) }
+    let a1: f64 = 1.0 - a
+    let b1: f64 = 1.0 - b
+    let px: f64 = (nav[k].to_f64() * a1 + nav[k + 3].to_f64() * a) * b1 + (nav[r].to_f64() * a1 + nav[r + 3].to_f64() * a) * b
+    let qy: f64 = (nav[k + 1].to_f64() * a1 + nav[k + 4].to_f64() * a) * b1 + (nav[r + 1].to_f64() * a1 + nav[r + 4].to_f64() * a) * b
+    let sz: f64 = (nav[k + 2].to_f64() * a1 + nav[k + 5].to_f64() * a) * b1 + (nav[r + 2].to_f64() * a1 + nav[r + 5].to_f64() * a) * b
+    (true, std.f64.atan2(qy, px) / RAD, std.f64.atan2(sz, std.f64.hypot(px, qy)) / RAD)
+}
+
+/// Redondeo al par más cercano y recorte a 0..255, como `Uint8ClampedArray`.
+fn byte(v: f64) -> u8 {
+    if !(v > 0.0) { return 0 }
+    if v >= 255.0 { return 255 }
+    std.f64.round_ties_even(v).to_u8()
+}
+
+/// Pinta el relieve en `out` (RGBA, w × h). `z` y `land` son memoria de trabajo de w × h.
+/// Devuelve 0 si pintó, 1 si los tamaños no cuadran (entonces no escribe nada).
+@export("olea_relief")
+pub fn olea_relief(grid: [i16], etopo: [i16], nav: [i16], p: [f64], mut out: [u8], mut z: [f32], mut land: [u8]) -> i32 {
+    if p.len < PARAMS { return 1 }
+    let w: u64 = p[W].to_u64()
+    let h: u64 = p[H].to_u64()
+    let spil: bool = p[FRAME] != 0.0
+    if out.len < w * h * 4 || z.len < w * h || land.len < w * h { return 1 }
+    if grid.len < p[IB_ROWS].to_u64() * p[IB_COLS].to_u64() { return 1 }
+    if spil && (etopo.len < p[ET_W].to_u64() * p[ET_H].to_u64() || nav.len < 3 * p[NODES].to_u64() * p[NODES].to_u64()) { return 1 }
+    let x0: f64 = p[X0]
+    let y0: f64 = p[Y0]
+    let step: f64 = p[STEP]
+    for q: u64 in 0..(w * h * 4) { out[q] = 0 }
+    for j: u64 in 0..h {
+        for i: u64 in 0..w {
+            let k: u64 = j * w + i
+            z[k] = std.f32.NAN
+            land[k] = 0
+            let (ok, lon, lat): (bool, f64, f64) = inside(nav, p, x0 + i.to_f64() * step, y0 - j.to_f64() * step)
+            if ok {
+                let e: f64 = if !spil {
+                    ibcso(grid, p, lon, lat)
+                } else {
+                    let t: f64 = clamp01((lat + 52.0) / 2.0)
+                    if t >= 1.0 { etopo_at(etopo, p, lon, lat) }
+                    else if t > 0.0 { ibcso(grid, p, lon, lat) * (1.0 - t) + etopo_at(etopo, p, lon, lat) * t }
+                    else { ibcso(grid, p, lon, lat) }
+                }
+                z[k] = e.to_f32()
+                if lat > -60.0 { land[k] = 1 }
+            }
+        }
+    }
+    // La pendiente se mide a lo largo de una celda de IBCSO (~5 km): más fino solo se ven escalones.
+    let reach_f: f64 = std.f64.ceil(5000.0 / step)
+    let reach: u64 = if reach_f < 1.0 { 1 } else { reach_f.to_u64() }
+    let ratio: f64 = step / 6000.0
+    let gain: f64 = 9.0 * (if ratio < 1.0 { 1.0 } else if ratio > 4.0 { 4.0 } else { ratio })
+    for j: u64 in 0..h {
+        for i: u64 in 0..w {
+            let k: u64 = j * w + i
+            let here: f64 = z[k].to_f64()
+            if !std.f64.is_nan(here) {
+                let ie: u64 = if i + reach > w - 1 { w - 1 } else { i + reach }
+                let js: u64 = if j + reach > h - 1 { h - 1 } else { j + reach }
+                let east: f64 = z[j * w + ie].to_f64()
+                let south: f64 = z[js * w + i].to_f64()
+                let de: f64 = if std.f64.is_nan(east) { 0.0 } else { here - east }
+                let ds: f64 = if std.f64.is_nan(south) { 0.0 } else { here - south }
+                let slope: f64 = (de + ds) / (step * reach.to_f64())
+                let l0: f64 = 1.0 - slope * gain
+                let light: f64 = if l0 < 0.6 { 0.6 } else if l0 > 1.4 { 1.4 } else { l0 }
+                let (r, g, b): (f64, f64, f64) = if here < 0.0 { ramp(p, RAMPS, 5, here) } else if land[k] == 1 { ramp(p, RAMPS + 20, 4, here) } else { ramp(p, RAMPS + 36, 4, here) }
+                out[k * 4] = byte(r * light)
+                out[k * 4 + 1] = byte(g * light)
+                out[k * 4 + 2] = byte(b * light)
+                out[k * 4 + 3] = 255
+            }
+        }
+    }
+    0
+}
+
+pub fn main() {}

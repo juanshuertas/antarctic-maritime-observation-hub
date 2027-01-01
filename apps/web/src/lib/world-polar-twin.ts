@@ -103,6 +103,12 @@ function ibcsoSampler(grid: Grid) {
   };
 }
 
+/** La rejilla IBCSO v2 tal cual (metros, SHA-256 verificado), para el relieve en WebAssembly. */
+export async function loadIbcsoGrid() {
+  const grid = await loadGrid('polar_twin_ibcso_surface'), g = grid.meta.grid as Record<string, number>;
+  return { values: grid.arrays.elevation_m as Int16Array, originLon: g.origin_lon, originLat: g.origin_lat, stepLon: g.step_lon, stepLat: g.step_lat, rows: grid.rows, cols: grid.cols, nodata: grid.meta.nodata };
+}
+
 /** Muestreador IBCSO v2 (metros, SHA-256 verificado) para otros visores, como el visor 3D de OLEA. */
 export async function loadIbcsoElevation() {
   return ibcsoSampler(await loadGrid('polar_twin_ibcso_surface'));

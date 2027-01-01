@@ -8,7 +8,9 @@ import './one-ocean.css';
 import { earn } from '../lib/achievements';
 import { loadPolarSmoc, samplePolarSmoc, toPolar, type PolarSmoc } from '../lib/polar-smoc-field';
 import { loadCurrentField, sampleReal, type CurrentField } from '../lib/ocean-current-field';
-import { loadEtopo, type Frame } from '../lib/living/frame';
+import { loadEtopo, loadEtopoGrid, loadSpilhausNav, type Frame } from '../lib/living/frame';
+import type { ReliefGrids, View as ReliefView } from '../lib/living/relief-engine';
+import type { ReliefAnswer, ReliefAsk } from '../lib/living/relief-worker';
 import { flocks, rimMarks, type Flock, type RimMark } from '../lib/living/planes';
 import { loadFrozenWind, sampleFrozenWind } from '../lib/olea-frozen-gfs-preview';
 import { advanceAnnualClock, buildFluidCorridor, streakAlpha, streakAt, streakTailDays, MAPPED_EARTH_STREAK, type FluidCorridor, type MultispeciesDoc } from '../lib/fluid-migration-engine';
@@ -198,6 +200,32 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       }
     };
     const startRelief = () => { if (reliefTimer === undefined) reliefTimer = setTimeout(runRelief, 0); };
+    // El relieve se pinta fuera del hilo del mapa, en un worker con el núcleo de Blood (o Rust, o TypeScript).
+    // Mientras el worker no esté listo, o si no arranca, se pinta aquí por partes, como antes.
+    let reliefWorker: Worker | null = null, asked_ = 0, latestView = 0;
+    const waiting = new Map<number, (c: HTMLCanvasElement) => void>();
+    const paintRelief_ = (which: 'world' | 'view', view: ReliefView, done: (c: HTMLCanvasElement) => void) => {
+      if (reliefWorker) {
+        const id = ++asked_; if (which === 'view') latestView = id;
+        waiting.set(id, c => { if (which === 'world' || id === latestView) done(c); });
+        reliefWorker.postMessage({ type: 'paint', id, view } satisfies ReliefAsk); return;
+      }
+      const job = { rows: reliefRows(frame, elevation!, view.w, view.h, view.x0, view.y0, view.step), done };
+      if (which === 'world') worldJob = job; else reliefJob = job; startRelief();
+    };
+    const startWorker = (grids: ReliefGrids) => new Promise<boolean>(resolve => {
+      let w: Worker; try { w = new Worker(new URL('../lib/living/relief-worker.ts', import.meta.url), { type: 'module' }); } catch { resolve(false); return; }
+      const give_up = setTimeout(() => { w.terminate(); resolve(false); }, 10_000);
+      w.onerror = () => { clearTimeout(give_up); w.terminate(); if (reliefWorker === w) reliefWorker = null; resolve(false); };
+      w.onmessage = ({ data }: MessageEvent<ReliefAnswer>) => {
+        if (data.type === 'ready') { clearTimeout(give_up); if (abort.signal.aborted) { w.terminate(); return; } reliefWorker = w; document.documentElement.dataset.relieve = data.engine; resolve(true); return; }
+        const then = waiting.get(data.id); waiting.delete(data.id);
+        if (data.type === 'fail' || !then || abort.signal.aborted) return;
+        const c = document.createElement('canvas'); c.width = data.w; c.height = data.h;
+        c.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(data.pixels), data.w, data.h), 0, 0); then(c);
+      };
+      w.postMessage({ type: 'init', grids } satisfies ReliefAsk);
+    });
     let settle: ReturnType<typeof setTimeout> | undefined, tick = 0, last = performance.now(), shownDay = -1, shownMonth = -1, quality = 1, pace = 17;
     let smoc: PolarSmoc | null = null, global: CurrentField | null = null, currentField: PlaneField | null = null, fluid: Fluid | null = null, fluidView: FluidView | null = null, fluidOn = false, windField: PlaneField | null = null;
     let corridors: FluidCorridor[] = [], species: MultispeciesDoc['species'] | null = null;
@@ -517,7 +545,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
           const fits = sharp && Math.abs(sharp.size / size - 1) < 1e-6 && vx0 >= sharp.x0 && vy0 <= sharp.y0 && vx1 <= sharp.x0 + sharp.canvas.width * size && vy1 >= sharp.y0 - sharp.canvas.height * size;
           if (!fits) {
             const pad = RELIEF_PAD / scale, x0 = vx0 - pad, y0 = vy0 + pad;
-            reliefJob = { rows: reliefRows(frame, elevation, Math.ceil((vx1 - vx0 + 2 * pad) / size), Math.ceil((vy0 - vy1 + 2 * pad) / size), x0, y0, size), done: canvas => { sharp = { canvas, x0, y0, size }; drawBase(); } }; startRelief();
+            paintRelief_('view', { frame: frame.id, w: Math.ceil((vx1 - vx0 + 2 * pad) / size), h: Math.ceil((vy0 - vy1 + 2 * pad) / size), x0, y0, step: size }, canvas => { sharp = { canvas, x0, y0, size }; drawBase(); });
           }
         }
         repaint(); loadSpace();
@@ -532,7 +560,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       fit = frame.id === 'polar' ? Math.min(w, h) / (2 * frame.half) * (w < 768 ? 1 : 0.94) : Math.max(w, h) / (2 * frame.half);
       scale = first ? fit : fit * zoom;
       if (first) { cx = frame.home[0]; cy = frame.home[1] - Math.min(45, h * 0.05) / scale; } // deja libre la barra de abajo
-      sharp = null; reliefJob = null; repaint(); moved();
+      sharp = null; reliefJob = null; latestView = -1; repaint(); moved();
     };
 
     // --- Trazadores ---
@@ -1084,10 +1112,14 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
       const t = Math.max(0, Math.min(1, (lat + 52) / 2)), a = t < 1 ? south(lon, lat) : NaN;
       return t >= 1 || Number.isNaN(a) ? world_(lon, lat) : t > 0 ? a * (1 - t) + world_(lon, lat) * t : a;
     });
-    relief_.then(sample => {
+    // Las mismas rejillas, sin envolver, para el worker. Si algo falla, el relieve se pinta aquí.
+    const grids_ = Promise.all([import('../lib/world-polar-twin').then(m => m.loadIbcsoGrid()), frame.id === 'spilhaus' ? loadEtopoGrid() : null, frame.id === 'spilhaus' ? loadSpilhausNav() : null])
+      .then(([{ values, ...ib }, et, nav]): ReliefGrids => ({ ibcso: values, ib, ...(et ? { etopo: et.z, etW: et.w, etH: et.h } : {}), ...(nav ? { nav } : {}) }))
+      .then(startWorker).catch(() => false);
+    Promise.all([relief_, grids_]).then(([sample]) => {
       if (abort.signal.aborted) return;
       const size = frame.id === 'polar' ? 900 : 1500;
-      elevation = sample; worldJob = { rows: reliefRows(frame, sample, size, size, -frame.half, frame.half, 2 * frame.half / size), done: canvas => { world = canvas; moved(); } }; startRelief();
+      elevation = sample; paintRelief_('world', { frame: frame.id, w: size, h: size, x0: -frame.half, y0: frame.half, step: 2 * frame.half / size }, canvas => { world = canvas; moved(); });
     }).catch(() => { if (!abort.signal.aborted) setFailed(true); });
     const vesselTimer = setInterval(() => { for (const id of ['vessels', 'aircraft']) if (shown(id)) special[id]().then(s => { say(id, s); tell(); }).catch(() => {}); }, 60_000);
     const liveTimer = setInterval(() => void lookLive(), 1000);
@@ -1095,7 +1127,7 @@ export default function LivingMap({ english, frame, start, onStartClosed, onSea 
     const freshTimer = setInterval(() => { if (!document.hidden) again([...byId.values()].filter(l => l.live && !special[l.id] && shown(l.id)).map(l => l.id)); }, 5 * 60_000);
     const orbitTimer = setInterval(() => { orbits?.getActiveSatellitePositions().catch(() => {}); }, 25 * 60_000);
     return () => {
-      abort.abort(); fluidView?.dispose(); cancelAnimationFrame(tick); clearTimeout(settle); clearTimeout(reliefTimer); clearTimeout(refresh); clearTimeout(telling); clearInterval(vesselTimer); clearInterval(liveTimer); clearInterval(freshTimer); clearInterval(orbitTimer); observer.disconnect();
+      abort.abort(); fluidView?.dispose(); cancelAnimationFrame(tick); clearTimeout(settle); clearTimeout(reliefTimer); reliefWorker?.terminate(); clearTimeout(refresh); clearTimeout(telling); clearInterval(vesselTimer); clearInterval(liveTimer); clearInterval(freshTimer); clearInterval(orbitTimer); observer.disconnect();
       top.removeEventListener('pointerdown', down); top.removeEventListener('pointermove', move); top.removeEventListener('pointerleave', hide);
       top.removeEventListener('pointerup', up); top.removeEventListener('pointercancel', up);
       top.removeEventListener('wheel', wheel); top.removeEventListener('keydown', key);

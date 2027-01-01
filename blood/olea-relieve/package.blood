@@ -1,0 +1,11 @@
+/// `olea-relieve`: el relieve sombreado del Ojo Polar de OLEA en Blood, compilado a WebAssembly
+/// (`wasm32-unknown-unknown`) para el navegador. Sin servicios ni importaciones del anfitrión: solo
+/// cuentas sobre la memoria que le pasa la página. La misma cuenta vive en Rust (crates/olea-relieve)
+/// y en TypeScript (apps/web/src/lib/living/relief-kernel.ts); scripts/test-relieve.mjs las compara.
+Package {
+    name: "olea-relieve"
+    version: "0.1.0"
+    entry: "olea.relieve.main"
+    caps: []
+    ffi: Ffi { symbols: ["olea_*"] }
+}
