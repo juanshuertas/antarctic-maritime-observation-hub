@@ -2088,6 +2088,45 @@
     }
    ],
    "vocabulary": 4
+  },
+  {
+   "t": "2027-01-02T06:49:03Z",
+   "sha256": "e197d7e05d890ee44085e3e50e5abfae7a4297c6800048eb0ccaa65bad18fe31",
+   "image": "20270102T064903Z.webp",
+   "depth": "20270102T064903Z_d.webp",
+   "objects": [
+    {
+     "label": "tanque o domo",
+     "score": 0.496,
+     "box_rel": [
+      0.8864,
+      0.7999,
+      0.9109,
+      0.84
+     ]
+    },
+    {
+     "label": "poste",
+     "score": 0.357,
+     "box_rel": [
+      0.4898,
+      0.0049,
+      0.5054,
+      0.9994
+     ]
+    },
+    {
+     "label": "edificio",
+     "score": 0.317,
+     "box_rel": [
+      0.7266,
+      0.657,
+      0.9398,
+      0.7856
+     ]
+    }
+   ],
+   "vocabulary": 4
   }
  ]
 }
