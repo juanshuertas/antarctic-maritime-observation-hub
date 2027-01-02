@@ -215,6 +215,25 @@
     }
    ],
    "vocabulary": 4
+  },
+  {
+   "t": "2027-01-01T23:53:36Z",
+   "sha256": "271f89d7eabfe81e338cd0f0ed79ee5e27ee4ccb1334f480f326a29f4b6abe65",
+   "image": "20270101T235336Z.webp",
+   "depth": "20270101T235336Z_d.webp",
+   "objects": [
+    {
+     "label": "colina",
+     "score": 0.404,
+     "box_rel": [
+      0.0031,
+      0.0,
+      0.6247,
+      0.408
+     ]
+    }
+   ],
+   "vocabulary": 4
   }
  ]
 }
